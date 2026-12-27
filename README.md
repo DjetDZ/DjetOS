@@ -1,0 +1,2 @@
+# DjetOS
+Distro Linux
