@@ -1,0 +1,20 @@
+#!/bin/sh
+# réglages de session DjetOS
+c="$HOME/.config"; mkdir -p "$c"
+sleep 3
+if [ ! -e "$c/djetos-fond-ok" ]; then
+  for s in $(xrandr | awk '/ connected/{print $1}'); do
+    xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$s/workspace0/last-image" -n -t string -s /usr/share/djetos/wallpaper.png
+  done
+  touch "$c/djetos-fond-ok"
+fi
+if grep -q boot=casper /proc/cmdline; then
+  xfconf-query -c xfce4-screensaver -p /saver/enabled -n -t bool -s false
+  xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
+  xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled -n -t bool -s false
+  xset s off -dpms
+fi
+djet-accueil --auto &
+if [ ! -e "$c/djetos-flathub-ok" ]; then
+  timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"
+fi

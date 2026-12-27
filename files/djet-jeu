@@ -1,0 +1,16 @@
+#!/bin/bash
+# Mode jeu : effets et notifications coupés, performances au maximum
+etat="$HOME/.config/djetos-mode-jeu"
+case "${1:-etat}" in
+  on)
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true
+    powerprofilesctl set performance 2>/dev/null
+    touch "$etat" ;;
+  off)
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false
+    powerprofilesctl set balanced 2>/dev/null
+    rm -f "$etat" ;;
+esac
+[ -e "$etat" ] && echo on || echo off

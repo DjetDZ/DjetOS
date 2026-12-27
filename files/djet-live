@@ -1,0 +1,5 @@
+#!/bin/sh
+# clé USB : session ouverte automatiquement, jamais verrouillée
+u=$(id -nu 1000 2>/dev/null || echo djetos)
+mkdir -p /etc/lightdm/lightdm.conf.d
+printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\n' "$u" > /etc/lightdm/lightdm.conf.d/90-live.conf

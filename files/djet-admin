@@ -1,0 +1,24 @@
+#!/bin/bash
+# Actions système de DjetOS, lancées via pkexec par l'assistant d'accueil
+set -uo pipefail
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+APT="apt-get -y -o DPkg::Lock::Timeout=300"
+live() { grep -q boot=casper /proc/cmdline; }
+case "${1:-}" in
+  profil)
+    case "${2:-}" in
+      creation) P="gimp inkscape kdenlive audacity" ;;
+      jeu) dpkg --add-architecture i386; P="steam-installer lutris gamemode mangohud mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1:i386" ;;
+      dev) P="git build-essential python3-venv python3-pip geany meld curl" ;;
+      ecole) P="gcompris-qt stellarium geogebra tuxpaint tuxmath" ;;
+      bureau) P="evolution simple-scan cups system-config-printer libreoffice-base libreoffice-math" ;;
+      *) echo "Profil inconnu"; exit 2 ;;
+    esac
+    $APT update && $APT install $P ;;
+  maj) $APT update && $APT full-upgrade ;;
+  pilotes) ubuntu-drivers install ;;
+  sauvegarde)
+    live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
+    timeshift --create --comments "DjetOS : point créé par l'assistant" --scripted ;;
+  *) echo "usage : djet-admin profil NOM | maj | pilotes | sauvegarde"; exit 2 ;;
+esac

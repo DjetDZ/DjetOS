@@ -1,0 +1,83 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+R=$PWD/rootfs; I=$PWD/iso
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools python3-pil fonts-dejavu-core
+rm -rf "$R" "$I"
+debootstrap --variant=minbase noble "$R" http://archive.ubuntu.com/ubuntu/
+cp /etc/apt/sources.list.d/ubuntu.sources "$R/etc/apt/sources.list.d/"
+rm -f "$R/etc/apt/sources.list"
+cp /etc/resolv.conf "$R/etc/resolv.conf"
+# proxy du cloud, retiré avant l'empaquetage
+env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
+mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
+trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
+printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
+chroot "$R" bash -euo pipefail <<'C'
+. /tmp/proxy.sh
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04 casper systemd-sysv sudo locales \
+  xserver-xorg xinit lightdm lightdm-gtk-greeter xfce4 xfce4-terminal xfce4-whiskermenu-plugin \
+  thunar-volman mousepad ristretto epiphany-browser network-manager network-manager-gnome \
+  pipewire-audio pavucontrol arc-theme papirus-icon-theme fonts-dejavu language-pack-fr language-pack-gnome-fr
+locale-gen fr_FR.UTF-8
+update-locale LANG=fr_FR.UTF-8
+echo 'XKBLAYOUT="fr"' > /etc/default/keyboard
+ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
+C
+# identité
+cat > "$R/etc/os-release" <<'O'
+NAME="DjetOS"
+PRETTY_NAME="DjetOS 1.0"
+ID=djetos
+ID_LIKE="ubuntu debian"
+VERSION_ID="1.0"
+VERSION_CODENAME=noble
+UBUNTU_CODENAME=noble
+O
+cat > "$R/etc/casper.conf" <<'O'
+export USERNAME="djetos"
+export USERFULLNAME="DjetOS"
+export HOST="djetos"
+export BUILD_SYSTEM="Ubuntu"
+export FLAVOUR="DjetOS"
+O
+# apparence façon Windows : barre unique en bas
+X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; mkdir -p "$X"
+cat > "$X/xsettings.xml" <<'O'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0"><property name="Net" type="empty">
+<property name="ThemeName" type="string" value="Arc-Dark"/>
+<property name="IconThemeName" type="string" value="Papirus-Dark"/>
+</property></channel>
+O
+cat > "$X/xfce4-panel.xml" <<'O'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+<property name="configver" type="int" value="2"/>
+<property name="panels" type="array"><value type="int" value="1"/>
+<property name="panel-1" type="empty">
+<property name="position" type="string" value="p=8;x=0;y=0"/>
+<property name="length" type="uint" value="100"/>
+<property name="position-locked" type="bool" value="true"/>
+<property name="size" type="uint" value="40"/>
+<property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/><value type="int" value="4"/><value type="int" value="5"/></property>
+</property></property>
+<property name="plugins" type="empty">
+<property name="plugin-1" type="string" value="whiskermenu"/>
+<property name="plugin-2" type="string" value="tasklist"/>
+<property name="plugin-3" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
+<property name="plugin-4" type="string" value="systray"/>
+<property name="plugin-5" type="string" value="clock"/>
+</property></channel>
+O
+chroot "$R" apt-get clean
+rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d" "$R/var/lib/apt/lists/"*
+: > "$R/etc/machine-id"
+ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
+chroot "$R" update-initramfs -u
+umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc"
+./customize.sh
+./package.sh

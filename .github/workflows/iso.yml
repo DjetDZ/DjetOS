@@ -1,0 +1,32 @@
+name: Construire DjetOS
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libérer de la place
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - name: Construire l'image
+        run: sudo ./build.sh
+      - name: Garder l'image de l'essai
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DjetOS
+          path: |
+            DjetOS-1.0.iso
+            DjetOS-1.0.iso.sha256
+          compression-level: 0
+          retention-days: 7
+      - name: Publier la version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" DjetOS-1.0.iso DjetOS-1.0.iso.sha256 --title "DjetOS ${GITHUB_REF_NAME#v}" --notes-file NOTES.md
