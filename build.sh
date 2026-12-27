@@ -6,7 +6,19 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools python3-pil fonts-dejavu-core
 rm -rf "$R" "$I"
 debootstrap --variant=minbase noble "$R" http://archive.ubuntu.com/ubuntu/
-cp /etc/apt/sources.list.d/ubuntu.sources "$R/etc/apt/sources.list.d/"
+cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<'O'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+O
 rm -f "$R/etc/apt/sources.list"
 cp /etc/resolv.conf "$R/etc/resolv.conf"
 # proxy du cloud, retiré avant l'empaquetage
