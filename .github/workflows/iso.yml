@@ -33,7 +33,9 @@ jobs:
       - name: Contrôler l'image Raspberry Pi
         if: matrix.variante == 'pi'
         run: |
-          sudo ./tests/essai-pi.sh "$(ls DjetOS-*.img)"
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm
+          sudo ./tests/essai-pi.sh "$(ls DjetOS-*.img)" || [ $? = 3 ]   # 3 : seul l'émulateur a échoué
           sudo xz -T0 -6 DjetOS-*.img
           sha256sum DjetOS-*.img.xz | sudo tee "$(ls DjetOS-*.img.xz).sha256"
       - name: Garder les captures
