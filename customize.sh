@@ -27,7 +27,8 @@ apt-get install -y --no-install-recommends \
   python3-gi gir1.2-gtk-3.0 timeshift gamemode mangohud \
   shim-signed grub-efi-amd64-signed mokutil \
   firmware-sof-signed alsa-ucm-conf zstd \
-  os-prober cryptsetup cryptsetup-initramfs console-setup keyboard-configuration kbd pciutils usbutils zenity
+  os-prober cryptsetup cryptsetup-initramfs console-setup keyboard-configuration kbd pciutils usbutils zenity \
+  orca espeak-ng speech-dispatcher speech-dispatcher-espeak-ng onboard gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils
 # noyau récent pour les PC récents
 if ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
@@ -48,10 +49,11 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide "$R/usr/local/bin/"
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
+printf '[Desktop Entry]\nType=Application\nName=La voix\nGenericName=Aide de DjetOS\nComment=Décris ton problème, DjetOS le répare\nExec=/usr/local/bin/djet-aide\nIcon=help-browser\nCategories=Settings;System;Utility;\nKeywords=aide;problème;réparer;\n' > "$R/usr/share/applications/djet-aide.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1\nOnlyShowIn=XFCE;\n' > "$R/etc/xdg/autostart/djet-polkit.desktop"
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
 chroot "$R" systemctl enable djet-live.service
@@ -105,6 +107,25 @@ gd.ellipse((1200,-400,2300,600),fill=(0,90,130)); gd.ellipse((-500,600,700,1500)
 im=ImageChops.add(im,g.filter(ImageFilter.GaussianBlur(220))); im.save(out+"/connexion.png"); d=ImageDraw.Draw(im)
 d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(235,240,255),anchor="mm")
 im.save(out+"/wallpaper.png")
+# version claire du fond d'écran
+c=Image.new("RGB",(W,H)); d=ImageDraw.Draw(c)
+for y in range(H):
+    t=y/H; d.line([(0,y),(W,y)],fill=(int(226+12*t),int(236-14*t),int(250-2*t)))
+m=Image.new("RGB",(W,H)); md=ImageDraw.Draw(m); md.ellipse((1200,-400,2300,600),fill=(110,40,10)); md.ellipse((-500,600,700,1500),fill=(10,70,30))
+c=ImageChops.subtract(c,m.filter(ImageFilter.GaussianBlur(220))); d=ImageDraw.Draw(c); d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(20,28,66),anchor="mm"); c.save(out+"/wallpaper-clair.png")
+# vignettes des trois bureaux
+for nom,barres in (("classique",[(0,88,150,100)]),("dock",[(0,0,150,8),(35,84,115,96)]),("minimal",[(0,0,150,7)])):
+    v=im.resize((150,100)); d=ImageDraw.Draw(v)
+    for b in barres: d.rounded_rectangle(b,3,fill=(45,47,58))
+    if nom!="minimal":
+        x0,y=(4,94) if nom=="classique" else (43,90)
+        for k in range(4): d.ellipse((x0+k*18,y-4,x0+8+k*18,y+4),fill=[(34,211,238),(244,114,182),(251,191,36),(74,222,128)][k])
+    v.save(out+f"/bureau-{nom}.png")
+# logo animé : l'anneau fixe et le point qui tourne
+S=256; a=Image.new("RGBA",(S*4,S*4)); d=ImageDraw.Draw(a); n=S*4
+d.ellipse((0,0,n-1,n-1),fill=(34,211,238,255)); d.ellipse((n*.07,n*.07,n*.93,n*.93),fill=(16,20,48,255)); d.text((n/2,n/2),"D",font=ImageFont.truetype(F,int(n*.6)),fill="white",anchor="mm")
+a.resize((S,S),Image.LANCZOS).save(out+"/anneau.png")
+a=Image.new("RGBA",(168,168)); ImageDraw.Draw(a).ellipse((2,2,165,165),fill=(244,114,182,255)); a.resize((42,42),Image.LANCZOS).save(out+"/satellite.png")
 # écran de démarrage : demande de la phrase secrète
 f=ImageFont.truetype(F,26); q=Image.new("RGBA",(620,50)); ImageDraw.Draw(q).text((310,25),"Phrase secrète du disque",font=f,fill=(230,235,255),anchor="mm"); q.save(out+"/phrase.png")
 q=Image.new("RGBA",(420,54)); ImageDraw.Draw(q).rounded_rectangle((1,1,418,52),12,fill=(10,13,34,230),outline=(34,211,238),width=2); q.save(out+"/champ.png")
@@ -122,7 +143,7 @@ install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
 X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 grep -q button-icon "$X/xfce4-panel.xml" || sed -i 's|<property name="plugin-1" type="string" value="whiskermenu"/>|<property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="/usr/share/djetos/logo.png"/></property>|' "$X/xfce4-panel.xml"
-T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/logo.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$T/"
+T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$T/"
 cat > "$T/djetos.plymouth" <<'O'
 [Plymouth Theme]
 Name=DjetOS
@@ -134,11 +155,20 @@ O
 cat > "$T/djetos.script" <<'O'
 Window.SetBackgroundTopColor(0.04, 0.06, 0.16);
 Window.SetBackgroundBottomColor(0.15, 0.05, 0.23);
-logo = Image("logo.png");
+logo = Image("anneau.png");
 s = Sprite(logo);
 s.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
 s.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2);
 cx = Window.GetWidth() / 2;
+cy = Window.GetHeight() / 2;
+sat = Image("satellite.png"); ss = Sprite(sat); ss.SetZ(5);
+angle = -0.785;
+fun tourne() {
+  angle += 0.045;
+  ss.SetX(cx + Math.Cos(angle) * 119 - sat.GetWidth() / 2);
+  ss.SetY(cy + Math.Sin(angle) * 119 - sat.GetHeight() / 2);
+}
+Plymouth.SetRefreshFunction(tourne);
 base = Window.GetHeight() / 2 + logo.GetHeight() / 2;
 phrase = Image("phrase.png"); champ = Image("champ.png"); point = Image("point.png");
 sp = Sprite(phrase); sp.SetPosition(cx - phrase.GetWidth() / 2, base + 24, 1); sp.SetOpacity(0);
@@ -161,6 +191,29 @@ fun normal() {
 Plymouth.SetDisplayPasswordFunction(demande);
 Plymouth.SetDisplayNormalFunction(normal);
 O
+
+# --- 2.1 thème DjetOS, dérivé d'Arc (GPL-3) avec les couleurs de la marque
+for t in "Arc-Dark DjetOS-Sombre" "Arc DjetOS-Clair"; do set -- $t
+  D="$R/usr/share/themes/$2"; rm -rf "$D"; cp -a "$R/usr/share/themes/$1" "$D"
+  grep -rlIi '#5294e2' "$D" | xargs -r sed -i 's/#5294e2/#1aa3bd/Ig'
+  sed -i "s/^Name=.*/Name=$2/; s/^GtkTheme=.*/GtkTheme=$2/; s/^MetacityTheme=.*/MetacityTheme=$2/" "$D/index.theme"
+  python3 -I theme.py "$D"
+done
+XX="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; sed -i 's/value="Arc-Dark"/value="DjetOS-Sombre"/' "$XX/xsettings.xml"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="theme" type="string" value="DjetOS-Sombre"/></property></channel>\n' > "$XX/xfwm4.xml"
+sed -i 's/^theme-name=.*/theme-name=DjetOS-Sombre/' "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf"
+# --- 2.5 menu de démarrage aux couleurs de DjetOS
+mkdir -p "$R/etc/grub.d"
+cat > "$R/etc/grub.d/06_djetos" <<'O'
+#!/bin/sh
+cat <<'E'
+set color_normal=light-gray/black
+set color_highlight=black/light-cyan
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-cyan
+E
+O
+chmod +x "$R/etc/grub.d/06_djetos"
 
 # --- 0.5 installateur ---
 C="$R/etc/calamares"; mkdir -p "$C/modules" "$C/branding/djetos"

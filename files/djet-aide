@@ -1,0 +1,142 @@
+#!/usr/bin/python3
+"""La voix : l'aide de DjetOS en français simple. Tout se passe sur l'ordinateur, rien n'est envoyé."""
+import re, subprocess, sys, unicodedata
+# (titre, mots reconnus, explication, [(bouton, commande)], commande de diagnostic)
+A = "pkexec /usr/local/bin/djet-admin "
+FICHES = [
+ ("Je n'ai pas de son", "son audio muet haut-parleur enceinte casque entends volume bruit",
+  "Le son est peut-être coupé, ou envoyé vers la mauvaise sortie. Je peux remettre le son en marche et le volume à 60 %. S'il ne revient pas, choisis une autre sortie dans les réglages.",
+  [("Remettre le son", "systemctl --user restart wireplumber pipewire pipewire-pulse; sleep 2; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 60%"), ("Choisir la sortie", "pavucontrol")],
+  "wpctl get-volume @DEFAULT_AUDIO_SINK@ | sed 's/Volume:/Volume actuel :/; s/\\[MUTED\\]/(coupé)/'"),
+ ("Je n'ai pas Internet ou de Wi-Fi", "internet wifi wi-fi reseau connexion connecte web page box ethernet cable",
+  "Vérifie d'abord que la box est allumée et que le mode avion est désactivé. Je peux relancer la connexion. Pour choisir un Wi-Fi, clique sur l'icône réseau en bas à droite.",
+  [("Relancer la connexion", "nmcli radio wifi on; nmcli networking off; sleep 2; nmcli networking on"), ("Réglages réseau", "nm-connection-editor")],
+  "nmcli -t -f STATE general | sed 's/^/État : /'"),
+ ("Le Bluetooth ne marche pas", "bluetooth appairer ecouteurs manette sans fil",
+  "Mets ton appareil en mode association, puis cherche-le. Je peux rallumer le Bluetooth.",
+  [("Rallumer le Bluetooth", "rfkill unblock bluetooth; bluetoothctl power on"), ("Chercher un appareil", "blueman-manager")],
+  "ls /sys/class/bluetooth 2>/dev/null | grep -q . && echo 'Carte Bluetooth présente' || echo 'Aucune carte Bluetooth trouvée'"),
+ ("Mon ordinateur est lent", "lent rame lenteur bloque fige memoire saccade chauffe ralenti",
+  "Un programme occupe peut-être toute la mémoire ou le processeur. Voici les plus gourmands. Le mode jeu coupe aussi les effets visuels.",
+  [("Couper les effets", "djet-jeu on")],
+  "free -h --si | awk 'NR==2{print \"Mémoire libre : \"$7\" sur \"$2}'; ps -eo comm,pcpu --sort=-pcpu | awk 'NR>1&&NR<5{print \"  \"$1\" : \"$2\" %\"}'"),
+ ("Mon disque est plein", "disque plein place espace stockage nettoyer libere",
+  "Je peux vider la corbeille et les fichiers temporaires des mises à jour. Tes documents ne sont pas touchés, mais la corbeille est vidée pour de bon.",
+  [("Vider la corbeille", "gio trash --empty"), ("Nettoyer les mises à jour", A + "nettoyer")],
+  "df -h / | awk 'NR==2{print \"Libre : \"$4\" sur \"$2}'; du -sh ~/.local/share/Trash 2>/dev/null | awk '{print \"Corbeille : \"$1}'"),
+ ("Une mise à jour a échoué", "mise jour maj echoue erreur paquet apt casse logiciel installe installer impossible",
+  "Une installation a sans doute été interrompue. Je peux la terminer et réparer les paquets.",
+  [("Réparer les logiciels", A + "reparer-paquets"), ("Mettre à jour", A + "maj")], "ls /var/run/reboot-required 2>/dev/null && echo 'Un redémarrage est nécessaire.'; true"),
+ ("Ça marchait avant, plus maintenant", "avant marchait marche plus retour arriere revenir restaurer annuler casse depuis",
+  "Tu peux remettre le système comme il était à un point de retour. Tes documents restent en place.",
+  [("Choisir un point de retour", "timeshift-launcher")], ""),
+ ("L'imprimante n'imprime pas", "imprimante imprimer impression papier scanner scan",
+  "Allume l'imprimante et branche-la, ou connecte-la au même Wi-Fi. Elle est souvent trouvée toute seule.",
+  [("Ajouter une imprimante", "system-config-printer"), ("Relancer l'impression", A + "impression")], "lpstat -e 2>/dev/null | sed 's/^/Trouvée : /' | grep . || echo 'Aucune imprimante trouvée'"),
+ ("L'écran est trop petit, flou ou noir", "ecran resolution affichage flou moniteur noir graphique image deuxieme luminosite nvidia pilote",
+  "Règle la taille de l'image dans les réglages d'écran. Avec une carte NVIDIA, installe le pilote conseillé puis redémarre.",
+  [("Réglages d'écran", "xfce4-display-settings"), ("Installer les pilotes", A + "pilotes")], "xrandr | awk '/\\*/{print \"Image actuelle : \"$1; exit}'"),
+ ("Une application est bloquée", "application appli programme fenetre bloquee plante repond ferme fermer quitter gele",
+  "Clique sur le bouton, puis sur la fenêtre bloquée : elle sera fermée. Ce qui n'était pas enregistré est perdu.",
+  [("Fermer une fenêtre bloquée", "xkill")], ""),
+ ("L'heure est fausse", "heure date horloge fuseau decalage", "L'heure se règle toute seule avec Internet. Je peux relancer le réglage.",
+  [("Remettre à l'heure", A + "heure")], "date '+Il est %H:%M, le %d/%m/%Y'"),
+ ("Le clavier écrit les mauvaises lettres", "clavier touche lettre azerty qwerty accent ecrit",
+  "Ton clavier est sans doute réglé sur une autre langue.",
+  [("Remettre en français", "setxkbmap fr"), ("Réglages du clavier", "xfce4-keyboard-settings")], "setxkbmap -query | awk '/layout/{print \"Disposition actuelle : \"$2}'"),
+ ("Ma clé USB n'apparaît pas", "cle usb disque externe apparait lire carte sd", "Débranche-la, attends 5 secondes et branche-la sur une autre prise.",
+  [("Ouvrir les fichiers", "thunar computer:///")], "lsblk -rno NAME,TRAN,SIZE | awk '$2==\"usb\"{print \"Trouvée : \"$1\" (\"$3\")\"; f=1} END{if(!f)print \"Aucun disque USB détecté\"}'"),
+ ("J'ai du mal à lire l'écran", "lire gros petit texte vue voir contraste aveugle malvoyant accessibilite police grand",
+  "Je peux agrandir le texte et renforcer le contraste, ou lire l'écran à voix haute.",
+  [("Grand texte contrasté", "djet-style acces contraste"), ("Affichage normal", "djet-style acces normal"), ("Lecture de l'écran", "orca --replace"), ("Clavier à l'écran", "onboard")], ""),
+ ("Changer l'apparence", "theme apparence couleur fond bureau barre style clair sombre windows mac look",
+  "Choisis la disposition et les couleurs qui te plaisent.", [("Ouvrir l'assistant", "djet-accueil")], ""),
+ ("Installer un jeu Windows", "jeu jouer steam proton exe windows epic lutris",
+  "Installe Steam avec le profil Jeu de l'assistant. Dans Steam, active « Proton » dans Paramètres, Compatibilité. Certains jeux en ligne avec anti-triche ne marchent pas sous Linux.",
+  [("Ouvrir l'assistant", "djet-accueil")], ""),
+ ("Vérifier tout mon matériel", "materiel verifier diagnostic composant webcam camera micro batterie portable veille",
+  "Je fais le tour des composants et je signale ceux qui demandent un pilote.", [("Faire le bilan", "djet-materiel >/dev/null; mousepad \"$(xdg-user-dir DESKTOP)/bilan-materiel.txt\"")], ""),
+]
+VIDES = set("je j ai n pas de du la le les l un une des mon ma mes ne est et a au en ce c ca ne plus que qui se sur dans avec pour il elle on quand comment pourquoi veux peux faire fait marche marchent fonctionne probleme ordinateur pc".split())
+def mots(t):
+    t = unicodedata.normalize("NFD", t.lower()); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.findall(r"[a-z0-9]+(?:-[a-z]+)?", t)
+def racine(m): return m[:-1] if len(m) > 4 and m[-1] in "sxe" else m
+def cherche(question):
+    q = [racine(m) for m in mots(question) if m not in VIDES]
+    notes = []
+    for i, f in enumerate(FICHES):
+        cles = {racine(m) for m in mots(f[1])}; titre = {racine(m) for m in mots(f[0])}
+        n = sum(3 if m in cles else 1.5 if any(len(m) > 3 and len(c) > 3 and (c.startswith(m) or m.startswith(c)) for c in cles) else 0 for m in q) + sum(.5 for m in q if m in titre)
+        notes.append((-n, i))
+    notes.sort()
+    return [FICHES[i] for n, i in notes if n < 0][:3]
+def diag(f):
+    if not f[4]: return ""
+    try: return subprocess.run(["sh", "-c", f[4]], capture_output=True, text=True, timeout=8).stdout.strip()
+    except Exception: return ""
+if len(sys.argv) > 1 and sys.argv[1] == "--texte":
+    for f in cherche(" ".join(sys.argv[2:])): print(f[0])
+    sys.exit()
+
+import os, threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; }
+.titre { font-size: 22px; font-weight: bold; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 16px; }
+.nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .djet entry { font-size: 17px; padding: 10px; } .diag { color: #fbd38d; }"""
+class Aide(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="La voix, l'aide de DjetOS"); self.set_default_size(720, 580); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet")
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
+        b.add(self.lab("Que se passe-t-il ?", "titre"))
+        h = Gtk.Box(spacing=10); self.q = Gtk.Entry(placeholder_text="Écris comme tu parles : « je n'ai plus de son »")
+        self.q.connect("activate", self.repond); h.pack_start(self.q, True, True, 0)
+        o = Gtk.Button(label="Aide-moi"); o.connect("clicked", self.repond); h.add(o); b.add(h)
+        self.lire = Gtk.CheckButton(); self.lire.add(self.lab("Lire les réponses à voix haute")); b.add(self.lire)
+        s = Gtk.ScrolledWindow(vexpand=True); s.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.zone = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); s.add(self.zone); b.add(s)
+        self.etat = self.lab(""); b.add(self.etat); self.connect("destroy", Gtk.main_quit); self.liste()
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(70)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def vide(self):
+        for w in self.zone.get_children(): self.zone.remove(w)
+    def liste(self):
+        self.vide(); self.zone.add(self.lab("Ou choisis un problème courant :"))
+        g = Gtk.FlowBox(max_children_per_line=2, min_children_per_line=2, selection_mode=Gtk.SelectionMode.NONE, row_spacing=4, column_spacing=4)
+        for f in FICHES:
+            x = Gtk.Button(label=f[0]); x.connect("clicked", lambda _b, f=f: self.montre([f])); g.add(x)
+        self.zone.add(g); self.zone.show_all()
+    def repond(self, *_):
+        t = self.q.get_text().strip()
+        if not t: return self.liste()
+        r = cherche(t)
+        if r: self.montre(r)
+        else:
+            self.vide(); self.zone.add(self.lab("Je n'ai pas compris. Essaie avec un mot simple : son, Wi-Fi, imprimante, lent, écran…"))
+            r = Gtk.Button(label="Voir tous les problèmes"); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
+    def montre(self, fiches):
+        self.vide(); self.etat.set_text("")
+        for f in fiches:
+            c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.get_style_context().add_class("fiche")
+            c.add(self.lab(f[0], "nom")); c.add(self.lab(f[2])); d = self.lab("", "diag"); c.add(d)
+            threading.Thread(target=lambda f=f, d=d: GLib.idle_add(d.set_text, diag(f)), daemon=True).start()
+            l = Gtk.Box(spacing=8)
+            for nom, cmd in f[3]:
+                x = Gtk.Button(label=nom); x.connect("clicked", lambda _b, n=nom, k=cmd: self.fait(n, k)); l.add(x)
+            c.add(l); self.zone.add(c)
+        r = Gtk.Button(label="Retour"); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
+        if self.lire.get_active(): subprocess.Popen(["spd-say", "-C"]); subprocess.Popen(["spd-say", "-l", "fr", fiches[0][0] + ". " + fiches[0][2]])
+    def fait(self, nom, cmd):
+        self.etat.set_text(nom + "…")
+        def t():
+            p = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
+            GLib.idle_add(self.etat.set_text, f"{nom} : " + ("c'est fait." if p.returncode == 0 else "ça n'a pas marché. " + (p.stderr.strip().splitlines() or [""])[-1][:140]))
+        threading.Thread(target=t, daemon=True).start()
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Aide().show_all(); Gtk.main()

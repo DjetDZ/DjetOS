@@ -7,6 +7,8 @@ cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper
 mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress
 cat > "$I/boot/grub/grub.cfg" <<'O'
 set timeout=3
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-cyan
 menuentry "DjetOS 1.0" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip quiet splash ---
   initrd /casper/initrd

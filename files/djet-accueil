@@ -52,6 +52,13 @@ class Accueil(Gtk.Window):
             haut.pack_end(b, False, False, 0)
         page.pack_start(haut, False, False, 0)
 
+        pile = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        onglets = Gtk.StackSwitcher(stack=pile, halign=Gtk.Align.CENTER)
+        corps = page
+        corps.pack_start(onglets, False, False, 4); corps.pack_start(pile, False, False, 0)
+        def onglet(cle, titre):
+            b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); pile.add_titled(b, cle, titre); return b
+        page = onglet("logiciels", "Logiciels")
         page.pack_start(self.label("Tu utilises ton ordinateur pour…", "section"), False, False, 0)
         grille = Gtk.Grid(column_spacing=14, row_spacing=6, column_homogeneous=True)
         self.cases = {}
@@ -66,6 +73,21 @@ class Accueil(Gtk.Window):
         b.set_halign(Gtk.Align.START)
         page.pack_start(b, False, False, 0)
 
+        page = onglet("apparence", "Apparence")
+        page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
+        choix = Gtk.Box(spacing=8, homogeneous=True)
+        for nom, detail, cle in (("Classique", "Une barre en bas,\ncomme sous Windows", "classique"), ("Dock", "Barre en haut et dock,\ncomme sur Mac", "dock"), ("Minimal", "Une fine barre,\nle reste pour toi", "minimal")):
+            b = Gtk.Button(); t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, border_width=8)
+            t.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file(f"/usr/share/djetos/bureau-{cle}.png")))
+            t.add(Gtk.Label(label=nom)); d = Gtk.Label(label=detail, justify=Gtk.Justification.CENTER); d.get_style_context().add_class("petit"); t.add(d)
+            b.add(t); b.connect("clicked", lambda _b, c=cle: subprocess.Popen(["djet-style", "bureau", c])); choix.add(b)
+        page.pack_start(choix, False, False, 0)
+        page.pack_start(self.label("Tes couleurs", "section"), False, False, 0)
+        ligne = Gtk.Box(spacing=8)
+        for nom, a in (("Sombre", ["theme", "sombre"]), ("Clair", ["theme", "clair"]), ("Grand texte contrasté", ["acces", "contraste"]), ("Affichage normal", ["acces", "normal"])):
+            b = Gtk.Button(label=nom); b.connect("clicked", lambda _b, a=a: subprocess.Popen(["djet-style", *a])); ligne.pack_start(b, False, False, 0)
+        page.pack_start(ligne, False, False, 0)
+
         page.pack_start(self.label("Mode jeu", "section"), False, False, 0)
         jeu = Gtk.Box(spacing=12)
         self.jeu = Gtk.Switch(valign=Gtk.Align.CENTER)
@@ -75,6 +97,10 @@ class Accueil(Gtk.Window):
         jeu.pack_start(self.label("Coupe les effets et les notifications, pousse les performances", "petit"), False, False, 0)
         page.pack_start(jeu, False, False, 0)
 
+        page = onglet("entretien", "Entretien")
+        page.pack_start(self.label("Un problème ?", "section"), False, False, 0)
+        b = Gtk.Button(label="Demander à la voix, l'aide de DjetOS", halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-aide"]))
+        b.get_style_context().add_class("suggested-action"); page.pack_start(b, False, False, 0)
         page.pack_start(self.label("Entretien", "section"), False, False, 0)
         ligne = Gtk.Box(spacing=8)
         for nom, action in (("Créer un point de retour", ["sauvegarde"]), ("Mettre à jour", ["maj"]), ("Installer les pilotes", ["pilotes"])):
@@ -88,6 +114,7 @@ class Accueil(Gtk.Window):
                 ["xfce4-terminal", "--title=Réparer DjetOS", "--hold", "-x", "sudo", "djet-reparer"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
 
+        page = corps
         self.barre = Gtk.ProgressBar(show_text=True, text="Prêt")
         page.pack_start(self.barre, False, False, 4)
         self.journal = Gtk.TextView(editable=False, cursor_visible=False, monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR)
@@ -156,6 +183,7 @@ class Accueil(Gtk.Window):
             if os.path.exists(f): subprocess.Popen(["mousepad", f])
 
 style = Gtk.CssProvider(); style.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 Accueil().show_all()
 Gtk.main()

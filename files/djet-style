@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+"""Apparence de DjetOS.  djet-style bureau classique|dock|minimal   djet-style theme sombre|clair   djet-style acces contraste|normal"""
+import os, shutil, subprocess, sys
+CONF = os.path.expanduser("~/.config"); APPS = "/usr/share/applications"
+FAVORIS = ["thunar.desktop", "org.gnome.Epiphany.desktop", "libreoffice-writer.desktop", "vlc.desktop", "org.gnome.Software.desktop", "djet-accueil.desktop"]
+WHISKER = ("whiskermenu", {"button-icon": ("string", "/usr/share/djetos/logo.png")})
+VIDE = ("separator", {"expand": ("bool", "true"), "style": ("uint", "0")})
+ESPACE = ("separator", {"style": ("uint", "0")})
+FIN = [("systray", {"square-icons": ("bool", "true")}), ("pulseaudio", {}), ("clock", {})]
+def lanceurs(): return [("launcher", {"@": f}) for f in FAVORIS if os.path.exists(f"{APPS}/{f}")]
+# position : p=8 bas pleine largeur, p=6 haut, p=10 bas centré
+BUREAUX = {
+    "classique": [dict(p="p=8;x=0;y=0", long=100, taille=40, plugins=[WHISKER, *lanceurs()[:3], ("tasklist", {}), VIDE, *FIN])],
+    "dock": [dict(p="p=6;x=0;y=0", long=100, taille=28, plugins=[WHISKER, ("windowmenu", {}), VIDE, *FIN]),
+             dict(p="p=10;x=0;y=0", long=1, taille=56, plugins=[*lanceurs(), ESPACE, ("tasklist", {"show-labels": ("bool", "false"), "grouping": ("uint", "1")})])],
+    "minimal": [dict(p="p=6;x=0;y=0", long=100, taille=26, plugins=[WHISKER, VIDE, ("clock", {}), VIDE, *FIN[:2]])],
+}
+def run(*c): return subprocess.run(c, capture_output=True, text=True)
+def regle(canal, prop, typ, *val):
+    c = ["xfconf-query", "-c", canal, "-p", prop, "-n"]
+    if len(val) > 1 or typ.startswith("[]"): c.append("-a"); typ = typ.removeprefix("[]")
+    for v in val: c += ["-t", typ, "-s", str(v)]
+    run(*c)
+def bureau(nom):
+    run("xfce4-panel", "--quit")
+    for r in ("/panels", "/plugins"): run("xfconf-query", "-c", "xfce4-panel", "-p", r, "-r", "-R")
+    shutil.rmtree(f"{CONF}/xfce4/panel", ignore_errors=True)
+    n, panneaux = 0, BUREAUX[nom]
+    regle("xfce4-panel", "/configver", "int", 2)
+    regle("xfce4-panel", "/panels", "[]int", *range(1, len(panneaux) + 1))
+    for i, b in enumerate(panneaux, 1):
+        base, ids = f"/panels/panel-{i}", []
+        for typ, opts in b["plugins"]:
+            n += 1; ids.append(n)
+            regle("xfce4-panel", f"/plugins/plugin-{n}", "string", typ)
+            for k, v in opts.items():
+                if k == "@":
+                    d = f"{CONF}/xfce4/panel/launcher-{n}"; os.makedirs(d, exist_ok=True)
+                    shutil.copy(f"{APPS}/{v}", d); regle("xfce4-panel", f"/plugins/plugin-{n}/items", "[]string", v)
+                else: regle("xfce4-panel", f"/plugins/plugin-{n}/{k}", *v)
+        regle("xfce4-panel", base + "/position", "string", b["p"])
+        regle("xfce4-panel", base + "/position-locked", "bool", "true")
+        regle("xfce4-panel", base + "/length", "uint", b["long"])
+        regle("xfce4-panel", base + "/length-adjust", "bool", "true")
+        regle("xfce4-panel", base + "/size", "uint", b["taille"])
+        regle("xfce4-panel", base + "/icon-size", "uint", max(16, b["taille"] - 14))
+        regle("xfce4-panel", base + "/plugin-ids", "[]int", *ids)
+    subprocess.Popen(["xfce4-panel"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def theme(nom):
+    s = nom == "sombre"
+    regle("xsettings", "/Net/ThemeName", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
+    regle("xsettings", "/Net/IconThemeName", "string", "Papirus-Dark" if s else "Papirus")
+    regle("xfwm4", "/general/theme", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
+    fond = "/usr/share/djetos/wallpaper.png" if s else "/usr/share/djetos/wallpaper-clair.png"
+    for l in run("xfconf-query", "-c", "xfce4-desktop", "-l").stdout.split():
+        if l.endswith("/last-image"): regle("xfce4-desktop", l, "string", fond)
+    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-dark" if s else "default")
+def acces(nom):
+    if nom == "contraste":
+        regle("xsettings", "/Net/ThemeName", "string", "HighContrast"); regle("xsettings", "/Net/IconThemeName", "string", "HighContrast")
+        regle("xsettings", "/Xft/DPI", "int", 132); regle("xsettings", "/Gtk/CursorThemeSize", "int", 48)
+    else:
+        regle("xsettings", "/Xft/DPI", "int", -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 24); theme("sombre")
+if __name__ == "__main__":
+    try: {"bureau": bureau, "theme": theme, "acces": acces}[sys.argv[1]](sys.argv[2])
+    except (KeyError, IndexError): sys.exit(__doc__)

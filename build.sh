@@ -4,7 +4,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs; I=$PWD/iso
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools python3-pil fonts-dejavu-core
+apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools python3-pil python3-numpy libglib2.0-bin libglib2.0-dev-bin fonts-dejavu-core
 rm -rf "$R" "$I"
 debootstrap --variant=minbase noble "$R" http://archive.ubuntu.com/ubuntu/
 cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<'O'

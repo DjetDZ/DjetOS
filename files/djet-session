@@ -3,6 +3,7 @@
 c="$HOME/.config"; mkdir -p "$c"
 sleep 3
 if [ ! -e "$c/djetos-fond-ok" ]; then
+  djet-style bureau classique
   for s in $(xrandr | awk '/ connected/{print $1}'); do
     xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$s/workspace0/last-image" -n -t string -s /usr/share/djetos/wallpaper.png
   done
