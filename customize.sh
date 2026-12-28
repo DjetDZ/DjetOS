@@ -20,7 +20,7 @@ chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect deja-dup orca onboard mangohud gamemode mesa-vulkan-drivers"
+LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect orca onboard mangohud gamemode mesa-vulkan-drivers"
 [ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
 PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
@@ -35,7 +35,7 @@ apt-get install -y --no-install-recommends $LOURD $PC \
   gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
   python3-gi gir1.2-gtk-3.0 \
   alsa-ucm-conf zstd \
-  console-setup keyboard-configuration kbd pciutils usbutils zenity \
+  console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 \
   espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils \
   language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar
 # noyau récent pour les PC récents
@@ -58,8 +58,12 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde "$R/usr/local/bin/"
 mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+mkdir -p "$R/etc/systemd/user/timers.target.wants"
+printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
+printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Timer]\nOnStartupSec=10min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n' > "$R/etc/systemd/user/djet-sauvegarde.timer"
+ln -sf ../djet-sauvegarde.timer "$R/etc/systemd/user/timers.target.wants/djet-sauvegarde.timer"
 # KDE Connect à travers le pare-feu, sur le réseau local seulement
 for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
   L="### tuple ### allow $pr 1714:1764 0.0.0.0/0 any $n in"; grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr -m multiport --dports 1714:1764 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"

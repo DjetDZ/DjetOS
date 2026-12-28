@@ -120,7 +120,7 @@ class Accueil(Gtk.Window):
         page = onglet("connexion", "Connexion")
         for titre, texte, boutons in (
             ("Ton téléphone", "Installe KDE Connect sur ton téléphone, sur le même Wi-Fi : fichiers, notifications et presse-papiers passent de l'un à l'autre.", [("Relier mon téléphone", ["kdeconnect-app"])]),
-            ("Tes fichiers", "Copie tes documents sur un disque externe ou en ligne, automatiquement si tu veux.", [("Sauvegarder mes fichiers", ["deja-dup"])]),
+            ("Tes fichiers", "Copie tes fichiers sur un disque externe ou une clé USB, chaque jour si tu veux.", [("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
             ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])):
             page.pack_start(self.label(titre, "section"), False, False, 0)
             page.pack_start(self.label(texte, "petit"), False, False, 0)

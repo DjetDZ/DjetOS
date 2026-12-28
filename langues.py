@@ -52,7 +52,20 @@ Ton téléphone|Your phone|Tu teléfono|هاتفك
 Installe KDE Connect sur ton téléphone, sur le même Wi-Fi : fichiers, notifications et presse-papiers passent de l'un à l'autre.|Install KDE Connect on your phone, on the same Wi-Fi: files, notifications and clipboard are shared.|Instala KDE Connect en tu teléfono, en la misma Wi-Fi: archivos, notificaciones y portapapeles se comparten.|ثبّت KDE Connect على هاتفك وعلى شبكة Wi-Fi نفسها: تنتقل الملفات والإشعارات والحافظة بينهما.
 Relier mon téléphone|Link my phone|Conectar mi teléfono|ربط هاتفي
 Tes fichiers|Your files|Tus archivos|ملفاتك
-Copie tes documents sur un disque externe ou en ligne, automatiquement si tu veux.|Copy your documents to an external drive or online, automatically if you like.|Copia tus documentos a un disco externo o en línea, automáticamente si quieres.|انسخ مستنداتك إلى قرص خارجي أو عبر الإنترنت، تلقائيًا إن أردت.
+Copie tes fichiers sur un disque externe ou une clé USB, chaque jour si tu veux.|Copy your files to an external drive or USB stick, every day if you like.|Copia tus archivos a un disco externo o memoria USB, cada día si quieres.|انسخ ملفاتك إلى قرص خارجي أو مفتاح USB، كل يوم إن أردت.
+Branche un disque ou une clé USB et choisis-le. Tes documents, images, musiques, vidéos et téléchargements y sont copiés tels quels, sans mot de passe.|Plug in a drive or USB stick and choose it. Your documents, pictures, music, videos and downloads are copied as they are, without a password.|Conecta un disco o memoria USB y elígelo. Tus documentos, imágenes, música, vídeos y descargas se copian tal cual, sin contraseña.|وصّل قرصًا أو مفتاح USB واختره. تُنسخ مستنداتك وصورك وموسيقاك وفيديوهاتك وتنزيلاتك كما هي، دون كلمة مرور.
+Choisir le disque|Choose the drive|Elegir el disco|اختيار القرص
+Sauvegarder maintenant|Back up now|Guardar ahora|نسخ الآن
+Récupérer mes fichiers|Recover my files|Recuperar mis archivos|استعادة ملفاتي
+Sauvegarder chaque jour quand le disque est branché|Back up every day when the drive is plugged in|Guardar cada día cuando el disco esté conectado|نسخ كل يوم عندما يكون القرص موصولًا
+Dernière sauvegarde : |Last backup: |Última copia: |آخر نسخة: 
+Aucune sauvegarde pour l'instant|No backup yet|Aún no hay copias|لا توجد نسخة بعد
+Choisis d'abord un disque.|Choose a drive first.|Elige primero un disco.|اختر قرصًا أولًا.
+Copie en cours, ne débranche pas le disque…|Copying, do not unplug the drive…|Copiando, no desconectes el disco…|جارٍ النسخ، لا تفصل القرص…
+Terminé. Tu peux éjecter le disque.|Done. You can eject the drive.|Hecho. Puedes expulsar el disco.|تم. يمكنك إخراج القرص.
+Échec : |Failed: |Error: |فشل: 
+Il n'y a pas assez de place sur ce disque.|There is not enough space on this drive.|No hay espacio suficiente en este disco.|لا توجد مساحة كافية على هذا القرص.
+Aucune sauvegarde trouvée sur ce disque.|No backup found on this drive.|No se encontró ninguna copia en este disco.|لم يُعثر على نسخة في هذا القرص.
 Sauvegarder mes fichiers|Back up my files|Guardar mis archivos|نسخ ملفاتي احتياطيًا
 Tes réglages|Your settings|Tus ajustes|إعداداتك
 Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.|Take your desktop (bars, colours, shortcuts) to another DjetOS PC.|Lleva tu escritorio (barras, colores, atajos) a otro PC con DjetOS.|انقل سطح مكتبك (الشريط والألوان والاختصارات) إلى حاسوب DjetOS آخر.

@@ -11,7 +11,7 @@ Une distribution Linux en français, simple et prête à l'emploi, entièrement 
 - Assistant d'accueil : logiciels par profil (bureau, création, jeu, développement, école)
 - Points de retour automatiques avant les mises à jour
 - Installation à côté de Windows, disque chiffré, réparation depuis la clé USB
-- Lien avec le téléphone, sauvegarde des fichiers, export des réglages
+- Lien avec le téléphone, sauvegarde sur disque externe, export des réglages
 - Français, anglais, espagnol, arabe
 - Trois versions : complète, légère (vieux PC), Raspberry Pi (expérimentale)
 

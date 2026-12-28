@@ -1,0 +1,96 @@
+#!/usr/bin/python3
+"""Sauvegarde des fichiers personnels sur un disque externe.
+djet-sauvegarde            fenêtre
+djet-sauvegarde --auto     sauvegarde quotidienne, si le disque est branché
+djet-sauvegarde --copier DOSSIER | --recuperer DOSSIER"""
+import json, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-sauvegarde.json"; NOM = "Sauvegarde DjetOS"
+def dossiers():
+    vus = []
+    for d in ("DOCUMENTS", "PICTURES", "MUSIC", "VIDEOS", "DESKTOP", "DOWNLOAD"):
+        p = subprocess.run(["xdg-user-dir", d], capture_output=True, text=True).stdout.strip()
+        if p and os.path.isdir(p) and os.path.realpath(p) != os.path.realpath(H) and p not in vus: vus.append(p)
+    return vus
+def lire():
+    try: return json.load(open(CONF))
+    except (OSError, ValueError): return {}
+def ecrire(**k):
+    c = {**lire(), **k}; os.makedirs(os.path.dirname(CONF), exist_ok=True); json.dump(c, open(CONF, "w"))
+def branche(d): return bool(d) and os.path.isdir(d) and os.access(d, os.W_OK)
+def rsync(args, suivi):
+    # -rt sans droits ni liens : lisible aussi sur une clé FAT, exFAT ou NTFS
+    p = subprocess.Popen(["rsync", "-rt", "--modify-window=2", "--info=progress2", "--no-inc-recursive", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env={**os.environ, "LC_ALL": "C.UTF-8"})
+    for bloc in iter(lambda: p.stdout.read(80), ""):
+        m = re.findall(r"(\d+)%", bloc)
+        if m: suivi(int(m[-1]) / 100)
+    e = p.stderr.read().strip(); p.wait()
+    if p.returncode: raise RuntimeError((e.splitlines() or ["rsync"])[-1])
+def copier(cible, suivi=lambda f: None):
+    base = os.path.join(cible, NOM); jour = time.strftime("%Y-%m-%d %Hh%M%S")
+    src = [d for d in dossiers() if not os.path.realpath(base).startswith(os.path.realpath(d) + "/")]
+    taille = sum(int(subprocess.run(["du", "-sk", d], capture_output=True, text=True).stdout.split()[0]) for d in src) * 1024
+    deja = int(subprocess.run(["du", "-sk", base], capture_output=True, text=True).stdout.split()[0]) * 1024 if os.path.isdir(base) else 0
+    if taille - deja > shutil.disk_usage(cible).free: raise RuntimeError(tr("Il n'y a pas assez de place sur ce disque."))
+    for i, d in enumerate(src):
+        n = os.path.basename(d); os.makedirs(f"{base}/{n}", exist_ok=True)
+        # un fichier modifié ou supprimé est gardé dans « Anciennes versions »
+        rsync(["--delete", "--backup", f"--backup-dir={base}/Anciennes versions/{jour}/{n}", d + "/", f"{base}/{n}/"], lambda f, i=i: suivi((i + f) / len(src)))
+    os.sync(); ecrire(cible=cible, date=time.time())
+def recuperer(cible, suivi=lambda f: None):
+    base = os.path.join(cible, NOM); src = [d for d in dossiers() if os.path.isdir(f"{base}/{os.path.basename(d)}")]
+    if not src: raise RuntimeError(tr("Aucune sauvegarde trouvée sur ce disque."))
+    for i, d in enumerate(src):   # ne remplace jamais un fichier présent
+        rsync(["--ignore-existing", f"{base}/{os.path.basename(d)}/", d + "/"], lambda f, i=i: suivi((i + f) / len(src)))
+if len(sys.argv) > 1:
+    try:
+        if sys.argv[1] == "--auto":
+            c = lire()
+            if c.get("auto") and branche(c.get("cible")) and time.time() - c.get("date", 0) > 72000: copier(c["cible"])
+        elif sys.argv[1] in ("--copier", "--recuperer") and len(sys.argv) == 3: (copier if sys.argv[1] == "--copier" else recuperer)(sys.argv[2])
+        else: sys.exit(__doc__)
+    except (RuntimeError, OSError) as e: sys.exit(str(e))
+    sys.exit()
+
+import threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Sauvegarder mes fichiers"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet")
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
+        b.add(self.lab("Sauvegarder mes fichiers", "titre"))
+        b.add(self.lab("Branche un disque ou une clé USB et choisis-le. Tes documents, images, musiques, vidéos et téléchargements y sont copiés tels quels, sans mot de passe.", "petit"))
+        self.choix = Gtk.FileChooserButton(title=tr("Choisir le disque"), action=Gtk.FileChooserAction.SELECT_FOLDER)
+        c = lire(); m = f"/media/{os.environ.get('USER', '')}"
+        if branche(c.get("cible")): self.choix.set_filename(c["cible"])
+        elif os.path.isdir(m): self.choix.set_current_folder(m)
+        b.add(self.choix)
+        l = Gtk.Box(spacing=8); self.b1 = Gtk.Button(label=tr("Sauvegarder maintenant")); self.b1.get_style_context().add_class("suggested-action"); self.b2 = Gtk.Button(label=tr("Récupérer mes fichiers"))
+        self.b1.connect("clicked", lambda *_: self.go(copier)); self.b2.connect("clicked", lambda *_: self.go(recuperer)); l.add(self.b1); l.add(self.b2); b.add(l)
+        a = Gtk.CheckButton(); a.add(self.lab("Sauvegarder chaque jour quand le disque est branché")); a.set_active(bool(c.get("auto"))); a.connect("toggled", lambda w: ecrire(auto=w.get_active())); b.add(a)
+        self.barre = Gtk.ProgressBar(); b.add(self.barre)
+        self.etat = self.lab(tr("Dernière sauvegarde : ") + time.strftime("%d/%m/%Y %H:%M", time.localtime(c["date"])) if c.get("date") else "Aucune sauvegarde pour l'instant"); b.add(self.etat)
+        self.connect("destroy", Gtk.main_quit)
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(60)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def go(self, f):
+        d = self.choix.get_filename()
+        if not branche(d): self.etat.set_text(tr("Choisis d'abord un disque.")); return
+        self.b1.set_sensitive(False); self.b2.set_sensitive(False); self.etat.set_text(tr("Copie en cours, ne débranche pas le disque…"))
+        def t():
+            try: f(d, lambda x: GLib.idle_add(self.barre.set_fraction, min(x, 1))); r = tr("Terminé. Tu peux éjecter le disque.")
+            except (RuntimeError, OSError) as e: r = tr("Échec : ") + str(e)
+            GLib.idle_add(self.fin, r)
+        threading.Thread(target=t, daemon=True).start()
+    def fin(self, r): self.etat.set_text(r); self.b1.set_sensitive(True); self.b2.set_sensitive(True)
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()
