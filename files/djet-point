@@ -1,0 +1,24 @@
+#!/bin/bash
+# Point de retour automatique, avant une mise à jour ou une installation
+set -uo pipefail
+export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+NOM="DjetOS automatique"; GARDER=3
+S=/timeshift/snapshots
+grep -q boot=casper /proc/cmdline && exit 0
+# un seul point automatique par jour
+if [ -d "$S" ] && [ -n "$(find "$S" -mindepth 2 -maxdepth 2 -name info.json -mmin -1440 2>/dev/null)" ]; then
+  echo "Point de retour récent déjà présent."; exit 0
+fi
+libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+utilise=$(df --output=used -BG / | tail -1 | tr -dc 0-9)
+besoin=5; [ -d "$S" ] || besoin=$((utilise + 5))   # la première copie prend toute la place du système
+if [ "$libre" -lt "$besoin" ]; then
+  echo "Pas assez de place pour un point de retour (${libre} Go libres, ${besoin} nécessaires) : on continue sans."; exit 0
+fi
+echo "Création d'un point de retour avant la modification, quelques minutes…"
+timeshift --create --comments "$NOM" --scripted 2>&1 | tr "\r" "\n" | grep -E "successfully|Error|^E:" || true
+# les points créés à la main ne sont jamais effacés
+grep -l "\"comments\" : \"$NOM\"" "$S"/*/info.json 2>/dev/null | sort | head -n -"$GARDER" | while read -r f; do
+  timeshift --delete --snapshot "$(basename "$(dirname "$f")")" --scripted >/dev/null 2>&1
+done
+exit 0

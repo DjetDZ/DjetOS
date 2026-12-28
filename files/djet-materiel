@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+"""Bilan du matériel DjetOS : dit en français ce qui marche et ce qui demande un pilote."""
+import glob, os, re, subprocess
+def run(*c):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=40, env={**os.environ, "LC_ALL": "C"}).stdout
+    except Exception: return ""
+def lire(p):
+    try: return open(p).read().strip()
+    except OSError: return ""
+L = []
+def ligne(etat, nom, detail=""): L.append(f"{ {1:'✔ OK      ',0:'✘ À VOIR  ',2:'–  ABSENT '}[etat] } {nom}" + (f" : {detail}" if detail else ""))
+
+pci = []
+for bloc in run("lspci", "-k", "-mm", "-v").strip().split("\n\n"):
+    d = dict(l.split(":\t", 1) for l in bloc.splitlines() if ":\t" in l)
+    pci.append((d.get("Class", ""), f"{d.get('Vendor','')} {d.get('Device','')}".strip(), d.get("Driver", "")))
+def de(classe): return [p for p in pci if re.search(classe, p[0])]
+
+L.append("BILAN DU MATÉRIEL")
+L.append("Ordinateur : " + (" ".join(filter(None, (lire("/sys/class/dmi/id/sys_vendor"), lire("/sys/class/dmi/id/product_name")))) or "inconnu"))
+cpu = re.search(r"model name\s*:\s*(.+)", lire("/proc/cpuinfo"))
+ram = int(re.search(r"MemTotal:\s*(\d+)", lire("/proc/meminfo")).group(1)) / 1048576
+L.append(f"Processeur : {cpu.group(1) if cpu else 'inconnu'}")
+L.append(f"Mémoire    : {ram:.1f} Go")
+L.append(f"Noyau      : {os.uname().release} · démarrage {'UEFI' if os.path.isdir('/sys/firmware/efi') else 'BIOS'}")
+L.append("")
+for _, nom, pilote in de(r"VGA|3D|Display"):
+    if "NVIDIA" in nom and pilote != "nvidia":
+        ligne(0, "Carte graphique", f"{nom}, pilote libre. Clique sur « Installer les pilotes »")
+    else: ligne(1 if pilote else 0, "Carte graphique", f"{nom} ({pilote or 'aucun pilote'})")
+wifi = [os.path.basename(os.path.dirname(p)) for p in glob.glob("/sys/class/net/*/wireless")]
+cartes = de(r"Network controller")
+if wifi: ligne(1, "Wi-Fi", f"{len(re.findall(r'^', run('nmcli','-t','-f','SSID','dev','wifi'), re.M)) - 1} réseaux visibles")
+elif cartes: ligne(0, "Wi-Fi", f"{cartes[0][1]}, sans pilote actif. Clique sur « Installer les pilotes »")
+else: ligne(2, "Wi-Fi")
+for _, nom, pilote in de(r"Ethernet"): ligne(1 if pilote else 0, "Réseau câblé", nom)
+ligne(1, "Bluetooth") if glob.glob("/sys/class/bluetooth/hci*") else ligne(2, "Bluetooth")
+sorties = [s for s in run("pactl", "list", "short", "sinks").splitlines() if "auto_null" not in s]
+if sorties: ligne(1, "Son", f"{len(sorties)} sortie(s)")
+elif de(r"Audio|Multimedia"): ligne(0, "Son", de(r"Audio|Multimedia")[0][1])
+else: ligne(2, "Son")
+bat = [b for b in glob.glob("/sys/class/power_supply/BAT*")]
+ligne(1, "Batterie", lire(bat[0] + "/capacity") + " %") if bat else ligne(2, "Batterie")
+if bat: ligne(1 if glob.glob("/sys/class/backlight/*") else 0, "Réglage de la luminosité")
+ligne(1, "Webcam") if glob.glob("/dev/video*") else ligne(2, "Webcam")
+if re.search(r"Touchpad|TouchPad", lire("/proc/bus/input/devices")): ligne(1, "Pavé tactile")
+orphelins = [p for p in pci if p[1] and not p[2] and not re.search(r"bridge|Bridge|memory|Memory|Signal|System peripheral|VGA|3D|Network|Ethernet|Audio|SMBus|Serial bus|Communication", p[0])]
+for c, nom, _ in orphelins: ligne(0, "Sans pilote", f"{nom} [{c}]")
+L.append("")
+L.append("Réseau internet : " + {"full": "connecté", "limited": "limité", "none": "aucun"}.get(run("nmcli", "networking", "connectivity").strip(), "inconnu"))
+texte = "\n".join(L)
+bureau = run("xdg-user-dir", "DESKTOP").strip() or os.path.expanduser("~")
+chemin = os.path.join(bureau, "bilan-materiel.txt")
+try:
+    open(chemin, "w").write(texte + "\n"); texte += f"\n\nEnregistré sur le bureau : {os.path.basename(chemin)}"
+except OSError: pass
+print(texte)

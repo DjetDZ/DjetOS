@@ -15,6 +15,18 @@ jobs:
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Construire l'image
         run: sudo ./build.sh
+      - name: Essayer l'image (ancien PC, puis UEFI avec Secure Boot)
+        run: |
+          sudo apt-get install -y qemu-system-x86 ovmf python3-pil
+          sudo python3 tests/essai.py DjetOS-1.0.iso bios
+          sudo python3 tests/essai.py DjetOS-1.0.iso uefi
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: essai-*.png
+          if-no-files-found: ignore
       - name: Garder l'image de l'essai
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4

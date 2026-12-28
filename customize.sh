@@ -26,7 +26,8 @@ apt-get install -y --no-install-recommends \
   mesa-vulkan-drivers gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
   python3-gi gir1.2-gtk-3.0 timeshift gamemode mangohud \
   shim-signed grub-efi-amd64-signed mokutil \
-  firmware-sof-signed alsa-ucm-conf zstd
+  firmware-sof-signed alsa-ucm-conf zstd \
+  os-prober cryptsetup cryptsetup-initramfs console-setup keyboard-configuration kbd pciutils usbutils zenity
 # noyau récent pour les PC récents
 if ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
@@ -38,10 +39,16 @@ systemctl enable systemd-timesyncd bluetooth cups unattended-upgrades || true
 C
 sed -i 's/^ENABLED=.*/ENABLED=yes/' "$R/etc/ufw/ufw.conf"
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > "$R/etc/apt/apt.conf.d/20auto-upgrades"
+# point de retour avant les mises à jour de nuit
+mkdir -p "$R/etc/systemd/system/apt-daily-upgrade.service.d"
+printf '[Service]\nExecStartPre=-/usr/local/bin/djet-point\nTimeoutStartSec=infinity\n' > "$R/etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf"
+# pavé tactile : toucher pour cliquer
+mkdir -p "$R/etc/X11/xorg.conf.d"
+printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouchpad "on"\n  Driver "libinput"\n  Option "Tapping" "on"\n  Option "DisableWhileTyping" "on"\nEndSection\n' > "$R/etc/X11/xorg.conf.d/40-djetos-pave.conf"
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer "$R/usr/local/bin/"
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
@@ -98,6 +105,10 @@ gd.ellipse((1200,-400,2300,600),fill=(0,90,130)); gd.ellipse((-500,600,700,1500)
 im=ImageChops.add(im,g.filter(ImageFilter.GaussianBlur(220))); im.save(out+"/connexion.png"); d=ImageDraw.Draw(im)
 d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(235,240,255),anchor="mm")
 im.save(out+"/wallpaper.png")
+# écran de démarrage : demande de la phrase secrète
+f=ImageFont.truetype(F,26); q=Image.new("RGBA",(620,50)); ImageDraw.Draw(q).text((310,25),"Phrase secrète du disque",font=f,fill=(230,235,255),anchor="mm"); q.save(out+"/phrase.png")
+q=Image.new("RGBA",(420,54)); ImageDraw.Draw(q).rounded_rectangle((1,1,418,52),12,fill=(10,13,34,230),outline=(34,211,238),width=2); q.save(out+"/champ.png")
+q=Image.new("RGBA",(64,64)); ImageDraw.Draw(q).ellipse((6,6,58,58),fill="white"); q.resize((16,16),Image.LANCZOS).save(out+"/point.png")
 P
 mkdir -p "$R/etc/lightdm/lightdm-gtk-greeter.conf.d" "$R/etc/xdg/autostart" "$R/usr/local/bin"
 cat > "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf" <<'O'
@@ -111,7 +122,7 @@ install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
 X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 grep -q button-icon "$X/xfce4-panel.xml" || sed -i 's|<property name="plugin-1" type="string" value="whiskermenu"/>|<property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="/usr/share/djetos/logo.png"/></property>|' "$X/xfce4-panel.xml"
-T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/logo.png" "$T/"
+T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/logo.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$T/"
 cat > "$T/djetos.plymouth" <<'O'
 [Plymouth Theme]
 Name=DjetOS
@@ -127,6 +138,28 @@ logo = Image("logo.png");
 s = Sprite(logo);
 s.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
 s.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2);
+cx = Window.GetWidth() / 2;
+base = Window.GetHeight() / 2 + logo.GetHeight() / 2;
+phrase = Image("phrase.png"); champ = Image("champ.png"); point = Image("point.png");
+sp = Sprite(phrase); sp.SetPosition(cx - phrase.GetWidth() / 2, base + 24, 1); sp.SetOpacity(0);
+sc = Sprite(champ); sc.SetPosition(cx - champ.GetWidth() / 2, base + 78, 1); sc.SetOpacity(0);
+points = [];
+fun demande(texte, n) {
+  sp.SetOpacity(1); sc.SetOpacity(1);
+  for (i = 0; i < 20; i++) {
+    if (!points[i]) {
+      points[i] = Sprite(point);
+      points[i].SetPosition(cx - champ.GetWidth() / 2 + 12 + i * 20, base + 97, 2);
+    }
+    if (i < n) points[i].SetOpacity(1); else points[i].SetOpacity(0);
+  }
+}
+fun normal() {
+  sp.SetOpacity(0); sc.SetOpacity(0);
+  for (i = 0; points[i]; i++) points[i].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(demande);
+Plymouth.SetDisplayNormalFunction(normal);
 O
 
 # --- 0.5 installateur ---
@@ -192,9 +225,15 @@ efi:
   mountPoint: "/boot/efi"
 userSwapChoices: [ none ]
 initialPartitioningChoice: none
-enableLuksAutomatedPartitioning: false
+enableLuksAutomatedPartitioning: true
+luksGeneration: luks2
 defaultFileSystemType: "ext4"
 partitionLayout:
+  - name: "boot"          # jamais chiffrée : la phrase secrète se tape en français, pas dans GRUB
+    filesystem: "ext4"
+    noEncrypt: true
+    mountPoint: "/boot"
+    size: 1G
   - name: "root"
     filesystem: "ext4"
     mountPoint: "/"
@@ -253,7 +292,8 @@ O
 printf -- '---\nrestartNowMode: user-unchecked\nrestartNowCommand: "systemctl reboot"\n' > "$C/modules/finished.conf"
 cat > "$R/etc/default/grub" <<'O'
 GRUB_DEFAULT=0
-GRUB_TIMEOUT=3
+GRUB_TIMEOUT=5
+GRUB_DISABLE_OS_PROBER=false
 GRUB_DISTRIBUTOR="DjetOS"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""

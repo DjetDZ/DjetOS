@@ -81,6 +81,12 @@ class Accueil(Gtk.Window):
             ligne.pack_start(self.bouton(nom, lambda _b, a=action, n=nom: self.lancer([a], n)), False, False, 0)
         ligne.pack_start(self.bouton("Revenir en arrière…", lambda *_: subprocess.Popen(["timeshift-launcher"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
+        ligne = Gtk.Box(spacing=8)
+        ligne.pack_start(self.bouton("Vérifier mon matériel", lambda *_: self.lancer([None], "Bilan du matériel")), False, False, 0)
+        if LIVE:
+            ligne.pack_start(self.bouton("Réparer un PC qui ne démarre plus", lambda *_: subprocess.Popen(
+                ["xfce4-terminal", "--title=Réparer DjetOS", "--hold", "-x", "sudo", "djet-reparer"])), False, False, 0)
+        page.pack_start(ligne, False, False, 0)
 
         self.barre = Gtk.ProgressBar(show_text=True, text="Prêt")
         page.pack_start(self.barre, False, False, 4)
@@ -129,7 +135,8 @@ class Accueil(Gtk.Window):
     def travail(self, actions, nom):
         echecs = 0
         for a in actions:
-            p = subprocess.Popen(["pkexec", "/usr/local/bin/djet-admin", *a], stdout=subprocess.PIPE,
+            cmd = ["djet-materiel"] if a is None else ["pkexec", "/usr/local/bin/djet-admin", *a]
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, errors="replace")
             for ligne in p.stdout: GLib.idle_add(self.ecrire, ligne)
             echecs += p.wait() != 0
@@ -144,6 +151,9 @@ class Accueil(Gtk.Window):
         self.barre.set_fraction(0 if echecs else 1)
         self.barre.set_text(nom + (" : échec, voir le détail ci-dessous" if echecs else " : terminé"))
         for b in self.boutons: b.set_sensitive(True)
+        if nom == "Bilan du matériel":
+            f = os.path.join(self.sortie("xdg-user-dir", "DESKTOP"), "bilan-materiel.txt")
+            if os.path.exists(f): subprocess.Popen(["mousepad", f])
 
 style = Gtk.CssProvider(); style.load_from_data(CSS)
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)

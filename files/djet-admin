@@ -3,6 +3,7 @@
 set -uo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 APT="apt-get -y -o DPkg::Lock::Timeout=300"
+point() { /usr/local/bin/djet-point; }
 live() { grep -q boot=casper /proc/cmdline; }
 case "${1:-}" in
   profil)
@@ -14,9 +15,9 @@ case "${1:-}" in
       bureau) P="evolution simple-scan cups system-config-printer libreoffice-base libreoffice-math" ;;
       *) echo "Profil inconnu"; exit 2 ;;
     esac
-    $APT update && $APT install $P ;;
-  maj) $APT update && $APT full-upgrade ;;
-  pilotes) ubuntu-drivers install ;;
+    point; $APT update && $APT install $P ;;
+  maj) point; $APT update && $APT full-upgrade ;;
+  pilotes) point; $APT update && ubuntu-drivers install ;;
   sauvegarde)
     live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
     echo "Copie du système en cours, plusieurs minutes…"
