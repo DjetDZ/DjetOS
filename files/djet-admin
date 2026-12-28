@@ -25,6 +25,6 @@ case "${1:-}" in
   sauvegarde)
     live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
     echo "Copie du système en cours, plusieurs minutes…"
-    timeshift --create --comments "DjetOS : point créé par l'assistant" --scripted | tr "\r" "\n" | grep -v "% complete" ;;
+    timeshift --create --snapshot-device "$(findmnt -no SOURCE /)" --comments "DjetOS : point créé par l'assistant" --scripted | tr "\r" "\n" | grep -v "% complete" ;;
   *) echo "usage : djet-admin profil NOM | maj | pilotes | sauvegarde | nettoyer | reparer-paquets | impression | heure"; exit 2 ;;
 esac

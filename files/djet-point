@@ -16,7 +16,7 @@ if [ "$libre" -lt "$besoin" ]; then
   echo "Pas assez de place pour un point de retour (${libre} Go libres, ${besoin} nécessaires) : on continue sans."; exit 0
 fi
 echo "Création d'un point de retour avant la modification, quelques minutes…"
-timeshift --create --comments "$NOM" --scripted 2>&1 | tr "\r" "\n" | grep -E "successfully|Error|^E:" || true
+timeshift --create --snapshot-device "$(findmnt -no SOURCE /)" --comments "$NOM" --scripted 2>&1 | tr "\r" "\n" | grep -E "successfully|Error|^E:" || true
 # les points créés à la main ne sont jamais effacés
 grep -l "\"comments\" : \"$NOM\"" "$S"/*/info.json 2>/dev/null | sort | head -n -"$GARDER" | while read -r f; do
   timeshift --delete --snapshot "$(basename "$(dirname "$f")")" --scripted >/dev/null 2>&1

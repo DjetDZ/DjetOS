@@ -62,6 +62,8 @@ chroot "$R" systemctl enable djet-live.service
 cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
 touch /var/lib/djetos-premier
+# Timeshift choisirait sinon la petite partition /boot
+[ -e /etc/timeshift/timeshift.json ] || sed "s/\"backup_device_uuid\" : \"\"/\"backup_device_uuid\" : \"$(findmnt -no UUID /)\"/" /etc/timeshift/default.json > /etc/timeshift/timeshift.json
 [ -e /boot/grub/grub.cfg ] || exit 0
 if [ -n "$(os-prober 2>/dev/null)" ] && ! grep -qi "windows" /boot/grub/grub.cfg; then update-grub; fi
 O
