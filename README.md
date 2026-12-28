@@ -1,6 +1,6 @@
 # DjetOS
 
-Une distribution Linux en français, simple et prête à l'emploi, entièrement « vibe codée » : Samy imagine, Claude code.
+Une distribution Linux en français, simple et prête à l'emploi, pour tous les profils.
 
 ![Assistant d'accueil](captures/accueil.png)
 
