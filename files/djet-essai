@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Test guidé d'un vrai PC : composants, son, micro, caméra, Wi-Fi, veille. Le bilan sort en QR code."""
+import glob, math, os, re, struct, subprocess, sys, tempfile, threading, time, urllib.parse, wave
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
+sens(Gtk)
+DEPOT = "https://github.com/DjetDZ/DjetOS/issues/new?"
+TMP = tempfile.mkdtemp()
+def run(cmd, t=20):
+    try: return subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, timeout=t, env={**os.environ, "LC_ALL": "C.UTF-8"}).stdout.strip()
+    except subprocess.TimeoutExpired: return ""
+def niveau(f):   # volume moyen d'un enregistrement, de 0 à 32767
+    try:
+        with wave.open(f) as w: d = w.readframes(w.getnframes())
+    except (OSError, EOFError, wave.Error): return 0
+    v = struct.unpack(f"<{len(d)//2}h", d[:len(d)//2*2]); m = sum(v) / max(len(v), 1)
+    return math.sqrt(sum((x - m) ** 2 for x in v) / max(len(v), 1))
+def son(_):
+    f = f"{TMP}/son.wav"
+    with wave.open(f, "w") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100)
+        for n, g, d in ((523, 1, 0), (659, 0, 1), (784, 1, 1)):   # gauche, droite, les deux
+            w.writeframes(b"".join(struct.pack("<hh", int(g * a), int(d * a)) for i in range(26460) for a in [9000 * math.sin(math.tau * n * i / 44100) * min(1, i / 900, (26460 - i) / 900)]))
+    run("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 60%; paplay " + f); return ""
+def micro(dire):
+    f = f"{TMP}/micro.wav"; dire("Parle maintenant…"); run(f"timeout 4 parecord --channels=1 --format=s16le --file-format=wav {f}")
+    dire("Écoute…"); run(f"paplay {f}"); n = niveau(f)
+    return "niveau %d" % n if n > 25 else "silence"
+def wifi(_):
+    r = run("nmcli -t -f TYPE,STATE dev | grep '^wifi:'"); q = run("nmcli -t -f IN-USE,SIGNAL,FREQ dev wifi | grep '^\\*'").split(":")
+    if "wifi:connected" not in r.splitlines(): return "pas connecté"
+    return f"connecté, signal {q[1]} %, {q[2]}" if len(q) > 2 else "connecté"
+def bt(_): return "adaptateur présent" if glob.glob("/sys/class/bluetooth/hci*") else "aucun adaptateur"
+def camera(_): run("cvlc --no-audio --play-and-exit --run-time=8 --no-qt-error-dialogs v4l2://" + sorted(glob.glob("/dev/video*"))[0], 25); return ""
+def trois_d(_):
+    r = run("glxinfo -B | sed -n 's/.*OpenGL renderer string: //p'"); return ("LOGICIEL, " if "llvmpipe" in r else "") + (r or "inconnu")[:60]
+PORTABLE = bool(glob.glob("/sys/class/power_supply/BAT*"))
+# (clé, titre, question, bouton, action, à montrer)
+ETAPES = [
+ ("Ecran", "L'image", "L'image est-elle nette, à la bonne taille et sans clignotement ?", None, trois_d, True),
+ ("Son", "Le son", "Tu dois entendre trois notes : à gauche, à droite, puis des deux côtés. Les entends-tu ?", "Jouer le son", son, True),
+ ("Micro", "Le micro", "Clique, parle pendant 4 secondes, puis réécoute-toi. T'entends-tu ?", "Enregistrer ma voix", micro, True),
+ ("Wi-Fi", "Le Wi-Fi", "Connecte-toi à ton Wi-Fi avec l'icône en bas à droite, puis clique. Le Wi-Fi marche-t-il ?", "Vérifier le Wi-Fi", wifi, True),
+ ("Bluetooth", "Le Bluetooth", "Si tu as un casque ou une manette, essaie de l'associer. Est-ce que ça marche ?", "Vérifier le Bluetooth", bt, True),
+ ("Camera", "La caméra", "La caméra s'ouvre pendant 8 secondes. Te vois-tu ?", "Ouvrir la caméra", camera, bool(glob.glob("/dev/video*"))),
+ ("Clavier", "Le clavier et le pavé tactile", "Écris « éàç@ » dans la case, puis essaie de cliquer et de faire défiler. Tout répond bien ?", None, None, True),
+ ("Luminosite", "La luminosité", "Essaie les touches de luminosité et de volume du clavier. Marchent-elles ?", None, None, PORTABLE),
+]
+ETAPES = [e[:5] for e in ETAPES if e[5]]
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 24px; font-weight: bold; }
+.quest { font-size: 17px; } .petit { color: #aab4dc; } .etape { color: #22d3ee; font-weight: bold; } .djet button { padding: 8px 18px; }"""
+class Essai(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Tester mon PC")); self.set_default_size(860, 600); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, border_width=26); self.add(self.b)
+        self.r = {}; self.auto = {}; self.bilan = ""; self.i = -1
+        threading.Thread(target=self.composants, daemon=True).start(); self.debut()
+    def composants(self):
+        self.bilan = run("djet-materiel", 90) or "bilan indisponible"
+    def lab(self, t, c=None, brut=False):
+        l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(64)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def bouton(self, t, f, fort=False):
+        b = Gtk.Button(label=tr(t)); b.connect("clicked", lambda *_: f())
+        if fort: b.get_style_context().add_class("suggested-action")
+        return b
+    def vide(self):
+        for w in self.b.get_children(): self.b.remove(w)
+    def debut(self):
+        self.b.add(self.lab("Tester mon PC", "titre"))
+        self.b.add(self.lab("Quelques questions, environ 5 minutes. Rien n'est installé et tes fichiers ne sont pas touchés.", "quest"))
+        self.b.add(self.lab("À la fin, tu obtiens un bilan à photographier.", "petit"))
+        l = Gtk.Box(); l.add(self.bouton("Commencer", self.suivant, True)); self.b.add(l)
+    def suivant(self):
+        self.i += 1; self.vide()
+        if self.i >= len(ETAPES): return self.fin()
+        cle, titre, question, nom, action = ETAPES[self.i]
+        self.b.add(self.lab(f"{self.i + 1} / {len(ETAPES)}", "etape", True)); self.b.add(self.lab(titre, "titre")); self.b.add(self.lab(question, "quest"))
+        etat = self.lab("", "petit")
+        def lance(b=None):
+            if b: b.set_sensitive(False)
+            def t():
+                try: v = action(lambda s: GLib.idle_add(etat.set_text, tr(s)))
+                except Exception as e: v = "erreur : " + str(e)[:60]
+                self.auto[cle] = v; GLib.idle_add(lambda: (etat.set_text(v if b else ""), b and b.set_sensitive(True)) and False)
+            threading.Thread(target=t, daemon=True).start()
+        if nom:
+            l = Gtk.Box(); b = Gtk.Button(label=tr(nom)); b.connect("clicked", lance); l.add(b); self.b.add(l)
+        elif action: lance()
+        else: self.b.add(Gtk.Entry())
+        self.b.add(etat)
+        l = Gtk.Box(spacing=10, valign=Gtk.Align.END, vexpand=True)
+        for n, v in (("Oui, ça marche", "OK"), ("Non", "NON"), ("Je n'en ai pas", "absent"), ("Passer", "passe")):
+            l.add(self.bouton(n, lambda v=v: (self.r.__setitem__(cle, v), self.suivant()), v == "OK"))
+        self.b.add(l); self.show_all()
+    def texte(self):
+        l = [f"{k}: {v}" + (f" ({self.auto[k]})" if self.auto.get(k) else "") for k, v in self.r.items()]
+        return "\n".join(["DjetOS " + run(". /etc/os-release; echo $VERSION_ID") + (" USB" if "boot=casper" in open("/proc/cmdline").read() else " installe"), *l, "", self.bilan])
+    def fin(self):
+        if not self.bilan: self.b.add(self.lab("Bilan en cours…", "quest")); self.show_all(); GLib.timeout_add(500, lambda: (self.vide(), self.fin()) and False); return
+        t = self.texte()
+        # version courte : un QR code trop dense ne se lit pas au téléphone
+        utile = [l for l in self.bilan.splitlines() if re.match(r"(Ordinateur|Processeur|Mémoire|Noyau|✘)", l) or re.search(r"OK +(Carte graphique|Wi-Fi|Windows)", l)]
+        utile = [re.sub(r" {2,}", " ", re.sub(r"[✔✘] (OK|À VOIR) +", lambda m: "! " if "V" in m[1] else "", l)) for l in utile]
+        utile = [re.sub(r"\b(Corporation|Technology|Semiconductor|Co\.,? ?Ltd\.?|Inc\.?|\[AMD/ATI\]|\(R\)|\(TM\)|CPU) ?", "", l)[:90] for l in utile]
+        rep = " ".join(f"{k}={v}" + (f"({self.auto[k][:28]})" if self.auto.get(k) else "") for k, v in self.r.items())
+        court = "\n".join([t.splitlines()[0], rep, *utile])
+        import unicodedata
+        court = "".join(c for c in unicodedata.normalize("NFD", court) if ord(c) < 128)
+        pc = re.search(r"Ordinateur : (.*)", court); url = DEPOT + urllib.parse.urlencode({"title": "Essai : " + (pc[1] if pc else "PC"), "body": court[:750]})
+        subprocess.run(["qrencode", "-l", "L", "-s", "5", "-m", "3", "-o", f"{TMP}/qr.png", url])
+        try: open(os.path.join(run("xdg-user-dir DESKTOP") or os.path.expanduser("~"), "bilan-materiel.txt"), "w").write(t + "\n")
+        except OSError: pass
+        self.b.add(self.lab("C'est fini, merci !", "titre")); h = Gtk.Box(spacing=20); self.b.add(h)
+        if os.path.exists(f"{TMP}/qr.png"): h.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(f"{TMP}/qr.png", 430, 430, True)), False, False, 0)
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); h.pack_start(v, True, True, 0)
+        v.add(self.lab("Photographie cet écran, ou scanne le code pour envoyer le bilan sur GitHub. Il y sera public : il contient ton matériel, pas ton nom ni tes fichiers.", "petit"))
+        v.add(self.lab("  ".join(f"{ {'OK':'✔','NON':'✘'}.get(x, '–') } {k}" for k, x in self.r.items()), "etape", True))
+        for l in utile[:9]: v.add(self.lab(l, "petit", True))
+        l = Gtk.Box(spacing=10); l.add(self.bouton("Enregistrer le bilan…", lambda: self.garder(t))); l.add(self.bouton("Dernier essai : la veille", self.veille)); self.b.add(l); self.show_all()
+    def garder(self, t):
+        d = Gtk.FileChooserNative(title=tr("Enregistrer le bilan…"), transient_for=self, action=Gtk.FileChooserAction.SAVE); d.set_current_name("bilan-djetos.txt"); d.set_do_overwrite_confirmation(True)
+        if d.run() == Gtk.ResponseType.ACCEPT:
+            try: open(d.get_filename(), "w").write(t + "\n")
+            except OSError as e: subprocess.Popen(["zenity", "--error", "--text", str(e)])
+        d.destroy()
+    def veille(self):
+        self.vide(); self.b.add(self.lab("La veille", "titre"))
+        self.b.add(self.lab("Photographie d'abord le bilan. Le PC va s'endormir : attends 10 secondes, puis appuie sur une touche ou sur le bouton d'allumage.", "quest"))
+        self.b.add(self.lab("S'il ne se réveille pas, garde le bouton d'allumage appuyé 10 secondes et dis-le dans ton message.", "petit"))
+        def dodo():
+            t = time.time(); subprocess.run(["systemctl", "suspend"]); self.auto["Veille"] = ""
+            GLib.timeout_add(4000, lambda: (self.vide(), self.reveil()) and False)
+        l = Gtk.Box(spacing=10); l.add(self.bouton("Endormir le PC", dodo, True)); l.add(self.bouton("Retour", lambda: (self.vide(), self.fin()))); self.b.add(l); self.show_all()
+    def reveil(self):
+        self.b.add(self.lab("L'image, le son et le Wi-Fi sont-ils revenus ?", "quest")); l = Gtk.Box(spacing=10)
+        for n, v in (("Oui, ça marche", "OK"), ("Non", "NON")): l.add(self.bouton(n, lambda v=v: (self.r.__setitem__("Veille", v), self.vide(), self.fin()), v == "OK"))
+        self.b.add(l); self.show_all()
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Essai().show_all(); Gtk.main()

@@ -35,7 +35,7 @@ apt-get install -y --no-install-recommends $LOURD $PC \
   gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
   python3-gi gir1.2-gtk-3.0 \
   alsa-ucm-conf zstd \
-  console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 \
+  console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils \
   espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils \
   language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar
 # noyau récent pour les PC récents
@@ -58,7 +58,7 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai "$R/usr/local/bin/"
 mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"

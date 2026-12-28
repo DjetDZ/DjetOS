@@ -19,7 +19,7 @@ Une distribution Linux en français, simple et prête à l'emploi, entièrement 
 
 1. Télécharge l'image `.iso` dans l'onglet **Releases**.
 2. Écris-la sur une clé USB de 4 Go ou plus avec balenaEtcher (**la clé sera effacée**).
-3. Démarre le PC sur la clé.
+3. Démarre le PC sur la clé et clique sur **Tester mon PC**. Le [guide d'essai](ESSAIS.md) détaille chaque étape.
 
 « Effacer le disque » dans l'installateur supprime tout le contenu du disque choisi. Sauvegarde tes données avant.
 
@@ -39,7 +39,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`
 
 ## La suite
 
-![Feuille de route](captures/prochaine-roadmap.jpg)
+![Feuille de route](captures/saga-3.jpg)
 
 ## Origine
 

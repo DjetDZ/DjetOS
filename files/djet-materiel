@@ -17,12 +17,13 @@ for bloc in run("lspci", "-k", "-mm", "-v").strip().split("\n\n"):
 def de(classe): return [p for p in pci if re.search(classe, p[0])]
 
 L.append("BILAN DU MATÉRIEL")
-L.append("Ordinateur : " + (" ".join(filter(None, (lire("/sys/class/dmi/id/sys_vendor"), lire("/sys/class/dmi/id/product_name")))) or "inconnu"))
+L.append("Ordinateur : " + (" ".join(filter(None, (lire("/sys/class/dmi/id/sys_vendor"), lire("/sys/class/dmi/id/product_name")))) or lire("/proc/device-tree/model").strip("\0") or "inconnu"))
 cpu = re.search(r"model name\s*:\s*(.+)", lire("/proc/cpuinfo"))
 ram = int(re.search(r"MemTotal:\s*(\d+)", lire("/proc/meminfo")).group(1)) / 1048576
 L.append(f"Processeur : {cpu.group(1) if cpu else 'inconnu'}")
 L.append(f"Mémoire    : {ram:.1f} Go")
-L.append(f"Noyau      : {os.uname().release} · démarrage {'UEFI' if os.path.isdir('/sys/firmware/efi') else 'BIOS'}")
+sb = run("mokutil", "--sb-state") if os.path.isdir("/sys/firmware/efi") else ""
+L.append(f"Noyau      : {os.uname().release} · démarrage {'UEFI' if os.path.isdir('/sys/firmware/efi') else 'BIOS'}" + (", Secure Boot actif" if "enabled" in sb else ""))
 L.append("")
 for _, nom, pilote in de(r"VGA|3D|Display"):
     if "NVIDIA" in nom and pilote != "nvidia":
@@ -30,7 +31,7 @@ for _, nom, pilote in de(r"VGA|3D|Display"):
     else: ligne(1 if pilote else 0, "Carte graphique", f"{nom} ({pilote or 'aucun pilote'})")
 wifi = [os.path.basename(os.path.dirname(p)) for p in glob.glob("/sys/class/net/*/wireless")]
 cartes = de(r"Network controller")
-if wifi: ligne(1, "Wi-Fi", f"{len(re.findall(r'^', run('nmcli','-t','-f','SSID','dev','wifi'), re.M)) - 1} réseaux visibles")
+if wifi: ligne(1, "Wi-Fi", (cartes[0][1] + ", " if cartes else "") + f"{len(re.findall(r'^', run('nmcli','-t','-f','SSID','dev','wifi'), re.M)) - 1} réseaux visibles")
 elif cartes: ligne(0, "Wi-Fi", f"{cartes[0][1]}, sans pilote actif. Clique sur « Installer les pilotes »")
 else: ligne(2, "Wi-Fi")
 for _, nom, pilote in de(r"Ethernet"): ligne(1 if pilote else 0, "Réseau câblé", nom)
@@ -46,6 +47,16 @@ ligne(1, "Webcam") if glob.glob("/dev/video*") else ligne(2, "Webcam")
 if re.search(r"Touchpad|TouchPad", lire("/proc/bus/input/devices")): ligne(1, "Pavé tactile")
 orphelins = [p for p in pci if p[1] and not p[2] and not re.search(r"bridge|Bridge|memory|Memory|Signal|System peripheral|VGA|3D|Network|Ethernet|Audio|SMBus|Serial bus|Communication", p[0])]
 for c, nom, _ in orphelins: ligne(0, "Sans pilote", f"{nom} [{c}]")
+# ce qui compte avant une installation à côté de Windows
+disques = run("lsblk", "-dnro", "NAME,TYPE,SIZE,TRAN,ROTA"); systemes = run("lsblk", "-nro", "FSTYPE").split()
+for l in disques.splitlines():
+    c = l.split(" ")
+    if len(c) > 4 and c[1] == "disk" and c[3] != "usb" and not c[0].startswith("zram"): ligne(1, "Disque", f"{c[2]} {c[3]} {'mécanique' if c[4] == '1' else 'SSD'}".replace("  ", " "))
+if de(r"RAID"): ligne(0, "Stockage en mode RAID ou Intel RST", "le disque peut rester invisible, passe en AHCI")
+if "BitLocker" in systemes: ligne(0, "Windows chiffré par BitLocker", "note ta clé de récupération avant toute installation")
+elif "Windows Boot Manager" in run("efibootmgr") or "ntfs" in systemes: ligne(1, "Windows présent")
+micro = sorted({m for m in re.findall(r"(?:firmware: failed to load|Direct firmware load for) (\S+)", run("journalctl", "-k", "-b", "--no-pager"))})
+if micro: ligne(0, "Fichiers de pilote manquants", ", ".join(micro[:4]))
 L.append("")
 L.append("Réseau internet : " + {"full": "connecté", "limited": "limité", "none": "aucun"}.get(run("nmcli", "networking", "connectivity").strip(), "inconnu"))
 texte = "\n".join(L)

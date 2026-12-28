@@ -143,6 +143,47 @@ Remettre le son|Restore sound|Reactivar el sonido|إعادة الصوت
 Choisir la sortie|Choose output|Elegir la salida|اختيار المخرج
 Relancer la connexion|Restart connection|Reiniciar la conexión|إعادة تشغيل الاتصال
 Réglages réseau|Network settings|Ajustes de red|إعدادات الشبكة
+Tester mon PC|Test my PC|Probar mi PC|اختبار جهازي
+L'image|The picture|La imagen|الصورة
+L'image est-elle nette, à la bonne taille et sans clignotement ?|Is the picture sharp, the right size and free of flicker?|¿La imagen es nítida, del tamaño correcto y sin parpadeos?|هل الصورة واضحة وبالحجم الصحيح ودون وميض؟
+Le son|Sound|El sonido|الصوت
+Tu dois entendre trois notes : à gauche, à droite, puis des deux côtés. Les entends-tu ?|You should hear three notes: left, right, then both sides. Do you hear them?|Deberías oír tres notas: izquierda, derecha y luego ambos lados. ¿Las oyes?|ستسمع ثلاث نغمات: يسارًا ثم يمينًا ثم من الجانبين. هل تسمعها؟
+Jouer le son|Play the sound|Reproducir el sonido|تشغيل الصوت
+Le micro|Microphone|El micrófono|الميكروفون
+Clique, parle pendant 4 secondes, puis réécoute-toi. T'entends-tu ?|Click, speak for 4 seconds, then listen. Do you hear yourself?|Haz clic, habla 4 segundos y escúchate. ¿Te oyes?|انقر وتكلم أربع ثوانٍ ثم استمع. هل تسمع نفسك؟
+Enregistrer ma voix|Record my voice|Grabar mi voz|تسجيل صوتي
+Parle maintenant…|Speak now…|Habla ahora…|تكلم الآن…
+Écoute…|Listen…|Escucha…|استمع…
+Le Wi-Fi|Wi-Fi|El Wi-Fi|الواي فاي
+Connecte-toi à ton Wi-Fi avec l'icône en bas à droite, puis clique. Le Wi-Fi marche-t-il ?|Connect to your Wi-Fi with the icon at the bottom right, then click. Does Wi-Fi work?|Conéctate a tu Wi-Fi con el icono de abajo a la derecha y haz clic. ¿Funciona?|اتصل بالواي فاي من الأيقونة أسفل اليمين ثم انقر. هل يعمل؟
+Vérifier le Wi-Fi|Check Wi-Fi|Comprobar el Wi-Fi|فحص الواي فاي
+Le Bluetooth|Bluetooth|El Bluetooth|البلوتوث
+Si tu as un casque ou une manette, essaie de l'associer. Est-ce que ça marche ?|If you have a headset or controller, try pairing it. Does it work?|Si tienes auriculares o un mando, intenta emparejarlos. ¿Funciona?|إن كان لديك سماعة أو يد تحكم فحاول إقرانها. هل يعمل؟
+Vérifier le Bluetooth|Check Bluetooth|Comprobar el Bluetooth|فحص البلوتوث
+La caméra|Camera|La cámara|الكاميرا
+La caméra s'ouvre pendant 8 secondes. Te vois-tu ?|The camera opens for 8 seconds. Do you see yourself?|La cámara se abre 8 segundos. ¿Te ves?|تُفتح الكاميرا ثماني ثوانٍ. هل ترى نفسك؟
+Ouvrir la caméra|Open the camera|Abrir la cámara|فتح الكاميرا
+Le clavier et le pavé tactile|Keyboard and touchpad|El teclado y el panel táctil|لوحة المفاتيح ولوحة اللمس
+Écris « éàç@ » dans la case, puis essaie de cliquer et de faire défiler. Tout répond bien ?|Type a few letters and @ in the box, then try clicking and scrolling. Does everything respond?|Escribe unas letras y @ en la casilla, luego prueba a hacer clic y desplazarte. ¿Todo responde?|اكتب بعض الحروف و@ في الخانة ثم جرّب النقر والتمرير. هل يستجيب كل شيء؟
+La luminosité|Brightness|El brillo|السطوع
+Essaie les touches de luminosité et de volume du clavier. Marchent-elles ?|Try the brightness and volume keys. Do they work?|Prueba las teclas de brillo y volumen. ¿Funcionan?|جرّب أزرار السطوع والصوت. هل تعمل؟
+Quelques questions, environ 5 minutes. Rien n'est installé et tes fichiers ne sont pas touchés.|A few questions, about 5 minutes. Nothing is installed and your files are not touched.|Unas preguntas, unos 5 minutos. No se instala nada y no se tocan tus archivos.|بضعة أسئلة، نحو خمس دقائق. لا يُثبّت شيء ولا تُمس ملفاتك.
+À la fin, tu obtiens un bilan à photographier.|At the end, you get a report to photograph.|Al final obtienes un informe para fotografiar.|في النهاية تحصل على تقرير لتصويره.
+Commencer|Start|Empezar|ابدأ
+Oui, ça marche|Yes, it works|Sí, funciona|نعم، يعمل
+Non|No|No|لا
+Je n'en ai pas|I don't have one|No tengo|ليس لدي
+Passer|Skip|Omitir|تخطٍّ
+Bilan en cours…|Preparing the report…|Preparando el informe…|جارٍ إعداد التقرير…
+C'est fini, merci !|All done, thank you!|¡Listo, gracias!|انتهى، شكرًا!
+Photographie cet écran, ou scanne le code pour envoyer le bilan sur GitHub. Il y sera public : il contient ton matériel, pas ton nom ni tes fichiers.|Photograph this screen, or scan the code to send the report to GitHub. It will be public there: it contains your hardware, not your name or files.|Fotografía esta pantalla o escanea el código para enviar el informe a GitHub. Allí será público: contiene tu hardware, no tu nombre ni tus archivos.|صوّر هذه الشاشة أو امسح الرمز لإرسال التقرير إلى GitHub. سيكون علنيًا: يحوي مواصفات جهازك لا اسمك ولا ملفاتك.
+Enregistrer le bilan…|Save the report…|Guardar el informe…|حفظ التقرير…
+Dernier essai : la veille|Last test: sleep|Última prueba: suspensión|الاختبار الأخير: السكون
+La veille|Sleep|La suspensión|السكون
+Photographie d'abord le bilan. Le PC va s'endormir : attends 10 secondes, puis appuie sur une touche ou sur le bouton d'allumage.|Photograph the report first. The PC will sleep: wait 10 seconds, then press a key or the power button.|Fotografía primero el informe. El PC se suspenderá: espera 10 segundos y pulsa una tecla o el botón de encendido.|صوّر التقرير أولًا. سينام الجهاز: انتظر عشر ثوانٍ ثم اضغط مفتاحًا أو زر التشغيل.
+S'il ne se réveille pas, garde le bouton d'allumage appuyé 10 secondes et dis-le dans ton message.|If it does not wake up, hold the power button for 10 seconds and mention it in your message.|Si no despierta, mantén pulsado el botón de encendido 10 segundos y dilo en tu mensaje.|إن لم يستيقظ فاضغط زر التشغيل عشر ثوانٍ واذكر ذلك في رسالتك.
+Endormir le PC|Put the PC to sleep|Suspender el PC|تنويم الجهاز
+L'image, le son et le Wi-Fi sont-ils revenus ?|Did the picture, sound and Wi-Fi come back?|¿Volvieron la imagen, el sonido y el Wi-Fi?|هل عادت الصورة والصوت والواي فاي؟
 Rallumer le Bluetooth|Turn on Bluetooth|Encender el Bluetooth|تشغيل البلوتوث
 Chercher un appareil|Find a device|Buscar un dispositivo|البحث عن جهاز
 Couper les effets|Turn off effects|Quitar los efectos|إيقاف المؤثرات
