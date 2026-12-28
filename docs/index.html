@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DjetOS, le Linux en français simple</title>
+<meta name="description" content="DjetOS est un système d'exploitation gratuit pour PC, en français, avec une aide qui répare les pannes.">
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}
+:root{--nuit:#0a0f2a;--cyan:#22d3ee;--rose:#f472b6;--clair:#e9edff;--gris:#aeb8df}
+body{margin:0;background:var(--nuit);color:var(--clair);font:18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header,footer{max-width:1080px;margin:auto;padding:0 20px}
+header{display:grid;grid-template-columns:1fr;gap:36px;padding-top:56px;padding-bottom:40px}
+.marque{display:flex;align-items:center;gap:14px;font-weight:700;font-size:22px}.marque img{width:48px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.05;letter-spacing:-.02em;margin:22px 0 14px;max-width:15ch;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 16px;max-width:62ch;color:var(--gris)}
+a{color:var(--cyan)}
+.bouton{display:inline-block;background:var(--cyan);color:#062029;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px;margin:8px 16px 8px 0}
+.bouton:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+img.vue{width:100%;height:auto;border-radius:14px;border:1px solid #ffffff24;display:block}
+section{padding:48px 0;border-top:1px solid #ffffff1a}
+.duo{display:grid;gap:28px;align-items:center}
+@media(min-width:860px){.duo{grid-template-columns:5fr 7fr}.duo.inv{grid-template-columns:7fr 5fr}.duo.inv>div{order:2}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #ffffff1f;vertical-align:top}th{color:var(--clair)}td{color:var(--gris)}.large{overflow-x:auto}
+ol{padding-left:22px;color:var(--gris)}li{margin-bottom:8px}
+.attention{border-left:4px solid var(--rose);padding:4px 0 4px 18px}
+footer{padding-top:28px;padding-bottom:48px;border-top:1px solid #ffffff1a;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="marque"><img src="logo.png" alt="" width="48" height="48">DjetOS</div>
+    <h1>Un PC qui se laisse comprendre</h1>
+    <p>DjetOS est un système gratuit pour ton ordinateur. Tout est en français, et quand quelque chose coince, tu l'écris comme tu le dirais à un ami.</p>
+    <a class="bouton" href="https://github.com/DjetDZ/DjetOS/releases">Télécharger</a><a href="#essayer">Comment l'essayer</a>
+  </div>
+  <img class="vue" src="dock.webp" width="1280" height="800" alt="Le bureau DjetOS avec l'assistant qui propose trois dispositions">
+</header>
+<main>
+  <section class="duo"><div><h2>Écris ton problème, il propose la réparation</h2><p>« Mon PC rame », « j'ai plus de son », « l'imprimante imprime pas » : La voix comprend, vérifie l'ordinateur et te donne le bouton qui répare. Tout se passe chez toi, rien n'est envoyé.</p></div><img class="vue" src="voix.webp" width="1280" height="800" loading="lazy" alt="La voix répond à : mon pc rame"></section>
+  <section class="duo inv"><div><h2>Le bureau que tu connais déjà</h2><p>Une barre en bas, un dock comme sur Mac ou presque rien : tu changes en un clic, en clair ou en sombre.</p></div><img class="vue" src="clair.webp" width="1280" height="800" loading="lazy" alt="DjetOS en thème clair"></section>
+  <section><h2>Tu peux toujours revenir en arrière</h2><p>Un point de retour est créé avant les mises à jour. Si quelque chose casse, tu remets le système comme avant et tes documents restent en place. Et si le PC ne démarre plus, la clé USB sait le réparer.</p></section>
+  <section><h2>Choisis ta version</h2><div class="large"><table>
+    <tr><th>Complète</th><td>Pour la plupart des PC. 4 Go de mémoire conseillés, 20 Go de disque.</td></tr>
+    <tr><th>Légère</th><td>Pour les vieux PC 64 bits, à partir de 2 Go de mémoire.</td></tr>
+    <tr><th>Raspberry Pi</th><td>Pour les modèles 3, 4 et 5. Expérimentale.</td></tr>
+  </table></div></section>
+  <section id="essayer"><h2>Essayer sans rien installer</h2>
+    <ol><li>Télécharge l'image.</li><li>Écris-la sur une clé USB de 4 Go ou plus avec <a href="https://etcher.balena.io">balenaEtcher</a>. La clé sera effacée.</li><li>Redémarre le PC sur la clé.</li><li>Pour l'installer, clique sur « Installer DjetOS ». Tu peux garder Windows à côté.</li></ol>
+    <p class="attention"><strong>DjetOS est jeune.</strong> Il a été testé dans des machines virtuelles, pas encore sur de vrais PC. Sauvegarde tes fichiers avant de l'installer.</p></section>
+  <section><h2>Une panne, une idée ?</h2><p><a href="https://github.com/DjetDZ/DjetOS/issues/new/choose">Raconte-la sur GitHub</a>. Les idées qui reçoivent le plus de votes passent devant.</p></section>
+</main>
+<footer><p>Samy imagine, Claude code. DjetOS est construit à partir des paquets d'Ubuntu, sans être affilié à Canonical ni approuvé par Canonical.</p></footer>
+</body></html>

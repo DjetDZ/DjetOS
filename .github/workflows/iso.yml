@@ -6,23 +6,53 @@ on:
 permissions:
   contents: write
 jobs:
-  iso:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variante: complete, machine: ubuntu-24.04 }
+          - { variante: legere, machine: ubuntu-24.04 }
+          - { variante: pi, machine: ubuntu-24.04-arm }
+    name: ${{ matrix.variante }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Construire l'image
-        run: sudo ./build.sh
+        run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
+      - name: Essayer l'image (ancien PC, puis UEFI avec Secure Boot)
+        if: matrix.variante != 'pi'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf python3-pil
+          sudo python3 tests/essai.py "$(ls DjetOS-*.iso)" bios
+          sudo python3 tests/essai.py "$(ls DjetOS-*.iso)" uefi
+      - name: Contrôler l'image Raspberry Pi
+        if: matrix.variante == 'pi'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm
+          sudo ./tests/essai-pi.sh "$(ls DjetOS-*.img)" || [ $? = 3 ]   # 3 : seul l'émulateur a échoué
+          sudo xz -T0 -6 DjetOS-*.img
+          sha256sum DjetOS-*.img.xz | sudo tee "$(ls DjetOS-*.img.xz).sha256"
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-${{ matrix.variante }}
+          path: essai-*.*
+          if-no-files-found: ignore
       - name: Garder l'image de l'essai
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
-          name: DjetOS
+          name: DjetOS-${{ matrix.variante }}
           path: |
-            DjetOS-1.0.iso
-            DjetOS-1.0.iso.sha256
+            DjetOS-*.iso*
+            DjetOS-*.img.xz*
           compression-level: 0
           retention-days: 7
       - name: Publier la version
@@ -30,5 +60,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "DjetOS ${GITHUB_REF_NAME#v}" --notes-file NOTES.md
-          gh release upload "$GITHUB_REF_NAME" DjetOS-1.0.iso DjetOS-1.0.iso.sha256 --clobber
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "DjetOS ${GITHUB_REF_NAME#v}" --notes-file NOTES.md || true
+          gh release upload "$GITHUB_REF_NAME" $(ls DjetOS-*.iso* DjetOS-*.img.xz* 2>/dev/null) --clobber

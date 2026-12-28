@@ -1,0 +1,11 @@
+name: Un problème
+description: Quelque chose ne marche pas
+labels: [problème]
+body:
+  - type: textarea
+    attributes: { label: Que se passe-t-il ?, description: Écris comme tu parles. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version de DjetOS et modèle du PC }
+  - type: textarea
+    attributes: { label: Bilan du matériel, description: "Dans l'assistant : Entretien, Vérifier mon matériel. Colle ici le contenu de bilan-materiel.txt." }

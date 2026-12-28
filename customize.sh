@@ -3,51 +3,86 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs
+V=$(cat VERSION)
+VARIANTE=${VARIANTE:-complete}
 cp /etc/resolv.conf "$R/etc/resolv.conf.build"; rm -f "$R/etc/resolv.conf"; mv "$R/etc/resolv.conf.build" "$R/etc/resolv.conf"
 env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
-chroot "$R" bash -euo pipefail <<'C'
+# matériel de centres de données ou de téléphones : jamais dans un PC
+EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom/sm* qcom/qcm* qcom/qcs* qcom/qrb* qcom/sa* qcom/sdm* qcom/venus* qcom/vpu*"
+[ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k qcom"
+[ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
+: > "$R/etc/dpkg/dpkg.cfg.d/djetos"
+for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -rf "$R"/usr/lib/firmware/$e; done
+chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends \
-  libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr \
+LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect deja-dup orca onboard mangohud gamemode mesa-vulkan-drivers"
+[ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
+PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
+[ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
+apt-get install -y --no-install-recommends $LOURD $PC \
   vlc vlc-plugin-base atril file-roller xfce4-screenshooter \
-  gnome-software gnome-software-plugin-flatpak flatpak packagekit appstream ca-certificates \
-  plymouth plymouth-themes \
-  calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 \
-  grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr parted dosfstools e2fsprogs rsync squashfs-tools \
+  packagekit appstream ca-certificates \
+  parted dosfstools e2fsprogs rsync squashfs-tools \
   librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n \
   wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd \
   gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs \
   systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji \
-  mesa-vulkan-drivers gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
-  python3-gi gir1.2-gtk-3.0 timeshift gamemode mangohud \
-  shim-signed grub-efi-amd64-signed mokutil \
-  firmware-sof-signed alsa-ucm-conf zstd
+  gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
+  python3-gi gir1.2-gtk-3.0 \
+  alsa-ucm-conf zstd \
+  console-setup keyboard-configuration kbd pciutils usbutils zenity \
+  espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils \
+  language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar
 # noyau récent pour les PC récents
-if ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
+if [ "$VARIANTE" != pi ] && ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
 fi
-apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
+[ "$VARIANTE" = pi ] || apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
 apt-get -y full-upgrade
 apt-get -y autoremove --purge
 systemctl enable systemd-timesyncd bluetooth cups unattended-upgrades || true
 C
 sed -i 's/^ENABLED=.*/ENABLED=yes/' "$R/etc/ufw/ufw.conf"
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > "$R/etc/apt/apt.conf.d/20auto-upgrades"
+# point de retour avant les mises à jour de nuit
+mkdir -p "$R/etc/systemd/system/apt-daily-upgrade.service.d"
+printf '[Service]\nExecStartPre=-/usr/local/bin/djet-point\nTimeoutStartSec=infinity\n' > "$R/etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf"
+# pavé tactile : toucher pour cliquer
+mkdir -p "$R/etc/X11/xorg.conf.d"
+printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouchpad "on"\n  Driver "libinput"\n  Option "Tapping" "on"\n  Option "DisableWhileTyping" "on"\nEndSection\n' > "$R/etc/X11/xorg.conf.d/40-djetos-pave.conf"
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages "$R/usr/local/bin/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+# KDE Connect à travers le pare-feu, sur le réseau local seulement
+for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
+  L="### tuple ### allow $pr 1714:1764 0.0.0.0/0 any $n in"; grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr -m multiport --dports 1714:1764 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"
+done; done
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
-printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nName[en]=Welcome to DjetOS\nName[es]=Bienvenido a DjetOS\nName[ar]=مرحبًا بك في DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
+printf '[Desktop Entry]\nType=Application\nName=La voix\nName[en]=The Voice\nName[es]=La Voz\nName[ar]=الصوت\nGenericName=Aide de DjetOS\nComment=Décris ton problème, DjetOS le répare\nExec=/usr/local/bin/djet-aide\nIcon=help-browser\nCategories=Settings;System;Utility;\nKeywords=aide;problème;réparer;\n' > "$R/usr/share/applications/djet-aide.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1\nOnlyShowIn=XFCE;\n' > "$R/etc/xdg/autostart/djet-polkit.desktop"
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
 chroot "$R" systemctl enable djet-live.service
+# premier démarrage : Windows doit figurer au menu s'il est présent
+cat > "$R/usr/local/bin/djet-premier" <<'O'
+#!/bin/sh
+touch /var/lib/djetos-premier
+# Timeshift choisirait sinon la petite partition /boot
+[ -e /etc/timeshift/timeshift.json ] || sed "s/\"backup_device_uuid\" : \"\"/\"backup_device_uuid\" : \"$(findmnt -no UUID /)\"/" /etc/timeshift/default.json > /etc/timeshift/timeshift.json
+[ -e /boot/grub/grub.cfg ] || exit 0
+if [ -n "$(os-prober 2>/dev/null)" ] && ! grep -qi "windows" /boot/grub/grub.cfg; then update-grub; fi
+O
+chmod +x "$R/usr/local/bin/djet-premier"
+printf '[Unit]\nDescription=Premier démarrage de DjetOS\nConditionPathExists=!/var/lib/djetos-premier\nConditionKernelCommandLine=!boot=casper\nAfter=multi-user.target\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-premier\n[Install]\nWantedBy=graphical.target\n' > "$R/etc/systemd/system/djet-premier.service"
+chroot "$R" systemctl enable djet-premier.service
 mkdir -p "$R/etc/lightdm/lightdm.conf.d"; printf '[Seat:*]\nuser-session=xfce\n' > "$R/etc/lightdm/lightdm.conf.d/50-djetos.conf"
 sed -i 's/USERNAME="samy"/USERNAME="djetos"/; s/USERFULLNAME="Samy"/USERFULLNAME="DjetOS"/' "$R/etc/casper.conf"
 # le nom DjetOS survit aux mises à jour
@@ -98,6 +133,29 @@ gd.ellipse((1200,-400,2300,600),fill=(0,90,130)); gd.ellipse((-500,600,700,1500)
 im=ImageChops.add(im,g.filter(ImageFilter.GaussianBlur(220))); im.save(out+"/connexion.png"); d=ImageDraw.Draw(im)
 d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(235,240,255),anchor="mm")
 im.save(out+"/wallpaper.png")
+# version claire du fond d'écran
+c=Image.new("RGB",(W,H)); d=ImageDraw.Draw(c)
+for y in range(H):
+    t=y/H; d.line([(0,y),(W,y)],fill=(int(226+12*t),int(236-14*t),int(250-2*t)))
+m=Image.new("RGB",(W,H)); md=ImageDraw.Draw(m); md.ellipse((1200,-400,2300,600),fill=(110,40,10)); md.ellipse((-500,600,700,1500),fill=(10,70,30))
+c=ImageChops.subtract(c,m.filter(ImageFilter.GaussianBlur(220))); d=ImageDraw.Draw(c); d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(20,28,66),anchor="mm"); c.save(out+"/wallpaper-clair.png")
+# vignettes des trois bureaux
+for nom,barres in (("classique",[(0,88,150,100)]),("dock",[(0,0,150,8),(35,84,115,96)]),("minimal",[(0,0,150,7)])):
+    v=im.resize((150,100)); d=ImageDraw.Draw(v)
+    for b in barres: d.rounded_rectangle(b,3,fill=(45,47,58))
+    if nom!="minimal":
+        x0,y=(4,94) if nom=="classique" else (43,90)
+        for k in range(4): d.ellipse((x0+k*18,y-4,x0+8+k*18,y+4),fill=[(34,211,238),(244,114,182),(251,191,36),(74,222,128)][k])
+    v.save(out+f"/bureau-{nom}.png")
+# logo animé : l'anneau fixe et le point qui tourne
+S=256; a=Image.new("RGBA",(S*4,S*4)); d=ImageDraw.Draw(a); n=S*4
+d.ellipse((0,0,n-1,n-1),fill=(34,211,238,255)); d.ellipse((n*.07,n*.07,n*.93,n*.93),fill=(16,20,48,255)); d.text((n/2,n/2),"D",font=ImageFont.truetype(F,int(n*.6)),fill="white",anchor="mm")
+a.resize((S,S),Image.LANCZOS).save(out+"/anneau.png")
+a=Image.new("RGBA",(168,168)); ImageDraw.Draw(a).ellipse((2,2,165,165),fill=(244,114,182,255)); a.resize((42,42),Image.LANCZOS).save(out+"/satellite.png")
+# écran de démarrage : demande de la phrase secrète
+f=ImageFont.truetype(F,26); q=Image.new("RGBA",(620,50)); ImageDraw.Draw(q).text((310,25),"Phrase secrète du disque",font=f,fill=(230,235,255),anchor="mm"); q.save(out+"/phrase.png")
+q=Image.new("RGBA",(420,54)); ImageDraw.Draw(q).rounded_rectangle((1,1,418,52),12,fill=(10,13,34,230),outline=(34,211,238),width=2); q.save(out+"/champ.png")
+q=Image.new("RGBA",(64,64)); ImageDraw.Draw(q).ellipse((6,6,58,58),fill="white"); q.resize((16,16),Image.LANCZOS).save(out+"/point.png")
 P
 mkdir -p "$R/etc/lightdm/lightdm-gtk-greeter.conf.d" "$R/etc/xdg/autostart" "$R/usr/local/bin"
 cat > "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf" <<'O'
@@ -111,7 +169,7 @@ install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
 X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 grep -q button-icon "$X/xfce4-panel.xml" || sed -i 's|<property name="plugin-1" type="string" value="whiskermenu"/>|<property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="/usr/share/djetos/logo.png"/></property>|' "$X/xfce4-panel.xml"
-T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/logo.png" "$T/"
+T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$T/"
 cat > "$T/djetos.plymouth" <<'O'
 [Plymouth Theme]
 Name=DjetOS
@@ -123,12 +181,71 @@ O
 cat > "$T/djetos.script" <<'O'
 Window.SetBackgroundTopColor(0.04, 0.06, 0.16);
 Window.SetBackgroundBottomColor(0.15, 0.05, 0.23);
-logo = Image("logo.png");
+logo = Image("anneau.png");
 s = Sprite(logo);
 s.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
 s.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2);
+cx = Window.GetWidth() / 2;
+cy = Window.GetHeight() / 2;
+sat = Image("satellite.png"); ss = Sprite(sat); ss.SetZ(5);
+angle = -0.785;
+fun tourne() {
+  angle += 0.045;
+  ss.SetX(cx + Math.Cos(angle) * 119 - sat.GetWidth() / 2);
+  ss.SetY(cy + Math.Sin(angle) * 119 - sat.GetHeight() / 2);
+}
+Plymouth.SetRefreshFunction(tourne);
+base = Window.GetHeight() / 2 + logo.GetHeight() / 2;
+phrase = Image("phrase.png"); champ = Image("champ.png"); point = Image("point.png");
+sp = Sprite(phrase); sp.SetPosition(cx - phrase.GetWidth() / 2, base + 24, 1); sp.SetOpacity(0);
+sc = Sprite(champ); sc.SetPosition(cx - champ.GetWidth() / 2, base + 78, 1); sc.SetOpacity(0);
+points = [];
+fun demande(texte, n) {
+  sp.SetOpacity(1); sc.SetOpacity(1);
+  for (i = 0; i < 20; i++) {
+    if (!points[i]) {
+      points[i] = Sprite(point);
+      points[i].SetPosition(cx - champ.GetWidth() / 2 + 12 + i * 20, base + 97, 2);
+    }
+    if (i < n) points[i].SetOpacity(1); else points[i].SetOpacity(0);
+  }
+}
+fun normal() {
+  sp.SetOpacity(0); sc.SetOpacity(0);
+  for (i = 0; points[i]; i++) points[i].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(demande);
+Plymouth.SetDisplayNormalFunction(normal);
 O
 
+# --- 2.1 thème DjetOS, dérivé d'Arc (GPL-3) avec les couleurs de la marque
+for t in "Arc-Dark DjetOS-Sombre" "Arc DjetOS-Clair"; do set -- $t
+  D="$R/usr/share/themes/$2"; rm -rf "$D"; cp -a "$R/usr/share/themes/$1" "$D"
+  grep -rlIi '#5294e2' "$D" | xargs -r sed -i 's/#5294e2/#1aa3bd/Ig'
+  sed -i "s/^Name=.*/Name=$2/; s/^GtkTheme=.*/GtkTheme=$2/; s/^MetacityTheme=.*/MetacityTheme=$2/" "$D/index.theme"
+  python3 -I theme.py "$D"
+done
+XX="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; sed -i 's/value="Arc-Dark"/value="DjetOS-Sombre"/' "$XX/xsettings.xml"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="theme" type="string" value="DjetOS-Sombre"/></property></channel>\n' > "$XX/xfwm4.xml"
+sed -i 's/^theme-name=.*/theme-name=DjetOS-Sombre/' "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf"
+# le fond par défaut d'XFCE devient celui de DjetOS, même après une mise à jour
+D=/usr/share/backgrounds/xfce; F=$(strings "$R/usr/bin/xfdesktop" | grep -m1 "^$D/" || true)
+if [ -n "$F" ] && ! grep -qF "$F" "$R/var/lib/dpkg/diversions"; then chroot "$R" dpkg-divert --local --rename --divert "$F.orig" --add "$F"; fi
+[ -n "$F" ] && ln -sf /usr/share/djetos/wallpaper.png "$R$F"
+# --- 2.5 menu de démarrage aux couleurs de DjetOS
+mkdir -p "$R/etc/grub.d"
+cat > "$R/etc/grub.d/06_djetos" <<'O'
+#!/bin/sh
+cat <<'E'
+set color_normal=light-gray/black
+set color_highlight=black/light-cyan
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-cyan
+E
+O
+chmod +x "$R/etc/grub.d/06_djetos"
+
+if [ "$VARIANTE" != pi ]; then   # pas d'installateur ni de GRUB sur Raspberry Pi
 # --- 0.5 installateur ---
 C="$R/etc/calamares"; mkdir -p "$C/modules" "$C/branding/djetos"
 cp "$B/logo.png" "$B/wallpaper.png" "$C/branding/djetos/"
@@ -174,7 +291,7 @@ cat > "$C/branding/djetos/show.qml" <<'O'
 import QtQuick 2.0
 import calamares.slideshow 1.0
 Presentation {
-    Slide { Text { anchors.centerIn: parent; text: "Installation de DjetOS…"; font.pointSize: 20 } }
+    Slide { Text { anchors.centerIn: parent; text: "DjetOS…"; font.pointSize: 20 } }
 }
 O
 cat > "$C/modules/welcome.conf" <<'O'
@@ -192,9 +309,15 @@ efi:
   mountPoint: "/boot/efi"
 userSwapChoices: [ none ]
 initialPartitioningChoice: none
-enableLuksAutomatedPartitioning: false
+enableLuksAutomatedPartitioning: true
+luksGeneration: luks2
 defaultFileSystemType: "ext4"
 partitionLayout:
+  - name: "boot"          # jamais chiffrée : la phrase secrète se tape en français, pas dans GRUB
+    filesystem: "ext4"
+    noEncrypt: true
+    mountPoint: "/boot"
+    size: 1G
   - name: "root"
     filesystem: "ext4"
     mountPoint: "/"
@@ -253,7 +376,8 @@ O
 printf -- '---\nrestartNowMode: user-unchecked\nrestartNowCommand: "systemctl reboot"\n' > "$C/modules/finished.conf"
 cat > "$R/etc/default/grub" <<'O'
 GRUB_DEFAULT=0
-GRUB_TIMEOUT=3
+GRUB_TIMEOUT=5
+GRUB_DISABLE_OS_PROBER=false
 GRUB_DISTRIBUTOR="DjetOS"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
@@ -263,18 +387,29 @@ cat > "$R/etc/skel/Desktop/installer.desktop" <<'O'
 [Desktop Entry]
 Type=Application
 Name=Installer DjetOS
+Name[en]=Install DjetOS
+Name[es]=Instalar DjetOS
+Name[ar]=تثبيت DjetOS
 Exec=sudo -E calamares
 Icon=/usr/share/djetos/logo.png
 Terminal=false
 O
 chmod +x "$R/etc/skel/Desktop/installer.desktop"
+fi
 
-chroot "$R" bash -euo pipefail <<'C'
+chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
+if [ "$VARIANTE" != pi ]; then
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth
 update-initramfs -u
+fi
 apt-get clean
-appstreamcli refresh --force || true
+if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
+  appstreamcli refresh --force || true
+  # listes de paquets : retéléchargées à la première mise à jour ; le catalogue de la boutique reste
+  find /var/lib/apt/lists -type f \( -name '*_Packages' -o -name '*_Contents*' -o -name '*Translation*' \) -delete
+fi
 C
+sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"

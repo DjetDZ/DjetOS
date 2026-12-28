@@ -2,20 +2,24 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs; I=$PWD/iso
+# VARIANTE : complete (défaut), legere (vieux PC), pi (Raspberry Pi, à lancer sur une machine ARM)
+export VARIANTE=${VARIANTE:-complete}
+OUTILS="grub-pc-bin grub-efi-amd64-bin grub-common"; NOYAU="linux-image-generic-hwe-24.04 casper"; MIROIR=http://archive.ubuntu.com/ubuntu/; SECU=http://security.ubuntu.com/ubuntu/
+if [ "$VARIANTE" = pi ]; then OUTILS="fdisk xz-utils"; NOYAU=""; MIROIR=http://ports.ubuntu.com/ubuntu-ports/; SECU=$MIROIR; fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools python3-pil fonts-dejavu-core
+apt-get install -y debootstrap squashfs-tools xorriso $OUTILS mtools dosfstools binutils python3-pil python3-numpy libglib2.0-bin libglib2.0-dev-bin fonts-dejavu-core
 rm -rf "$R" "$I"
-debootstrap --variant=minbase noble "$R" http://archive.ubuntu.com/ubuntu/
-cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<'O'
+debootstrap --variant=minbase noble "$R" $MIROIR
+cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<O
 Types: deb
-URIs: http://archive.ubuntu.com/ubuntu/
+URIs: $MIROIR
 Suites: noble noble-updates noble-backports
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 Types: deb
-URIs: http://security.ubuntu.com/ubuntu/
+URIs: $SECU
 Suites: noble-security
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
@@ -27,11 +31,11 @@ env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
-chroot "$R" bash -euo pipefail <<'C'
+chroot "$R" env NOYAU="$NOYAU" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04 casper systemd-sysv sudo locales \
+apt-get install -y --no-install-recommends $NOYAU initramfs-tools systemd-sysv sudo locales \
   xserver-xorg xinit lightdm lightdm-gtk-greeter xfce4 xfce4-terminal xfce4-whiskermenu-plugin \
   thunar-volman mousepad ristretto epiphany-browser network-manager network-manager-gnome \
   pipewire-audio pavucontrol arc-theme papirus-icon-theme fonts-dejavu language-pack-fr language-pack-gnome-fr
@@ -90,7 +94,7 @@ chroot "$R" apt-get clean
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d" "$R/var/lib/apt/lists/"*
 : > "$R/etc/machine-id"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
-chroot "$R" update-initramfs -u
+[ "$VARIANTE" = pi ] || chroot "$R" update-initramfs -u
 umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc"
 ./customize.sh
-./package.sh
+if [ "$VARIANTE" = pi ]; then ./package-pi.sh; else ./package.sh; fi

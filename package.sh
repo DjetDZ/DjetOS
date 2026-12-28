@@ -1,23 +1,33 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso
+cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso; V=$(cat VERSION); [ "${VARIANTE:-complete}" = legere ] && V="$V-legere"
 mkdir -p "$I/casper" "$I/boot/grub"
-rm -f "$I/casper/filesystem.squashfs" DjetOS-1.0.iso
+rm -f "$I/casper/filesystem.squashfs" DjetOS-$V.iso
 cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper/initrd"
 mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress
-cat > "$I/boot/grub/grub.cfg" <<'O'
-set timeout=3
-menuentry "DjetOS 1.0" {
+cat > "$I/boot/grub/grub.cfg" <<O
+set timeout=6
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-cyan
+menuentry "DjetOS $V" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip quiet splash ---
   initrd /casper/initrd
 }
-menuentry "DjetOS 1.0 (mode sans echec)" {
+submenu "English, Espanol, Arabic" {
+  menuentry "English" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=en_US.UTF-8 keyboard-configuration/layoutcode=us quiet splash ---
+    initrd /casper/initrd }
+  menuentry "Espanol" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
+    initrd /casper/initrd }
+  menuentry "Arabic" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
+    initrd /casper/initrd }
+}
+menuentry "DjetOS $V (mode sans echec)" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip nomodeset ---
   initrd /casper/initrd
 }
 O
 # démarrage : BIOS + UEFI avec Secure Boot (chargeurs signés par Microsoft et Canonical)
-mkdir -p "$I/.disk" "$I/EFI/BOOT"; echo "DjetOS 1.0" > "$I/.disk/info"
+mkdir -p "$I/.disk" "$I/EFI/BOOT"; echo "DjetOS $V" > "$I/.disk/info"
 cp "$R/usr/lib/shim/shimx64.efi.signed.latest" "$I/EFI/BOOT/BOOTX64.EFI" 2>/dev/null || cp "$R/usr/lib/shim/shimx64.efi.signed" "$I/EFI/BOOT/BOOTX64.EFI"
 cp "$R/usr/lib/shim/mmx64.efi" "$I/EFI/BOOT/"
 cp "$R/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$I/EFI/BOOT/grubx64.efi"
@@ -25,9 +35,9 @@ rm -f efi.img; truncate -s 10M efi.img; mkfs.vfat -n DJETOS_EFI efi.img >/dev/nu
 mmd -i efi.img ::/EFI ::/EFI/BOOT; mcopy -i efi.img "$I"/EFI/BOOT/* ::/EFI/BOOT/
 mkdir -p "$I/boot/grub/i386-pc"; cp /usr/lib/grub/i386-pc/*.mod /usr/lib/grub/i386-pc/*.lst "$I/boot/grub/i386-pc/"
 grub-mkimage -O i386-pc-eltorito -p /boot/grub -o "$I/boot/grub/bios.img" biosdisk iso9660 part_msdos part_gpt search normal linux configfile
-xorriso -as mkisofs -r -J -joliet-long -V DJETOS -o DjetOS-1.0.iso \
+xorriso -as mkisofs -r -J -joliet-long -V DJETOS -o DjetOS-$V.iso \
   --grub2-mbr /usr/lib/grub/i386-pc/boot_hybrid.img --protective-msdos-label -partition_offset 16 \
   -append_partition 2 C12A7328-F81F-11D2-BA4B-00A0C93EC93B efi.img -appended_part_as_gpt \
   -c /boot.catalog -b /boot/grub/bios.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
   -eltorito-alt-boot -e --interval:appended_partition_2:all:: -no-emul-boot "$I"
-sha256sum DjetOS-1.0.iso | tee DjetOS-1.0.iso.sha256; ls -lh DjetOS-1.0.iso
+sha256sum DjetOS-$V.iso | tee DjetOS-$V.iso.sha256; ls -lh DjetOS-$V.iso
