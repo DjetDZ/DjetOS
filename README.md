@@ -33,6 +33,10 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`
 | `package.sh` | image ISO |
 | `files/` | outils DjetOS |
 
+## La suite
+
+![Feuille de route](captures/prochaine-roadmap.jpg)
+
 ## Origine
 
 DjetOS est construit à partir des paquets d'Ubuntu 24.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
