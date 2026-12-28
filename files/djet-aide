@@ -66,6 +66,10 @@ FICHES = [
   "Ouvre-le dans une bulle : il n'aura ni Internet, ni accès à tes fichiers. En cas de doute, le mieux reste de le supprimer.", [("Ouvrir dans une bulle", "djet-bulle")], ""),
  ("Naviguer sans être suivi", "vpn vie privee anonyme invisible espionner traqueur pistage suivi suivre cacher dns",
   "Je peux chiffrer le nom des sites que tu visites, ajouter ton VPN et effacer le lieu caché dans tes photos.", [("Devenir invisible", "djet-invisible")], ""),
+ ("Relier mon téléphone, un autre PC ou ma télé", "telephone relier connecter tele television film partager copier coller appareil cast envoyer",
+  "Galaxie réunit tes appareils du même réseau : fichiers, copier-coller et films sur la télé.", [("Ouvrir Galaxie", "djet-galaxie")], ""),
+ ("Retrouver mes fichiers de Windows", "windows recuperer ancien migration reprendre transferer favoris",
+  "Branche l'ancien disque, ou démarre à côté de Windows : je copie tes documents, photos et favoris sans toucher à Windows.", [("Reprendre depuis Windows", "djet-passeur")], ""),
  ("Vérifier tout mon matériel", "materiel verifier diagnostic composant webcam camera micro batterie portable veille",
   "Je fais le tour des composants et je signale ceux qui demandent un pilote.", [("Faire le bilan", "djet-materiel >/dev/null; mousepad \"$(xdg-user-dir DESKTOP)/bilan-materiel.txt\"")], ""),
 ]

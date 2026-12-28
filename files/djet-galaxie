@@ -1,0 +1,186 @@
+#!/usr/bin/python3
+"""Galaxie : PC, téléphone et télé réunis dans une seule fenêtre.
+djet-galaxie                     fenêtre
+djet-galaxie --voir              télés du réseau
+djet-galaxie --tele FICHIER…     envoyer une vidéo, une photo ou une musique sur la télé"""
+import html, http.server, mimetypes, os, re, secrets, socket, subprocess, sys, threading, time, urllib.parse, urllib.request
+import xml.etree.ElementTree as X
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+WEB, SSDP = 8910, 8911   # ports ouverts au réseau local seulement
+AV = "urn:schemas-upnp-org:service:AVTransport:1"; RC = "urn:schemas-upnp-org:service:RenderingControl:1"
+class Erreur(Exception): pass
+def mon_ip(vers):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try: s.connect((vers, 9)); return s.getsockname()[0]
+    finally: s.close()
+def adresses():
+    r = subprocess.run(["ip", "-4", "-o", "addr", "show", "scope", "global"], capture_output=True, text=True).stdout; return re.findall(r"inet ([\d.]+)/", r)
+def televisions(t=3):
+    """les appareils du réseau qui savent lire ce qu'on leur envoie (DLNA)"""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+    try: s.bind(("", SSDP))
+    except OSError: s.bind(("", 0))
+    m = "\r\n".join(["M-SEARCH * HTTP/1.1", "HOST: 239.255.255.250:1900", 'MAN: "ssdp:discover"', "MX: 2", "ST: urn:schemas-upnp-org:device:MediaRenderer:1", "", ""]).encode(); s.settimeout(.4); L = {}
+    for i in adresses():
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(i))
+        for _ in range(2):
+            try: s.sendto(m, ("239.255.255.250", 1900))
+            except OSError: pass
+    fin = time.time() + t
+    while time.time() < fin:
+        try: d, o = s.recvfrom(4096)
+        except OSError: continue
+        u = re.search(rb"(?im)^location:\s*(\S+)", d)
+        if u: L[u[1].decode()] = o[0]
+    s.close(); r = []
+    for u, ip in L.items():
+        try: x = decrire(u, ip)
+        except (OSError, X.ParseError, ValueError): continue
+        if x and x["av"] not in [y["av"] for y in r]: r.append(x)
+    return sorted(r, key=lambda x: x["nom"])
+def decrire(u, ip):
+    if urllib.parse.urlparse(u).hostname != ip: return None   # un appareil ne parle que pour lui-même
+    a = X.fromstring(urllib.request.urlopen(u, timeout=4).read(200000)); N = "{urn:schemas-upnp-org:device-1-0}"; d = {}
+    for s in a.iter(N + "service"):
+        t, c = s.findtext(N + "serviceType", ""), s.findtext(N + "controlURL", "")
+        for k, v in (("av", AV), ("rc", RC)):
+            if t.rsplit(":", 1)[0] == v.rsplit(":", 1)[0]: d[k] = urllib.parse.urljoin(u, c)
+    return {"nom": next(a.iter(N + "friendlyName")).text or ip, "ip": ip, "av": d["av"], "rc": d.get("rc")} if "av" in d else None
+def soap(url, service, action, **p):
+    c = "".join(f"<{k}>{html.escape(str(v), True)}</{k}>" for k, v in p.items())
+    q = urllib.request.Request(url, f'<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:{action} xmlns:u="{service}">{c}</u:{action}></s:Body></s:Envelope>'.encode(), {"Content-Type": 'text/xml; charset="utf-8"', "SOAPACTION": f'"{service}#{action}"'})
+    try: return urllib.request.urlopen(q, timeout=8).read().decode(errors="replace")
+    except OSError as e: raise Erreur(tr("La télé refuse. Elle ne sait peut-être pas lire ce format, ou il faut accepter ce PC sur son écran."))
+class Service:
+    """donne à la télé les fichiers choisis, et rien d'autre : une adresse secrète par fichier, pour l'adresse de la télé seulement"""
+    def __init__(self, ip):
+        self.f = {}; S = self
+        class G(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+            def log_message(*_): pass
+            def do_HEAD(g): g.do_GET(False)
+            def do_GET(g, corps=True):
+                f = S.f.get(g.path.split("/")[1] if g.path.count("/") else "")
+                if g.client_address[0] != ip or not f: g.send_error(404); return
+                n = os.path.getsize(f); d, e = 0, n - 1; m = re.fullmatch(r"bytes=(\d*)-(\d*)", g.headers.get("Range", ""))
+                if m and (m[1] or m[2]): d, e = (int(m[1]), min(int(m[2] or e), e)) if m[1] else (max(0, n - int(m[2])), e)
+                if d > e: g.send_response(416); g.send_header("Content-Range", f"bytes */{n}"); g.send_header("Content-Length", "0"); g.end_headers(); return
+                g.send_response(206 if m else 200); g.send_header("Content-Type", genre(f)); g.send_header("Content-Length", str(e - d + 1)); g.send_header("Accept-Ranges", "bytes"); m and g.send_header("Content-Range", f"bytes {d}-{e}/{n}")
+                g.send_header("transferMode.dlna.org", "Interactive" if genre(f).startswith("image") else "Streaming"); g.send_header("contentFeatures.dlna.org", "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"); g.end_headers()
+                if not corps: return
+                with open(f, "rb") as h:
+                    h.seek(d); r = e - d + 1
+                    try:
+                        while r > 0:
+                            b = h.read(min(1 << 18, r))
+                            if not b: break
+                            g.wfile.write(b); r -= len(b)
+                    except OSError: pass
+        http.server.ThreadingHTTPServer.allow_reuse_address = True
+        try: self.s = http.server.ThreadingHTTPServer(("", WEB), G)
+        except OSError: raise Erreur(tr("Un envoi vers la télé est déjà en cours."))
+        self.s.daemon_threads = True; threading.Thread(target=self.s.serve_forever, daemon=True).start()
+    def adresse(self, f, ip): k = secrets.token_hex(12); self.f[k] = f; return f"http://{mon_ip(ip)}:{WEB}/{k}/{urllib.parse.quote(os.path.basename(f))}"
+    def ferme(self): self.s.shutdown(); self.s.server_close()
+def genre(f): return {"mkv": "video/x-matroska", "flac": "audio/flac"}.get(f.rsplit(".", 1)[-1].lower()) or mimetypes.guess_type(f)[0] or "application/octet-stream"
+class Tele:
+    def __init__(self, t): self.t, self.s = t, None
+    def joue(self, f):
+        g = genre(f).split("/")[0]
+        if g not in ("video", "image", "audio"): raise Erreur(tr("La télé lit les vidéos, les photos et la musique."))
+        if not self.s: self.s = Service(self.t["ip"])
+        u = self.s.adresse(f, self.t["ip"]); k = {"video": "object.item.videoItem", "image": "object.item.imageItem.photo", "audio": "object.item.audioItem.musicTrack"}[g]; n = html.escape(os.path.splitext(os.path.basename(f))[0])
+        d = f'<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="1"><dc:title>{n}</dc:title><upnp:class>{k}</upnp:class><res protocolInfo="http-get:*:{genre(f)}:DLNA.ORG_OP=01;DLNA.ORG_FLAGS=01700000000000000000000000000000" size="{os.path.getsize(f)}">{html.escape(u)}</res></item></DIDL-Lite>'
+        try: self.stop()
+        except Erreur: pass
+        soap(self.t["av"], AV, "SetAVTransportURI", InstanceID=0, CurrentURI=u, CurrentURIMetaData=d); self.lire()
+    def lire(self): soap(self.t["av"], AV, "Play", InstanceID=0, Speed=1)
+    def pause(self): soap(self.t["av"], AV, "Pause", InstanceID=0)
+    def stop(self): soap(self.t["av"], AV, "Stop", InstanceID=0)
+    def etat(self): m = re.search(r"<CurrentTransportState>(\w+)", soap(self.t["av"], AV, "GetTransportInfo", InstanceID=0)); return m[1] if m else ""
+    def son(self, d):
+        if not self.t["rc"]: return
+        v = int(re.search(r"<CurrentVolume>(\d+)", soap(self.t["rc"], RC, "GetVolume", InstanceID=0, Channel="Master"))[1]); soap(self.t["rc"], RC, "SetVolume", InstanceID=0, Channel="Master", DesiredVolume=max(0, min(100, v + d)))
+    def ferme(self): self.s and self.s.ferme()
+a = sys.argv[1:]
+if a == ["--voir"]: [print(x["nom"], x["ip"]) for x in televisions()]; sys.exit()
+FICHIERS = [os.path.abspath(x) for x in a[1:]] if a[:1] == ["--tele"] else []
+if a and not FICHIERS: sys.exit(__doc__)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Galaxie"), resizable=False); self.set_default_size(640, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.b = self.tele = None; self.file = list(FICHIERS); self.accueil()
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(66); c and l.get_style_context().add_class(c); return l
+    def bouton(self, t, f, fort=False, l=None): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); (l or self.b).add(x)
+    def base(self, t, s):
+        if self.b: self.remove(self.b)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(self.b); self.b.add(self.lab(t, "titre")); self.b.add(self.lab(s, "petit")); self.etat = self.lab("", "alerte")
+    def carte(self, z, ic, nom, texte, bs):
+        c = Gtk.Box(spacing=12); c.get_style_context().add_class("carte"); c.add(Gtk.Image.new_from_icon_name(ic, Gtk.IconSize.DND)); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER); x = Gtk.Label(label=nom, xalign=0); x.get_style_context().add_class("section"); v.add(x); v.add(self.lab(texte, "petit")); c.pack_start(v, True, True, 0)
+        for i, (t, f) in enumerate(bs): self.bouton(t, f, i == 0, c)
+        z.add(c)
+    def accueil(self):
+        if self.tele: self.tele.ferme(); self.tele = None
+        self.base("Choisis la télé" if self.file else "Galaxie", "La télé doit être allumée et sur le même réseau que ce PC." if self.file else "Tous tes appareils au même endroit : passe un fichier au téléphone, retrouve tes documents sur l'autre PC, envoie un film sur la télé."); b = self.b
+        self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); b.add(self.z); self.t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); b.add(self.t); self.t.add(self.lab("Je cherche les télés…", "petit")); b.add(self.etat)
+        l = Gtk.Box(spacing=8); b.add(l); self.bouton("Chercher à nouveau", self.accueil, l=l); b.show_all()
+        def t():
+            r, n = ([], None) if self.file else self.appareils(); GLib.idle_add(self.dessine, b, r, n); GLib.idle_add(self.dessine_tv, b, televisions())
+        threading.Thread(target=t, daemon=True).start()
+    def appareils(self):
+        import json
+        try: r = json.loads(subprocess.run(["djet-telepathie", "--json"], capture_output=True, text=True, timeout=20).stdout)
+        except (ValueError, subprocess.TimeoutExpired): r = []
+        return r, subprocess.run(["djet-nuee", "etat"], capture_output=True, text=True).stdout.strip()
+    def dessine(self, b, r, n):
+        if b is not self.b or self.file: return
+        T = lambda: subprocess.Popen(["djet-telepathie"])
+        for x in r: self.carte(self.z, "phone" if "phone" in x["type"] or x["type"] == "tablet" else "computer", x["nom"], "Relié : copier-coller, fichiers, liens" if x["relie"] and x["la"] else "Relié, mais absent du réseau" if x["relie"] else "Vu sur le réseau, pas encore relié", [("Ouvrir" if x["relie"] else "Relier", T)])
+        if not r: self.carte(self.z, "phone", tr("Téléphone et autres PC"), "Aucun n'est relié pour l'instant", [("Relier", T)])
+        self.carte(self.z, "folder-remote", tr("La nuée"), "Ton dossier commun est allumé" if n == "on" else "Un dossier commun à tous tes appareils, sans compte", [("Ouvrir" if n == "on" else "Créer", lambda: subprocess.Popen(["djet-nuee"]))]); self.z.show_all()
+    def dessine_tv(self, b, r):
+        if b is not self.b: return
+        [self.t.remove(w) for w in self.t.get_children()]
+        for x in r: self.carte(self.t, "video-display", x["nom"], "Télé ou enceinte prête à recevoir", [("Jouer ici" if self.file else "Envoyer un film, une photo…", lambda x=x: self.vers(x))])
+        if not r: self.t.add(self.lab("Aucune télé trouvée. Il en faut une compatible DLNA, comme la plupart des Samsung, LG, Sony ou Philips connectées. Chromecast et Apple TV ne le sont pas.", "petit"))
+        self.t.show_all(); self.resize(640, 1)
+    def vers(self, x):
+        if not self.file:
+            w = Gtk.FileChooserNative(title=tr("Film, photo ou musique"), transient_for=self, action=Gtk.FileChooserAction.OPEN, select_multiple=True); f = Gtk.FileFilter(); f.set_name(tr("Vidéos, photos, musique")); [f.add_mime_type(m) for m in ("video/*", "image/*", "audio/*")]; w.add_filter(f); self.file = w.get_filenames() if w.run() == Gtk.ResponseType.ACCEPT else []; w.destroy()
+        if self.file: self.tele = Tele(x); self.i = 0; self.telecommande(); self.fait(lambda: self.tele.joue(self.file[0]))
+    def fait(self, f):
+        def t():
+            m = ""
+            try: f()
+            except Erreur as e: m = str(e)
+            GLib.idle_add(self.etat.set_text, m)
+        threading.Thread(target=t, daemon=True).start()
+    def telecommande(self):
+        self.base(tr("Sur ") + self.tele.t["nom"], "Laisse cette fenêtre ouverte et le PC allumé : c'est lui qui envoie le film."); self.n = self.lab(os.path.basename(self.file[self.i]), "section"); self.b.add(self.n); l = Gtk.Box(spacing=8); self.b.add(l); T = self.tele
+        if len(self.file) > 1: self.bouton("Précédent", lambda: self.saute(-1), l=l)
+        self.bouton("Lire", lambda: self.fait(T.lire), True, l); self.bouton("Pause", lambda: self.fait(T.pause), l=l)
+        if len(self.file) > 1: self.bouton("Suivant", lambda: self.saute(1), l=l)
+        self.bouton("Moins fort", lambda: self.fait(lambda: T.son(-5)), l=l); self.bouton("Plus fort", lambda: self.fait(lambda: T.son(5)), l=l); self.b.add(self.etat); self.bouton("Arrêter", self.arret); self.b.show_all(); self.resize(640, 1)
+    def saute(self, d): self.i = (self.i + d) % len(self.file); self.n.set_text(os.path.basename(self.file[self.i])); self.fait(lambda f=self.file[self.i]: self.tele.joue(f))
+    def arret(self):
+        T = self.tele; self.file = []
+        def t():
+            try: T.stop()
+            except Erreur: pass
+            GLib.idle_add(self.accueil)
+        threading.Thread(target=t, daemon=True).start()
+    def quitte(self, *_):
+        if self.tele:
+            try: self.tele.stop()
+            except Erreur: pass
+            self.tele.ferme()
+        Gtk.main_quit()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

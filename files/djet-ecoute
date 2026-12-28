@@ -69,6 +69,7 @@ def comprendre(t, liste=None):
     if re.search(r"\bquelle heure\b|\bl heure\b(?!.*fausse)", p) and not re.search(r"fausse|mauvaise|regle", p): return A("heure", None, time.strftime("Il est %H heures %M."))
     if re.search(r"\bquel jour\b|\bquelle date\b|\bon est le combien\b", p):
         j = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()[time.localtime().tm_wday]; m = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()[time.localtime().tm_mon - 1]; return A("date", None, f"Nous sommes {j} {time.localtime().tm_mday} {m}.")
+    if CERVEAU and re.search(r"\brappelle moi\b|\b(range|ranger|trie|classe)\b.*\b(telechargements|documents|images|photos|bureau|fichiers)\b|\b(trouve|retrouve|deplace|supprime)\b.*\b(fichiers?|factures?|photos?|documents?|films?)\b", p): return A("double", ["djet-double", t], "Je prépare, tu me diras si ça te va.")
     if re.search(r"\b(ecris|note|prends) (?:ce que je|sous (?:ma|la) dictee)|\bdictee\b", p): return A("dictee", ["djet-copiste", "--dicter"], "Je t'écoute, parle.")
     if re.search(r"\b(lis|lire|recopie)\b.*\btexte\b", p): return A("copiste", ["djet-copiste"], "Donne-moi l'image à lire.")
     if re.search(r"\b(capture|copie|photo)\b.*\becran\b", p): return A("capture", ["sh", "-c", 'xfce4-screenshooter -f -s "$(xdg-user-dir PICTURES)"'], "Capture enregistrée dans tes images.")

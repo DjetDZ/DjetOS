@@ -32,6 +32,7 @@ command -v pam-auth-update >/dev/null && pam-auth-update --package || true
 for u in /etc/systemd/system/djet-*.service /etc/systemd/system/djet-*.timer; do grep -q "^\\[Install\\]" "$u" || continue; systemctl enable "$(basename "$u")" >/dev/null 2>&1 || true; done
 djet-vitesse systeme || true
 [ -e /sys/kernel/security/apparmor ] && apparmor_parser -r /etc/apparmor.d/djetos-bulle 2>/dev/null || true
+mkdir -p /etc/systemd/user/default.target.wants; ln -sf ../djet-nuee.service /etc/systemd/user/default.target.wants/
 for t in /etc/systemd/user/djet-*.timer; do mkdir -p /etc/systemd/user/timers.target.wants; ln -sf "../$(basename "$t")" /etc/systemd/user/timers.target.wants/; done
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload || true

@@ -156,8 +156,8 @@ class Accueil(Gtk.Window):
         ))
         page = onglet("connexion", "Connexion")
         blocs(page, (
-            ("Ton téléphone", "Installe KDE Connect sur ton téléphone, sur le même Wi-Fi : fichiers, notifications et presse-papiers passent de l'un à l'autre.", [("Relier mon téléphone", ["kdeconnect-app"])]),
-            ("Tes fichiers", "Copie tes fichiers sur un disque externe ou une clé USB, chaque jour si tu veux.", [("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
+            ("Tes appareils", "Copier-coller, fichiers et films entre tes PC, ton téléphone et ta télé.", [("Ouvrir Galaxie", ["djet-galaxie"]), ("Télépathie", ["djet-telepathie"]), ("La nuée", ["djet-nuee"])]),
+            ("Tes fichiers", "Rapporte-les depuis Windows, et copie-les sur un disque externe chaque jour si tu veux.", [("Reprendre depuis Windows", ["djet-passeur"]), ("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
             ("Tes enfants", "Crée-leur un compte, avec un temps d'écran et des sites filtrés.", [("Comptes enfants", ["djet-famille"])]),
             ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])))
         page = corps

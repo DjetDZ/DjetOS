@@ -1,0 +1,108 @@
+#!/usr/bin/python3
+"""Télépathie : tes appareils se parlent. Copier-coller, fichiers et liens, sur le même réseau et chiffrés.
+djet-telepathie                    fenêtre
+djet-telepathie --liste            appareils reliés ou visibles
+djet-telepathie FICHIER…           choisir à qui envoyer"""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gio, GLib
+N, R = "org.kde.kdeconnect", "/modules/kdeconnect"; D = R + "/devices/"
+class Erreur(Exception): pass
+_b = None
+def appel(o, i, m, *a, sig=None, t=4000):
+    global _b
+    _b = _b or Gio.bus_get_sync(Gio.BusType.SESSION)
+    try: return _b.call_sync(N, o, i, m, GLib.Variant("(" + (sig or "s" * len(a)) + ")", a) if a else None, None, Gio.DBusCallFlags.NONE, t, None).unpack()
+    except GLib.Error as e: raise Erreur(e.message)
+def appareil(d):
+    p = appel(D + d, "org.freedesktop.DBus.Properties", "GetAll", N + ".device")[0]
+    return dict(id=d, nom=p.get("name", "?"), type=p.get("type", "desktop"), relie=p.get("isPaired", p.get("isTrusted", False)), la=p.get("isReachable", False), demande=p.get("isPairRequestedByPeer", False), attente=p.get("isPairRequested", False))
+def liste():
+    r = []
+    for d in appel(R, N + ".daemon", "devices", t=15000)[0]:
+        try: x = appareil(d)
+        except Erreur: continue
+        if x["la"] or x["relie"]: r.append(x)
+    return sorted(r, key=lambda x: (not x["demande"], not x["relie"], not x["la"], x["nom"].lower()))
+def code(d):
+    try: k = appel(D + d, N + ".device", "verificationKey")[0]; return (bytes(k).decode() if not isinstance(k, str) else k)[:8].upper()
+    except (Erreur, UnicodeDecodeError): return ""
+def presse(d, on=None):
+    if on is None: return appel(D + d, N + ".device", "isPluginEnabled", "kdeconnect_clipboard")[0]
+    appel(D + d, N + ".device", "setPluginEnabled", "kdeconnect_clipboard", on, sig="sb"); appel(D + d, N + ".device", "reloadPlugins")
+def envoyer(d, u): appel(D + d + "/share", N + ".device.share", "shareUrl", u)
+a = sys.argv[1:]
+if a == ["--liste"]:
+    try: [print(("* " if x["relie"] else "  ") + x["nom"], x["type"], "" if x["la"] else tr("absent"), code(x["id"]) if x["demande"] or x["attente"] else "") for x in liste()]
+    except Erreur as e: sys.exit(str(e))
+    sys.exit()
+if a == ["--json"]:
+    import json
+    try: print(json.dumps(liste()))
+    except Erreur: print("[]")
+    sys.exit()
+if a and a[0].startswith("-"): sys.exit(__doc__)
+from gi.repository import Gtk, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .carte.vise { background: rgba(34,211,238,.25); } .code { font-family: monospace; font-size: 17px; font-weight: bold; }"""
+IC = {"phone": "phone", "smartphone": "phone", "tablet": "phone", "laptop": "computer-laptop", "desktop": "computer", "tv": "video-display"}
+class Fen(Gtk.Window):
+    def __init__(self, fichiers):
+        super().__init__(title=tr("Télépathie"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.f = [Gio.File.new_for_path(os.path.abspath(x)).get_uri() for x in fichiers]; self.vu = None
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b); b.add(self.lab("Télépathie", "titre"))
+        b.add(self.lab("Choisis à qui envoyer." if self.f else "Copie sur un appareil, colle sur l'autre. Ouvre cette fenêtre sur les deux PC, ou KDE Connect sur ton téléphone, reliés au même réseau. Tu peux aussi déposer un fichier sur un appareil.", "petit"))
+        self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); b.add(self.z); self.etat = self.lab("", "alerte"); b.add(self.etat)
+        x = Gtk.Button(label=tr("Chercher à nouveau"), halign=Gtk.Align.START); x.connect("clicked", lambda *_: self.essai(lambda: appel(R, N + ".daemon", "forceOnNetworkChange"))); b.add(x)
+        self.show_all(); self.maj(); GLib.timeout_add(2000, self.maj)
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(62); c and l.get_style_context().add_class(c); return l
+    def essai(self, f, dit=""):
+        try: f(); self.etat.set_text(dit)
+        except Erreur: self.etat.set_text(tr("Ça n'a pas marché. L'appareil est-il toujours allumé et sur le même réseau ?"))
+        self.maj()
+    def maj(self):
+        try: L = liste()
+        except Erreur: L = []
+        for x in L: x["code"] = code(x["id"]) if x["demande"] or x["attente"] else ""; x["pp"] = x["relie"] and x["la"] and self.pp(x["id"])
+        if L == self.vu: return True
+        self.vu = L; [self.z.remove(w) for w in self.z.get_children()]
+        if not L: self.z.add(self.lab("Je ne vois aucun appareil pour l'instant."))
+        for x in L: self.z.add(self.carte(x))
+        self.z.show_all(); self.resize(600, 1); return True
+    def pp(self, d):
+        try: return bool(presse(d))
+        except Erreur: return False
+    def carte(self, x):
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); s = c.get_style_context(); s.add_class("carte"); x["demande"] and s.add_class("demande"); d, n = x["id"], x["nom"]
+        h = Gtk.Box(spacing=12); h.add(Gtk.Image.new_from_icon_name(IC.get(x["type"], "computer"), Gtk.IconSize.DND)); t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); l = Gtk.Label(label=n, xalign=0); l.get_style_context().add_class("section"); t.add(l)
+        t.add(self.lab("Veut se relier à ce PC" if x["demande"] else "Relié" if x["relie"] and x["la"] else "Relié, mais absent du réseau" if x["relie"] else "En attente de son accord…" if x["attente"] else "Pas encore relié", "petit")); h.add(t); c.add(h); b = Gtk.Box(spacing=8)
+        def bt(t, f, fort=False): w = Gtk.Button(label=tr(t)); w.connect("clicked", lambda *_: f()); fort and w.get_style_context().add_class("suggested-action"); b.add(w)
+        P = lambda m: lambda: self.essai(lambda: appel(D + d, N + ".device", m))
+        if x["code"]: c.add(self.lab("Vérifie que ce code est le même sur les deux appareils :")); k = Gtk.Label(label=x["code"], xalign=0, selectable=True); k.get_style_context().add_class("code"); c.add(k)
+        if x["demande"]: bt("Accepter", P("acceptPairing"), True); bt("Refuser", P("cancelPairing"))
+        elif x["attente"]: bt("Annuler", P("cancelPairing"))
+        elif not x["relie"]: bt("Relier", P("requestPairing"), True)
+        elif self.f and x["la"]: bt("Envoyer ici", lambda: self.essai(lambda: ([envoyer(d, u) for u in self.f], self.termine()), tr("Envoyé à ") + n), True)
+        else:
+            if x["la"]:
+                bt("Envoyer un fichier…", lambda: self.fichier(d, n), True); bt("Envoyer un lien…", lambda: self.lien(d, n))
+                if x["type"] in ("phone", "smartphone", "tablet"): bt("Le faire sonner", lambda: self.essai(lambda: appel(D + d + "/findmyphone", N + ".device.findmyphone", "ring"), tr("Il sonne.")))
+                g = Gtk.Box(spacing=10); i = Gtk.Switch(valign=Gtk.Align.CENTER, active=x["pp"]); i.connect("state-set", lambda _s, on: bool(self.essai(lambda: presse(d, on)))); g.add(i); g.add(self.lab("Partager ce que je copie, dans les deux sens", "petit")); c.add(g)
+                c.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY); c.drag_dest_add_uri_targets(); c.connect("drag-data-received", lambda _w, _c, _x, _y, q, *_: self.essai(lambda: [envoyer(d, u) for u in q.get_uris()], tr("Envoyé à ") + n))
+            bt("Oublier", P("unpair"))
+        c.add(b); return c
+    def termine(self): self.f = []; GLib.timeout_add(1500, self.destroy)
+    def fichier(self, d, n):
+        w = Gtk.FileChooserNative(title=tr("Envoyer un fichier…"), transient_for=self, action=Gtk.FileChooserAction.OPEN, select_multiple=True); u = w.get_uris() if w.run() == Gtk.ResponseType.ACCEPT else []; w.destroy()
+        if u: self.essai(lambda: [envoyer(d, x) for x in u], tr("Envoyé à ") + n)
+    def lien(self, d, n):
+        t = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() or ""; w = Gtk.Dialog(title=tr("Envoyer un lien…"), transient_for=self, modal=True); w.get_style_context().add_class("djet"); w.add_button(tr("Annuler"), 0); w.add_button(tr("Envoyer"), 1); w.set_default_response(1)
+        e = Gtk.Entry(text=t.strip() if t.strip().startswith(("http://", "https://")) else "", activates_default=True, width_chars=44); g = w.get_content_area(); g.set_border_width(16); g.set_spacing(10); g.add(self.lab("La page s'ouvrira sur l'autre appareil :")); g.add(e); w.show_all(); r, u = w.run(), e.get_text().strip(); w.destroy()
+        if r == 1 and u: u = u if u.startswith(("http://", "https://")) else "https://" + u; self.essai(lambda: envoyer(d, u), tr("Envoyé à ") + n)
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen(a); Gtk.main()

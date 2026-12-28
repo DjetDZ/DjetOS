@@ -1,0 +1,149 @@
+#!/usr/bin/python3
+"""La nuée : un dossier commun à tous tes appareils, sans serveur ni compte (Syncthing).
+djet-nuee                fenêtre
+djet-nuee on|off|etat    allumer, éteindre
+djet-nuee --servir       lancé par la session"""
+import http.client, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+H = os.path.expanduser("~"); D = f"{H}/.local/share/djetos/nuee"; ACTIF = f"{H}/.config/djetos-nuee"; DOSSIER = f"{H}/" + tr("Nuée"); ID = "djetos-nuee"
+class Erreur(Exception): pass
+def conf():
+    try: return json.load(open(f"{D}/djet.json"))
+    except (OSError, ValueError): return {}
+def api(m, c, corps=None):
+    k = conf()
+    if not k: raise Erreur("absent")
+    try:
+        h = http.client.HTTPConnection("127.0.0.1", k["port"], timeout=20); h.request(m, "/rest" + c, None if corps is None else json.dumps(corps), {"X-API-Key": k["cle"], "Content-Type": "application/json"}); r = h.getresponse(); t = r.read()
+    except OSError: raise Erreur(tr("La nuée ne répond pas."))
+    if r.status >= 300: raise Erreur(t.decode(errors="replace")[:200])
+    return json.loads(t) if t.strip() else None
+def pret(t=40):
+    d = time.time()
+    while time.time() - d < t:
+        try: return api("GET", "/system/ping")
+        except Erreur: time.sleep(.5)
+    raise Erreur(tr("La nuée ne répond pas."))
+def servir():
+    os.makedirs(D, mode=0o700, exist_ok=True); s = socket.socket(); s.bind(("127.0.0.1", 0)); k = {"port": s.getsockname()[1], "cle": secrets.token_hex(20)}; s.close()
+    f = os.open(f"{D}/djet.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600); os.write(f, json.dumps(k).encode()); os.close(f)
+    # « serve » règle le port et la clé pour cette session seulement ; pas de mise à jour ni de statistiques
+    env = {**os.environ, "STNOUPGRADE": "1", "STNODEFAULTFOLDER": "1", "STGUIADDRESS": f"127.0.0.1:{k['port']}", "STGUIAPIKEY": k["cle"]}
+    p = subprocess.Popen(["syncthing", "serve", "--no-browser", "--no-restart", f"--home={D}/moteur", "--logfile=-"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try: pret(); regler()
+    except Erreur as e: sys.stderr.write(f"{e}\n")
+    sys.exit(p.wait())
+def regler():
+    """au premier lancement : réseau de la maison seulement, et le dossier commun"""
+    o = api("GET", "/config/options"); loin = os.path.exists(ACTIF + "-loin")
+    n = {**o, "globalAnnounceEnabled": loin, "relaysEnabled": loin, "natEnabled": loin, "localAnnounceEnabled": True, "urAccepted": -1, "crashReportingEnabled": False, "startBrowser": False, "autoUpgradeIntervalH": 0}
+    if n != o: api("PUT", "/config/options", n)
+    if not any(x["id"] == ID for x in api("GET", "/config/folders")):
+        os.makedirs(DOSSIER, exist_ok=True)
+        api("PUT", f"/config/folders/{ID}", {"id": ID, "label": tr("Nuée"), "path": DOSSIER, "type": "sendreceive", "fsWatcherEnabled": True, "devices": [{"deviceID": moi()}], "versioning": {"type": "trashcan", "params": {"cleanoutDays": "30"}, "cleanupIntervalS": 3600}})
+    v = {**api("GET", f"/config/devices/{moi()}"), "name": socket.gethostname()}; api("PUT", f"/config/devices/{moi()}", v)
+def moi(): return api("GET", "/system/status")["myID"]
+def ajouter(d, nom=""):
+    if not re.fullmatch(r"([A-Z2-7]{7}-){7}[A-Z2-7]{7}", d): raise Erreur(tr("Ce code n'est pas complet : il compte 8 groupes de 7 signes."))
+    if d == moi(): raise Erreur(tr("C'est le code de ce PC. Prends celui de l'autre appareil."))
+    api("PUT", f"/config/devices/{d}", {"deviceID": d, "name": nom, "addresses": ["dynamic"]}); f = api("GET", f"/config/folders/{ID}")
+    if not any(x["deviceID"] == d for x in f["devices"]): f["devices"].append({"deviceID": d}); api("PUT", f"/config/folders/{ID}", f)
+def enlever(d): api("DELETE", f"/config/devices/{d}")
+def appareils():
+    c = api("GET", "/system/connections")["connections"]; s = moi(); r = []
+    for x in api("GET", "/config/devices"):
+        if x["deviceID"] == s: continue
+        la = c.get(x["deviceID"], {}).get("connected", False); p = 0
+        if la:
+            try: p = api("GET", f"/db/completion?folder={ID}&device={x['deviceID']}")["completion"]
+            except Erreur: pass
+        r.append(dict(id=x["deviceID"], nom=x["name"] or x["deviceID"][:7], la=la, fait=int(p)))
+    return r
+def autres():
+    """ceux qui demandent à entrer, puis ceux qu'on voit sur le réseau"""
+    k = {x["deviceID"] for x in api("GET", "/config/devices")}; dem = [dict(id=i, nom=x.get("name") or i[:7], demande=True) for i, x in (api("GET", "/cluster/pending/devices") or {}).items() if i not in k]; j = {x["id"] for x in dem}
+    return dem + [dict(id=i, nom="", demande=False) for i in (api("GET", "/system/discovery") or {}) if i not in k and i not in j]
+def etat(): return "on" if os.path.exists(ACTIF) else "off"
+def allumer(on):
+    if on: open(ACTIF, "w").close(); subprocess.run(["systemctl", "--user", "restart", "djet-nuee.service"])
+    else: os.path.exists(ACTIF) and os.remove(ACTIF); subprocess.run(["systemctl", "--user", "stop", "djet-nuee.service"])
+a = sys.argv[1:]
+if a:
+    try:
+        if a == ["--servir"]: servir()
+        elif a == ["etat"]: print(etat())
+        elif a[0] in ("on", "off") and len(a) == 1: allumer(a[0] == "on")
+        elif a == ["--voir"]: print(json.dumps({"moi": moi(), "appareils": appareils(), "autres": autres()}, ensure_ascii=False))
+        elif a[0] == "--ajouter" and len(a) == 2: ajouter(a[1])
+        else: sys.exit(__doc__)
+    except Erreur as e: sys.exit(str(e))
+    sys.exit()
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .code { font-family: monospace; font-size: 14px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("La nuée"), resizable=False); self.set_default_size(620, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.vu = None; self.occupe = False; self.page(); GLib.timeout_add(2500, self.maj)
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(64); c and l.get_style_context().add_class(c); return l
+    def bouton(self, t, f, fort=False, l=None): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); (l or self.b).add(x)
+    def base(self, t, s):
+        if self.b: self.remove(self.b)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(self.b); self.b.add(self.lab(t, "titre")); self.b.add(self.lab(s, "petit")); self.etat = self.lab("", "alerte")
+    def page(self):
+        self.vu = None
+        if not shutil.which("syncthing"): self.base("La nuée", "Il manque le moteur de synchronisation (syncthing) dans cette version de DjetOS."); return self.b.show_all()
+        if etat() == "off":
+            self.base("La nuée", "Un dossier commun à tous tes appareils : tu y mets un fichier ici, il apparaît sur les autres. Pas de compte, pas de serveur, rien ne passe par une entreprise. Il faut que deux appareils soient allumés en même temps."); self.b.add(self.etat); self.bouton("Créer ma nuée", self.creer, True); return self.b.show_all()
+        self.base("La nuée", "Tout ce que tu mets dans le dossier Nuée apparaît sur les appareils reliés. Un fichier effacé reste récupérable 30 jours dans le dossier caché .stversions. Ce n'est pas une sauvegarde : une erreur se copie aussi.")
+        self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); self.b.add(self.z); self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l); self.bouton("Ouvrir le dossier", lambda: subprocess.Popen(["xdg-open", DOSSIER]), True, l); self.bouton("Relier un téléphone…", self.telephone, l=l); self.bouton("Entrer un code…", self.code, l=l); self.bouton("Arrêter", lambda: self.fond(lambda: allumer(False), self.page), l=l)
+        l = Gtk.Box(spacing=12); i = Gtk.Switch(valign=Gtk.Align.CENTER, active=os.path.exists(ACTIF + "-loin")); i.connect("state-set", self.loin); l.add(i); l.add(self.lab("Aussi hors de la maison. Tes fichiers, chiffrés, peuvent alors passer par des relais publics de Syncthing.", "petit")); self.b.add(l); self.b.show_all(); self.maj()
+    def fond(self, f, suite=lambda: None):
+        self.b.set_sensitive(False); self.etat.set_text(tr("Un instant…"))
+        def t():
+            m = ""
+            try: f()
+            except Exception as e: m = str(e)
+            GLib.idle_add(lambda: (self.b.set_sensitive(True), self.etat.set_text(m), m or suite()) and False)
+        threading.Thread(target=t, daemon=True).start()
+    def creer(self): self.fond(lambda: (allumer(True), time.sleep(1), pret()), self.page)
+    def loin(self, _s, on):
+        if on: open(ACTIF + "-loin", "w").close()
+        elif os.path.exists(ACTIF + "-loin"): os.remove(ACTIF + "-loin")
+        self.fond(regler); return False
+    def maj(self):
+        if etat() == "off" or self.occupe or not getattr(self, "z", None): return True
+        self.occupe = True
+        def t():
+            try: r = (appareils(), autres())
+            except Exception: r = None
+            GLib.idle_add(self.dessine, r)
+        threading.Thread(target=t, daemon=True).start(); return True
+    def dessine(self, r):
+        self.occupe = False
+        if r is None or r == self.vu or not self.z.get_parent(): return
+        self.vu = r; [self.z.remove(w) for w in self.z.get_children()]
+        def carte(n, t, bs, dem=False):
+            c = Gtk.Box(spacing=12); c.get_style_context().add_class("carte"); dem and c.get_style_context().add_class("demande"); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); x = Gtk.Label(label=n, xalign=0); x.get_style_context().add_class("section"); v.add(x); v.add(self.lab(t, "petit")); c.pack_start(v, True, True, 0); [self.bouton(b, f, i == 0 and dem, c) for i, (b, f) in enumerate(bs)]; self.z.add(c)
+        for x in r[0]: carte(x["nom"], ("À jour" if x["fait"] == 100 else tr("Synchronisation : {0} %").replace("{0}", str(x["fait"]))) if x["la"] else "Relié, mais absent ou en attente de son accord", [("Retirer", lambda d=x["id"]: self.fond(lambda: enlever(d)))])
+        for x in r[1]: carte(x["nom"] if x["demande"] else tr("Un appareil sur ton réseau"), tr("Veut rejoindre ta nuée. Son code commence par ") + x["id"][:7] if x["demande"] else tr("Son code commence par ") + x["id"][:7], [("Accepter" if x["demande"] else "Relier", lambda x=x: self.fond(lambda: ajouter(x["id"], x["nom"])))], x["demande"])
+        if not r[0] and not r[1]: self.z.add(self.lab("Aucun autre appareil pour l'instant. Sur l'autre PC DjetOS, ouvre aussi La nuée."))
+        try: self.z.add(self.lab(tr("Le code de ce PC commence par ") + moi()[:7], "petit"))
+        except Erreur: pass
+        self.z.show_all(); self.resize(620, 1)
+    def telephone(self):
+        try: k = moi()
+        except Erreur as e: return self.etat.set_text(str(e))
+        self.base("Relier un téléphone", "Sur Android, installe « Syncthing-Fork ». Appuie sur +, puis scanne ce code. Le téléphone apparaîtra ensuite dans La nuée : accepte-le. Sur iPhone, l'application s'appelle « Möbius Sync » ; elle devient payante au-delà d'un petit volume."); p = subprocess.run(["qrencode", "-s", "6", "-m", "2", "-o", "-", k], capture_output=True).stdout
+        if p: q = GdkPixbuf.PixbufLoader(); q.write(p); q.close(); self.b.add(Gtk.Image.new_from_pixbuf(q.get_pixbuf()))
+        l = Gtk.Label(label=k, wrap=True, selectable=True); l.set_max_width_chars(40); l.get_style_context().add_class("code"); self.b.add(l); self.bouton("Retour", self.page); self.b.show_all(); self.resize(620, 1)
+    def code(self):
+        self.base("Entrer un code", "Le code de l'autre appareil : 8 groupes de 7 signes. Il est dans La nuée, « Relier un téléphone », ou dans l'application du téléphone."); e = Gtk.Entry(width_chars=66); self.b.add(e); self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l)
+        def go(): k = e.get_text().strip().upper(); self.fond(lambda: ajouter(k), self.page)
+        self.bouton("Relier", go, True, l); self.bouton("Retour", self.page, l=l); self.b.show_all()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

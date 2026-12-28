@@ -319,3 +319,185 @@ Enregistré.|Saved.|Guardado.|تم الحفظ.
 Corrige les fautes et la ponctuation de ce texte sans changer le sens. Réponds seulement avec le texte corrigé :|Fix the mistakes and punctuation of this text without changing the meaning. Answer only with the corrected text:|Corrige las faltas y la puntuación de este texto sin cambiar el sentido. Responde solo con el texto corregido:|صحح أخطاء هذا النص وعلامات ترقيمه دون تغيير المعنى. أجب بالنص المصحح فقط:
 Corrigé par le cerveau. Vérifie : il peut se tromper.|Corrected by The Brain. Check it: it can be wrong.|Corregido por El Cerebro. Revisa: puede equivocarse.|صححه الدماغ. تحقق: قد يخطئ.
 Je crée le point de retour, plusieurs minutes…|Creating the restore point, several minutes…|Creo el punto de retorno, varios minutos…|أنشئ نقطة الرجوع، عدة دقائق…
+Le double|The Double|El Doble|البديل
+Que veux-tu que je fasse ?|What do you want me to do?|¿Qué quieres que haga?|ماذا تريد أن أفعل؟
+Par exemple : « range mes téléchargements », « trouve ma facture EDF », « rappelle-moi le four dans 20 minutes ». Je te montre d'abord ce que je vais faire.|For example: “tidy my downloads”, “find my electricity bill”, “remind me about the oven in 20 minutes”. I show you first what I am going to do.|Por ejemplo: «ordena mis descargas», «busca mi factura de la luz», «recuérdame el horno en 20 minutos». Primero te enseño lo que voy a hacer.|مثلًا: «رتّب تنزيلاتي»، «جد فاتورة الكهرباء»، «ذكّرني بالفرن بعد 20 دقيقة». أريك أولًا ما سأفعله.
+Préparer|Prepare|Preparar|تحضير
+Annuler la dernière fois|Undo last time|Deshacer la última vez|التراجع عن المرة الأخيرة
+Il me faut Le cerveau : ouvre-le une fois, il téléchargera son modèle.|I need The Brain: open it once and it will download its model.|Necesito El Cerebro: ábrelo una vez y descargará su modelo.|أحتاج إلى الدماغ: افتحه مرة وسينزّل نموذجه.
+Ouvrir Le cerveau|Open The Brain|Abrir El Cerebro|فتح الدماغ
+Je prépare…|Preparing…|Preparando…|أحضّر…
+Je n'ai pas compris. Dis-le autrement.|I did not understand. Say it another way.|No he entendido. Dilo de otra forma.|لم أفهم. قلها بطريقة أخرى.
+Je n'ai rien à faire pour cette demande.|I have nothing to do for this request.|No tengo nada que hacer para esta petición.|ليس لدي ما أفعله لهذا الطلب.
+Voir la liste|See the list|Ver la lista|عرض القائمة
+D'accord, fais-le|OK, do it|De acuerdo, hazlo|موافق، افعل
+Non|No|No|لا
+D'accord, je ne fais rien.|OK, I do nothing.|De acuerdo, no hago nada.|حسنًا، لن أفعل شيئًا.
+Je le fais…|Doing it…|Lo hago…|أنفّذ…
+C'est fait.|Done.|Hecho.|تم.
+Je me suis arrêté : |I stopped: |Me he parado: |توقفت: 
+{0} fichier(s) remis à leur place.|{0} file(s) put back in place.|{0} archivo(s) devueltos a su sitio.|أُعيد {0} ملف إلى مكانه.
+{0} fichier(s) trouvé(s)|{0} file(s) found|{0} archivo(s) encontrados|عُثر على {0} ملف
+Ouvrir {0} fichier(s)|Open {0} file(s)|Abrir {0} archivo(s)|فتح {0} ملف
+Mettre {0} fichier(s) à la corbeille|Move {0} file(s) to the trash|Mover {0} archivo(s) a la papelera|نقل {0} ملف إلى سلة المهملات
+Déplacer {0} fichier(s) dans {1}|Move {0} file(s) to {1}|Mover {0} archivo(s) a {1}|نقل {0} ملف إلى {1}
+Ranger {0} fichier(s) de {1}|Tidy {0} file(s) in {1}|Ordenar {0} archivo(s) de {1}|ترتيب {0} ملف في {1}
+Rangement|Tidied|Ordenado|ترتيب
+Images|Images|Imágenes|صور
+Documents|Documents|Documentos|مستندات
+Vidéos|Videos|Vídeos|فيديو
+Musique|Music|Música|موسيقى
+Archives|Archives|Archivos comprimidos|أرشيف
+Autres|Other|Otros|أخرى
+Notes|Notes|Notas|ملاحظات
+Ouvrir |Open |Abrir |فتح 
+Logiciel introuvable : |Program not found: |Programa no encontrado: |البرنامج غير موجود: 
+Mettre le son à {0} %|Set the sound to {0}%|Poner el sonido al {0} %|ضبط الصوت على {0}%
+Écrire la note |Write the note |Escribir la nota |كتابة الملاحظة 
+Te rappeler à {0}|Remind you at {0}|Recordarte a las {0}|تذكيرك عند {0}
+Rappel|Reminder|Recordatorio|تذكير
+Chercher sur Internet : |Search the Internet: |Buscar en Internet: |البحث في الإنترنت: 
+Passer au thème sombre|Switch to the dark theme|Pasar al tema oscuro|التبديل إلى المظهر الداكن
+Passer au thème clair|Switch to the light theme|Pasar al tema claro|التبديل إلى المظهر الفاتح
+Activer le mode jeu|Turn on gaming mode|Activar el modo juego|تفعيل وضع اللعب
+Couper le mode jeu|Turn off gaming mode|Desactivar el modo juego|إيقاف وضع اللعب
+Quitter le bureau léger|Leave the light desktop|Salir del escritorio ligero|مغادرة سطح المكتب الخفيف
+Couper le son|Mute the sound|Silenciar el sonido|كتم الصوت
+Remettre le son|Unmute the sound|Reactivar el sonido|إعادة الصوت
+Télépathie|Telepathy|Telepatía|التخاطر
+Choisis à qui envoyer.|Choose who to send to.|Elige a quién enviar.|اختر لمن ترسل.
+Copie sur un appareil, colle sur l'autre. Ouvre cette fenêtre sur les deux PC, ou KDE Connect sur ton téléphone, reliés au même réseau. Tu peux aussi déposer un fichier sur un appareil.|Copy on one device, paste on the other. Open this window on both PCs, or KDE Connect on your phone, on the same network. You can also drop a file on a device.|Copia en un dispositivo, pega en el otro. Abre esta ventana en los dos PC, o KDE Connect en tu teléfono, en la misma red. También puedes soltar un archivo sobre un dispositivo.|انسخ على جهاز والصق على الآخر. افتح هذه النافذة على الحاسوبين، أو KDE Connect على هاتفك، على الشبكة نفسها. يمكنك أيضًا إسقاط ملف على جهاز.
+Chercher à nouveau|Search again|Buscar de nuevo|البحث مجددًا
+Ça n'a pas marché. L'appareil est-il toujours allumé et sur le même réseau ?|It did not work. Is the device still on and on the same network?|No ha funcionado. ¿El dispositivo sigue encendido y en la misma red?|لم ينجح ذلك. هل ما زال الجهاز يعمل وعلى الشبكة نفسها؟
+Je ne vois aucun appareil pour l'instant.|I see no device yet.|No veo ningún dispositivo por ahora.|لا أرى أي جهاز حاليًا.
+Veut se relier à ce PC|Wants to link to this PC|Quiere vincularse a este PC|يريد الارتباط بهذا الحاسوب
+Relié|Linked|Vinculado|مرتبط
+Relié, mais absent du réseau|Linked, but not on the network|Vinculado, pero ausente de la red|مرتبط لكنه غائب عن الشبكة
+En attente de son accord…|Waiting for its approval…|Esperando su aceptación…|في انتظار موافقته…
+Pas encore relié|Not linked yet|Todavía sin vincular|غير مرتبط بعد
+Vérifie que ce code est le même sur les deux appareils :|Check that this code is the same on both devices:|Comprueba que este código es el mismo en los dos dispositivos:|تحقق من أن هذا الرمز نفسه على الجهازين:
+Accepter|Accept|Aceptar|قبول
+Refuser|Refuse|Rechazar|رفض
+Relier|Link|Vincular|ربط
+Envoyer ici|Send here|Enviar aquí|إرسال إلى هنا
+Envoyé à |Sent to |Enviado a |أُرسل إلى 
+Envoyer|Send|Enviar|إرسال
+Envoyer un fichier…|Send a file…|Enviar un archivo…|إرسال ملف…
+Envoyer un lien…|Send a link…|Enviar un enlace…|إرسال رابط…
+Le faire sonner|Make it ring|Hacerlo sonar|اجعله يرن
+Il sonne.|It is ringing.|Está sonando.|إنه يرن.
+Partager ce que je copie, dans les deux sens|Share what I copy, both ways|Compartir lo que copio, en ambos sentidos|مشاركة ما أنسخه في الاتجاهين
+La page s'ouvrira sur l'autre appareil :|The page will open on the other device:|La página se abrirá en el otro dispositivo:|ستُفتح الصفحة على الجهاز الآخر:
+absent|away|ausente|غائب
+Téléchargements|Downloads|Descargas|التنزيلات
+Bureau|Desktop|Escritorio|سطح المكتب
+Boutique : Chrome ou Firefox|Store: Chrome or Firefox|Tienda: Chrome o Firefox|المتجر: Chrome أو Firefox
+Boutique : Firefox|Store: Firefox|Tienda: Firefox|المتجر: Firefox
+LibreOffice, déjà installé, ouvre et enregistre les fichiers Word et Excel|LibreOffice, already installed, opens and saves Word and Excel files|LibreOffice, ya instalado, abre y guarda archivos de Word y Excel|‏LibreOffice مثبت مسبقًا ويفتح ملفات Word وExcel ويحفظها
+Déjà installé|Already installed|Ya instalado|مثبت مسبقًا
+Accueil, profil Jeu|Welcome, Gaming profile|Bienvenida, perfil Juegos|الترحيب، ملف الألعاب
+GIMP, dans le profil Création|GIMP, in the Creation profile|GIMP, en el perfil Creación|‏GIMP في ملف الإبداع
+Profil Création|Creation profile|Perfil Creación|ملف الإبداع
+Boutique : Zoom|Store: Zoom|Tienda: Zoom|المتجر: Zoom
+Déjà intégré : clic droit, Extraire|Built in: right click, Extract|Ya integrado: clic derecho, Extraer|مدمج: نقرة يمنى ثم استخراج
+Boutique : RustDesk|Store: RustDesk|Tienda: RustDesk|المتجر: RustDesk
+Lutris, dans le profil Jeu|Lutris, in the Gaming profile|Lutris, en el perfil Juegos|‏Lutris في ملف الألعاب
+Geany, dans le profil Développement|Geany, in the Development profile|Geany, en el perfil Programación|‏Geany في ملف البرمجة
+Boutique : Spotify|Store: Spotify|Tienda: Spotify|المتجر: Spotify
+Boutique : Discord|Store: Discord|Tienda: Discord|المتجر: Discord
+Boutique : Telegram|Store: Telegram|Tienda: Telegram|المتجر: Telegram
+web.whatsapp.com, dans le navigateur|web.whatsapp.com, in the browser|web.whatsapp.com, en el navegador|‏web.whatsapp.com في المتصفح
+Boutique : VSCodium|Store: VSCodium|Tienda: VSCodium|المتجر: VSCodium
+Favoris de Windows|Windows bookmarks|Favoritos de Windows|مفضلات ويندوز
+Il n'y a pas assez de place sur ce PC.|There is not enough room on this PC.|No hay bastante sitio en este PC.|لا توجد مساحة كافية على هذا الحاسوب.
+Je n'arrive pas à ouvrir ce disque.|I cannot open this disk.|No consigo abrir este disco.|لا أستطيع فتح هذا القرص.
+Clé refusée. C'est la clé de récupération BitLocker, 48 chiffres, visible sur account.microsoft.com.|Key refused. It is the BitLocker recovery key, 48 digits, shown on account.microsoft.com.|Clave rechazada. Es la clave de recuperación de BitLocker, 48 cifras, visible en account.microsoft.com.|رُفض المفتاح. إنه مفتاح استرداد BitLocker من 48 رقمًا، ويظهر في account.microsoft.com.
+Le passeur|The Ferryman|El Barquero|العابر
+Reprendre ma vie depuis Windows|Bring my life over from Windows|Traer mi vida desde Windows|نقل حياتي من ويندوز
+Tes documents, photos, musiques et favoris viennent ici. Windows n'est pas modifié. Ça marche avec un Windows installé à côté, ou avec l'ancien disque branché en USB.|Your documents, photos, music and bookmarks come here. Windows is not changed. It works with a Windows installed alongside, or with the old disk plugged in over USB.|Tus documentos, fotos, música y favoritos vienen aquí. Windows no se modifica. Funciona con un Windows instalado al lado o con el disco antiguo por USB.|تأتي مستنداتك وصورك وموسيقاك ومفضلاتك إلى هنا. لا يتغير ويندوز. يعمل ذلك مع ويندوز مثبت بجانبه أو مع القرص القديم عبر USB.
+Regarder le disque |Look at the disk |Mirar el disco |معاينة القرص 
+ (verrouillé par BitLocker)| (locked by BitLocker)| (bloqueado por BitLocker)| (مقفل بـ BitLocker)
+Je ne vois aucun disque Windows. Branche-le, puis cherche à nouveau.|I see no Windows disk. Plug it in, then search again.|No veo ningún disco de Windows. Conéctalo y busca de nuevo.|لا أرى أي قرص ويندوز. وصّله ثم ابحث مجددًا.
+Choisir un dossier…|Choose a folder…|Elegir una carpeta…|اختيار مجلد…
+Le disque ou le dossier qui contient « Users »|The disk or folder that contains “Users”|El disco o la carpeta que contiene «Users»|القرص أو المجلد الذي يحتوي على «Users»
+Ce disque est verrouillé|This disk is locked|Este disco está bloqueado|هذا القرص مقفل
+Entre sa clé de récupération BitLocker, 48 chiffres. Elle est sur account.microsoft.com, rubrique Appareils.|Enter its BitLocker recovery key, 48 digits. It is on account.microsoft.com, under Devices.|Escribe su clave de recuperación de BitLocker, 48 cifras. Está en account.microsoft.com, en Dispositivos.|أدخل مفتاح استرداد BitLocker من 48 رقمًا. تجده في account.microsoft.com ضمن الأجهزة.
+Déverrouiller|Unlock|Desbloquear|إلغاء القفل
+Je ne trouve pas de compte Windows sur ce disque.|I find no Windows account on this disk.|No encuentro ninguna cuenta de Windows en este disco.|لا أجد حساب ويندوز على هذا القرص.
+Qui es-tu ?|Who are you?|¿Quién eres?|من أنت؟
+Il y a plusieurs comptes sur ce Windows.|There are several accounts on this Windows.|Hay varias cuentas en este Windows.|توجد عدة حسابات على ويندوز هذا.
+Voici ce que j'ai trouvé pour |Here is what I found for |Esto es lo que he encontrado para |هذا ما وجدته لـ 
+Décoche ce que tu ne veux pas. Un fichier déjà présent ici n'est jamais remplacé : s'il est différent, les deux sont gardés.|Untick what you do not want. A file already here is never replaced: if it is different, both are kept.|Desmarca lo que no quieras. Un archivo ya presente aquí nunca se reemplaza: si es distinto, se guardan los dos.|ألغِ تحديد ما لا تريده. لا يُستبدل ملف موجود هنا أبدًا: إن كان مختلفًا يُحتفظ بالاثنين.
+fichiers|files|archivos|ملفات
+{0} fichiers sont restés en ligne dans OneDrive : récupère-les sur onedrive.com.|{0} files stayed online in OneDrive: get them from onedrive.com.|{0} archivos se quedaron en línea en OneDrive: recupéralos en onedrive.com.|بقي {0} ملف على الإنترنت في OneDrive: استرجعها من onedrive.com.
+Favoris du navigateur : |Browser bookmarks: |Favoritos del navegador: |مفضلات المتصفح: 
+Tes logiciels, et où les retrouver|Your programs, and where to find them|Tus programas y dónde encontrarlos|برامجك وأين تجدها
+Tout rapporter ici|Bring it all here|Traerlo todo aquí|إحضار كل شيء إلى هنا
+Tout est là|Everything is here|Todo está aquí|كل شيء هنا
+Tes fichiers sont dans Documents, Images, Bureau et les autres. Vérifie-les avant d'effacer quoi que ce soit sous Windows.|Your files are in Documents, Pictures, Desktop and the others. Check them before deleting anything in Windows.|Tus archivos están en Documentos, Imágenes, Escritorio y las demás. Compruébalos antes de borrar nada en Windows.|ملفاتك في المستندات والصور وسطح المكتب وغيرها. تحقق منها قبل حذف أي شيء في ويندوز.
+{0} fichiers illisibles n'ont pas pu être copiés.|{0} unreadable files could not be copied.|{0} archivos ilegibles no se han podido copiar.|تعذر نسخ {0} ملف غير قابل للقراءة.
+Tes favoris sont dans |Your bookmarks are in |Tus favoritos están en |مفضلاتك في 
+. Pour les retrouver dans le navigateur : menu, Importer et exporter, Importer les favoris.|. To get them in the browser: menu, Import and Export, Import Bookmarks.|. Para tenerlos en el navegador: menú, Importar y exportar, Importar marcadores.|. لاستعادتها في المتصفح: القائمة، استيراد وتصدير، استيراد المفضلات.
+Nuée|Cloud|Nube|السحابة
+La nuée|The Cloud|La Nube|السحابة
+La nuée ne répond pas.|The Cloud is not answering.|La Nube no responde.|السحابة لا تستجيب.
+Ce code n'est pas complet : il compte 8 groupes de 7 signes.|This code is not complete: it has 8 groups of 7 characters.|Este código no está completo: tiene 8 grupos de 7 signos.|هذا الرمز غير كامل: يتكون من 8 مجموعات من 7 رموز.
+C'est le code de ce PC. Prends celui de l'autre appareil.|This is the code of this PC. Use the one from the other device.|Es el código de este PC. Usa el del otro dispositivo.|هذا رمز هذا الحاسوب. استخدم رمز الجهاز الآخر.
+Il manque le moteur de synchronisation (syncthing) dans cette version de DjetOS.|The sync engine (syncthing) is missing in this version of DjetOS.|Falta el motor de sincronización (syncthing) en esta versión de DjetOS.|محرك المزامنة (syncthing) غير موجود في هذه النسخة من DjetOS.
+Un dossier commun à tous tes appareils : tu y mets un fichier ici, il apparaît sur les autres. Pas de compte, pas de serveur, rien ne passe par une entreprise. Il faut que deux appareils soient allumés en même temps.|One folder shared by all your devices: put a file in it here and it appears on the others. No account, no server, nothing goes through a company. Two devices must be on at the same time.|Una carpeta común a todos tus dispositivos: pones un archivo aquí y aparece en los demás. Sin cuenta, sin servidor, nada pasa por una empresa. Dos dispositivos deben estar encendidos a la vez.|مجلد مشترك بين كل أجهزتك: ضع فيه ملفًا هنا فيظهر على الأخرى. بلا حساب ولا خادم ولا يمر شيء عبر شركة. يجب أن يعمل جهازان في الوقت نفسه.
+Créer ma nuée|Create my Cloud|Crear mi Nube|إنشاء سحابتي
+Tout ce que tu mets dans le dossier Nuée apparaît sur les appareils reliés. Un fichier effacé reste récupérable 30 jours dans le dossier caché .stversions. Ce n'est pas une sauvegarde : une erreur se copie aussi.|Everything you put in the Cloud folder appears on the linked devices. A deleted file stays recoverable for 30 days in the hidden folder .stversions. This is not a backup: a mistake is copied too.|Todo lo que pones en la carpeta Nube aparece en los dispositivos vinculados. Un archivo borrado se puede recuperar 30 días en la carpeta oculta .stversions. No es una copia de seguridad: un error también se copia.|كل ما تضعه في مجلد السحابة يظهر على الأجهزة المرتبطة. يبقى الملف المحذوف قابلًا للاسترجاع 30 يومًا في المجلد المخفي .stversions. هذا ليس نسخًا احتياطيًا: الخطأ يُنسخ أيضًا.
+Relier un téléphone…|Link a phone…|Vincular un teléfono…|ربط هاتف…
+Entrer un code…|Enter a code…|Escribir un código…|إدخال رمز…
+Aussi hors de la maison. Tes fichiers, chiffrés, peuvent alors passer par des relais publics de Syncthing.|Outside the home too. Your files, encrypted, may then pass through public Syncthing relays.|También fuera de casa. Tus archivos, cifrados, pueden pasar entonces por relés públicos de Syncthing.|خارج المنزل أيضًا. قد تمر ملفاتك المشفّرة عندها عبر مرحّلات Syncthing العامة.
+À jour|Up to date|Al día|محدّث
+Synchronisation : {0} %|Syncing: {0}%|Sincronizando: {0} %|المزامنة: {0}%
+Relié, mais absent ou en attente de son accord|Linked, but away or waiting for its approval|Vinculado, pero ausente o esperando su aceptación|مرتبط لكنه غائب أو في انتظار موافقته
+Retirer|Remove|Quitar|إزالة
+Un appareil sur ton réseau|A device on your network|Un dispositivo en tu red|جهاز على شبكتك
+Veut rejoindre ta nuée. Son code commence par |Wants to join your Cloud. Its code starts with |Quiere unirse a tu Nube. Su código empieza por |يريد الانضمام إلى سحابتك. يبدأ رمزه بـ 
+Son code commence par |Its code starts with |Su código empieza por |يبدأ رمزه بـ 
+Aucun autre appareil pour l'instant. Sur l'autre PC DjetOS, ouvre aussi La nuée.|No other device yet. On the other DjetOS PC, open The Cloud too.|Ningún otro dispositivo por ahora. En el otro PC DjetOS, abre también La Nube.|لا يوجد جهاز آخر حاليًا. افتح السحابة أيضًا على حاسوب DjetOS الآخر.
+Le code de ce PC commence par |The code of this PC starts with |El código de este PC empieza por |يبدأ رمز هذا الحاسوب بـ 
+Relier un téléphone|Link a phone|Vincular un teléfono|ربط هاتف
+Sur Android, installe « Syncthing-Fork ». Appuie sur +, puis scanne ce code. Le téléphone apparaîtra ensuite dans La nuée : accepte-le. Sur iPhone, l'application s'appelle « Möbius Sync » ; elle devient payante au-delà d'un petit volume.|On Android, install “Syncthing-Fork”. Tap +, then scan this code. The phone will then appear in The Cloud: accept it. On iPhone, the app is called “Möbius Sync”; it must be paid for beyond a small volume.|En Android, instala «Syncthing-Fork». Pulsa + y escanea este código. El teléfono aparecerá en La Nube: acéptalo. En iPhone, la aplicación se llama «Möbius Sync»; es de pago a partir de un pequeño volumen.|على أندرويد ثبّت «Syncthing-Fork». اضغط + ثم امسح هذا الرمز. سيظهر الهاتف بعدها في السحابة: اقبله. على آيفون يسمى التطبيق «Möbius Sync» ويصبح مدفوعًا بعد حجم صغير.
+Entrer un code|Enter a code|Escribir un código|إدخال رمز
+Le code de l'autre appareil : 8 groupes de 7 signes. Il est dans La nuée, « Relier un téléphone », ou dans l'application du téléphone.|The code of the other device: 8 groups of 7 characters. It is in The Cloud, “Link a phone”, or in the phone app.|El código del otro dispositivo: 8 grupos de 7 signos. Está en La Nube, «Vincular un teléfono», o en la aplicación del teléfono.|رمز الجهاز الآخر: 8 مجموعات من 7 رموز. تجده في السحابة ضمن «ربط هاتف» أو في تطبيق الهاتف.
+La télé refuse. Elle ne sait peut-être pas lire ce format, ou il faut accepter ce PC sur son écran.|The TV refuses. It may not play this format, or you must accept this PC on its screen.|La tele lo rechaza. Quizá no sabe leer este formato, o hay que aceptar este PC en su pantalla.|يرفض التلفاز. ربما لا يقرأ هذه الصيغة، أو يجب قبول هذا الحاسوب على شاشته.
+Un envoi vers la télé est déjà en cours.|Something is already being sent to the TV.|Ya hay un envío a la tele en curso.|يوجد إرسال إلى التلفاز قيد التنفيذ.
+La télé lit les vidéos, les photos et la musique.|The TV plays videos, photos and music.|La tele lee vídeos, fotos y música.|يشغّل التلفاز الفيديو والصور والموسيقى.
+Galaxie|Galaxy|Galaxia|المجرة
+Choisis la télé|Choose the TV|Elige la tele|اختر التلفاز
+La télé doit être allumée et sur le même réseau que ce PC.|The TV must be on and on the same network as this PC.|La tele debe estar encendida y en la misma red que este PC.|يجب أن يكون التلفاز مشغّلًا وعلى شبكة هذا الحاسوب نفسها.
+Tous tes appareils au même endroit : passe un fichier au téléphone, retrouve tes documents sur l'autre PC, envoie un film sur la télé.|All your devices in one place: pass a file to the phone, find your documents on the other PC, send a film to the TV.|Todos tus dispositivos en un mismo lugar: pasa un archivo al teléfono, encuentra tus documentos en el otro PC, envía una película a la tele.|كل أجهزتك في مكان واحد: مرّر ملفًا إلى الهاتف، واعثر على مستنداتك في الحاسوب الآخر، وأرسل فيلمًا إلى التلفاز.
+Je cherche les télés…|Looking for TVs…|Busco las teles…|أبحث عن أجهزة التلفاز…
+Relié : copier-coller, fichiers, liens|Linked: copy and paste, files, links|Vinculado: copiar y pegar, archivos, enlaces|مرتبط: نسخ ولصق وملفات وروابط
+Vu sur le réseau, pas encore relié|Seen on the network, not linked yet|Visto en la red, todavía sin vincular|ظاهر على الشبكة وغير مرتبط بعد
+Téléphone et autres PC|Phone and other PCs|Teléfono y otros PC|الهاتف وحواسيب أخرى
+Aucun n'est relié pour l'instant|None is linked yet|Ninguno está vinculado por ahora|لا شيء مرتبط حاليًا
+Ton dossier commun est allumé|Your shared folder is on|Tu carpeta común está encendida|مجلدك المشترك مفعّل
+Un dossier commun à tous tes appareils, sans compte|One folder shared by all your devices, no account|Una carpeta común a todos tus dispositivos, sin cuenta|مجلد مشترك بين كل أجهزتك دون حساب
+Créer|Create|Crear|إنشاء
+Télé ou enceinte prête à recevoir|TV or speaker ready to receive|Tele o altavoz listo para recibir|تلفاز أو مكبر صوت جاهز للاستقبال
+Jouer ici|Play here|Reproducir aquí|تشغيل هنا
+Envoyer un film, une photo…|Send a film, a photo…|Enviar una película, una foto…|إرسال فيلم أو صورة…
+Aucune télé trouvée. Il en faut une compatible DLNA, comme la plupart des Samsung, LG, Sony ou Philips connectées. Chromecast et Apple TV ne le sont pas.|No TV found. It must support DLNA, like most Samsung, LG, Sony or Philips smart TVs. Chromecast and Apple TV do not.|No se ha encontrado ninguna tele. Debe ser compatible con DLNA, como la mayoría de las Samsung, LG, Sony o Philips conectadas. Chromecast y Apple TV no lo son.|لم يُعثر على تلفاز. يجب أن يدعم DLNA مثل معظم أجهزة Samsung وLG وSony وPhilips الذكية. لا يدعمه Chromecast ولا Apple TV.
+Film, photo ou musique|Film, photo or music|Película, foto o música|فيلم أو صورة أو موسيقى
+Vidéos, photos, musique|Videos, photos, music|Vídeos, fotos, música|فيديو وصور وموسيقى
+Sur |On |En |على 
+Laisse cette fenêtre ouverte et le PC allumé : c'est lui qui envoie le film.|Keep this window open and the PC on: it is what sends the film.|Deja esta ventana abierta y el PC encendido: es él quien envía la película.|أبقِ هذه النافذة مفتوحة والحاسوب مشغّلًا: هو من يرسل الفيلم.
+Précédent|Previous|Anterior|السابق
+Suivant|Next|Siguiente|التالي
+Lire|Play|Reproducir|تشغيل
+Pause|Pause|Pausa|إيقاف مؤقت
+Moins fort|Quieter|Más bajo|أخفض
+Plus fort|Louder|Más alto|أعلى
+Tes appareils|Your devices|Tus dispositivos|أجهزتك
+Copier-coller, fichiers et films entre tes PC, ton téléphone et ta télé.|Copy and paste, files and films between your PCs, your phone and your TV.|Copiar y pegar, archivos y películas entre tus PC, tu teléfono y tu tele.|نسخ ولصق وملفات وأفلام بين حواسيبك وهاتفك وتلفازك.
+Ouvrir Galaxie|Open Galaxy|Abrir Galaxia|فتح المجرة
+Rapporte-les depuis Windows, et copie-les sur un disque externe chaque jour si tu veux.|Bring them over from Windows, and copy them to an external disk every day if you like.|Tráelos desde Windows y cópialos a un disco externo cada día si quieres.|أحضرها من ويندوز وانسخها إلى قرص خارجي كل يوم إن أردت.
+Reprendre depuis Windows|Bring over from Windows|Traer desde Windows|النقل من ويندوز
+Relier mon téléphone, un autre PC ou ma télé|Link my phone, another PC or my TV|Vincular mi teléfono, otro PC o mi tele|ربط هاتفي أو حاسوب آخر أو تلفازي
+Galaxie réunit tes appareils du même réseau : fichiers, copier-coller et films sur la télé.|Galaxy brings together your devices on the same network: files, copy and paste, films on the TV.|Galaxia reúne tus dispositivos de la misma red: archivos, copiar y pegar y películas en la tele.|تجمع المجرة أجهزتك على الشبكة نفسها: ملفات ونسخ ولصق وأفلام على التلفاز.
+Retrouver mes fichiers de Windows|Get my files back from Windows|Recuperar mis archivos de Windows|استعادة ملفاتي من ويندوز
+Branche l'ancien disque, ou démarre à côté de Windows : je copie tes documents, photos et favoris sans toucher à Windows.|Plug in the old disk, or run alongside Windows: I copy your documents, photos and bookmarks without touching Windows.|Conecta el disco antiguo o arranca junto a Windows: copio tus documentos, fotos y favoritos sin tocar Windows.|وصّل القرص القديم أو شغّل بجانب ويندوز: أنسخ مستنداتك وصورك ومفضلاتك دون المساس بويندوز.

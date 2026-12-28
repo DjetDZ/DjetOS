@@ -1,0 +1,189 @@
+#!/usr/bin/python3
+"""Le double : tu demandes, il prépare, tu donnes ton accord, il agit. Sans Internet.
+djet-double [DEMANDE]            fenêtre
+djet-double --plan DEMANDE       montre ce qui serait fait, sans rien faire"""
+import datetime, json, os, re, shutil, subprocess, sys, threading, time, unicodedata
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens, CODE
+from djet_moteur import Moteur, modele
+H = os.path.realpath(os.path.expanduser("~")); JOURNAL = f"{H}/.local/share/djetos/double.json"
+GENRES = {"image": "jpg jpeg png gif webp heic bmp tif tiff svg raw", "document": "pdf doc docx odt txt md rtf xls xlsx ods csv ppt pptx odp epub", "video": "mp4 mkv avi mov webm m4v", "musique": "mp3 flac ogg wav m4a opus aac", "archive": "zip 7z rar tar gz xz tgz", "logiciel": "exe msi deb appimage flatpakref iso"}
+GENRES = {k: set(v.split()) for k, v in GENRES.items()}
+LIEUX = {"telechargements": "DOWNLOAD", "documents": "DOCUMENTS", "images": "PICTURES", "videos": "VIDEOS", "musique": "MUSIC", "bureau": "DESKTOP", "partout": ""}
+REGLAGES = {"theme_sombre": ["djet-style", "theme", "sombre"], "theme_clair": ["djet-style", "theme", "clair"], "mode_jeu_on": ["djet-jeu", "on"], "mode_jeu_off": ["djet-jeu", "off"], "bureau_leger_on": ["djet-vitesse", "leger", "on"], "bureau_leger_off": ["djet-vitesse", "leger", "off"], "son_coupe": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "1"], "son_remis": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"]}
+NOMS = {"theme_sombre": "Passer au thème sombre", "theme_clair": "Passer au thème clair", "mode_jeu_on": "Activer le mode jeu", "mode_jeu_off": "Couper le mode jeu", "bureau_leger_on": "Passer au bureau léger", "bureau_leger_off": "Quitter le bureau léger", "son_coupe": "Couper le son", "son_remis": "Remettre le son"}
+S = {"type": "string"}; E = lambda *v: {"type": "string", "enum": list(v)}
+def outil(quel, /, **p): return {"type": "object", "properties": {"outil": {"const": quel}, **p}, "required": ["outil", *p], "additionalProperties": False}
+# la liste complète de ce que le double sait faire : aucune commande libre, jamais
+OUTILS = [outil("chercher", mots={"type": "array", "items": S, "maxItems": 4}, genre=E("tout", *GENRES), lieu=E(*LIEUX), depuis_jours={"type": "integer", "minimum": 0, "maximum": 3650}, plus_vieux_que_jours={"type": "integer", "minimum": 0, "maximum": 3650}),
+ outil("ouvrir_trouves"), outil("deplacer_trouves", vers=S), outil("corbeille_trouves"), outil("ranger", lieu=E(*[x for x in LIEUX if x != "partout"]), par=E("type", "mois")),
+ outil("ouvrir_logiciel", nom=S), outil("reglage", nom=E(*REGLAGES)), outil("volume", pour_cent={"type": "integer", "minimum": 0, "maximum": 100}), outil("note", titre=S, texte=S), outil("rappel", minutes={"type": "integer", "minimum": 1, "maximum": 10080}, texte=S), outil("recherche_web", texte=S)]
+SCHEMA = {"type": "object", "properties": {"etapes": {"type": "array", "items": {"anyOf": OUTILS}, "maxItems": 6}, "impossible": {"type": "string"}}, "required": ["etapes", "impossible"], "additionalProperties": False}
+def consigne():
+    n = datetime.datetime.now()
+    return f"""Tu transformes la demande de l'utilisateur en étapes pour son ordinateur. Tu réponds en JSON.
+Outils :
+- chercher : trouve des fichiers. mots = mots du nom du fichier (liste vide si la demande ne donne aucun nom), genre, lieu (« partout » par défaut), depuis_jours = modifiés depuis N jours (0 = sans limite), plus_vieux_que_jours = plus vieux que N jours (0 = sans limite).
+- ouvrir_trouves, deplacer_trouves (vers = nom d'un dossier), corbeille_trouves : agissent sur les fichiers de l'étape chercher placée juste avant.
+- ranger : classe un dossier en sous-dossiers, par type de fichier ou par mois.
+- ouvrir_logiciel, reglage, note (écrire une note), rappel (affiche un message à l'écran dans N minutes, quel que soit le sujet), volume (de 0 à 100), recherche_web.
+Règles : seulement ce qui est demandé, rien de plus. Jamais corbeille_trouves si l'utilisateur ne demande pas de supprimer. Si aucun outil ne convient, etapes est vide et impossible dit pourquoi en une phrase courte dans la langue de l'utilisateur ; sinon impossible est vide.
+Il est {n:%H:%M}, le {n:%d/%m/%Y}.
+Exemples :
+« trouve la facture edf et ouvre la » → {{"etapes":[{{"outil":"chercher","mots":["facture","edf"],"genre":"tout","lieu":"partout","depuis_jours":0,"plus_vieux_que_jours":0}},{{"outil":"ouvrir_trouves"}}],"impossible":""}}
+« range mes téléchargements et mets le thème sombre » → {{"etapes":[{{"outil":"ranger","lieu":"telechargements","par":"type"}},{{"outil":"reglage","nom":"theme_sombre"}}],"impossible":""}}
+« mets les photos de cette semaine dans un dossier Vacances » → {{"etapes":[{{"outil":"chercher","mots":[],"genre":"image","lieu":"partout","depuis_jours":7,"plus_vieux_que_jours":0}},{{"outil":"deplacer_trouves","vers":"Vacances"}}],"impossible":""}}
+« rappelle-moi le gâteau dans une demi-heure » → {{"etapes":[{{"outil":"rappel","minutes":30,"texte":"le gâteau"}}],"impossible":""}}
+« supprime les vieux films des téléchargements, plus de 6 mois » → {{"etapes":[{{"outil":"chercher","mots":[],"genre":"video","lieu":"telechargements","depuis_jours":0,"plus_vieux_que_jours":180}},{{"outil":"corbeille_trouves"}}],"impossible":""}}
+« mets le son à 60, active le mode jeu et ouvre steam » → {{"etapes":[{{"outil":"volume","pour_cent":60}},{{"outil":"reglage","nom":"mode_jeu_on"}},{{"outil":"ouvrir_logiciel","nom":"steam"}}],"impossible":""}}
+« note que le code du portail est 1234 » → {{"etapes":[{{"outil":"note","titre":"Code du portail","texte":"Le code du portail est 1234."}}],"impossible":""}}
+« commande une pizza » → {{"etapes":[],"impossible":"Je ne sais pas commander."}}"""
+def dossier(l):
+    if l == "partout": return H
+    p = subprocess.run(["xdg-user-dir", LIEUX[l]], capture_output=True, text=True).stdout.strip(); return os.path.realpath(p) if p and os.path.isdir(p) else ""
+def plat(t): t = unicodedata.normalize("NFD", t.lower()); return "".join(c for c in t if unicodedata.category(c) != "Mn")
+def fichiers(l, genre="tout", mots=(), jeune=0, vieux=0, profondeur=6):
+    r, d0 = [], dossier(l); n = time.time(); m = [plat(x) for x in mots if x.strip()]
+    if not d0: return r
+    for d, ds, fs in os.walk(d0):
+        ds[:] = [x for x in ds if not x.startswith(".") and not (d == H and x in ("Coffre-fort", "snap"))] if d[len(d0):].count("/") < profondeur else []
+        for f in fs:
+            if f.startswith(".") or f.endswith((".part", ".crdownload", ".desktop")): continue
+            p = os.path.join(d, f); e = f.rsplit(".", 1)[-1].lower() if "." in f else ""
+            if genre != "tout" and e not in GENRES[genre] or not all(x in plat(p[len(H):]) for x in m): continue
+            try: t = os.lstat(p)
+            except OSError: continue
+            if os.path.islink(p) or jeune and t.st_mtime < n - jeune * 86400 or vieux and t.st_mtime > n - vieux * 86400: continue
+            r.append((t.st_mtime, p))
+    return [p for _, p in sorted(r, reverse=True)][:2000]
+def sous(p): p = os.path.realpath(p); return p.startswith(H + "/") and not any(x.startswith(".") for x in p[len(H) + 1:].split("/"))
+def libre(p):   # n'écrase jamais un fichier
+    b, e = os.path.splitext(p); i = 2
+    while os.path.lexists(p): p = f"{b} ({i}){e}"; i += 1
+    return p
+def court(p): return "~" + p[len(H):] if p.startswith(H) else p
+def preparer(plan):
+    """transforme le plan en actions précises, sans rien changer : (phrase, détails, fonction ou None)"""
+    trouves, A = None, []
+    for x in plan.get("etapes", []):
+        o = x["outil"]
+        if o == "chercher":
+            trouves = fichiers(x["lieu"], x["genre"], x["mots"], x["depuis_jours"], x["plus_vieux_que_jours"])
+            A.append((tr("{0} fichier(s) trouvé(s)").replace("{0}", str(len(trouves))), [court(p) for p in trouves], None))
+            if not trouves: break   # rien à faire ensuite
+        elif o.endswith("_trouves"):
+            if not trouves: continue
+            t = list(trouves)
+            if o == "ouvrir_trouves": t = t[:3]; A.append((tr("Ouvrir {0} fichier(s)").replace("{0}", str(len(t))), [court(p) for p in t], lambda j, t=t: [subprocess.Popen(["xdg-open", p], start_new_session=True) for p in t]))
+            elif o == "corbeille_trouves": A.append((tr("Mettre {0} fichier(s) à la corbeille").replace("{0}", str(len(t))), [court(p) for p in t], lambda j, t=t: [corbeille(p, j) for p in t]))
+            else:
+                n = re.sub(r"[/\0]", " ", x["vers"]).strip(" ./") or tr("Rangement"); connus = {plat(k): k for k in LIEUX if k != "partout"}; d = dossier(connus[plat(n)]) if plat(n) in connus else ""
+                d = d or os.path.join(os.path.commonpath([os.path.dirname(p) for p in t]) if sous(os.path.commonpath([os.path.dirname(p) for p in t])) else dossier("documents") or H, n); m = [(p, os.path.join(d, os.path.basename(p))) for p in t if os.path.dirname(p) != d]
+                if m: A.append((tr("Déplacer {0} fichier(s) dans {1}").replace("{0}", str(len(m))).replace("{1}", court(d)), [court(a) for a, _ in m], lambda j, m=m: [deplacer(a, b, j) for a, b in m]))
+        elif o == "ranger":
+            d = dossier(x["lieu"]); T = {"image": tr("Images"), "document": tr("Documents"), "video": tr("Vidéos"), "musique": tr("Musique"), "archive": tr("Archives"), "logiciel": tr("Logiciels")}; m = []
+            for p in fichiers(x["lieu"], profondeur=0) if d and d != H else []:
+                e = p.rsplit(".", 1)[-1].lower(); c = time.strftime("%Y-%m", time.localtime(os.path.getmtime(p))) if x["par"] == "mois" else next((T[k] for k, v in GENRES.items() if e in v), tr("Autres")); m.append((p, os.path.join(d, c, os.path.basename(p))))
+            A.append((tr("Ranger {0} fichier(s) de {1}").replace("{0}", str(len(m))).replace("{1}", court(d)), [f"{os.path.basename(a)} → {os.path.basename(os.path.dirname(b))}" for a, b in m], (lambda j, m=m: [deplacer(a, b, j) for a, b in m]) if m else None))
+        elif o == "ouvrir_logiciel":
+            from gi.repository import Gio
+            q = plat(x["nom"]); L = [a for a in Gio.AppInfo.get_all() if a.should_show()]; c = [a for a in L if plat(a.get_display_name()) == q] or sorted((a for a in L if q in plat(a.get_display_name() + " " + (a.get_executable() or ""))), key=lambda a: len(a.get_display_name()))
+            A.append((tr("Ouvrir ") + c[0].get_display_name(), [], lambda j, i=c[0].get_id(): subprocess.Popen(["gtk-launch", i], start_new_session=True)) if c else (tr("Logiciel introuvable : ") + x["nom"], [], None))
+        elif o == "reglage": A.append((tr(NOMS[x["nom"]]), [], lambda j, c=REGLAGES[x["nom"]]: subprocess.run(c, stdout=subprocess.DEVNULL)))
+        elif o == "volume": A.append((tr("Mettre le son à {0} %").replace("{0}", str(x["pour_cent"])), [], lambda j, v=x["pour_cent"]: subprocess.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{v}%"])))
+        elif o == "note":
+            p = os.path.join(dossier("documents") or H, tr("Notes"), (re.sub(r"[^\w \-']", " ", x["titre"]).strip()[:60] or "Note") + ".txt"); A.append((tr("Écrire la note ") + court(p), [x["texte"]], lambda j, p=p, t=x["texte"]: ecrire(p, t, j)))
+        elif o == "rappel":
+            q = datetime.datetime.now() + datetime.timedelta(minutes=x["minutes"]); A.append((tr("Te rappeler à {0}").replace("{0}", f"{q:%H:%M}" if q.date() == datetime.date.today() else f"{q:%d/%m %H:%M}") + " : " + x["texte"], [], lambda j, n=x["minutes"], t=x["texte"]: subprocess.run(["systemd-run", "--user", "-q", f"--on-active={n}m", "--timer-property=AccuracySec=10s", "notify-send", "-u", "critical", "-i", "appointment-soon", tr("Rappel"), t], check=True)))
+        elif o == "recherche_web":
+            import urllib.parse
+            A.append((tr("Chercher sur Internet : ") + x["texte"], [], lambda j, u="https://duckduckgo.com/?q=" + urllib.parse.quote(x["texte"]): subprocess.Popen(["xdg-open", u], start_new_session=True)))
+    return A
+def deplacer(a, b, j):
+    if not (sous(a) and sous(os.path.dirname(b)) and os.path.isfile(a)): return
+    os.makedirs(os.path.dirname(b), exist_ok=True); b = libre(b); shutil.move(a, b); j.append([a, b])
+def corbeille(p, j):
+    if sous(p) and subprocess.run(["gio", "trash", p]).returncode == 0: j.append([p, None])
+def ecrire(p, t, j): os.makedirs(os.path.dirname(p), exist_ok=True); p = libre(p); open(p, "w").write(t + "\n"); j.append([None, p])
+def annuler():
+    """défait la dernière demande : remet les fichiers à leur place ; ce qui est à la corbeille s'y restaure à la main"""
+    try: j = json.load(open(JOURNAL))
+    except (OSError, ValueError): return 0
+    n = 0; vides = set()
+    for a, b in reversed(j):
+        if a and b and os.path.exists(b) and not os.path.lexists(a): os.makedirs(os.path.dirname(a), exist_ok=True); shutil.move(b, a); vides.add(os.path.dirname(b)); n += 1
+        elif not a and b and os.path.exists(b): subprocess.run(["gio", "trash", b]); n += 1
+        elif a and not b:
+            u = [l.split("\t")[0] for l in subprocess.run(["gio", "trash", "--list"], capture_output=True, text=True).stdout.splitlines() if l.endswith("\t" + a)]
+            if u and not os.path.lexists(a) and subprocess.run(["gio", "trash", "--restore", u[-1]]).returncode == 0: n += 1
+    for d in vides:
+        try: os.rmdir(d)
+        except OSError: pass
+    os.remove(JOURNAL); return n
+def demander(m, t): return m.plan([{"role": "system", "content": consigne()}, {"role": "user", "content": t[:600]}], SCHEMA)
+a = sys.argv[1:]
+if a[:1] == ["--plan"]:
+    if not modele(): sys.exit("modèle absent")
+    m = Moteur()
+    try:
+        if not m.pret(): sys.exit("le moteur n'a pas démarré")
+        for t in a[1:]: p = demander(m, t); print("«", t, "»", json.dumps(p, ensure_ascii=False)); [print("   -", x[0], f"({len(x[1])})" if x[1] else "") for x in preparer(p)]
+    finally: m.ferme()
+    sys.exit()
+if a == ["--annuler"]: print(annuler()); sys.exit()
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; }"""
+class Fen(Gtk.Window):
+    def __init__(self, t=""):
+        super().__init__(title=tr("Le double"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); b.add(self.lab("Que veux-tu que je fasse ?", "titre")); b.add(self.lab("Par exemple : « range mes téléchargements », « trouve ma facture EDF », « rappelle-moi le four dans 20 minutes ». Je te montre d'abord ce que je vais faire.", "petit"))
+        self.e = Gtk.Entry(text=t); self.e.connect("activate", lambda *_: self.go()); b.add(self.e); self.etat = self.lab("", "alerte"); b.add(self.etat); self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); b.add(self.z)
+        self.l = Gtk.Box(spacing=8); b.add(self.l); self.montre([(tr("Préparer"), self.go, True)] + ([(tr("Annuler la dernière fois"), self.defaire, False)] if os.path.exists(JOURNAL) else [])); self.show_all()
+        if not modele(): self.etat.set_text(tr("Il me faut Le cerveau : ouvre-le une fois, il téléchargera son modèle.")); self.montre([(tr("Ouvrir Le cerveau"), lambda: (subprocess.Popen(["djet-cerveau"]), self.destroy()), True)])
+        elif t: GLib.idle_add(self.go)
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(66); c and l.get_style_context().add_class(c); return l
+    def montre(self, bs):
+        for w in self.l.get_children(): self.l.remove(w)
+        for t, f, fort in bs: x = Gtk.Button(label=t); x.connect("clicked", lambda _b, f=f: f()); fort and x.get_style_context().add_class("suggested-action"); self.l.add(x)
+        self.l.show_all()
+    def vide(self): [self.z.remove(w) for w in self.z.get_children()]
+    def go(self):
+        t = self.e.get_text().strip()
+        if not t: return
+        self.vide(); self.e.set_sensitive(False); self.l.set_sensitive(False); self.etat.set_text(tr("Je prépare…"))
+        def f():
+            try:
+                if not self.m: self.m = Moteur()
+                if not self.m.pret(): raise RuntimeError
+                p = demander(self.m, t); r = preparer(p); GLib.idle_add(self.propose, r, p.get("impossible", ""))
+            except Exception as e: sys.stderr.write(f"{e}\n"); GLib.idle_add(self.propose, [], tr("Je n'ai pas compris. Dis-le autrement."))
+        threading.Thread(target=f, daemon=True).start()
+    def propose(self, A, non):
+        self.e.set_sensitive(True); self.l.set_sensitive(True); faire = [x[2] for x in A if x[2]]
+        self.etat.set_text("" if faire else (non or tr("Je n'ai rien à faire pour cette demande.")))
+        for t, d, f in A:
+            self.z.add(self.lab(("• " if f else "") + t, "section" if f else None))
+            if d:
+                x = Gtk.Expander(label=tr("Voir la liste")); v = Gtk.Label(label="\n".join(d[:200]) + ("\n…" if len(d) > 200 else ""), xalign=0, selectable=True, wrap=True); v.get_style_context().add_class("petit"); s = Gtk.ScrolledWindow(min_content_height=min(170, 26 * len(d) + 10)); s.add(v); x.add(s); self.z.add(x)
+        self.z.show_all(); self.montre([(tr("D'accord, fais-le"), lambda: self.agir(faire), True), (tr("Non"), self.non, False)] if faire else [(tr("Préparer"), self.go, True)])
+    def non(self): self.vide(); self.etat.set_text(tr("D'accord, je ne fais rien.")); self.montre([(tr("Préparer"), self.go, True)])
+    def agir(self, faire):
+        self.l.set_sensitive(False); self.etat.set_text(tr("Je le fais…"))
+        def f():
+            j, m = [], tr("C'est fait.")
+            for x in faire:
+                try: x(j)
+                except Exception as e: m = tr("Je me suis arrêté : ") + str(e); break
+            if j: os.makedirs(os.path.dirname(JOURNAL), exist_ok=True); json.dump(j, open(JOURNAL, "w"))
+            GLib.idle_add(fini, m, bool(j))
+        def fini(m, j): self.l.set_sensitive(True); self.vide(); self.etat.set_text(m); self.montre([(tr("Préparer"), self.go, True)] + ([(tr("Annuler"), self.defaire, False)] if j else []))
+        threading.Thread(target=f, daemon=True).start()
+    def defaire(self): n = annuler(); self.vide(); self.etat.set_text(tr("{0} fichier(s) remis à leur place.").replace("{0}", str(n))); self.montre([(tr("Préparer"), self.go, True)])
+    def quitte(self, *_): self.m and self.m.ferme(); Gtk.main_quit()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+f = Fen(" ".join(a)); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, lambda: f.destroy()); Gtk.main()
