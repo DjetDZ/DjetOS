@@ -6,11 +6,14 @@ Une distribution Linux en français, simple et prête à l'emploi, entièrement 
 
 ## Contenu
 
-- Bureau XFCE avec une barre unique en bas, thème sombre
-- LibreOffice, VLC, navigateur web, boutique d'applications
+- Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre
+- La voix : décris ton problème en français simple, elle propose la réparation
 - Assistant d'accueil : logiciels par profil (bureau, création, jeu, développement, école)
-- Mode jeu, points de retour avec Timeshift
-- Installateur graphique, BIOS et UEFI, compatible Secure Boot
+- Points de retour automatiques avant les mises à jour
+- Installation à côté de Windows, disque chiffré, réparation depuis la clé USB
+- Lien avec le téléphone, sauvegarde des fichiers, export des réglages
+- Français, anglais, espagnol, arabe
+- Trois versions : complète, légère (vieux PC), Raspberry Pi (expérimentale)
 
 ## Essayer
 
@@ -24,13 +27,14 @@ Il faut un PC 64 bits (x86-64), 2 Go de mémoire (4 conseillés) et 20 Go de dis
 
 ## Construire l'image
 
-Sur Ubuntu 24.04 : `sudo ./build.sh`
+Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`
 
 | Fichier | Rôle |
 |---|---|
 | `build.sh` | système de base |
 | `customize.sh` | logiciels, identité, installateur, assistant |
-| `package.sh` | image ISO |
+| `package.sh`, `package-pi.sh` | image ISO, carte SD Raspberry Pi |
+| `tests/` | démarrage automatique de chaque image |
 | `files/` | outils DjetOS |
 
 ## La suite
