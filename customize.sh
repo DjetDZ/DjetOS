@@ -25,7 +25,8 @@ apt-get install -y --no-install-recommends \
   systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji \
   mesa-vulkan-drivers gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
   python3-gi gir1.2-gtk-3.0 timeshift gamemode mangohud \
-  shim-signed grub-efi-amd64-signed mokutil
+  shim-signed grub-efi-amd64-signed mokutil \
+  firmware-sof-signed alsa-ucm-conf zstd
 # noyau récent pour les PC récents
 if ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
@@ -191,6 +192,7 @@ efi:
   mountPoint: "/boot/efi"
 userSwapChoices: [ none ]
 initialPartitioningChoice: none
+enableLuksAutomatedPartitioning: false
 defaultFileSystemType: "ext4"
 partitionLayout:
   - name: "root"
