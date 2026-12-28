@@ -1,9 +1,9 @@
 #!/bin/bash
 # Répare un DjetOS installé, depuis la clé USB
 set -uo pipefail
-M=/mnt/djetos
+M=/mnt/djetos; NOM=djet-reparer
 [ "$(id -u)" = 0 ] || { echo "À lancer avec sudo."; exit 1; }
-fin() { cd /; umount -R "$M" 2>/dev/null; [ -n "${CLAIR:-}" ] && cryptsetup close djet-reparer 2>/dev/null; }
+fin() { cd /; umount -R "$M" 2>/dev/null; [ -n "${CLAIR:-}" ] && cryptsetup close "$NOM" 2>/dev/null; }
 trap fin EXIT
 mkdir -p "$M"; echo "Recherche d'un DjetOS sur les disques…"
 RACINE=
@@ -17,19 +17,30 @@ if [ -z "$RACINE" ]; then
     cryptsetup open "$dev" djet-reparer </dev/tty && CLAIR=1 && teste /dev/mapper/djet-reparer && RACINE=/dev/mapper/djet-reparer && break
   done
 fi
+if [ -n "${CLAIR:-}" ] && [ -n "$RACINE" ]; then
+  # le disque doit porter le nom prévu par le système installé, sinon il ne saurait plus se déverrouiller
+  id=$(cryptsetup luksUUID "$dev"); mount -o ro "$RACINE" "$M"
+  prevu=$(awk -v u="$id" '$1 !~ /^#/ && index($2, u) {print $1; exit}' "$M/etc/crypttab"); umount "$M"
+  [ -n "$prevu" ] && dmsetup rename djet-reparer "$prevu" && NOM=$prevu && RACINE=/dev/mapper/$prevu
+fi
 [ -n "$RACINE" ] || { echo "Aucun DjetOS trouvé."; exit 1; }
 echo "DjetOS trouvé : $RACINE"
 echo; echo "1/4  Vérification du disque"; e2fsck -fp "$RACINE"; [ $? -ge 4 ] && e2fsck -fy "$RACINE"
 echo "2/4  Montage"; mount "$RACINE" "$M" || exit 1
 for d in dev dev/pts proc sys run; do mount --bind "/$d" "$M/$d"; done
-chroot "$M" mount -a
+chroot "$M" mount -a 2>/dev/null   # /boot d'abord,
+chroot "$M" mount -a               # puis /boot/efi, qui se trouve dedans
 [ -d /sys/firmware/efi/efivars ] && mount -t efivarfs efivarfs "$M/sys/firmware/efi/efivars" 2>/dev/null
-echo "3/4  Fichiers de démarrage"; chroot "$M" dpkg --configure -a; chroot "$M" update-initramfs -u -k all || exit 1
+echo "3/4  Fichiers de démarrage"; chroot "$M" dpkg --configure -a; 
+for k in "$M"/boot/vmlinuz-*; do
+  [ -e "$k" ] || { echo "Le noyau a disparu : cette réparation ne suffit pas."; exit 1; }
+  v=${k##*/vmlinuz-}; rm -f "$M/boot/initrd.img-$v"; chroot "$M" update-initramfs -c -k "$v" || exit 1
+done
 echo "4/4  Chargeur de démarrage"
 if grep -q ' /boot/efi ' "$M/etc/fstab"; then
   chroot "$M" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ubuntu --recheck || exit 1
 else
-  src=$RACINE; [ -n "${CLAIR:-}" ] && src=$(cryptsetup status djet-reparer | awk '/device:/{print $2}')
+  src=$RACINE; [ -n "${CLAIR:-}" ] && src=$(cryptsetup status "$NOM" | awk '/device:/{print $2}')
   chroot "$M" grub-install --target=i386-pc "/dev/$(lsblk -no PKNAME "$src" | head -1)" || exit 1
 fi
 chroot "$M" update-grub || exit 1
