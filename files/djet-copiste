@@ -72,7 +72,7 @@ def zone():
     f = tempfile.mktemp(suffix=".png", dir=os.environ.get("XDG_RUNTIME_DIR")); subprocess.run(["xfce4-screenshooter", "-r", "-s", f], capture_output=True)
     return f if os.path.exists(f) else None
 # --- dictée ---
-PONCT = {"fr": [(r"\bpoint d ?'?interrogation\b", " ?"), (r"\bpoint d ?'?exclamation\b", " !"), (r"\bpoints? de suspension\b", "…"), (r"\bpoint virgule\b", " ;"), (r"\bdeux points\b", " :"), (r"\b(?:à la|a la|nouvelle) ligne\b", "\n"), (r"\bnouveau paragraphe\b", "\n\n"), (r"\bouvr(?:e|ez|ir) (?:la )?parenthèse\b", " ("), (r"\bferm(?:e|ez|er) (?:la )?parenthèse\b", ")"), (r"\bvirgule\b", ","), (r"\bpoint(?: final)?$", "."), (r"\bpoint(?= (?:à la|a la|nouvelle|nouveau) )", ".")],
+PONCT = {"fr": [(r"\bpoint d ?'?interrogation\b", " ?"), (r"\bpoint d ?'?exclamation\b", " !"), (r"\bpoints? de suspension\b", "…"), (r"\bpoint virgule\b", " ;"), (r"\bdeux points\b", " :"), (r"\b(?:à la|a la|nouvelle) ligne\b", "\n"), (r"\bnouveau paragraphe\b", "\n\n"), (r"\bouvr(?:e|ez|ir) (?:la )?parenthèse\b", " ("), (r"\bferm(?:e|ez|er) (?:la )?parenthèse\b", ")"), (r"\bvirgule\b", ","), (r"\bpoint(?: final)?(?=\s*(?:\n|$))", ".")],
  "en": [(r"\bquestion mark\b", "?"), (r"\bexclamation (?:mark|point)\b", "!"), (r"\bnew line\b", "\n"), (r"\bnew paragraph\b", "\n\n"), (r"\bsemicolon\b", ";"), (r"\bcolon\b", ":"), (r"\bcomma\b", ","), (r"\b(?:full stop|period)\b", ".")],
  "es": [(r"\b(?:signo de )?interrogación\b", "?"), (r"\b(?:signo de )?exclamación\b", "!"), (r"\b(?:nueva línea|punto y aparte)\b", ".\n"), (r"\bpunto y coma\b", ";"), (r"\bdos puntos\b", ":"), (r"\bcoma\b", ","), (r"\bpunto(?: y seguido| final)?\b", ".")],
  "ar": [(r"علامة استفهام", "؟"), (r"سطر جديد", "\n"), (r"فاصلة", "،"), (r"نقطة", ".")]}
@@ -123,7 +123,11 @@ class Barre(Gtk.Window):
     def dit(self, t, d):
         if not d: t and self.t.set_text(t[-90:]); return
         if not t: return
-        o = ponctuer(t, self.debut); self.debut = o.rstrip(" ")[-1:] in ".?!…\n"; o = o + ("" if o.endswith("\n") else " "); self.t.set_text(o.strip() or "↵"); subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "8", "--", o])
+        o = ponctuer(t, self.debut); self.debut = o.rstrip(" ")[-1:] in ".?!…\n"; o = o + ("" if o.endswith("\n") else " "); self.t.set_text(o.strip() or "↵"); self.tape(o)
+    def tape(self, o):
+        for i, l in enumerate(o.split("\n")):   # xdotool ne sait pas taper lui-même un retour à la ligne
+            if i: subprocess.run(["xdotool", "key", "--clearmodifiers", "Return"])
+            if l: subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "8", "--", l])
     def fin(self): self.m.stop(); GLib.timeout_add(700, self.destroy)
 class Fen(Gtk.Window):
     def __init__(self, fichiers=(), capture=False):
