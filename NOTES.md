@@ -3,7 +3,7 @@
 **Quelle image choisir ?**
 - `DjetOS-3.5-beta.iso` : la plupart des PC
 - `DjetOS-3.5-beta-legere.iso` : vieux PC 64 bits
-- `DjetOS-3.5-beta-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, jamais démarrée. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-3.5-beta-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Nouveautés**
 - La voix : écris ton problème, DjetOS propose la réparation
