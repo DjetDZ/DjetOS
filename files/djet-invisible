@@ -1,0 +1,154 @@
+#!/usr/bin/python3
+"""Invisible : noms de sites chiffrés, moins de traces, VPN, photos sans infos cachées.
+djet-invisible                          fenêtre
+djet-invisible dns|traces etat|on|off   (on et off demandent l'administrateur)
+djet-invisible vpn liste | importer FICHIER | on NOM | off NOM | oublier NOM
+djet-invisible nettoyer FICHIER…        copie sans infos cachées (lieu, appareil, auteur)"""
+import os, re, shutil, subprocess, sys, tempfile
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+F = {"dns": "/etc/systemd/resolved.conf.d/djetos-invisible.conf", "traces": "/etc/NetworkManager/conf.d/60-djetos-invisible.conf"}
+T = {"dns": """# Quad9, fondation suisse à but non lucratif. Chiffré dès que le réseau le permet : un portail de gare ou d'hôtel marche encore.
+[Resolve]
+DNS=9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net
+DNSOverTLS=opportunistic
+Domains=~.
+""", "traces": """# une adresse différente sur chaque réseau : on ne peut pas suivre le PC de l'un à l'autre
+[connection-djetos]
+match-device=type:wifi
+wifi.cloned-mac-address=stable
+ipv6.ip6-privacy=2
+"""}
+class Erreur(Exception): pass
+def nm(*a):
+    r = subprocess.run(["nmcli", *a], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C.UTF-8"})
+    if r.returncode: raise Erreur(r.stderr.strip()[-300:] or "nmcli")
+    return r.stdout
+def etat(q): return "on" if os.path.exists(F[q]) else "off"
+def regler(q, v):   # administrateur
+    if v == "on": os.makedirs(os.path.dirname(F[q]), exist_ok=True); open(F[q], "w").write(T[q]); os.chmod(F[q], 0o644)
+    elif os.path.exists(F[q]): os.remove(F[q])
+    subprocess.run(["systemctl", "restart", "systemd-resolved"] if q == "dns" else ["systemctl", "reload", "NetworkManager"], check=True)
+def demander(q, v):
+    if os.geteuid() == 0: return regler(q, v)
+    if subprocess.run(["pkexec", "/usr/local/bin/djet-admin", "invisible", q, v]).returncode: raise Erreur(tr("Rien n'a été changé."))
+def vpns():   # (nom, actif)
+    r = []
+    for l in nm("-t", "-e", "no", "-f", "TYPE,ACTIVE,NAME", "connection", "show").splitlines():
+        t, a, n = l.split(":", 2)
+        if t in ("wireguard", "vpn"): r.append((n, a == "yes"))
+    return r
+def importer(f):
+    nom = os.path.splitext(os.path.basename(f))[0][:40] or "VPN"
+    if nom in nm("-t", "-e", "no", "-f", "NAME", "connection", "show").splitlines(): raise Erreur(tr("Une connexion porte déjà ce nom."))
+    try: s = open(f, encoding="utf-8-sig").read()
+    except (OSError, UnicodeDecodeError): raise Erreur(tr("Ce fichier n'est pas une configuration VPN."))
+    if "[Interface]" in s and "[Peer]" in s:
+        # les commandes glissées dans le fichier ne sont jamais exécutées
+        s = "\n".join(l for l in s.splitlines() if not re.match(r"\s*(Pre|Post)(Up|Down)\s*=|\s*SaveConfig\s*=", l, re.I)) + "\n"
+        tout = bool(re.search(r"^\s*AllowedIPs\s*=.*\b0\.0\.0\.0/0", s, re.M | re.I))
+        if tout and "::/0" not in s: s = re.sub(r"^(\s*AllowedIPs\s*=.*0\.0\.0\.0/0.*)$", r"\1, ::/0", s, flags=re.M | re.I)   # sinon l'IPv6 passerait à côté du VPN
+        if tout and not re.search(r"^\s*Address\s*=.*:", s, re.M | re.I): s = re.sub(r"^(\s*Address\s*=.*)$", r"\1, fd64:6a65:7440::2/128", s, count=1, flags=re.M | re.I)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as d:
+            i = next(f"vpn{k}" for k in range(99) if not os.path.exists(f"/sys/class/net/vpn{k}") and f"vpn{k}" not in nm("-g", "NAME", "connection", "show").split())
+            p = f"{d}/{i}.conf"; open(os.open(p, os.O_WRONLY | os.O_CREAT, 0o600), "w").write(s); nm("connection", "import", "type", "wireguard", "file", p)
+        o = ["connection.id", nom, "connection.autoconnect", "no"]
+        if tout: o += ["ipv4.dns-priority", "-50", "ipv4.dns-search", "~.", "ipv6.dns-priority", "-50"]
+        try: nm("connection", "modify", i, *o); nm("connection", "down", nom)
+        except Erreur: pass
+    elif re.search(r"^\s*remote\s+\S+", s, re.M):
+        nm("connection", "import", "type", "openvpn", "file", os.path.realpath(f)); nm("connection", "modify", nom, "connection.autoconnect", "no")
+    else: raise Erreur(tr("Ce fichier n'est pas une configuration VPN."))
+    return nom
+def basculer(nom, on):
+    if nom not in [n for n, _ in vpns()]: raise Erreur(tr("VPN introuvable."))
+    if on:
+        for n, a in vpns():
+            if a and n != nom: nm("connection", "down", n)
+    nm("connection", "up" if on else "down", nom)
+def nettoyer(fs):
+    if not shutil.which("mat2"): raise Erreur("mat2")
+    faits = []
+    for f in fs:
+        r = subprocess.run(["mat2", "--", os.path.realpath(f)], capture_output=True, text=True); b, e = os.path.splitext(os.path.realpath(f))
+        if r.returncode or not os.path.exists(f"{b}.cleaned{e}"): raise Erreur(tr("Je ne sais pas nettoyer ce type de fichier : ") + os.path.basename(f))
+        c = f"{b} ({tr('sans infos')}){e}"; os.replace(f"{b}.cleaned{e}", c); faits.append(c)
+    return faits
+if len(sys.argv) > 1:
+    a = sys.argv[1:]
+    try:
+        if a[0] in F and len(a) == 2 and a[1] in ("etat", "on", "off"): print(etat(a[0])) if a[1] == "etat" else demander(*a)
+        elif a == ["vpn", "liste"]: print("\n".join(("* " if x else "  ") + n for n, x in vpns()))
+        elif a[0] == "vpn" and len(a) == 3 and a[1] == "importer": print(importer(a[2]))
+        elif a[0] == "vpn" and len(a) == 3 and a[1] in ("on", "off"): basculer(a[2], a[1] == "on")
+        elif a[0] == "vpn" and len(a) == 3 and a[1] == "oublier": nm("connection", "delete", a[2])
+        elif a[0] == "nettoyer" and len(a) > 1:
+            m = "\n".join(os.path.basename(x) for x in nettoyer(a[1:])); subprocess.run(["notify-send", "-i", "security-high", tr("Copie sans infos cachées"), m]); print(m)
+        else: sys.exit(__doc__)
+    except Erreur as e:
+        if a[0] == "nettoyer" and not sys.stderr.isatty(): subprocess.run(["notify-send", "-i", "dialog-warning", tr("Copie sans infos cachées"), str(e)])
+        sys.exit(str(e))
+    sys.exit()
+
+import threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Invisible"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
+        b.add(self.lab("Invisible", "titre"))
+        b.add(self.lab("Le navigateur bloque déjà les traqueurs et la publicité. Voici de quoi laisser encore moins de traces.", "petit"))
+        for q, nom, texte in (("dns", "Chiffrer le nom des sites visités", "Ton fournisseur ne les lit plus au passage, sauf si le réseau empêche le chiffrement. Le service suisse Quad9 les reçoit à sa place et bloque les sites dangereux connus."),
+                              ("traces", "Moins de traces sur les réseaux Wi-Fi", "Le PC se présente avec une adresse différente sur chaque réseau. Pris en compte à la prochaine connexion.")):
+            l = Gtk.Box(spacing=12); s = Gtk.Switch(valign=Gtk.Align.CENTER, active=etat(q) == "on"); s.connect("state-set", self.bascule, q); l.add(s)
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); t.add(self.lab(nom, "section")); t.add(self.lab(texte, "petit")); l.add(t); b.add(l)
+        b.add(self.lab("Tes VPN", "section")); b.add(self.lab("Un VPN cache ton adresse aux sites et tes sites à ton fournisseur, mais celui qui tient le VPN voit tout passer. Prends-en un de confiance, puis donne ici son fichier WireGuard (.conf) ou OpenVPN (.ovpn).", "petit"))
+        self.liste = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); b.add(self.liste)
+        l = Gtk.Box(spacing=8); self.bouton(l, "Ajouter un VPN…", self.ajoute); self.bouton(l, "Nettoyer une photo ou un document…", self.nettoie); b.add(l)
+        self.etat = self.lab("", "alerte"); b.add(self.etat); self.remplir()
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(64)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def bouton(self, l, t, f): x = Gtk.Button(label=tr(t)); x.connect("clicked", lambda *_: f()); l.add(x)
+    def fond(self, f, dit=""):
+        self.etat.set_text(tr("Un instant…"))
+        def t():
+            try: r = f(); m = dit if isinstance(dit, str) else dit(r)
+            except Erreur as e: m = str(e)
+            GLib.idle_add(self.fin, m)
+        threading.Thread(target=t, daemon=True).start()
+    def fin(self, m): self.etat.set_text(m); self.remplir()
+    def bascule(self, s, on, q):
+        if on == (etat(q) == "on"): return False
+        def fini(ok): s.set_active(etat(q) == "on"); s.set_state(etat(q) == "on"); self.etat.set_text("" if ok else tr("Rien n'a été changé."))
+        def t():
+            try: demander(q, "on" if on else "off"); ok = True
+            except Erreur: ok = False
+            GLib.idle_add(fini, ok)
+        threading.Thread(target=t, daemon=True).start(); return True
+    def remplir(self):
+        for x in self.liste.get_children(): self.liste.remove(x)
+        try: v = vpns()
+        except Erreur: v = []
+        if not v: self.liste.add(self.lab("Aucun VPN pour l'instant"))
+        for n, a in v:
+            l = Gtk.Box(spacing=12); s = Gtk.Switch(valign=Gtk.Align.CENTER, active=a); s.connect("state-set", lambda _s, on, n=n: bool(self.fond(lambda: basculer(n, on), tr("VPN actif : ") + n if on else tr("VPN coupé")))); l.add(s)
+            t = Gtk.Label(label=n, xalign=0); l.pack_start(t, True, True, 0); self.bouton(l, "Oublier", lambda n=n: self.fond(lambda: nm("connection", "delete", n))); self.liste.add(l)
+        self.liste.show_all()
+    def choisir(self, titre, plusieurs=False):
+        d = Gtk.FileChooserNative(title=tr(titre), transient_for=self, action=Gtk.FileChooserAction.OPEN, select_multiple=plusieurs); r = d.get_filenames() if d.run() == Gtk.ResponseType.ACCEPT else []; d.destroy(); return r
+    def ajoute(self):
+        f = self.choisir("Fichier du VPN")
+        if f: self.fond(lambda: importer(f[0]), lambda n: tr("VPN ajouté : ") + n)
+    def nettoie(self):
+        f = self.choisir("Fichiers à nettoyer", True)
+        if f: self.fond(lambda: nettoyer(f), lambda r: tr("Copie créée à côté de l'original : ") + ", ".join(map(os.path.basename, r)))
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

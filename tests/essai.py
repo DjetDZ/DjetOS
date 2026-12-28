@@ -6,7 +6,7 @@ from PIL import Image
 iso, mode, limite = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 600
 d = tempfile.mkdtemp()
 cmd = ["qemu-system-x86_64", "-m", "4096", "-smp", "2", "-display", "none", "-vga", "std",
-       "-qmp", f"unix:{d}/q,server,nowait", "-device", "qemu-xhci",
+       "-qmp", f"unix:{d}/q,server,nowait", "-serial", f"file:{d}/serie", "-device", "qemu-xhci",
        "-drive", f"if=none,id=c,format=raw,readonly=on,file={iso}", "-device", "usb-storage,drive=c,bootindex=1"]
 if os.access("/dev/kvm", os.W_OK): cmd += ["-enable-kvm", "-cpu", "host"]
 if mode == "uefi":   # Secure Boot activé
@@ -37,7 +37,12 @@ try:
         # fond d'écran bleu en haut à droite, barre des tâches gris foncé en bas
         ok = ok + 1 if coin[2] > 120 and coin[0] < 60 and max(barre) < 80 and max(barre) - min(barre) < 25 and min(barre) > 25 else 0
         if ok >= 3:
-            print(f"{mode} : bureau affiché en {time.time() - debut:.0f} s"); sys.exit(0)
+            print(f"{mode} : bureau affiché en {time.time() - debut:.0f} s")
+            while time.time() - debut < limite + 120:   # le système dit lui-même si le réseau et les services vont bien
+                b = [l for l in open(f"{d}/serie", errors="replace") if l.startswith("DJETOS ")]
+                if b: print(b[0].strip()); sys.exit(0 if "noms=ok" in b[0] and "pannes= " in b[0] else 1)
+                time.sleep(3)
+            print("pas de bilan reçu"); sys.exit(1)
     print(f"{mode} : le bureau ne s'est pas affiché"); sys.exit(1)
 finally:
     vm.kill(); shutil.rmtree(d, ignore_errors=True)

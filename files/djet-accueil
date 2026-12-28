@@ -134,20 +134,28 @@ class Accueil(Gtk.Window):
                 ["xfce4-terminal", "--title=Réparer DjetOS", "--hold", "-x", "sudo", "djet-reparer"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
 
+        def blocs(page, liste):
+            for titre, texte, boutons in liste:
+                page.pack_start(self.label(titre, "section"), False, False, 0)
+                page.pack_start(self.label(texte, "petit"), False, False, 0)
+                ligne = Gtk.Box(spacing=8)
+                for nom, a in boutons:
+                    if isinstance(a, list) and not GLib.find_program_in_path(a[0]): continue   # version légère
+                    b = Gtk.Button(label=tr(nom)); b.connect("clicked", (lambda _b, a=a: subprocess.Popen(a)) if isinstance(a, list) else (lambda _b, n=nom, a=a: self.reglages(n, a)))
+                    ligne.pack_start(b, False, False, 0)
+                page.pack_start(ligne, False, False, 0)
+        page = onglet("protection", "Protection")
+        blocs(page, (
+            ("Tes papiers", "Un dossier chiffré, qui s'ouvre avec un mot de passe et se referme tout seul.", [("Ouvrir le coffre-fort", ["djet-coffre"])]),
+            ("Un fichier louche ?", "Ouvre-le dans une bulle : il ne peut pas toucher à tes fichiers.", [("Ouvrir dans une bulle", ["djet-bulle"])]),
+            ("Ta vie privée", "Chiffre le nom des sites visités, ajoute ton VPN, efface le lieu caché dans tes photos.", [("Devenir invisible", ["djet-invisible"])]),
+        ))
         page = onglet("connexion", "Connexion")
-        for titre, texte, boutons in (
+        blocs(page, (
             ("Ton téléphone", "Installe KDE Connect sur ton téléphone, sur le même Wi-Fi : fichiers, notifications et presse-papiers passent de l'un à l'autre.", [("Relier mon téléphone", ["kdeconnect-app"])]),
             ("Tes fichiers", "Copie tes fichiers sur un disque externe ou une clé USB, chaque jour si tu veux.", [("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
             ("Tes enfants", "Crée-leur un compte, avec un temps d'écran et des sites filtrés.", [("Comptes enfants", ["djet-famille"])]),
-            ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])):
-            page.pack_start(self.label(titre, "section"), False, False, 0)
-            page.pack_start(self.label(texte, "petit"), False, False, 0)
-            ligne = Gtk.Box(spacing=8)
-            for nom, a in boutons:
-                if isinstance(a, list) and not GLib.find_program_in_path(a[0]): continue   # version légère
-                b = Gtk.Button(label=tr(nom)); b.connect("clicked", (lambda _b, a=a: subprocess.Popen(a)) if isinstance(a, list) else (lambda _b, n=nom, a=a: self.reglages(n, a)))
-                ligne.pack_start(b, False, False, 0)
-            page.pack_start(ligne, False, False, 0)
+            ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])))
         page = corps
         self.barre = Gtk.ProgressBar(show_text=True, text=tr("Prêt"))
         page.pack_start(self.barre, False, False, 4)

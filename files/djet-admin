@@ -27,6 +27,7 @@ case "${1:-}" in
   nettoyer) apt-get clean; $APT autoremove --purge; journalctl --vacuum-size=100M ;;
   reparer-paquets) dpkg --configure -a; $APT -f install && $APT update ;;
   impression) systemctl restart cups ;;
+  invisible) case "${2:-} ${3:-}" in "dns on"|"dns off"|"traces on"|"traces off") exec /usr/local/bin/djet-invisible "$2" "$3" ;; *) exit 2 ;; esac ;;
   heure) timedatectl set-ntp true; systemctl restart systemd-timesyncd ;;
   sauvegarde)
     live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }

@@ -60,6 +60,12 @@ FICHES = [
  ("Installer un jeu Windows", "jeu jouer steam proton windows epic lutris",
   "Installe Steam avec le profil Jeu de l'assistant. Dans Steam, active « Proton » dans Paramètres, Compatibilité. Certains jeux en ligne avec anti-triche ne marchent pas sous Linux.",
   [("Ouvrir l'assistant", "djet-accueil")], ""),
+ ("Protéger mes papiers", "proteger coffre fort chiffrer chiffre secret papier prive confidentiel",
+  "Le coffre-fort est un dossier chiffré : sans ton mot de passe, personne ne peut le lire.", [("Ouvrir le coffre-fort", "djet-coffre")], ""),
+ ("Un fichier me semble louche", "louche suspect virus bulle dangereux arnaque piece jointe isole",
+  "Ouvre-le dans une bulle : il n'aura ni Internet, ni accès à tes fichiers. En cas de doute, le mieux reste de le supprimer.", [("Ouvrir dans une bulle", "djet-bulle")], ""),
+ ("Naviguer sans être suivi", "vpn vie privee anonyme invisible espionner traqueur pistage suivi suivre cacher dns",
+  "Je peux chiffrer le nom des sites que tu visites, ajouter ton VPN et effacer le lieu caché dans tes photos.", [("Devenir invisible", "djet-invisible")], ""),
  ("Vérifier tout mon matériel", "materiel verifier diagnostic composant webcam camera micro batterie portable veille",
   "Je fais le tour des composants et je signale ceux qui demandent un pilote.", [("Faire le bilan", "djet-materiel >/dev/null; mousepad \"$(xdg-user-dir DESKTOP)/bilan-materiel.txt\"")], ""),
 ]

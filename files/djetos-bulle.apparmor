@@ -1,0 +1,35 @@
+# La bulle : bwrap peut créer l'espace isolé, le programme lancé dedans n'a aucun droit d'administration
+abi <abi/4.0>,
+include <tunables/global>
+profile djetos-bulle flags=(attach_disconnected) {
+  allow capability,
+  allow file rwlkm /{**,},
+  allow network,
+  allow unix,
+  allow ptrace,
+  allow signal,
+  allow mqueue,
+  allow io_uring,
+  allow userns,
+  allow mount,
+  allow umount,
+  allow pivot_root,
+  allow dbus,
+  allow px /** -> djetos-bulle//&djetos-bulle-dedans,
+}
+profile djetos-bulle-dedans flags=(attach_disconnected) {
+  allow file rwlkm /{**,},
+  allow network,
+  allow unix,
+  allow ptrace,
+  allow signal,
+  allow mqueue,
+  allow io_uring,
+  allow userns,
+  allow mount,
+  allow umount,
+  allow pivot_root,
+  allow dbus,
+  allow ix /**,
+  audit deny capability,
+}

@@ -1,0 +1,175 @@
+#!/usr/bin/python3
+"""Coffre-fort : un dossier chiffré, ouvert avec un mot de passe (gocryptfs, AES-256).
+djet-coffre               fenêtre
+djet-coffre etat          absent, ouvert ou ferme
+djet-coffre creer|ouvrir  mot de passe lu sur l'entrée standard
+djet-coffre changer       clé de secours puis nouveau mot de passe, une ligne chacun
+djet-coffre fermer"""
+import os, re, subprocess, sys, tempfile
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+H = os.path.expanduser("~"); DOSSIER = f"{H}/.local/share/djetos/coffre"; OUVERT = f"{H}/" + tr("Coffre-fort"); INACTIF = "20m"
+class Erreur(Exception): pass
+def run(c, entree=None):
+    r = subprocess.run(c, input=entree, capture_output=True, text=True); return r.returncode, r.stdout, r.stderr
+def points():
+    r = []   # le nom du dossier dépend de la langue : on se fie au montage réel
+    for l in open("/proc/mounts", encoding="utf8"):
+        if " fuse.gocryptfs " not in l: continue
+        p = re.sub(r"\\(\d{3})", lambda m: chr(int(m[1], 8)), l.split()[1])
+        if not p.startswith(H + "/"): continue
+        try: os.stat(p); r.append(p)
+        except OSError: run(["fusermount", "-uz", p])   # reste d'un arrêt brutal
+    return r
+def etat():
+    if not os.path.exists(f"{DOSSIER}/gocryptfs.conf"): return "absent"
+    return "ouvert" if points() else "ferme"
+def secret(texte):   # le mot de passe ne passe jamais par la ligne de commande
+    d = os.memfd_create("djet"); os.write(d, texte.encode()); os.lseek(d, 0, 0); return d
+def creer(mdp):
+    if etat() != "absent": raise Erreur(tr("Le coffre existe déjà."))
+    if len(mdp) < 8: raise Erreur(tr("Choisis au moins 8 caractères."))
+    os.makedirs(DOSSIER, mode=0o700, exist_ok=True)
+    c, _, e = run(["gocryptfs", "-init", "-q", DOSSIER], mdp + "\n")
+    if c: raise Erreur(e.strip() or "gocryptfs")
+    return cle(mdp)
+def cle(mdp):
+    c, s, e = run(["gocryptfs-xray", "-dumpmasterkey", f"{DOSSIER}/gocryptfs.conf"], mdp + "\n")
+    m = re.search(r"\b[0-9a-f]{64}\b", s + e)
+    if c or not m: raise Erreur(tr("Mot de passe refusé."))
+    return "-".join(re.findall(".{8}", m[0]))
+def ouvrir(mdp):
+    if etat() == "ouvert": return points()[0]
+    if etat() == "absent": raise Erreur(tr("Il n'y a pas encore de coffre."))
+    run(["fusermount", "-uz", OUVERT]); os.makedirs(OUVERT, mode=0o700, exist_ok=True)
+    if os.listdir(OUVERT): raise Erreur(tr("Le dossier Coffre-fort contient déjà des fichiers non protégés. Déplace-les d'abord."))
+    # dans la session de l'utilisateur : refermé quand il se déconnecte
+    c, _, e = run(["systemd-run", "--user", "--scope", "-q", "--collect", "gocryptfs", "-q", "-idle", INACTIF, DOSSIER, OUVERT], mdp + "\n")
+    if c:
+        os.rmdir(OUVERT); raise Erreur(tr("Mot de passe refusé.") if c == 12 else e.strip()[-200:])
+    subprocess.Popen([os.path.realpath(__file__), "--garde"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return OUVERT
+def fermer(force=False):
+    for p in points():
+        c, _, e = run(["fusermount", "-u", *(["-z"] if force else []), p])
+        if c: raise Erreur(tr("Un fichier du coffre est encore ouvert. Ferme-le d'abord."))
+        try: os.rmdir(p)
+        except OSError: pass
+def changer(secours, nouveau):
+    k = re.sub(r"[^0-9a-f]", "", secours.lower())
+    if len(k) != 64: raise Erreur(tr("La clé de secours compte 64 signes."))
+    if len(nouveau) < 8: raise Erreur(tr("Choisis au moins 8 caractères."))
+    k = "-".join(re.findall(".{8}", k)); f = f"{DOSSIER}/gocryptfs.conf"; avant = open(f, "rb").read()
+    # la clé est d'abord vérifiée sur les vrais fichiers : une fausse rendrait le coffre illisible
+    with tempfile.TemporaryDirectory(dir=os.environ.get("XDG_RUNTIME_DIR")) as t:
+        d = secret(k + "\n")
+        r = subprocess.run(["gocryptfs", "-q", "-ro", "-masterkey", "stdin", DOSSIER, t], stdin=d, capture_output=True, text=True); os.close(d)
+        if r.returncode: raise Erreur(tr("Cette clé de secours n'est pas la bonne."))
+        try:
+            with open(f"{t}/{TEMOIN}") as g: bon = g.read() == "djetos\n"
+        except OSError: bon = False
+        run(["fusermount", "-u", t])
+    if not bon: raise Erreur(tr("Cette clé de secours n'est pas la bonne."))
+    c, _, e = run(["gocryptfs", "-q", "-passwd", "-masterkey", "stdin", DOSSIER], k + "\n" + nouveau + "\n")
+    if c: open(f, "wb").write(avant); raise Erreur(e.strip()[-200:])
+TEMOIN = ".djetos-coffre"
+def premier(mdp):
+    k = creer(mdp); p = ouvrir(mdp); open(f"{p}/{TEMOIN}", "w").write("djetos\n"); return k
+def garde():   # referme quand la session se verrouille ou que le PC s'endort
+    import fcntl
+    from gi.repository import Gio, GLib
+    v = open(os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-coffre.garde", "w")
+    try: fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: return   # un gardien veille déjà
+    b = GLib.MainLoop()
+    def ferme(*a):
+        if a and a[-1].unpack()[0] is False: return
+        try: fermer(True)
+        except Erreur: pass
+        b.quit()
+    s = Gio.bus_get_sync(Gio.BusType.SESSION); y = Gio.bus_get_sync(Gio.BusType.SYSTEM); N = Gio.DBusSignalFlags.NONE
+    for nom in ("org.xfce.ScreenSaver", "org.freedesktop.ScreenSaver"): s.signal_subscribe(None, nom, "ActiveChanged", None, None, N, lambda c, e, p, i, n, v: ferme(v))
+    y.signal_subscribe("org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep", None, None, N, lambda c, e, p, i, n, v: ferme(v))
+    GLib.timeout_add_seconds(30, lambda: bool(points()) or b.quit() or False); b.run()
+    try: os.rmdir(OUVERT)   # laissé vide par la fermeture automatique
+    except OSError: pass
+if len(sys.argv) > 1:
+    l = lambda: sys.stdin.readline().rstrip("\n")
+    try:
+        a = sys.argv[1]
+        if a == "--garde": garde()
+        elif a == "etat": print(etat())
+        elif a == "creer": print(premier(l()))
+        elif a == "ouvrir": print(ouvrir(l()))
+        elif a == "changer": changer(l(), l())
+        elif a == "fermer": fermer()
+        else: sys.exit(__doc__)
+    except Erreur as e: sys.exit(str(e))
+    sys.exit()
+
+import threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; }
+.djet .cle { font-family: monospace; font-size: 15px; color: #22d3ee; } .djet .alerte { color: #fbbf24; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Coffre-fort"), resizable=False); self.set_default_size(520, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = None; self.page()
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(56)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def base(self, titre, texte):
+        if self.b: self.remove(self.b)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(self.b)
+        self.b.add(self.lab(titre, "titre")); self.b.add(self.lab(texte, "petit")); self.etat = self.lab("", "alerte")
+    def champ(self, indice, cache=True):
+        x = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); x.add(self.lab(indice)); e = Gtk.Entry(visibility=not cache, activates_default=True); x.add(e); self.b.add(x); return e
+    def bouton(self, texte, action, fort=False, ligne=None):
+        x = Gtk.Button(label=tr(texte), halign=Gtk.Align.START); x.connect("clicked", lambda *_: action()); (ligne or self.b).add(x)
+        if fort: x.get_style_context().add_class("suggested-action"); x.set_can_default(True); GLib.idle_add(x.grab_default)
+        return x
+    def fait(self, f, suite):   # en tâche de fond : le calcul du mot de passe est lent exprès
+        self.b.set_sensitive(False)
+        def t():
+            try: r = f(); GLib.idle_add(suite, r)
+            except Erreur as e: GLib.idle_add(self.rate, str(e))
+        threading.Thread(target=t, daemon=True).start()
+    def rate(self, m): self.b.set_sensitive(True); self.etat.set_text(m)
+    def page(self, *_):
+        e = etat()
+        if e == "absent":
+            self.base("Crée ton coffre-fort", "Un dossier chiffré pour tes papiers, photos et mots de passe. Sans ton mot de passe, personne ne peut le lire, même en volant le disque.")
+            a, c = self.champ("Mot de passe, 8 caractères au moins"), self.champ("Le même, encore une fois")
+            def go():
+                if a.get_text() != c.get_text(): return self.rate(tr("Les deux mots de passe sont différents."))
+                m = a.get_text(); self.fait(lambda: premier(m), self.secours)
+            self.b.add(self.etat); self.bouton("Créer le coffre", go, True)
+        elif e == "ferme":
+            self.base("Coffre-fort fermé", "Entre ton mot de passe pour l'ouvrir.")
+            a = self.champ("Mot de passe"); self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l)
+            self.bouton("Ouvrir", lambda: self.fait(lambda m=a.get_text(): ouvrir(m), self.montre), True, l); self.bouton("Mot de passe oublié", self.oubli, ligne=l)
+        else:
+            self.base("Coffre-fort ouvert", "Range tes fichiers dans le dossier Coffre-fort. Il se referme tout seul quand l'écran se verrouille, quand le PC s'endort, ou après 20 minutes sans l'utiliser.")
+            self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l)
+            self.bouton("Ouvrir le dossier", lambda: subprocess.Popen(["xdg-open", points()[0]]) if points() else self.page(), True, l); self.bouton("Fermer à clé", lambda: self.fait(fermer, self.page), ligne=l)
+        self.b.show_all()
+    def montre(self, p): subprocess.Popen(["xdg-open", p]); self.page()
+    def secours(self, k):
+        self.base("Note ta clé de secours", "Elle ouvre le coffre si tu oublies ton mot de passe. Recopie-la sur papier et garde-la ailleurs que sur ce PC. Elle ne sera plus affichée. Sans mot de passe ni clé, tes fichiers sont perdus pour toujours.")
+        x = self.lab("", "cle"); m = k.split("-"); x.set_text("-".join(m[:4]) + "\n" + "-".join(m[4:])); x.set_selectable(True); self.b.add(x)
+        self.bouton("Je l'ai notée", self.page, True); self.b.show_all()
+    def oubli(self):
+        self.base("Mot de passe oublié", "Entre ta clé de secours, puis choisis un nouveau mot de passe.")
+        k, a, c = self.champ("Clé de secours", False), self.champ("Nouveau mot de passe"), self.champ("Le même, encore une fois"); self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l)
+        def go():
+            if a.get_text() != c.get_text(): return self.rate(tr("Les deux mots de passe sont différents."))
+            x, m = k.get_text(), a.get_text(); self.fait(lambda: changer(x, m), self.page)
+        self.bouton("Changer le mot de passe", go, True, l); self.bouton("Retour", self.page, ligne=l); self.b.show_all()
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

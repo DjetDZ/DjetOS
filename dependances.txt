@@ -19,3 +19,4 @@ smartmontools
 xorriso
 squashfs-tools
 poppler-utils
+systemd-resolved

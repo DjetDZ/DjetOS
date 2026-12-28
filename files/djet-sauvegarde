@@ -6,7 +6,7 @@ djet-sauvegarde --copier DOSSIER | --recuperer DOSSIER"""
 import json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
-H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-sauvegarde.json"; NOM = "Sauvegarde DjetOS"
+H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-sauvegarde.json"; NOM = "Sauvegarde DjetOS"; COFFRE = f"{H}/.local/share/djetos/coffre"
 def dossiers():
     vus = []
     for d in ("DOCUMENTS", "PICTURES", "MUSIC", "VIDEOS", "DESKTOP", "DOWNLOAD"):
@@ -37,9 +37,12 @@ def copier(cible, suivi=lambda f: None):
         n = os.path.basename(d); os.makedirs(f"{base}/{n}", exist_ok=True)
         # un fichier modifié ou supprimé est gardé dans « Anciennes versions »
         rsync(["--delete", "--backup", f"--backup-dir={base}/Anciennes versions/{jour}/{n}", d + "/", f"{base}/{n}/"], lambda f, i=i: suivi((i + f) / len(src)))
+    if os.path.isdir(COFFRE): os.makedirs(f"{base}/Coffre-fort (chiffré)", exist_ok=True); rsync([COFFRE + "/", f"{base}/Coffre-fort (chiffré)/"], suivi)   # copié fermé : illisible sans le mot de passe
     os.sync(); ecrire(cible=cible, date=time.time())
 def recuperer(cible, suivi=lambda f: None):
     base = os.path.join(cible, NOM); src = [d for d in dossiers() if os.path.isdir(f"{base}/{os.path.basename(d)}")]
+    c = f"{base}/Coffre-fort (chiffré)"
+    if os.path.isdir(c) and not os.path.exists(COFFRE): os.makedirs(COFFRE, mode=0o700); rsync([c + "/", COFFRE + "/"], suivi)
     if not src: raise RuntimeError(tr("Aucune sauvegarde trouvée sur ce disque."))
     for i, d in enumerate(src):   # ne remplace jamais un fichier présent
         rsync(["--ignore-existing", f"{base}/{os.path.basename(d)}/", d + "/"], lambda f, i=i: suivi((i + f) / len(src)))

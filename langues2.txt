@@ -177,3 +177,88 @@ Je n'arrive pas à écouter. Vérifie ton micro.|I cannot listen. Check your mic
 Bureau léger|Light desktop|Escritorio ligero|سطح مكتب خفيف
 Pour les PC anciens : sans effets, animations ni aperçus|For older PCs: no effects, animations or previews|Para PC antiguos: sin efectos, animaciones ni vistas previas|للحواسيب القديمة: بلا تأثيرات أو حركات أو معاينات
 Passer au bureau léger|Switch to the light desktop|Pasar al escritorio ligero|الانتقال إلى سطح المكتب الخفيف
+Protection|Protection|Protección|الحماية
+Tes papiers|Your papers|Tus papeles|أوراقك
+Un dossier chiffré, qui s'ouvre avec un mot de passe et se referme tout seul.|An encrypted folder that opens with a password and closes by itself.|Una carpeta cifrada que se abre con contraseña y se cierra sola.|مجلد مشفّر يُفتح بكلمة مرور ويُغلق وحده.
+Ouvrir le coffre-fort|Open the safe|Abrir la caja fuerte|فتح الخزنة
+Un fichier louche ?|A suspicious file?|¿Un archivo sospechoso?|ملف مشبوه؟
+Ouvre-le dans une bulle : il ne peut pas toucher à tes fichiers.|Open it in a bubble: it cannot touch your files.|Ábrelo en una burbuja: no puede tocar tus archivos.|افتحه في فقاعة: لا يستطيع لمس ملفاتك.
+Ouvrir dans une bulle|Open in a bubble|Abrir en una burbuja|فتح في فقاعة
+Ta vie privée|Your privacy|Tu privacidad|خصوصيتك
+Chiffre le nom des sites visités, ajoute ton VPN, efface le lieu caché dans tes photos.|Encrypt the names of the sites you visit, add your VPN, remove the location hidden in your photos.|Cifra el nombre de los sitios que visitas, añade tu VPN, borra el lugar oculto en tus fotos.|شفّر أسماء المواقع التي تزورها، وأضف VPN، وامحُ المكان المخفي في صورك.
+Devenir invisible|Become invisible|Volverme invisible|كن غير مرئي
+Protéger mes papiers|Protect my papers|Proteger mis papeles|حماية أوراقي
+Le coffre-fort est un dossier chiffré : sans ton mot de passe, personne ne peut le lire.|The safe is an encrypted folder: without your password, nobody can read it.|La caja fuerte es una carpeta cifrada: sin tu contraseña, nadie puede leerla.|الخزنة مجلد مشفّر: بدون كلمة مرورك لا يستطيع أحد قراءته.
+Un fichier me semble louche|A file looks suspicious to me|Un archivo me parece sospechoso|ملف يبدو لي مشبوهًا
+Ouvre-le dans une bulle : il n'aura ni Internet, ni accès à tes fichiers. En cas de doute, le mieux reste de le supprimer.|Open it in a bubble: it will have neither Internet nor access to your files. If in doubt, deleting it is still best.|Ábrelo en una burbuja: no tendrá Internet ni acceso a tus archivos. Si dudas, lo mejor sigue siendo borrarlo.|افتحه في فقاعة: لن يصل إلى الإنترنت ولا إلى ملفاتك. وعند الشك يبقى حذفه أفضل.
+Naviguer sans être suivi|Browse without being tracked|Navegar sin que me sigan|التصفح دون تتبّع
+Je peux chiffrer le nom des sites que tu visites, ajouter ton VPN et effacer le lieu caché dans tes photos.|I can encrypt the names of the sites you visit, add your VPN and remove the location hidden in your photos.|Puedo cifrar el nombre de los sitios que visitas, añadir tu VPN y borrar el lugar oculto en tus fotos.|أستطيع تشفير أسماء المواقع التي تزورها وإضافة VPN ومحو المكان المخفي في صورك.
+Ouvre d'abord un logiciel Windows normalement : DjetOS installera ce qu'il faut.|First open a Windows program normally: DjetOS will install what is needed.|Abre primero un programa de Windows normalmente: DjetOS instalará lo necesario.|افتح أولًا برنامج ويندوز بشكل عادي: سيثبّت DjetOS ما يلزم.
+Ce type de fichier modifie le système : la bulle ne peut pas l'ouvrir.|This type of file changes the system: the bubble cannot open it.|Este tipo de archivo modifica el sistema: la burbuja no puede abrirlo.|هذا النوع من الملفات يعدّل النظام: لا تستطيع الفقاعة فتحه.
+Aucun logiciel installé ne sait ouvrir ce fichier.|No installed program can open this file.|Ningún programa instalado sabe abrir este archivo.|لا يوجد برنامج مثبت يستطيع فتح هذا الملف.
+Fichier introuvable.|File not found.|Archivo no encontrado.|الملف غير موجود.
+Bulle : |Bubble: |Burbuja: |فقاعة: 
+La bulle|The Bubble|La Burbuja|الفقاعة
+Choisir un fichier|Choose a file|Elegir un archivo|اختيار ملف
+Ouvrir dans la bulle|Open in the bubble|Abrir en la burbuja|فتح في الفقاعة
+Choisis d'abord un fichier.|Choose a file first.|Elige primero un archivo.|اختر ملفًا أولًا.
+La bulle est ouverte. Ferme sa fenêtre pour tout effacer.|The bubble is open. Close its window to erase everything.|La burbuja está abierta. Cierra su ventana para borrarlo todo.|الفقاعة مفتوحة. أغلق نافذتها لمحو كل شيء.
+La bulle est fermée, tout ce qu'elle contenait est effacé.|The bubble is closed and everything in it is erased.|La burbuja está cerrada y todo lo que contenía se ha borrado.|أُغلقت الفقاعة ومُحي كل ما فيها.
+Un fichier ou un logiciel te semble louche ? Dans la bulle, il ne voit ni tes fichiers, ni tes autres fenêtres. Rien n'est gardé à la fermeture.|Does a file or program look suspicious? In the bubble it sees neither your files nor your other windows. Nothing is kept when it closes.|¿Un archivo o programa te parece sospechoso? En la burbuja no ve ni tus archivos ni tus otras ventanas. No se guarda nada al cerrarla.|هل يبدو لك ملف أو برنامج مشبوهًا؟ في الفقاعة لا يرى ملفاتك ولا نوافذك الأخرى. ولا يُحفظ شيء عند الإغلاق.
+Autoriser Internet dans la bulle|Allow Internet in the bubble|Permitir Internet en la burbuja|السماح بالإنترنت في الفقاعة
+La bulle protège tes fichiers, elle ne remplace pas la prudence : n'y entre jamais un mot de passe.|The bubble protects your files, it does not replace caution: never type a password in it.|La burbuja protege tus archivos, no sustituye la prudencia: nunca escribas una contraseña en ella.|الفقاعة تحمي ملفاتك لكنها لا تغني عن الحذر: لا تكتب فيها كلمة مرور أبدًا.
+Coffre-fort|Safe|Caja fuerte|الخزنة
+Le coffre existe déjà.|The safe already exists.|La caja fuerte ya existe.|الخزنة موجودة بالفعل.
+Choisis au moins 8 caractères.|Choose at least 8 characters.|Elige al menos 8 caracteres.|اختر 8 أحرف على الأقل.
+Mot de passe refusé.|Wrong password.|Contraseña incorrecta.|كلمة المرور خاطئة.
+Il n'y a pas encore de coffre.|There is no safe yet.|Todavía no hay caja fuerte.|لا توجد خزنة بعد.
+Le dossier Coffre-fort contient déjà des fichiers non protégés. Déplace-les d'abord.|The Safe folder already contains unprotected files. Move them first.|La carpeta Caja fuerte ya contiene archivos sin proteger. Muévelos primero.|مجلد الخزنة يحتوي بالفعل على ملفات غير محمية. انقلها أولًا.
+Un fichier du coffre est encore ouvert. Ferme-le d'abord.|A file from the safe is still open. Close it first.|Un archivo de la caja fuerte sigue abierto. Ciérralo primero.|ما زال ملف من الخزنة مفتوحًا. أغلقه أولًا.
+La clé de secours compte 64 signes.|The recovery key has 64 characters.|La clave de recuperación tiene 64 signos.|يتكون مفتاح الاسترداد من 64 رمزًا.
+Cette clé de secours n'est pas la bonne.|This recovery key is not the right one.|Esta clave de recuperación no es la correcta.|مفتاح الاسترداد هذا غير صحيح.
+Les deux mots de passe sont différents.|The two passwords are different.|Las dos contraseñas son diferentes.|كلمتا المرور مختلفتان.
+Crée ton coffre-fort|Create your safe|Crea tu caja fuerte|أنشئ خزنتك
+Un dossier chiffré pour tes papiers, photos et mots de passe. Sans ton mot de passe, personne ne peut le lire, même en volant le disque.|An encrypted folder for your papers, photos and passwords. Without your password nobody can read it, even by stealing the disk.|Una carpeta cifrada para tus papeles, fotos y contraseñas. Sin tu contraseña nadie puede leerla, ni robando el disco.|مجلد مشفّر لأوراقك وصورك وكلمات مرورك. بدون كلمة مرورك لا يستطيع أحد قراءته ولو سرق القرص.
+Mot de passe, 8 caractères au moins|Password, at least 8 characters|Contraseña, al menos 8 caracteres|كلمة المرور، 8 أحرف على الأقل
+Le même, encore une fois|The same one again|La misma, otra vez|نفسها مرة أخرى
+Créer le coffre|Create the safe|Crear la caja fuerte|إنشاء الخزنة
+Coffre-fort fermé|Safe closed|Caja fuerte cerrada|الخزنة مغلقة
+Entre ton mot de passe pour l'ouvrir.|Enter your password to open it.|Escribe tu contraseña para abrirla.|أدخل كلمة مرورك لفتحها.
+Mot de passe oublié|Forgotten password|Contraseña olvidada|نسيت كلمة المرور
+Coffre-fort ouvert|Safe open|Caja fuerte abierta|الخزنة مفتوحة
+Range tes fichiers dans le dossier Coffre-fort. Il se referme tout seul quand l'écran se verrouille, quand le PC s'endort, ou après 20 minutes sans l'utiliser.|Put your files in the Safe folder. It closes by itself when the screen locks, when the PC sleeps, or after 20 minutes without use.|Guarda tus archivos en la carpeta Caja fuerte. Se cierra sola al bloquear la pantalla, al suspender el PC o tras 20 minutos sin usarla.|ضع ملفاتك في مجلد الخزنة. يُغلق وحده عند قفل الشاشة أو نوم الحاسوب أو بعد 20 دقيقة دون استخدام.
+Ouvrir le dossier|Open the folder|Abrir la carpeta|فتح المجلد
+Fermer à clé|Lock it|Cerrar con llave|إقفال
+Note ta clé de secours|Write down your recovery key|Anota tu clave de recuperación|دوّن مفتاح الاسترداد
+Elle ouvre le coffre si tu oublies ton mot de passe. Recopie-la sur papier et garde-la ailleurs que sur ce PC. Elle ne sera plus affichée. Sans mot de passe ni clé, tes fichiers sont perdus pour toujours.|It opens the safe if you forget your password. Copy it on paper and keep it away from this PC. It will not be shown again. Without password or key, your files are lost forever.|Abre la caja fuerte si olvidas tu contraseña. Cópiala en papel y guárdala fuera de este PC. No volverá a mostrarse. Sin contraseña ni clave, tus archivos se pierden para siempre.|يفتح الخزنة إذا نسيت كلمة المرور. انسخه على ورقة واحفظه بعيدًا عن هذا الحاسوب. لن يُعرض مرة أخرى. بدون كلمة المرور أو المفتاح تضيع ملفاتك إلى الأبد.
+Je l'ai notée|I have written it down|La he anotado|لقد دوّنته
+Entre ta clé de secours, puis choisis un nouveau mot de passe.|Enter your recovery key, then choose a new password.|Escribe tu clave de recuperación y elige una nueva contraseña.|أدخل مفتاح الاسترداد ثم اختر كلمة مرور جديدة.
+Clé de secours|Recovery key|Clave de recuperación|مفتاح الاسترداد
+Nouveau mot de passe|New password|Nueva contraseña|كلمة مرور جديدة
+Changer le mot de passe|Change the password|Cambiar la contraseña|تغيير كلمة المرور
+Rien n'a été changé.|Nothing was changed.|No se ha cambiado nada.|لم يتغيّر شيء.
+Une connexion porte déjà ce nom.|A connection already has this name.|Ya hay una conexión con ese nombre.|يوجد اتصال بهذا الاسم.
+Ce fichier n'est pas une configuration VPN.|This file is not a VPN configuration.|Este archivo no es una configuración de VPN.|هذا الملف ليس إعداد VPN.
+VPN introuvable.|VPN not found.|VPN no encontrada.|لم يُعثر على VPN.
+Je ne sais pas nettoyer ce type de fichier : |I cannot clean this type of file: |No sé limpiar este tipo de archivo: |لا أستطيع تنظيف هذا النوع من الملفات: 
+sans infos|no info|sin datos|بدون معلومات
+Copie sans infos cachées|Copy without hidden info|Copia sin datos ocultos|نسخة بدون معلومات مخفية
+Invisible|Invisible|Invisible|غير مرئي
+Un instant…|One moment…|Un momento…|لحظة…
+VPN actif : |VPN on: |VPN activa: |‏VPN نشط: 
+VPN coupé|VPN off|VPN desactivada|‏VPN متوقف
+VPN ajouté : |VPN added: |VPN añadida: |أُضيف VPN: 
+Copie créée à côté de l'original : |Copy created next to the original: |Copia creada junto al original: |أُنشئت نسخة بجانب الأصل: 
+Le navigateur bloque déjà les traqueurs et la publicité. Voici de quoi laisser encore moins de traces.|The browser already blocks trackers and ads. Here is how to leave even fewer traces.|El navegador ya bloquea rastreadores y publicidad. Aquí tienes cómo dejar aún menos rastro.|يحظر المتصفح المتتبعات والإعلانات بالفعل. إليك ما يقلل آثارك أكثر.
+Chiffrer le nom des sites visités|Encrypt the names of visited sites|Cifrar el nombre de los sitios visitados|تشفير أسماء المواقع التي تزورها
+Ton fournisseur ne les lit plus au passage, sauf si le réseau empêche le chiffrement. Le service suisse Quad9 les reçoit à sa place et bloque les sites dangereux connus.|Your provider no longer reads them on the way, unless the network prevents encryption. The Swiss service Quad9 receives them instead and blocks known dangerous sites.|Tu proveedor ya no los lee al pasar, salvo si la red impide el cifrado. El servicio suizo Quad9 los recibe en su lugar y bloquea los sitios peligrosos conocidos.|لا يقرأها مزوّدك بعد الآن إلا إذا منعت الشبكة التشفير. تستقبلها خدمة Quad9 السويسرية بدلًا منه وتحظر المواقع الخطيرة المعروفة.
+Moins de traces sur les réseaux Wi-Fi|Fewer traces on Wi-Fi networks|Menos rastro en las redes wifi|آثار أقل على شبكات الواي فاي
+Le PC se présente avec une adresse différente sur chaque réseau. Pris en compte à la prochaine connexion.|The PC shows a different address on each network. Applies at the next connection.|El PC se presenta con una dirección distinta en cada red. Se aplica en la próxima conexión.|يظهر الحاسوب بعنوان مختلف على كل شبكة. يُطبّق عند الاتصال التالي.
+Tes VPN|Your VPNs|Tus VPN|شبكات VPN الخاصة بك
+Un VPN cache ton adresse aux sites et tes sites à ton fournisseur, mais celui qui tient le VPN voit tout passer. Prends-en un de confiance, puis donne ici son fichier WireGuard (.conf) ou OpenVPN (.ovpn).|A VPN hides your address from sites and your sites from your provider, but whoever runs the VPN sees everything pass. Pick one you trust, then give its WireGuard (.conf) or OpenVPN (.ovpn) file here.|Una VPN oculta tu dirección a los sitios y tus sitios a tu proveedor, pero quien gestiona la VPN lo ve todo pasar. Elige una de confianza y da aquí su archivo WireGuard (.conf) u OpenVPN (.ovpn).|يخفي VPN عنوانك عن المواقع ومواقعك عن مزوّدك، لكن من يدير VPN يرى كل شيء يمر. اختر واحدًا تثق به ثم أعطِ هنا ملف WireGuard ‏(.conf) أو OpenVPN ‏(.ovpn).
+Aucun VPN pour l'instant|No VPN yet|Ninguna VPN por ahora|لا يوجد VPN حاليًا
+Ajouter un VPN…|Add a VPN…|Añadir una VPN…|إضافة VPN…
+Nettoyer une photo ou un document…|Clean a photo or document…|Limpiar una foto o un documento…|تنظيف صورة أو مستند…
+Oublier|Forget|Olvidar|نسيان
+Fichier du VPN|VPN file|Archivo de la VPN|ملف VPN
+Fichiers à nettoyer|Files to clean|Archivos que limpiar|ملفات للتنظيف
