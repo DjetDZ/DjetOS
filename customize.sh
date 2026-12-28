@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs
+V=$(cat VERSION)
 cp /etc/resolv.conf "$R/etc/resolv.conf.build"; rm -f "$R/etc/resolv.conf"; mv "$R/etc/resolv.conf.build" "$R/etc/resolv.conf"
 env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
@@ -57,6 +58,16 @@ printf '[Desktop Entry]\nType=Application\nName=La voix\nGenericName=Aide de Dje
 printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1\nOnlyShowIn=XFCE;\n' > "$R/etc/xdg/autostart/djet-polkit.desktop"
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
 chroot "$R" systemctl enable djet-live.service
+# premier démarrage : Windows doit figurer au menu s'il est présent
+cat > "$R/usr/local/bin/djet-premier" <<'O'
+#!/bin/sh
+touch /var/lib/djetos-premier
+[ -e /boot/grub/grub.cfg ] || exit 0
+if [ -n "$(os-prober 2>/dev/null)" ] && ! grep -qi "windows" /boot/grub/grub.cfg; then update-grub; fi
+O
+chmod +x "$R/usr/local/bin/djet-premier"
+printf '[Unit]\nDescription=Premier démarrage de DjetOS\nConditionPathExists=!/var/lib/djetos-premier\nConditionKernelCommandLine=!boot=casper\nAfter=multi-user.target\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-premier\n[Install]\nWantedBy=graphical.target\n' > "$R/etc/systemd/system/djet-premier.service"
+chroot "$R" systemctl enable djet-premier.service
 mkdir -p "$R/etc/lightdm/lightdm.conf.d"; printf '[Seat:*]\nuser-session=xfce\n' > "$R/etc/lightdm/lightdm.conf.d/50-djetos.conf"
 sed -i 's/USERNAME="samy"/USERNAME="djetos"/; s/USERFULLNAME="Samy"/USERFULLNAME="DjetOS"/' "$R/etc/casper.conf"
 # le nom DjetOS survit aux mises à jour
@@ -369,5 +380,6 @@ update-initramfs -u
 apt-get clean
 appstreamcli refresh --force || true
 C
+sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" "$C/branding/djetos/branding.desc"
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"

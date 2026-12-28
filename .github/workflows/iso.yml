@@ -19,8 +19,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 ovmf python3-pil
-          sudo python3 tests/essai.py DjetOS-1.0.iso bios
-          sudo python3 tests/essai.py DjetOS-1.0.iso uefi
+          sudo python3 tests/essai.py "$(ls DjetOS-*.iso)" bios
+          sudo python3 tests/essai.py "$(ls DjetOS-*.iso)" uefi
       - name: Garder les captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,8 +34,7 @@ jobs:
         with:
           name: DjetOS
           path: |
-            DjetOS-1.0.iso
-            DjetOS-1.0.iso.sha256
+            DjetOS-*.iso*
           compression-level: 0
           retention-days: 7
       - name: Publier la version
@@ -44,4 +43,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "DjetOS ${GITHUB_REF_NAME#v}" --notes-file NOTES.md
-          gh release upload "$GITHUB_REF_NAME" DjetOS-1.0.iso DjetOS-1.0.iso.sha256 --clobber
+          gh release upload "$GITHUB_REF_NAME" DjetOS-*.iso DjetOS-*.iso.sha256 --clobber
