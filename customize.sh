@@ -66,8 +66,8 @@ for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
 done; done
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
-printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
-printf '[Desktop Entry]\nType=Application\nName=La voix\nGenericName=Aide de DjetOS\nComment=Décris ton problème, DjetOS le répare\nExec=/usr/local/bin/djet-aide\nIcon=help-browser\nCategories=Settings;System;Utility;\nKeywords=aide;problème;réparer;\n' > "$R/usr/share/applications/djet-aide.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nName[en]=Welcome to DjetOS\nName[es]=Bienvenido a DjetOS\nName[ar]=مرحبًا بك في DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
+printf '[Desktop Entry]\nType=Application\nName=La voix\nName[en]=The Voice\nName[es]=La Voz\nName[ar]=الصوت\nGenericName=Aide de DjetOS\nComment=Décris ton problème, DjetOS le répare\nExec=/usr/local/bin/djet-aide\nIcon=help-browser\nCategories=Settings;System;Utility;\nKeywords=aide;problème;réparer;\n' > "$R/usr/share/applications/djet-aide.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1\nOnlyShowIn=XFCE;\n' > "$R/etc/xdg/autostart/djet-polkit.desktop"
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
 chroot "$R" systemctl enable djet-live.service
@@ -383,6 +383,9 @@ cat > "$R/etc/skel/Desktop/installer.desktop" <<'O'
 [Desktop Entry]
 Type=Application
 Name=Installer DjetOS
+Name[en]=Install DjetOS
+Name[es]=Instalar DjetOS
+Name[ar]=تثبيت DjetOS
 Exec=sudo -E calamares
 Icon=/usr/share/djetos/logo.png
 Terminal=false

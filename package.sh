@@ -6,19 +6,19 @@ rm -f "$I/casper/filesystem.squashfs" DjetOS-$V.iso
 cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper/initrd"
 mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress
 cat > "$I/boot/grub/grub.cfg" <<O
-set timeout=3
+set timeout=6
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-cyan
 menuentry "DjetOS $V" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip quiet splash ---
   initrd /casper/initrd
 }
-submenu "English, Español, العربية" {
+submenu "English, Espanol, Arabic" {
   menuentry "English" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=en_US.UTF-8 keyboard-configuration/layoutcode=us quiet splash ---
     initrd /casper/initrd }
-  menuentry "Español" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
+  menuentry "Espanol" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
     initrd /casper/initrd }
-  menuentry "العربية" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
+  menuentry "Arabic" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
     initrd /casper/initrd }
 }
 menuentry "DjetOS $V (mode sans echec)" {
