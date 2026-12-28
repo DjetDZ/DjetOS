@@ -19,6 +19,7 @@ case "${1:-}" in
   pilotes) ubuntu-drivers install ;;
   sauvegarde)
     live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
-    timeshift --create --comments "DjetOS : point créé par l'assistant" --scripted ;;
+    echo "Copie du système en cours, plusieurs minutes…"
+    timeshift --create --comments "DjetOS : point créé par l'assistant" --scripted | tr "\r" "\n" | grep -v "% complete" ;;
   *) echo "usage : djet-admin profil NOM | maj | pilotes | sauvegarde"; exit 2 ;;
 esac
