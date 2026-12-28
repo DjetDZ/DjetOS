@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso; V=$(cat VERSION)
+cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso; V=$(cat VERSION); [ "${VARIANTE:-complete}" = legere ] && V="$V-legere"
 mkdir -p "$I/casper" "$I/boot/grub"
 rm -f "$I/casper/filesystem.squashfs" DjetOS-$V.iso
 cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper/initrd"
@@ -12,6 +12,14 @@ set menu_color_highlight=black/light-cyan
 menuentry "DjetOS $V" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip quiet splash ---
   initrd /casper/initrd
+}
+submenu "English, Español, العربية" {
+  menuentry "English" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=en_US.UTF-8 keyboard-configuration/layoutcode=us quiet splash ---
+    initrd /casper/initrd }
+  menuentry "Español" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
+    initrd /casper/initrd }
+  menuentry "العربية" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
+    initrd /casper/initrd }
 }
 menuentry "DjetOS $V (mode sans echec)" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip nomodeset ---

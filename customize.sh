@@ -4,37 +4,39 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs
 V=$(cat VERSION)
+VARIANTE=${VARIANTE:-complete}
 cp /etc/resolv.conf "$R/etc/resolv.conf.build"; rm -f "$R/etc/resolv.conf"; mv "$R/etc/resolv.conf.build" "$R/etc/resolv.conf"
 env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
-chroot "$R" bash -euo pipefail <<'C'
+chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends \
-  libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr \
+LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect deja-dup orca onboard mangohud gamemode"
+[ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
+PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
+[ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
+apt-get install -y --no-install-recommends $LOURD $PC \
   vlc vlc-plugin-base atril file-roller xfce4-screenshooter \
-  gnome-software gnome-software-plugin-flatpak flatpak packagekit appstream ca-certificates \
-  plymouth plymouth-themes \
-  calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 \
-  grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr parted dosfstools e2fsprogs rsync squashfs-tools \
+  packagekit appstream ca-certificates \
+  parted dosfstools e2fsprogs rsync squashfs-tools \
   librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n \
   wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd \
   gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs \
   systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji \
   mesa-vulkan-drivers gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
-  python3-gi gir1.2-gtk-3.0 timeshift gamemode mangohud \
-  shim-signed grub-efi-amd64-signed mokutil \
-  firmware-sof-signed alsa-ucm-conf zstd \
-  os-prober cryptsetup cryptsetup-initramfs console-setup keyboard-configuration kbd pciutils usbutils zenity \
-  orca espeak-ng speech-dispatcher speech-dispatcher-espeak-ng onboard gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils
+  python3-gi gir1.2-gtk-3.0 \
+  alsa-ucm-conf zstd \
+  console-setup keyboard-configuration kbd pciutils usbutils zenity \
+  espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils \
+  language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar
 # noyau récent pour les PC récents
-if ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
+if [ "$VARIANTE" != pi ] && ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
 fi
-apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
+[ "$VARIANTE" = pi ] || apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
 apt-get -y full-upgrade
 apt-get -y autoremove --purge
 systemctl enable systemd-timesyncd bluetooth cups unattended-upgrades || true
@@ -50,7 +52,12 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages "$R/usr/local/bin/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+# KDE Connect à travers le pare-feu, sur le réseau local seulement
+for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
+  L="### tuple ### allow $pr 1714:1764 0.0.0.0/0 any $n in"; grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr -m multiport --dports 1714:1764 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"
+done; done
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
@@ -228,6 +235,7 @@ E
 O
 chmod +x "$R/etc/grub.d/06_djetos"
 
+if [ "$VARIANTE" != pi ]; then   # pas d'installateur ni de GRUB sur Raspberry Pi
 # --- 0.5 installateur ---
 C="$R/etc/calamares"; mkdir -p "$C/modules" "$C/branding/djetos"
 cp "$B/logo.png" "$B/wallpaper.png" "$C/branding/djetos/"
@@ -374,14 +382,17 @@ Icon=/usr/share/djetos/logo.png
 Terminal=false
 O
 chmod +x "$R/etc/skel/Desktop/installer.desktop"
+fi
 
-chroot "$R" bash -euo pipefail <<'C'
+chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
+if [ "$VARIANTE" != pi ]; then
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth
 update-initramfs -u
+fi
 apt-get clean
 appstreamcli refresh --force || true
 C
-sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" "$C/branding/djetos/branding.desc"
+sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"

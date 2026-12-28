@@ -1,0 +1,7 @@
+name: Une idée
+description: Propose une nouveauté. Vote pour celles des autres avec un pouce en l'air.
+labels: [idée]
+body:
+  - type: textarea
+    attributes: { label: Ton idée }
+    validations: { required: true }

@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """La voix : l'aide de DjetOS en français simple. Tout se passe sur l'ordinateur, rien n'est envoyé."""
 import re, subprocess, sys, unicodedata
+import sys as _s; _s.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens, T, CODE
 # (titre, mots reconnus, explication, [(bouton, commande)], commande de diagnostic)
 A = "pkexec /usr/local/bin/djet-admin "
 FICHES = [
@@ -57,16 +59,16 @@ FICHES = [
  ("Vérifier tout mon matériel", "materiel verifier diagnostic composant webcam camera micro batterie portable veille",
   "Je fais le tour des composants et je signale ceux qui demandent un pilote.", [("Faire le bilan", "djet-materiel >/dev/null; mousepad \"$(xdg-user-dir DESKTOP)/bilan-materiel.txt\"")], ""),
 ]
-VIDES = set("je j ai n pas de du la le les l un une des mon ma mes ne est et a au en ce c ca ne plus que qui se sur dans avec pour il elle on quand comment pourquoi veux peux faire fait marche marchent fonctionne probleme ordinateur pc".split())
+VIDES = set("i my me it is isn t don doesn won the a an to of and with no not have has can how why when want does work works working any at all mi mis yo el los las un una que y con sin tengo tiene hay quiero puedo como va muy ha he se funciona في من على لا هو هي أن مع كيف لماذا je j ai n pas de du la le les l un une des mon ma mes ne est et a au en ce c ca ne plus que qui se sur dans avec pour il elle on quand comment pourquoi veux peux faire fait marche marchent fonctionne probleme ordinateur pc".split())
 def mots(t):
     t = unicodedata.normalize("NFD", t.lower()); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return re.findall(r"[a-z0-9]+(?:-[a-z]+)?", t)
+    return re.findall(r"[a-z0-9\u0620-\u064a]+(?:-[a-z]+)?", t)
 def racine(m): return m[:-1] if len(m) > 4 and m[-1] in "sxe" else m
 def cherche(question):
     q = [racine(m) for m in mots(question) if m not in VIDES]
     notes = []
     for i, f in enumerate(FICHES):
-        cles = {racine(m) for m in mots(f[1])}; titre = {racine(m) for m in mots(f[0])}
+        cles = {racine(m) for m in mots(f[1] + " " + T.get("mots:" + f[0], ""))}; titre = {racine(m) for m in mots(f[0] + " " + tr(f[0]))}
         n = sum(3 if m in cles else 1.5 if any(len(m) > 3 and len(c) > 3 and (c.startswith(m) or m.startswith(c)) for c in cles) else 0 for m in q) + sum(.5 for m in q if m in titre)
         notes.append((-n, i))
     notes.sort()
@@ -85,21 +87,22 @@ from gi.repository import Gtk, GLib, Gdk
 CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; }
 .titre { font-size: 22px; font-weight: bold; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 16px; }
 .nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .djet entry { font-size: 17px; padding: 10px; } .diag { color: #fbd38d; }"""
+sens(Gtk)
 class Aide(Gtk.Window):
     def __init__(self):
-        super().__init__(title="La voix, l'aide de DjetOS"); self.set_default_size(720, 580); self.set_position(Gtk.WindowPosition.CENTER)
+        super().__init__(title=tr("La voix, l'aide de DjetOS")); self.set_default_size(720, 580); self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet")
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
         b.add(self.lab("Que se passe-t-il ?", "titre"))
-        h = Gtk.Box(spacing=10); self.q = Gtk.Entry(placeholder_text="Écris comme tu parles : « je n'ai plus de son »")
+        h = Gtk.Box(spacing=10); self.q = Gtk.Entry(placeholder_text=tr("Écris comme tu parles : « je n'ai plus de son »"))
         self.q.connect("activate", self.repond); h.pack_start(self.q, True, True, 0)
-        o = Gtk.Button(label="Aide-moi"); o.connect("clicked", self.repond); h.add(o); b.add(h)
+        o = Gtk.Button(label=tr("Aide-moi")); o.connect("clicked", self.repond); h.add(o); b.add(h)
         self.lire = Gtk.CheckButton(); self.lire.add(self.lab("Lire les réponses à voix haute")); b.add(self.lire)
         s = Gtk.ScrolledWindow(vexpand=True); s.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.zone = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); s.add(self.zone); b.add(s)
         self.etat = self.lab(""); b.add(self.etat); self.connect("destroy", Gtk.main_quit); self.liste()
     def lab(self, t, c=None):
-        l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(70)
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(70)
         if c: l.get_style_context().add_class(c)
         return l
     def vide(self):
@@ -108,7 +111,7 @@ class Aide(Gtk.Window):
         self.vide(); self.zone.add(self.lab("Ou choisis un problème courant :"))
         g = Gtk.FlowBox(max_children_per_line=2, min_children_per_line=2, selection_mode=Gtk.SelectionMode.NONE, row_spacing=4, column_spacing=4)
         for f in FICHES:
-            x = Gtk.Button(label=f[0]); x.connect("clicked", lambda _b, f=f: self.montre([f])); g.add(x)
+            x = Gtk.Button(label=tr(f[0])); x.connect("clicked", lambda _b, f=f: self.montre([f])); g.add(x)
         self.zone.add(g); self.zone.show_all()
     def repond(self, *_):
         t = self.q.get_text().strip()
@@ -117,24 +120,24 @@ class Aide(Gtk.Window):
         if r: self.montre(r)
         else:
             self.vide(); self.zone.add(self.lab("Je n'ai pas compris. Essaie avec un mot simple : son, Wi-Fi, imprimante, lent, écran…"))
-            r = Gtk.Button(label="Voir tous les problèmes"); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
+            r = Gtk.Button(label=tr("Voir tous les problèmes")); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
     def montre(self, fiches):
         self.vide(); self.etat.set_text("")
         for f in fiches:
             c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); c.get_style_context().add_class("fiche")
-            c.add(self.lab(f[0], "nom")); c.add(self.lab(f[2])); d = self.lab("", "diag"); c.add(d)
+            c.add(self.lab(f[0], "nom")); c.add(self.lab(T.get("expl:" + f[0], f[2]))); d = self.lab("", "diag"); c.add(d)
             threading.Thread(target=lambda f=f, d=d: GLib.idle_add(d.set_text, diag(f)), daemon=True).start()
             l = Gtk.Box(spacing=8)
             for nom, cmd in f[3]:
-                x = Gtk.Button(label=nom); x.connect("clicked", lambda _b, n=nom, k=cmd: self.fait(n, k)); l.add(x)
+                x = Gtk.Button(label=tr(nom)); x.connect("clicked", lambda _b, n=nom, k=cmd: self.fait(n, k)); l.add(x)
             c.add(l); self.zone.add(c)
-        r = Gtk.Button(label="Retour"); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
-        if self.lire.get_active(): subprocess.Popen(["spd-say", "-C"]); subprocess.Popen(["spd-say", "-l", "fr", fiches[0][0] + ". " + fiches[0][2]])
+        r = Gtk.Button(label=tr("Retour")); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
+        if self.lire.get_active(): subprocess.Popen(["spd-say", "-C"]); subprocess.Popen(["spd-say", "-w", "-l", CODE, tr(fiches[0][0]) + ". " + T.get("expl:" + fiches[0][0], fiches[0][2])])
     def fait(self, nom, cmd):
-        self.etat.set_text(nom + "…")
+        self.etat.set_text(tr(nom) + "…")
         def t():
             p = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
-            GLib.idle_add(self.etat.set_text, f"{nom} : " + ("c'est fait." if p.returncode == 0 else "ça n'a pas marché. " + (p.stderr.strip().splitlines() or [""])[-1][:140]))
+            GLib.idle_add(self.etat.set_text, f"{tr(nom)} : " + (tr("c'est fait.") if p.returncode == 0 else tr("ça n'a pas marché. ") + (p.stderr.strip().splitlines() or [""])[-1][:140]))
         threading.Thread(target=t, daemon=True).start()
 p = Gtk.CssProvider(); p.load_from_data(CSS)
 Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre

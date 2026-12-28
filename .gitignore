@@ -1,5 +1,7 @@
 rootfs/
 iso/
 *.iso
-*.img
 *.log
+*.img.xz
+*.img
+rootfs/

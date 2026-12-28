@@ -5,6 +5,7 @@ export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 NOM="DjetOS automatique"; GARDER=3
 S=/timeshift/snapshots
 grep -q boot=casper /proc/cmdline && exit 0
+command -v timeshift >/dev/null || exit 0
 # un seul point automatique par jour
 if [ -d "$S" ] && [ -n "$(find "$S" -mindepth 2 -maxdepth 2 -name info.json -mmin -1440 2>/dev/null)" ]; then
   echo "Point de retour récent déjà présent."; exit 0

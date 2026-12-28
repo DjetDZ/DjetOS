@@ -2,7 +2,7 @@
 """Apparence de DjetOS.  djet-style bureau classique|dock|minimal   djet-style theme sombre|clair   djet-style acces contraste|normal"""
 import os, shutil, subprocess, sys
 CONF = os.path.expanduser("~/.config"); APPS = "/usr/share/applications"
-FAVORIS = ["thunar.desktop", "org.gnome.Epiphany.desktop", "libreoffice-writer.desktop", "vlc.desktop", "org.gnome.Software.desktop", "djet-accueil.desktop"]
+FAVORIS = ["thunar.desktop", "org.gnome.Epiphany.desktop", "libreoffice-writer.desktop", "abiword.desktop", "vlc.desktop", "org.gnome.Software.desktop", "djet-accueil.desktop"]
 WHISKER = ("whiskermenu", {"button-icon": ("string", "/usr/share/djetos/logo.png")})
 VIDE = ("separator", {"expand": ("bool", "true"), "style": ("uint", "0")})
 ESPACE = ("separator", {"style": ("uint", "0")})
