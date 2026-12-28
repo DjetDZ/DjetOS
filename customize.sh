@@ -10,11 +10,17 @@ env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
+# matériel de centres de données ou de téléphones : jamais dans un PC
+EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom/sm* qcom/qcm* qcom/qcs* qcom/qrb* qcom/sa* qcom/sdm* qcom/venus* qcom/vpu*"
+[ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k qcom"
+[ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
+: > "$R/etc/dpkg/dpkg.cfg.d/djetos"
+for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -rf "$R"/usr/lib/firmware/$e; done
 chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect deja-dup orca onboard mangohud gamemode"
+LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect deja-dup orca onboard mangohud gamemode mesa-vulkan-drivers"
 [ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
 PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
@@ -26,7 +32,7 @@ apt-get install -y --no-install-recommends $LOURD $PC \
   wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd \
   gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs \
   systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji \
-  mesa-vulkan-drivers gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
+  gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
   python3-gi gir1.2-gtk-3.0 \
   alsa-ucm-conf zstd \
   console-setup keyboard-configuration kbd pciutils usbutils zenity \
@@ -391,7 +397,11 @@ update-alternatives --set default.plymouth /usr/share/plymouth/themes/djetos/dje
 update-initramfs -u
 fi
 apt-get clean
-appstreamcli refresh --force || true
+if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
+  appstreamcli refresh --force || true
+  # listes de paquets : retéléchargées à la première mise à jour ; le catalogue de la boutique reste
+  find /var/lib/apt/lists -type f \( -name '*_Packages' -o -name '*_Contents*' -o -name '*Translation*' \) -delete
+fi
 C
 sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
