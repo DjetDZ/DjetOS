@@ -8,7 +8,7 @@ OUTILS="grub-pc-bin grub-efi-amd64-bin grub-common"; NOYAU="linux-image-generic-
 if [ "$VARIANTE" = pi ]; then OUTILS="fdisk xz-utils"; NOYAU=""; MIROIR=http://ports.ubuntu.com/ubuntu-ports/; SECU=$MIROIR; fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y debootstrap squashfs-tools xorriso $OUTILS mtools dosfstools python3-pil python3-numpy libglib2.0-bin libglib2.0-dev-bin fonts-dejavu-core
+apt-get install -y debootstrap squashfs-tools xorriso $OUTILS mtools dosfstools binutils python3-pil python3-numpy libglib2.0-bin libglib2.0-dev-bin fonts-dejavu-core
 rm -rf "$R" "$I"
 debootstrap --variant=minbase noble "$R" $MIROIR
 cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<O

@@ -228,6 +228,10 @@ done
 XX="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; sed -i 's/value="Arc-Dark"/value="DjetOS-Sombre"/' "$XX/xsettings.xml"
 printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="theme" type="string" value="DjetOS-Sombre"/></property></channel>\n' > "$XX/xfwm4.xml"
 sed -i 's/^theme-name=.*/theme-name=DjetOS-Sombre/' "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf"
+# le fond par défaut d'XFCE devient celui de DjetOS, même après une mise à jour
+D=/usr/share/backgrounds/xfce; F=$(strings "$R/usr/bin/xfdesktop" | grep -m1 "^$D/" || true)
+if [ -n "$F" ] && ! grep -qF "$F" "$R/var/lib/dpkg/diversions"; then chroot "$R" dpkg-divert --local --rename --divert "$F.orig" --add "$F"; fi
+[ -n "$F" ] && ln -sf /usr/share/djetos/wallpaper.png "$R$F"
 # --- 2.5 menu de démarrage aux couleurs de DjetOS
 mkdir -p "$R/etc/grub.d"
 cat > "$R/etc/grub.d/06_djetos" <<'O'
