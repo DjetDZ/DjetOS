@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Dit une phrase avec la voix naturelle de DjetOS.  djet-dire TEXTE | djet-dire --fichier SORTIE.wav TEXTE"""
+import os, subprocess, sys, wave
+sys.path.insert(0, "/usr/share/djetos"); from djet_voix import LIEUX
+D = next((d for d in LIEUX if os.path.exists(d + "/siwis.onnx")), None); a = sys.argv[1:]
+if not a: sys.exit(__doc__)
+if not D: sys.exit("voix absente")
+sys.path.insert(0, D + "/py")
+from piper_tts import PiperVoice
+v = PiperVoice.load(D + "/siwis.onnx")
+if a[0] == "--fichier":
+    with wave.open(a[1], "wb") as w: v.synthesize_wav(" ".join(a[2:]), w)
+    sys.exit()
+u = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-dire.pid"   # une nouvelle phrase coupe la précédente
+try:
+    p = int(open(u).read())
+    if b"djet-dire" in open(f"/proc/{p}/cmdline", "rb").read(): os.kill(p, 15)
+except (OSError, ValueError): pass
+open(u, "w").write(str(os.getpid())); q = None
+import signal
+signal.signal(signal.SIGTERM, lambda *_: (q and q.kill(), os._exit(0)))
+for c in v.synthesize(" ".join(a)):
+    if not q: q = subprocess.Popen(["pacat", "--format=s16le", f"--rate={c.sample_rate}", "--channels=1", "--latency-msec=120"], stdin=subprocess.PIPE)
+    q.stdin.write(c.audio_int16_bytes)
+if q: q.stdin.close(); q.wait()

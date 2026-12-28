@@ -3,6 +3,7 @@
 import re, subprocess, sys, unicodedata
 import sys as _s; _s.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, T, CODE
+from djet_voix import dire
 # (titre, mots reconnus, explication, [(bouton, commande)], commande de diagnostic)
 A = "pkexec /usr/local/bin/djet-admin "
 FICHES = [
@@ -100,6 +101,8 @@ class Aide(Gtk.Window):
         h = Gtk.Box(spacing=10); self.q = Gtk.Entry(placeholder_text=tr("Écris comme tu parles : « je n'ai plus de son »"))
         self.q.connect("activate", self.repond); h.pack_start(self.q, True, True, 0)
         o = Gtk.Button(label=tr("Aide-moi")); o.connect("clicked", self.repond); h.add(o); b.add(h)
+        if os.path.isdir("/usr/share/djetos-voix"):
+            mic = Gtk.Button.new_from_icon_name("audio-input-microphone", Gtk.IconSize.LARGE_TOOLBAR); mic.set_tooltip_text(tr("Parler")); mic.connect("clicked", lambda *_: subprocess.Popen(["djet-ecoute"])); h.add(mic)
         self.lire = Gtk.CheckButton(); self.lire.add(self.lab("Lire les réponses à voix haute")); b.add(self.lire)
         s = Gtk.ScrolledWindow(vexpand=True); s.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.zone = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); s.add(self.zone); b.add(s)
@@ -123,6 +126,8 @@ class Aide(Gtk.Window):
         if r: self.montre(r)
         else:
             self.vide(); self.zone.add(self.lab("Je n'ai pas compris. Essaie avec un mot simple : son, Wi-Fi, imprimante, lent, écran…"))
+            if os.path.exists("/usr/lib/djetos/ia/llama-server"):
+                x = Gtk.Button(label=tr("Demander au cerveau"), halign=Gtk.Align.START); x.get_style_context().add_class("suggested-action"); x.connect("clicked", lambda *_: subprocess.Popen(["djet-cerveau", "--question", t])); self.zone.add(x)
             r = Gtk.Button(label=tr("Voir tous les problèmes")); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
     def montre(self, fiches):
         self.vide(); self.etat.set_text("")
@@ -135,7 +140,7 @@ class Aide(Gtk.Window):
                 x = Gtk.Button(label=tr(nom)); x.connect("clicked", lambda _b, n=nom, k=cmd: self.fait(n, k)); l.add(x)
             c.add(l); self.zone.add(c)
         r = Gtk.Button(label=tr("Retour")); r.set_halign(Gtk.Align.START); r.connect("clicked", lambda *_: self.liste()); self.zone.add(r); self.zone.show_all()
-        if self.lire.get_active(): subprocess.Popen(["spd-say", "-C"]); subprocess.Popen(["spd-say", "-w", "-l", CODE, tr(fiches[0][0]) + ". " + T.get("expl:" + fiches[0][0], fiches[0][2])])
+        if self.lire.get_active(): dire(tr(fiches[0][0]) + ". " + T.get("expl:" + fiches[0][0], fiches[0][2]), CODE)
     def fait(self, nom, cmd):
         self.etat.set_text(tr(nom) + "…")
         def t():
@@ -145,4 +150,7 @@ class Aide(Gtk.Window):
 p = Gtk.CssProvider(); p.load_from_data(CSS)
 Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
-Aide().show_all(); Gtk.main()
+f = Aide()
+if "--dire" in sys.argv: f.lire.set_active(True); sys.argv.remove("--dire")
+if len(sys.argv) > 1: f.q.set_text(" ".join(sys.argv[1:])); f.repond()   # question venue du murmure
+f.show_all(); Gtk.main()

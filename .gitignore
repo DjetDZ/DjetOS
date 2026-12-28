@@ -1,7 +1,5 @@
+cache/
 rootfs/
 iso/
 *.iso
-*.log
-*.img.xz
-*.img
-rootfs/
+*.deb

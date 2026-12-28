@@ -8,6 +8,8 @@
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- Le murmure : la commande vocale en français, sans Internet
+- Le cerveau : un assistant qui tourne sur ton PC (téléchargement de 2,7 Go à la demande, 8 Go de mémoire conseillés)
 - Logiciels Windows d'un double clic, avec Wine
 - Mises à jour de DjetOS sans réinstaller
 - Boutique DjetOS

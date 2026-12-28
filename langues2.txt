@@ -70,7 +70,7 @@ Le murmure|The Whisper|El Susurro|الهمس
 Je t'écoute…|I'm listening…|Te escucho…|أستمع إليك…
 Par exemple : « ouvre internet », « monte le son », « je n'ai plus de Wi-Fi »|In French for now: "ouvre internet", "monte le son"|En francés por ahora: «ouvre internet», «monte le son»|بالفرنسية حاليًا: «ouvre internet» أو «monte le son»
 Il manque le modèle de reconnaissance|The speech model is missing|Falta el modelo de reconocimiento|نموذج التعرف غير موجود
-41 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.|41 MB to download once. After that, everything stays on your computer, offline.|41 MB para descargar una vez. Después, todo ocurre en tu ordenador, sin Internet.|41 ميغابايت تُنزّل مرة واحدة. بعدها يبقى كل شيء على جهازك دون إنترنت.
+180 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.|180 MB to download once. After that, everything stays on your computer, offline.|180 MB para descargar una vez. Después, todo ocurre en tu ordenador, sin Internet.|180 ميغابايت تُنزّل مرة واحدة. بعدها يبقى كل شيء على جهازك دون إنترنت.
 Téléchargement…|Downloading…|Descargando…|جارٍ التنزيل…
 Télécharger|Download|Descargar|تنزيل
 Oui|Yes|Sí|نعم
@@ -142,3 +142,35 @@ Connexion série et SSH|Serial and SSH connections|Conexión serie y SSH|اتص�
 Mode tablette|Tablet mode|Modo tableta|وضع الجهاز اللوحي
 Grandes touches, clavier à l'écran, rotation automatique|Large buttons, on-screen keyboard, automatic rotation|Botones grandes, teclado en pantalla, rotación automática|أزرار كبيرة ولوحة مفاتيح على الشاشة ودوران تلقائي
 Machines|Machines|Máquinas|أجهزة
+Parler à ton PC (Super + Espace)|Talk to your PC (Super + Space)|Hablar a tu PC (Super + Espacio)|تحدث إلى جهازك (Super + مسافة)
+Le cerveau, l'IA de DjetOS|The Brain, DjetOS AI|El Cerebro, la IA de DjetOS|الدماغ، ذكاء DjetOS
+Parler|Speak|Hablar|تكلم
+Demander au cerveau|Ask the Brain|Preguntar al Cerebro|اسأل الدماغ
+Le cerveau|The Brain|El Cerebro|الدماغ
+Le cerveau de DjetOS|The DjetOS Brain|El Cerebro de DjetOS|دماغ DjetOS
+Le cerveau n'est pas disponible dans cette version de DjetOS.|The Brain is not available in this version of DjetOS.|El Cerebro no está disponible en esta versión de DjetOS.|الدماغ غير متاح في هذه النسخة من DjetOS.
+Il faut au moins 4 Go de mémoire pour le cerveau.|The Brain needs at least 4 GB of memory.|El Cerebro necesita al menos 4 GB de memoria.|يحتاج الدماغ إلى 4 غيغابايت من الذاكرة على الأقل.
+Une IA à qui poser tes questions, faire résumer un document ou corriger un texte. Elle tourne sur ton ordinateur : rien n'est envoyé sur Internet.|An AI to answer questions, summarise a document or fix a text. It runs on your computer: nothing is sent over the Internet.|Una IA para responder preguntas, resumir un documento o corregir un texto. Funciona en tu ordenador: nada se envía por Internet.|ذكاء اصطناعي للإجابة عن أسئلتك وتلخيص مستند أو تصحيح نص. يعمل على جهازك ولا يُرسل شيء عبر الإنترنت.
+Elle peut se tromper : vérifie ce qui compte.|It can be wrong: check what matters.|Puede equivocarse: comprueba lo importante.|قد تخطئ: تحقق مما هو مهم.
+Installer (2,7 Go)|Install (2.7 GB)|Instalar (2,7 GB)|تثبيت (2.7 غيغابايت)
+Installer la version légère (1,3 Go), se trompe souvent|Install the light version (1.3 GB), often wrong|Instalar la versión ligera (1,3 GB), se equivoca a menudo|تثبيت النسخة الخفيفة (1.3 غيغابايت)، تخطئ كثيرًا
+Version légère (1,3 Go), plus rapide mais se trompe souvent|Light version (1.3 GB), faster but often wrong|Versión ligera (1,3 GB), más rápida pero se equivoca a menudo|نسخة خفيفة (1.3 غيغابايت)، أسرع لكنها تخطئ كثيرًا
+Nouvelle discussion|New chat|Nueva conversación|محادثة جديدة
+Voix|Voice|Voz|الصوت
+Réveil du cerveau…|Waking the Brain…|Despertando el Cerebro…|إيقاظ الدماغ…
+Document…|Document…|Documento…|مستند…
+Pose ta question|Ask your question|Haz tu pregunta|اطرح سؤالك
+Envoyer|Send|Enviar|إرسال
+Arrêter|Stop|Parar|إيقاف
+Réflexion…|Thinking…|Pensando…|تفكير…
+Prêt. Elle peut se tromper : vérifie ce qui compte.|Ready. It can be wrong: check what matters.|Listo. Puede equivocarse: comprueba lo importante.|جاهز. قد تخطئ: تحقق مما هو مهم.
+Le cerveau n'a pas démarré. Ferme d'autres logiciels et réessaie.|The Brain did not start. Close other programs and try again.|El Cerebro no ha arrancado. Cierra otros programas e inténtalo de nuevo.|لم يبدأ الدماغ. أغلق برامج أخرى وأعد المحاولة.
+Explique-moi simplement un sujet|Explain a topic simply|Explícame un tema de forma sencilla|اشرح لي موضوعًا ببساطة
+Corrige ce texte : |Fix this text: |Corrige este texto: |صحّح هذا النص: 
+Aide-moi à écrire une lettre|Help me write a letter|Ayúdame a escribir una carta|ساعدني في كتابة رسالة
+Je n'arrive pas à lire ce document.|I cannot read this document.|No consigo leer este documento.|لا أستطيع قراءة هذا المستند.
+ : le début seulement, il est trop long.|: only the beginning, it is too long.|: solo el principio, es demasiado largo.|: البداية فقط، فهو طويل جدًا.
+ : prêt à être lu.|: ready to be read.|: listo para leer.|: جاهز للقراءة.
+Résume ce document en quelques points.|Summarise this document in a few points.|Resume este documento en unos puntos.|لخّص هذا المستند في بضع نقاط.
+Je n'ai pas pu répondre. Réessaie avec une question plus courte.|I could not answer. Try again with a shorter question.|No he podido responder. Inténtalo con una pregunta más corta.|لم أستطع الإجابة. أعد المحاولة بسؤال أقصر.
+Je n'arrive pas à écouter. Vérifie ton micro.|I cannot listen. Check your microphone.|No puedo escuchar. Revisa tu micrófono.|لا أستطيع الاستماع. تحقق من الميكروفون.

@@ -1,0 +1,14 @@
+{
+ "voix": {"dossier": "djetos-voix", "fichiers": [
+  {"url": "https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip", "sha256": "cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad", "taille": 42233323, "zip": "vosk-model-small-fr-0.22/", "vers": "fr"},
+  {"url": "https://files.pythonhosted.org/packages/fc/ca/83398cfcd557360a3d7b2d732aee1c5f6999f68618d1645f38d53e14c9ff/vosk-0.3.45-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl", "sha256": "25e025093c4399d7278f543568ed8cc5460ac3a4bf48c23673ace1e25d26619f", "taille": 7173758, "zip": "vosk/libvosk.so", "vers": "libvosk.so"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx", "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef", "taille": 63221984, "vers": "siwis.onnx"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json", "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43", "taille": 6369, "vers": "siwis.onnx.json"},
+  {"url": "https://files.pythonhosted.org/packages/3d/45/fc821cfc3d380a754f7056aebbaf89d3b836130466842d29870e347c8dd3/piper_tts-1.9.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl", "sha256": "d6a62533362dc536efba5a71723a53c12676466904bea0ffe0d9e731b2e212a5", "taille": 34809967, "zip": "", "vers": "py"},
+  {"url": "https://files.pythonhosted.org/packages/a3/81/55845186c20cba59f614991f4065dea148e48eeb9749893768c85ce64327/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl", "sha256": "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8", "taille": 27780211, "python": "3.12", "zip": "", "vers": "py"},
+  {"url": "https://files.pythonhosted.org/packages/94/b5/cd55e7f1dfcf2e5fbf3a6915a8c6b4cf81df091e81de2db40e58357ffba4/onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_x86_64.whl", "sha256": "48b878f9551d465aa79ee94ecaf49a1f6b5d27f2975efa775ded374db14d0af1", "taille": 27780528, "python": "3.14", "zip": "", "vers": "py"}]},
+ "cerveau-petit": {"dossier": "djetos-ia", "fichiers": [
+  {"url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf", "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223", "taille": 1280835840, "vers": "petit.gguf"}]},
+ "cerveau-grand": {"dossier": "djetos-ia", "fichiers": [
+  {"url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf", "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "taille": 2740937888, "vers": "grand.gguf"}]}
+}

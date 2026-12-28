@@ -8,6 +8,8 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 
 **Simple**
 - La voix : écris ton problème en français simple, elle propose la réparation
+- Le murmure : parle à ton PC (Super + Espace), il ouvre, règle et répare, sans Internet
+- Le cerveau : un assistant pour expliquer, corriger et résumer, qui tourne sur ton PC
 - Boutique DjetOS : une sélection de logiciels, un clic pour installer
 - Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre, mode tablette
 - Français, anglais, espagnol, arabe
@@ -49,6 +51,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 | `customize.sh` | logiciels, identité, installateur, assistant |
 | `package.sh`, `package-pi.sh` | image ISO, carte SD Raspberry Pi |
 | `tests/` | démarrage automatique de chaque image |
+| `moteur-ia.sh` | moteur du cerveau (llama.cpp) |
 | `paquet.sh` | paquet `djetos`, pour les mises à jour |
 | `files/` | outils DjetOS |
 
@@ -59,3 +62,5 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 ## Origine
 
 DjetOS est construit à partir des paquets d'Ubuntu 24.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
+
+Voix et modèles : [Vosk](https://alphacephei.com/vosk/) (Apache 2.0), [Piper](https://pypi.org/project/piper-tts/) (GPL-3.0) avec la voix SIWIS (CC BY 4.0, université d'Édimbourg), llama.cpp (MIT), Qwen3.5 (Apache 2.0, téléchargé à la demande).

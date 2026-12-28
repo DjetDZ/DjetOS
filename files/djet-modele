@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+"""Télécharge et vérifie les modèles de voix et d'IA.  djet-modele voix|cerveau-petit|cerveau-grand [--dans DOSSIER]"""
+import hashlib, json, os, shutil, sys, tempfile, urllib.request, zipfile
+CONF = json.load(open(os.environ.get("DJET_MODELES", "/usr/share/djetos/modeles.json")))
+def prendre(f, tmp, avance):
+    h, n, c = hashlib.sha256(), 0, os.path.join(tmp, "f")
+    with urllib.request.urlopen(urllib.request.Request(f["url"], headers={"User-Agent": "DjetOS"}), timeout=60) as r, open(c, "wb") as s:
+        for b in iter(lambda: r.read(1 << 20), b""): s.write(b); h.update(b); n += len(b); avance(n)
+    if h.hexdigest() != f["sha256"]: raise RuntimeError("fichier refusé, empreinte inattendue")
+    return c
+def installer(nom, base, py):
+    m = CONF[nom]; F = [f for f in m["fichiers"] if f.get("python", py) == py]; total = sum(f["taille"] for f in F); D = os.path.join(base, m["dossier"]); os.makedirs(D, exist_ok=True); fait = 0
+    if shutil.disk_usage(D).free < total * (3 if nom == "voix" else 1.1): raise RuntimeError(f"il faut {total * 3 // 10**6 if nom == 'voix' else total // 10**6} Mo libres")
+    tmp = tempfile.mkdtemp(prefix=".telechargement-", dir=D)
+    try:
+        vu = [-1]
+        def avance(n):
+            p = 100 * (fait + n) // total
+            if p != vu[0]: vu[0] = p; print(p, flush=True)
+        for i, f in enumerate(F):
+            c = prendre(f, tmp, avance); fait += f["taille"]; but = os.path.join(tmp, "pret", f["vers"]); os.makedirs(os.path.dirname(but), exist_ok=True)
+            if "zip" not in f: os.replace(c, but); continue
+            with zipfile.ZipFile(c) as z:
+                for x in z.infolist():
+                    if x.is_dir() or not x.filename.startswith(f["zip"]): continue
+                    rel = x.filename[len(f["zip"]):]; ici = os.path.normpath(os.path.join(but, rel)) if rel else but
+                    if not (ici == but or ici.startswith(but + os.sep)): raise RuntimeError("archive refusée")
+                    os.makedirs(os.path.dirname(ici), exist_ok=True)
+                    with z.open(x) as a, open(ici, "wb") as b: shutil.copyfileobj(a, b)
+        for x in os.listdir(tmp + "/pret"):
+            v = os.path.join(D, x); shutil.rmtree(v) if os.path.isdir(v) else None; os.replace(os.path.join(tmp, "pret", x), v)
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] not in CONF: sys.exit(__doc__)
+    base = a[a.index("--dans") + 1] if "--dans" in a else os.path.expanduser("~/.local/share"); py = a[a.index("--python") + 1] if "--python" in a else "%d.%d" % sys.version_info[:2]
+    try: installer(a[0], base, py)
+    except (OSError, RuntimeError, zipfile.BadZipFile) as e: print("Échec :", e, file=sys.stderr); sys.exit(1)

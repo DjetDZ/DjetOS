@@ -4,7 +4,7 @@
  ["Google Chrome","Le navigateur de Google","google-chrome","flatpak:com.google.Chrome"],
  ["Discord","Discuter à l'écrit, en vocal et en vidéo","discord","flatpak:com.discordapp.Discord"],
  ["Telegram","Messagerie rapide","telegram","flatpak:org.telegram.desktop"],
- ["Thunderbird","Courrier et agenda","thunderbird","flatpak:org.mozilla.Thunderbird"],
+ ["Thunderbird","Courrier et agenda","thunderbird","flatpak:org.mozilla.thunderbird"],
  ["Evolution","Courrier, contacts et agenda","evolution","apt:evolution"],
  ["Transmission","Télécharger des torrents","transmission","apt:transmission-gtk"],
  ["FileZilla","Envoyer des fichiers sur un serveur","filezilla","apt:filezilla"],

@@ -25,7 +25,7 @@ LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 
 # quotidien : imprimantes et scanners sans pilote, aperçus, archives, disques, vidéo accélérée
 QUOTIDIEN="alsa-utils alsa-topology-conf avahi-daemon libnss-mdns ipp-usb cups-browsed sane-utils sane-airscan powermgmt-base earlyoom smartmontools tumbler thunar-archive-plugin 7zip unzip xfce4-taskmanager xfce4-clipman-plugin gnome-disk-utility gnome-calculator catfish plocate bash-completion nano less man-db dnsmasq-base nftables va-driver-all mesa-vulkan-drivers iio-sensor-proxy touchegg usb-modeswitch modemmanager mobile-broadband-provider-info hunspell-fr network-manager-openvpn-gnome smbclient"
 [ "$VARIANTE" != pi ] && QUOTIDIEN="$QUOTIDIEN thermald fwupd bolt fprintd libpam-fprintd"
-if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN printer-driver-gutenprint printer-driver-splix printer-driver-brlaser hplip simple-scan heif-gdk-pixbuf libheif-plugin-libde265 webp-pixbuf-loader tumbler-plugins-extra ffmpegthumbnailer fonts-noto-core fonts-noto-cjk fonts-liberation gparted hunspell-es hunspell-ar libreoffice-l10n-es libreoffice-l10n-ar libreoffice-l10n-en-gb nvidia-prime switcheroo-control"; fi
+if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN printer-driver-gutenprint printer-driver-splix printer-driver-brlaser hplip simple-scan heif-gdk-pixbuf libheif-plugin-libde265 webp-pixbuf-loader tumbler-plugins-extra ffmpegthumbnailer fonts-noto-core fonts-noto-cjk fonts-liberation gparted hunspell-es hunspell-ar libreoffice-l10n-es libreoffice-l10n-ar libreoffice-l10n-en-gb nvidia-prime switcheroo-control python3-numpy"; fi
 [ "$VARIANTE" = pi ] && QUOTIDIEN=${QUOTIDIEN/ nvidia-prime switcheroo-control/}
 PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
@@ -67,8 +67,8 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette "$R/usr/local/bin/"
-mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/boutique.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau "$R/usr/local/bin/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Timer]\nOnStartupSec=10min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n' > "$R/etc/systemd/user/djet-sauvegarde.timer"
@@ -96,6 +96,14 @@ mkdir -p "$R/usr/share/xsessions"
 printf '[Desktop Entry]\nName=DjetOS Grand écran\nComment=Comme une console, pour la télé\nExec=/usr/local/bin/djet-console --session\nType=Application\n' > "$R/usr/share/xsessions/djetos-grand-ecran.desktop"
 for x in "djet-console|Grand écran|Big Screen|Jouer sur la télé à la manette|applications-games|Game;" "djet-famille|Comptes enfants|Child accounts|Temps d écran et sites filtrés|system-users|Settings;System;" "djet-boutique|Boutique DjetOS|DjetOS Store|Une sélection de logiciels|system-software-install|System;PackageManager;" "djet-forge|La forge|The Forge|Fabrique ta propre édition de DjetOS|package-x-generic|System;" "djet-guetteur|Santé du PC|PC Health|Disque, batterie, chaleur|utilities-system-monitor|System;"; do IFS='|' read -r e n en co ic ca <<< "$x"
   printf '[Desktop Entry]\nType=Application\nName=%s\nName[en]=%s\nComment=%s\nExec=/usr/local/bin/%s\nIcon=%s\nCategories=%s\n' "$n" "$en" "$co" "$e" "$ic" "$ca" > "$R/usr/share/applications/$e.desktop"; done
+# --- 5.1 voix et 5.2 moteur d'IA, dans la version complète
+if [ "$VARIANTE" = complete ]; then
+  PY=$(ls "$R/usr/lib" | sed -n 's/^python\(3\.[0-9]*\)$/\1/p' | sort -V | tail -1); [ -e "cache/voix-$PY/djetos-voix/siwis.onnx" ] || DJET_MODELES=files/modeles.json python3 files/djet-modele voix --dans "cache/voix-$PY" --python "$PY" | tail -1
+  rm -rf "$R/usr/share/djetos-voix"; cp -r "cache/voix-$PY/djetos-voix" "$R/usr/share/"; chmod -R a+rX "$R/usr/share/djetos-voix"
+  ./moteur-ia.sh; mkdir -p "$R/usr/lib/djetos"; rm -rf "$R/usr/lib/djetos/ia"; cp -a cache/ia "$R/usr/lib/djetos/ia"
+  printf '[Desktop Entry]\nType=Application\nName=Le murmure\nName[en]=The Whisper\nComment=Parle à ton ordinateur (Super + Espace)\nExec=/usr/local/bin/djet-ecoute\nIcon=audio-input-microphone\nCategories=Utility;\n' > "$R/usr/share/applications/djet-ecoute.desktop"
+  printf '[Desktop Entry]\nType=Application\nName=Le cerveau\nName[en]=The Brain\nComment=Une IA sur ton ordinateur, sans Internet\nExec=/usr/local/bin/djet-cerveau %%f\nIcon=applications-science\nCategories=Utility;Office;\n' > "$R/usr/share/applications/djet-cerveau.desktop"
+fi
 # KDE Connect à travers le pare-feu, sur le réseau local seulement
 for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
   L="### tuple ### allow $pr 1714:1764 0.0.0.0/0 any $n in"; grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr -m multiport --dports 1714:1764 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"

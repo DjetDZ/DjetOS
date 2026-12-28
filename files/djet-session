@@ -17,6 +17,9 @@ if grep -q boot=casper /proc/cmdline; then
   xset s off -dpms
 fi
 [ -e "$c/djetos-tablette" ] && djet-tablette on
+if [ -d /usr/share/djetos-voix ] && [ ! -e "$c/djetos-murmure-ok" ]; then
+  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>space' -n -t string -s djet-ecoute; touch "$c/djetos-murmure-ok"
+fi
 djet-accueil --auto &
 if [ ! -e "$c/djetos-flathub-ok" ]; then
   timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"

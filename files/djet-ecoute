@@ -3,10 +3,10 @@
 djet-ecoute                  écoute une phrase et agit (Super + Espace)
 djet-ecoute --fichier WAV    transcrit un fichier 16 kHz mono et dit ce qui serait fait
 djet-ecoute --phrase TEXTE   dit ce qui serait fait"""
-import difflib, json, os, re, shutil, subprocess, sys, threading, time, unicodedata, wave
-sys.path[:0] = ["/usr/share/djetos", "/usr/lib/djetos/voix"]
+import difflib, os, re, subprocess, sys, threading, time, unicodedata, wave
+sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
-MODELES = ["/usr/share/djetos-voix/fr", os.path.expanduser("~/.local/share/djetos-voix/fr")]
+CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def plat(t):
     t = unicodedata.normalize("NFD", t.lower().replace("œ", "oe")); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9%+ ]", " ", t.replace("'", " ").replace("-", " "))).strip()
@@ -35,8 +35,8 @@ def applis():
             if len(n) > 2: r.setdefault(plat(n), a.get_id())
     return r
 SYN = {"internet": "navigateur web", "navigateur": "navigateur web", "le web": "navigateur web", "mes fichiers": "FICHIERS", "fichiers": "FICHIERS", "dossiers": "FICHIERS", "mes documents": "DOCUMENTS", "documents": "DOCUMENTS", "mes images": "PICTURES", "mes photos": "PICTURES", "telechargements": "DOWNLOAD", "mes telechargements": "DOWNLOAD", "ma musique": "MUSIC",
-       "parametres": "REGLAGES", "reglages": "REGLAGES", "terminal": "TERMINAL", "boutique": "BOUTIQUE", "traitement de texte": "libreoffice writer", "word": "libreoffice writer", "excel": "libreoffice calc", "tableur": "libreoffice calc", "powerpoint": "libreoffice impress", "calculatrice": "CALCUL"}
-DIRECT = {"FICHIERS": ["thunar"], "REGLAGES": ["xfce4-settings-manager"], "TERMINAL": ["xfce4-terminal"], "BOUTIQUE": ["gnome-software"], "CALCUL": ["sh", "-c", "command -v gnome-calculator >/dev/null && exec gnome-calculator || exec libreoffice --calc"]}
+       "parametres": "REGLAGES", "reglages": "REGLAGES", "terminal": "TERMINAL", "boutique": "BOUTIQUE", "traitement de texte": "libreoffice writer", "word": "libreoffice writer", "excel": "libreoffice calc", "tableur": "libreoffice calc", "fox": "firefox", "fire fox": "firefox", "fit fox": "firefox", "powerpoint": "libreoffice impress", "calculatrice": "CALCUL"}
+DIRECT = {"FICHIERS": ["thunar"], "REGLAGES": ["xfce4-settings-manager"], "TERMINAL": ["xfce4-terminal"], "BOUTIQUE": ["djet-boutique"], "CALCUL": ["sh", "-c", "command -v gnome-calculator >/dev/null && exec gnome-calculator || exec libreoffice --calc"]}
 def lance(q, liste):
     q = re.sub(r"^(?:moi |le |la |l |les |un |une |mon |ma |mes |application |logiciel |programme )+", "", q).strip(); q0 = q; q = SYN.get("mes " + q, SYN.get(q, q))
     if q in DIRECT: return DIRECT[q], q0
@@ -51,6 +51,7 @@ def comprendre(t, liste=None):
     p = re.sub(r"^(?:s il te plait |dis moi |est ce que tu peux |peux tu |tu peux |peut tu |ok |djet |jette os |djetos )+", "", plat(t)); n = nombre(p)
     A = lambda nom, cmd, rep, sur=False: (nom, cmd, rep, sur)
     if not p: return A("rien", None, "Je n'ai rien entendu.")
+    if len(p.split()) > 14: return A("cerveau", ["djet-cerveau", "--dire", "--question", t[0].upper() + t[1:]], "Je réfléchis.") if CERVEAU else A("aide", ["djet-aide", "--dire", t], "Je regarde comment t'aider.")   # une longue phrase n'est pas un ordre
     if re.search(r"\b(annule|laisse tomber|stop|rien du tout)\b", p): return A("annuler", None, "D'accord.")
     if re.search(r"\b(eteins?|eteindre|arrete|arreter)\b.*\b(ordinateur|pc|machine|ordi)\b", p): return A("eteindre", ["systemctl", "poweroff"], "Éteindre l'ordinateur ?", True)
     if re.search(r"\b(redemarre|redemarrer|relance)\b.*\b(ordinateur|pc|machine|ordi)\b", p): return A("redemarrer", ["systemctl", "reboot"], "Redémarrer l'ordinateur ?", True)
@@ -58,7 +59,7 @@ def comprendre(t, liste=None):
     if re.search(r"\b(verrouille|verrouiller|bloque la session|bloque l ecran)\b", p): return A("verrouiller", ["xflock4"], "Session verrouillée.")
     if re.search(r"\b(coupe|couper|muet|silence)\b", p) and re.search(r"\b(son|volume|audio|muet|silence)\b", p): return A("muet", ["wpctl", "set-mute", VOL, "1"], "Son coupé.")
     if re.search(r"\b(remets|remet|reactive|retablis)\b.*\bson\b", p): return A("son", ["wpctl", "set-mute", VOL, "0"], "Le son est revenu.")
-    if re.search(r"\b(son|volume)\b", p) and not re.search(r"\b(pas|plus de son|marche|entends)\b", p):
+    if re.search(r"\b(?:le|du) son\b|\bvolume\b", p) and len(p.split()) < 11 and not re.search(r"\b(pas|plus de son|marche|entends)\b", p):
         if n is not None and re.search(r"\b(a|sur|au)\b", p): v = min(n, 100); return A("volume", ["sh", "-c", f"wpctl set-mute {VOL} 0; wpctl set-volume {VOL} {v}%"], f"Volume à {v} %.")
         if re.search(r"\b(monte|augmente|plus fort|hausse|plus haut)\b", p): return A("volume+", ["sh", "-c", f"wpctl set-mute {VOL} 0; wpctl set-volume -l 1 {VOL} {n or 15}%+"], "Plus fort.")
         if re.search(r"\b(baisse|diminue|moins fort|reduis|plus bas)\b", p): return A("volume-", ["wpctl", "set-volume", VOL, f"{n or 15}%-"], "Moins fort.")
@@ -68,32 +69,55 @@ def comprendre(t, liste=None):
     if re.search(r"\bquel jour\b|\bquelle date\b|\bon est le combien\b", p):
         j = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()[time.localtime().tm_wday]; m = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()[time.localtime().tm_mon - 1]; return A("date", None, f"Nous sommes {j} {time.localtime().tm_mday} {m}.")
     if re.search(r"\b(capture|copie|photo)\b.*\becran\b", p): return A("capture", ["sh", "-c", 'xfce4-screenshooter -f -s "$(xdg-user-dir PICTURES)"'], "Capture enregistrée dans tes images.")
-    if re.search(r"\bmode jeu\b", p): v = "off" if re.search(r"\b(coupe|desactive|arrete|quitte|enleve)\b", p) else "on"; return A("jeu-" + v, ["djet-jeu", v], "Mode jeu activé." if v == "on" else "Mode jeu coupé.")
+    if re.search(r"\bmode (?:de )?jeu\b", p): v = "off" if re.search(r"\b(coupe|desactive|arrete|quitte|enleve)\b", p) else "on"; return A("jeu-" + v, ["djet-jeu", v], "Mode jeu activé." if v == "on" else "Mode jeu coupé.")
     if re.search(r"\b(theme|mode|bureau|fond)\b.*\b(clair|sombre)\b", p): v = "clair" if "clair" in p else "sombre"; return A("theme-" + v, ["djet-style", "theme", v], f"Thème {v}.")
     if re.search(r"\b(sauvegarde|sauvegarder)\b", p): return A("sauvegarde", ["djet-sauvegarde"], "J'ouvre la sauvegarde.")
     if re.search(r"\b(sante|etat)\b.*\b(pc|ordinateur|ordi|disque|batterie)\b", p): return A("sante", ["djet-guetteur"], "Voici l'état de ton ordinateur.")
     if re.search(r"\bmets? a jour\b|\bmise a jour\b", p) and not re.search(r"echoue|marche|erreur", p): return A("maj", ["djet-maj"], "Je regarde s'il y a du nouveau.")
-    m = re.search(r"\b(?:cherche|recherche|trouve)(?: moi)?(?: sur (?:internet|le web|google))? (.+)", p)
+    m = re.search(r"\b(?:cherche|recherche|trouve)(?: moi)?(?: sur (?:internet|le web|google))? (.+)", p) if not re.search(r"\b(ne|n) (?:me |le |la )?(?:cherche|trouve)|\btrouve (?:pas|plus)\b", p) else None
     if m:
         import urllib.parse
-        q = re.sub(r" sur (?:internet|le web|google)$", "", m[1]); return A("chercher:" + q, ["xdg-open", "https://duckduckgo.com/?q=" + urllib.parse.quote(q)], f"Je cherche {q}.")
+        q = re.sub(r" sur (?:internet|le web|google)$", "", m[1]); o = re.search(r"(?:cherche|trouve)(?:[ -]moi)?(?: sur (?:internet|le web|google))? (.+)", t.lower()); o = re.sub(r" sur (?:internet|le web|google)$", "", o[1].strip(" .!?")) if o else q; return A("chercher:" + q, ["xdg-open", "https://duckduckgo.com/?q=" + urllib.parse.quote(o)], f"Je cherche {o}.")
     m = re.search(r"\b(?:ouvre|ouvres|ouvrir|lance|lances|lancer|demarre|demarrer|affiche|montre|mets)(?: moi)? (.+)", p)
     if m:
         c, q = lance(m[1], applis() if liste is None else liste)
-        return A("ouvrir:" + q, c, f"J'ouvre {q}.") if c else A("inconnu:" + q, None, f"Je ne trouve pas {q}.")
-    return A("aide", ["djet-aide", t], "Je regarde comment t'aider.")
+        o = re.search(r"(?:ouvr|lanc|démarr|affich|montr|mets)\w*(?:[ -]moi)? (.+)", t.lower()); o = o[1].strip(" .!?") if o else q
+        o = re.sub(r"\bmes\b", "tes", re.sub(r"\bma\b", "ta", re.sub(r"\bmon\b", "ton", o)))
+        return A("ouvrir:" + q, c, f"J'ouvre {o}.") if c else A("inconnu:" + q, None, f"Je ne trouve pas {o}.")
+    # une panne connue va à La voix, tout autre question au cerveau s'il est installé
+    if CERVEAU and not re.search(r"\b(marche|marchent|fonctionne|panne|bloque|lent|rame|son|wifi|wi fi|bluetooth|imprim\w*|ecran|clavier|batterie|disque|plus de|plante)\b", p) and (len(p.split()) > 2): return A("cerveau", ["djet-cerveau", "--dire", "--question", t[0].upper() + t[1:]], "Je réfléchis.")
+    return A("aide", ["djet-aide", "--dire", t], "Je regarde comment t'aider.")
+def ordres():
+    """phrases attendues, pour la seconde écoute guidée"""
+    r = ["monte le son", "monte un peu le son", "augmente le volume", "plus fort", "baisse le son", "baisse un peu le son", "baisse le volume", "moins fort", "coupe le son", "remets le son", "éteins l'ordinateur", "éteins le pc", "redémarre l'ordinateur", "redémarre le pc",
+         "mets l'ordinateur en veille", "verrouille la session", "verrouille l'écran", "monte la luminosité", "baisse la luminosité", "quelle heure est-il", "quel jour on est", "fais une capture d'écran", "active le mode jeu", "coupe le mode jeu", "mets le thème clair", "mets le thème sombre",
+         "sauvegarde mes fichiers", "mets à jour l'ordinateur", "annule", "laisse tomber",
+         "je n'ai plus de son", "je n'ai pas de son", "je n'ai plus d'internet", "je n'ai plus de wifi", "le bluetooth ne marche pas", "mon ordinateur est lent", "mon disque est plein", "l'imprimante ne marche pas", "je n'arrive pas à imprimer", "une application est bloquée", "quel est l'état de l'ordinateur"]
+    r += [f"mets le son à {n} pour cent" for n in ("dix", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante dix", "quatre vingt", "quatre vingt dix", "cent")]
+    r += [f"{v} {c}" for v in ("ouvre", "lance") for c in ("internet", "le navigateur", "la boutique", "les réglages", "le terminal", "la calculatrice", "mes fichiers", "mes documents", "mes images", "mes photos", "ma musique", "mes téléchargements", "le traitement de texte", "le tableur", "steam", "discord", "spotify")]
+    return [x.replace("-", " ") for x in r]
+def noyau(t): return " ".join(m for m in plat(t).split() if m not in ("l", "le", "la", "les", "de", "du", "un", "une", "mes", "mon", "d"))
+def choisir(libre, guide, conf):
+    """la seconde écoute l'emporte si elle donne exactement un ordre connu, proche de ce qui a été entendu"""
+    libre = libre.strip(); connus = {noyau(o): o for o in ordres()}; o = connus.get(noyau(guide))
+    if not o or conf < .8: return libre
+    seuil = .5 if comprendre(libre, {})[0].split(":")[0] in ("aide", "rien", "inconnu") else .62 if conf >= .95 else 2
+    return o if difflib.SequenceMatcher(None, noyau(libre).replace(" ", ""), noyau(o).replace(" ", "")).ratio() >= seuil else libre
 def modele():
-    for m in MODELES:
-        if os.path.isdir(m + "/am") or os.path.isdir(m + "/ivector"): return m
+    from djet_voix import lieu
+    return lieu()
 def moteur():
-    import vosk
-    vosk.SetLogLevel(-1); return vosk.KaldiRecognizer(vosk.Model(modele()), 16000)
+    from djet_voix import Oreille
+    o = Oreille(); return o.ecoute(), o.ecoute(ordres() + ["[unk]"])
+def reecoute(g, son, libre):
+    g.donne(son); r = g.fin(); c = [w["conf"] for w in r.get("result", [])]
+    return choisir(libre, r.get("text", ""), sum(c) / len(c) if c else 0)
 a = sys.argv[1:]
 if a and a[0] == "--phrase": r = comprendre(" ".join(a[1:])); print(r[0], "|", r[2]); sys.exit()
 if a and a[0] == "--fichier":
-    k = moteur()
-    with wave.open(a[1]) as w: k.AcceptWaveform(w.readframes(w.getnframes()))
-    t = json.loads(k.FinalResult())["text"]; r = comprendre(t); print(t, "|", r[0], "|", r[2]); sys.exit()
+    k, g = moteur()
+    with wave.open(a[1]) as w: son = w.readframes(w.getnframes())
+    k.donne(son); t = reecoute(g, son, k.fin()["text"]); r = comprendre(t); print(t, "|", r[0], "|", r[2]); sys.exit()
 if a: sys.exit(__doc__)
 VERROU = f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/djet-ecoute.pid"
 try:   # un second appui referme
@@ -104,6 +128,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
+from djet_voix import dire
 CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .dit { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } levelbar block.filled { background: #22d3ee; border: none; } .djet button { padding: 6px 16px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
@@ -112,7 +137,7 @@ class Fen(Gtk.Window):
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); self.b = b
         self.dit = self.lab(tr("Je t'écoute…"), "dit"); self.sous = self.lab(tr("Par exemple : « ouvre internet », « monte le son », « je n'ai plus de Wi-Fi »"), "petit"); self.niv = Gtk.LevelBar(max_value=1); b.add(self.niv)
         self.p = None; self.fini = False; self.show_all(); g = Gdk.Display.get_default().get_primary_monitor().get_geometry(); self.move(g.x + (g.width - 560) // 2, g.y + g.height - 260)
-        if modele(): threading.Thread(target=self.ecoute, daemon=True).start()
+        if modele(): threading.Thread(target=self.sur, daemon=True).start()
         else: self.absent()
     def lab(self, t, c): l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(48); l.get_style_context().add_class(c); self.b.add(l); return l
     def boutons(self, *bs):
@@ -120,28 +145,36 @@ class Fen(Gtk.Window):
         for n, f in bs: x = Gtk.Button(label=tr(n)); x.connect("clicked", lambda _b, f=f: f()); l.add(x)
         self.show_all()
     def absent(self):
-        self.dit.set_text(tr("Il manque le modèle de reconnaissance")); self.sous.set_text(tr("41 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.")); self.niv.hide()
+        self.dit.set_text(tr("Il manque le modèle de reconnaissance")); self.sous.set_text(tr("180 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.")); self.niv.hide()
         def prendre():
             self.dit.set_text(tr("Téléchargement…"))
             def t(): c = subprocess.run(["djet-modele", "voix"], capture_output=True).returncode; GLib.idle_add(lambda: (self.destroy(), c or subprocess.Popen(["djet-ecoute"], start_new_session=True)) and False if not c else self.dit.set_text(tr("Vérifie ta connexion Internet, puis réessaie.")))
             threading.Thread(target=t, daemon=True).start()
         self.boutons(("Télécharger", prendre), ("Annuler", self.destroy))
+    def sur(self):
+        try: self.ecoute()
+        except Exception as e: sys.stderr.write(f"{e}\n"); GLib.idle_add(lambda: (self.dit.set_text(tr("Je n'arrive pas à écouter. Vérifie ton micro.")), GLib.timeout_add(4000, self.destroy)) and False)
     def ecoute(self):
         import array
-        k = moteur(); self.p = subprocess.Popen(["parec", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=60"], stdout=subprocess.PIPE); d = time.time(); texte = ""
-        while time.time() - d < 12:
-            z = self.p.stdout.read(3200)
+        k, g = moteur(); son = b""; self.p = subprocess.Popen(["parec", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=60"], stdout=subprocess.PIPE); d = time.time(); texte = ""
+        import select
+        fd = self.p.stdout.fileno(); vu, quand, reste = "", d, b""
+        while time.time() - d < 25:   # agit après 1,5 s sans mot nouveau, même si le micro se tait complètement
+            if vu and time.time() - quand > 1.5 or not vu and time.time() - d > 9: break
+            if not select.select([fd], [], [], .25)[0]: continue
+            z = os.read(fd, 6400)
             if not z: break
-            v = array.array("h", z); GLib.idle_add(self.niv.set_value, min(1, max(map(abs, v), default=0) / 12000))
-            if k.AcceptWaveform(z):
-                texte = json.loads(k.Result())["text"]
+            z = reste + z; n = len(z) & ~1; reste = z[n:]; z = z[:n]
+            son += z; v = array.array("h", z); GLib.idle_add(self.niv.set_value, min(1, max(map(abs, v), default=0) / 12000))
+            if k.donne(z):
+                texte = k.texte()
                 if texte: break
             else:
-                q = json.loads(k.PartialResult())["partial"]
-                if q: GLib.idle_add(self.dit.set_text, "« " + q + " »"); d = max(d, time.time() - 6)
-        self.p.terminate(); texte = texte or json.loads(k.FinalResult())["text"]; GLib.idle_add(self.agir, texte)
+                q = k.partiel()
+                if q and q != vu: vu, quand = q, time.time(); GLib.idle_add(self.dit.set_text, "« " + q + " »")
+        self.p.terminate(); texte = reecoute(g, son, texte or k.fin()["text"]); GLib.idle_add(self.agir, texte)
     def agir(self, t):
-        nom, cmd, rep, sur = comprendre(t); self.dit.set_text("« " + t + " »" if t else rep); self.sous.set_text(rep); self.niv.hide(); subprocess.Popen(["spd-say", "-l", "fr", rep])
+        nom, cmd, rep, sur = comprendre(t); self.dit.set_text("« " + t + " »" if t else rep); self.sous.set_text(rep); self.niv.hide(); dire(rep)
         if sur: return self.boutons(("Oui", lambda: (subprocess.Popen(cmd), self.destroy())), ("Annuler", self.destroy))
         if cmd: subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         GLib.timeout_add(2600, self.destroy)

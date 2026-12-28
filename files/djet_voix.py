@@ -1,0 +1,28 @@
+"""Écouter (Vosk) et parler (Piper), sans Internet."""
+import ctypes, json, locale, os, subprocess
+LIEUX = ["/usr/share/djetos-voix", os.path.expanduser("~/.local/share/djetos-voix")]
+def lieu(): return next((d for d in LIEUX if os.path.exists(d + "/libvosk.so") and os.path.exists(d + "/fr/am/final.mdl")), None)
+class Oreille:
+    """moteur partagé ; ecoute() rend un reconnaisseur, guidé par une liste de phrases s'il y en a une"""
+    def __init__(self):
+        locale.setlocale(locale.LC_NUMERIC, "C")   # sinon le moteur écrit « 0,98 » en français, ce que JSON refuse
+        d = lieu(); l = self.l = ctypes.CDLL(d + "/libvosk.so"); P, S, F, I = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_float, ctypes.c_int
+        for n, r, a in (("set_log_level", None, [I]), ("model_new", P, [S]), ("recognizer_new", P, [P, F]), ("recognizer_new_grm", P, [P, F, S]), ("recognizer_set_words", None, [P, I]), ("recognizer_accept_waveform", I, [P, S, I]), ("recognizer_result", S, [P]), ("recognizer_partial_result", S, [P]), ("recognizer_final_result", S, [P]), ("recognizer_free", None, [P])):
+            f = getattr(l, "vosk_" + n); f.restype = r; f.argtypes = a
+        l.vosk_set_log_level(-1); self.m = l.vosk_model_new((d + "/fr").encode())
+        if not self.m: raise RuntimeError("modèle de voix illisible")
+    def ecoute(self, phrases=None):
+        l, o = self.l, self
+        class R:
+            def __init__(s): s.p = l.vosk_recognizer_new_grm(o.m, 16000, json.dumps(phrases, ensure_ascii=False).encode()) if phrases else l.vosk_recognizer_new(o.m, 16000); l.vosk_recognizer_set_words(s.p, 1)
+            def donne(s, b): return l.vosk_recognizer_accept_waveform(s.p, b, len(b)) > 0
+            def _j(s, f): locale.setlocale(locale.LC_NUMERIC, "C"); return json.loads(getattr(l, "vosk_recognizer_" + f)(s.p).decode())
+            def texte(s): return s._j("result").get("text", "")
+            def partiel(s): return s._j("partial_result").get("partial", "")
+            def fin(s): return s._j("final_result")
+            def __del__(s): l.vosk_recognizer_free(s.p)
+        return R()
+def dire(t, langue="fr"):
+    """parle avec la voix naturelle, ou la voix de secours ; rend le processus"""
+    if langue == "fr" and any(os.path.exists(d + "/siwis.onnx") for d in LIEUX): return subprocess.Popen(["djet-dire", t], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return subprocess.Popen(["spd-say", "-w", "-l", langue, t])
