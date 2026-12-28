@@ -118,6 +118,9 @@ class Accueil(Gtk.Window):
         if os.path.isdir("/usr/share/djetos-voix"):
             for nom, cmd in (("Parler à ton PC (Super + Espace)", "djet-ecoute"), ("Le cerveau, l'IA de DjetOS", "djet-cerveau")):
                 b = Gtk.Button(label=tr(nom)); b.connect("clicked", lambda _b, c=cmd: subprocess.Popen([c])); ligne.pack_start(b, False, False, 0)
+        if os.path.isdir("/usr/share/djetos-voix"):
+            ligne = Gtk.Box(spacing=12); i = Gtk.Switch(valign=Gtk.Align.CENTER); i.set_active(self.sortie("djet-eveil", "etat") == "on"); i.connect("state-set", lambda s, on: subprocess.Popen(["djet-eveil", "on" if on else "off"]) and False)
+            ligne.pack_start(i, False, False, 0); ligne.pack_start(self.label("Répondre quand je dis « Dis DjetOS ». Le micro reste ouvert, mais rien n'est enregistré ni envoyé.", "petit"), False, False, 0); page.pack_start(ligne, False, False, 0)
         page.pack_start(self.label("Entretien", "section"), False, False, 0)
         ligne = Gtk.Box(spacing=8)
         for nom, action in (*([("Créer un point de retour", ["sauvegarde"])] if GLib.find_program_in_path("timeshift") else []), ("Mettre à jour", ["maj"]), ("Installer les pilotes", ["pilotes"])):
@@ -127,6 +130,7 @@ class Accueil(Gtk.Window):
         ligne = Gtk.Box(spacing=8)
         b = Gtk.Button(label=tr("Santé du PC")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-guetteur"])); ligne.pack_start(b, False, False, 0)
         b = Gtk.Button(label=tr("Nouveautés de DjetOS")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-maj"])); ligne.pack_start(b, False, False, 0)
+        if not LIVE and "=noble" in open("/etc/os-release").read(): b = Gtk.Button(label=tr("Passer à Ubuntu 26.04")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-socle"])); ligne.pack_start(b, False, False, 0)
         b = Gtk.Button(label=tr("Tester mon PC")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-essai"])); ligne.pack_start(b, False, False, 0)
         ligne.pack_start(self.bouton("Vérifier mon matériel", lambda *_: self.lancer([None], "Bilan du matériel")), False, False, 0)
         if LIVE:

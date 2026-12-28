@@ -1,0 +1,18 @@
+# phrases en anglais, espagnol et arabe, et ce que DjetOS doit en faire
+import re, sys
+sys.path.insert(0, "files"); import djet_ordres as o
+s = open("files/djet-ecoute").read(); g = {}; exec(re.sub(r"from djet_langue.*", "tr = str; CODE = 'fr'", s[:s.index("VOL = ")]), g)
+L = {"navigateur web": "web", "vlc": "vlc", "gimp": "gimp", "steam": "steam", "libreoffice writer": "w", "libreoffice calc": "c"}
+CAS = {"en": {"turn up the volume": "volume+", "Turn the volume down a bit": "volume-", "set the volume to fifty percent": "volume", "mute the sound": "muet", "unmute": "son", "open the browser": "ouvrir:browser", "open my documents": "ouvrir:documents", "please launch GIMP": "ouvrir:gimp", "start steam": "ouvrir:steam", "turn off the computer": "eteindre", "restart the computer": "redemarrer", "lock the screen": "verrouiller", "what time is it": "heure", "what day is it": "date", "take a screenshot": "capture", "turn on gaming mode": "jeu-on", "turn off gaming mode": "jeu-off", "dark mode": "theme-sombre", "search for a pancake recipe": "chercher:a pancake recipe", "lower the brightness": "luminosite-", "I have no sound": "aide", "my computer is slow": "aide", "the printer doesn't work": "aide", "open the thingamajig": "inconnu:thingamajig", "update the computer": "maj", "cancel": "annuler", "": "rien", "why is the sky blue": "cerveau", "put the computer to sleep": "veille", "how is my battery health": "aide"},
+"es": {"sube el volumen": "volume+", "baja un poco el sonido": "volume-", "pon el volumen al cincuenta por ciento": "volume", "silencia el sonido": "muet", "activa el sonido": "son", "abre el navegador": "ouvrir:navegador", "abre mis documentos": "ouvrir:documentos", "por favor abre GIMP": "ouvrir:gimp", "apaga el ordenador": "eteindre", "reinicia el ordenador": "redemarrer", "bloquea la pantalla": "verrouiller", "¿qué hora es?": "heure", "¿qué día es hoy?": "date", "haz una captura de pantalla": "capture", "activa el modo juego": "jeu-on", "desactiva el modo juego": "jeu-off", "pon el tema oscuro": "theme-sombre", "busca una receta de tortilla": "chercher:una receta de tortilla", "baja el brillo": "luminosite-", "no tengo sonido": "aide", "mi ordenador está muy lento": "aide", "la impresora no funciona": "aide", "abre el cacharro raro": "inconnu:cacharro raro", "actualiza el ordenador": "maj", "olvídalo": "annuler", "por qué el cielo es azul": "cerveau", "suspende el ordenador": "veille"},
+"ar": {"ارفع الصوت": "volume+", "اخفض الصوت قليلا": "volume-", "اجعل الصوت على خمسين بالمئة": "volume", "اكتم الصوت": "muet", "أعد الصوت": "son", "افتح المتصفح": "ouvrir:المتصفح", "افتح ملفاتي": "ouvrir:ملفاتي", "أطفئ الحاسوب": "eteindre", "أعد تشغيل الحاسوب": "redemarrer", "اقفل الشاشة": "verrouiller", "كم الساعة": "heure", "ما اليوم": "date", "التقط صورة للشاشة": "capture", "شغل وضع اللعب": "jeu-on", "أوقف وضع اللعب": "jeu-off", "المظهر الداكن": "theme-sombre", "ابحث عن وصفة خبز": "chercher:وصفه خبز", "اخفض السطوع": "luminosite-", "الطابعة لا تعمل": "aide", "إلغاء": "annuler", "لماذا السماء زرقاء": "cerveau", "افتح الإعدادات": "ouvrir:الاعدادات"}}
+n, ko = 0, []
+for c, l in CAS.items():
+    f, ordres, noyau = o.fabrique(c, g["lance"], g["applis"], True)
+    for t, v in l.items():
+        n += 1; r = f(t, L)[0]
+        if r != v: ko.append((c, t, v, r))
+assert not ko, "\n" + "\n".join(map(str, ko))
+for c, l in {"en": {"seventy five": 75, "one hundred": 100, "to 40 percent": 40}, "es": {"treinta y cinco": 35, "cien": 100}, "ar": {"خمسه وعشرين": 25, "مئه": 100}}.items():
+    for t, v in l.items(): assert o.nombre(t, c) == v, (c, t, o.nombre(t, c))
+print("murmure en trois langues :", n, "phrases comprises")

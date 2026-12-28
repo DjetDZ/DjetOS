@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Télécharge et vérifie les modèles de voix et d'IA.  djet-modele voix|cerveau-petit|cerveau-grand [--dans DOSSIER]"""
+"""Télécharge et vérifie les modèles de voix et d'IA.  djet-modele voix|voix-en|voix-es|voix-ar|cerveau-petit|cerveau-grand [--dans DOSSIER]"""
 import hashlib, json, os, shutil, sys, tempfile, urllib.request, zipfile
 CONF = json.load(open(os.environ.get("DJET_MODELES", "/usr/share/djetos/modeles.json")))
 def prendre(f, tmp, avance):
@@ -10,7 +10,7 @@ def prendre(f, tmp, avance):
     return c
 def installer(nom, base, py):
     m = CONF[nom]; F = [f for f in m["fichiers"] if f.get("python", py) == py]; total = sum(f["taille"] for f in F); D = os.path.join(base, m["dossier"]); os.makedirs(D, exist_ok=True); fait = 0
-    if shutil.disk_usage(D).free < total * (3 if nom == "voix" else 1.1): raise RuntimeError(f"il faut {total * 3 // 10**6 if nom == 'voix' else total // 10**6} Mo libres")
+    if shutil.disk_usage(D).free < total * (3 if nom.startswith("voix") else 1.1): raise RuntimeError(f"il faut {total * 3 // 10**6 if nom.startswith('voix') else total // 10**6} Mo libres")
     tmp = tempfile.mkdtemp(prefix=".telechargement-", dir=D)
     try:
         vu = [-1]

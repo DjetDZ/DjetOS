@@ -5,7 +5,7 @@
 #   djet-vitesse systeme | suite            appelés par DjetOS
 c="${XDG_CONFIG_HOME:-$HOME/.config}"
 # services utiles, mais dont l'écran de connexion n'a pas besoin : lancés après le bureau
-TARD="udisks2 power-profiles-daemon switcheroo-control avahi-daemon cups cups-browsed ModemManager smartmontools grub-common unattended-upgrades"
+TARD="udisks2 power-profiles-daemon switcheroo-control avahi-daemon cups cups-browsed ModemManager smartmontools grub-common grub2-common unattended-upgrades"
 regle() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null; }
 case "$1 $2" in
 "systeme "*)

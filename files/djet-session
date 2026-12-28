@@ -21,6 +21,7 @@ if [ -d /usr/share/djetos-voix ] && [ ! -e "$c/djetos-murmure-ok" ]; then
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>space' -n -t string -s djet-ecoute; touch "$c/djetos-murmure-ok"
 fi
 djet-vitesse leger auto
+[ -e "$c/djetos-eveil" ] && { systemctl --user import-environment DISPLAY XAUTHORITY LANG; systemctl --user start djet-eveil.service; }
 djet-accueil --auto &
 if [ ! -e "$c/djetos-flathub-ok" ]; then
   timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"

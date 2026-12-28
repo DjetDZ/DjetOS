@@ -29,7 +29,7 @@ if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN gocryptfs xserver-xephy
 [ "$VARIANTE" = pi ] && QUOTIDIEN=${QUOTIDIEN/ nvidia-prime switcheroo-control/}
 PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
-TOUT="$LOURD $PC $QUOTIDIEN    vlc vlc-plugin-base atril file-roller xfce4-screenshooter    packagekit appstream ca-certificates    parted dosfstools e2fsprogs rsync squashfs-tools    librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n    systemd-resolved iputils-ping network-manager-openvpn-gnome bubblewrap mat2 wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd    gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs    systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji    gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer    python3-gi gir1.2-gtk-3.0    alsa-ucm-conf zstd    console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils libnotify-bin xorriso    espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils    language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar"
+TOUT="$LOURD $PC $QUOTIDIEN    vlc vlc-plugin-base atril file-roller xfce4-screenshooter    packagekit appstream ca-certificates    parted dosfstools e2fsprogs rsync squashfs-tools    librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n    systemd-resolved iputils-ping network-manager-openvpn-gnome bubblewrap mat2 wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd    gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs    systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji    gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer    python3-gi gir1.2-gtk-3.0    alsa-ucm-conf ubuntu-drivers-common zstd    console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils libnotify-bin xorriso    espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils    language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar"
 # un paquet absent de cette base Ubuntu est signalé, sans tout arrêter
 VOULUS=""; N=0; for p in $TOUT; do c=$(LC_ALL=C apt-cache policy "$p" | sed -n 's/^ *Candidate: *//p'); if [ -n "$c" ] && [ "$c" != "(none)" ]; then VOULUS="$VOULUS $p"; else echo "ABSENT de $BASE : $p"; N=$((N+1)); fi; done
 [ $N -le 8 ] || { echo "Trop de paquets absents : $N"; exit 1; }
@@ -67,9 +67,9 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible files/djet-socle files/djet-eveil "$R/usr/local/bin/"
 install -m644 files/djetos-bulle.apparmor "$R/etc/apparmor.d/djetos-bulle"
-mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/djet_ordres.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Timer]\nOnStartupSec=10min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n' > "$R/etc/systemd/user/djet-sauvegarde.timer"
@@ -128,7 +128,7 @@ printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot
 cat > "$R/usr/local/bin/djet-bilan" <<'O'
 #!/bin/sh
 sleep 15; for i in 1 2 3 4 5 6; do getent hosts github.com >/dev/null && n=ok && break; sleep 5; done
-echo "DJETOS noms=${n:-echec} pannes=$(systemctl --failed --no-legend --plain | cut -d' ' -f1 | tr '\n' ',') memoire=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{print int((t-a)/1024)}' /proc/meminfo)" > /dev/ttyS0
+printf '\n%s\n' "DJETOS noms=${n:-echec} pannes=$(systemctl --failed --no-legend --plain | cut -d' ' -f1 | tr '\n' ',') memoire=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{print int((t-a)/1024)}' /proc/meminfo)" > /dev/ttyS0
 O
 chmod +x "$R/usr/local/bin/djet-bilan"
 printf '[Unit]\nDescription=Bilan pour les essais automatiques\nAfter=graphical.target\nConditionKernelCommandLine=boot=casper\nConditionVirtualization=vm\nConditionPathExists=/dev/ttyS0\n[Service]\nExecStart=/usr/local/bin/djet-bilan\n[Install]\nWantedBy=graphical.target\n' > "$R/etc/systemd/system/djet-bilan.service"
@@ -158,7 +158,26 @@ for x in "blueman bluetooth blueman-applet" "print-applet imprimante system-conf
 done; true
 # menu de démarrage : court, sauf si Windows est là
 printf "if lsblk -no FSTYPE 2>/dev/null | grep -qiE 'ntfs|bitlocker'; then GRUB_TIMEOUT=8; else GRUB_TIMEOUT=3; fi\n" > "$R/etc/default/grub.d/50-djetos.cfg"
-chroot "$R" systemctl enable djet-suite.service; chroot "$R" djet-vitesse systeme
+# 7.5 le socle : le passage à l'Ubuntu suivant se fait au redémarrage, sans session ouverte
+cat > "$S/djet-socle.service" <<'O'
+[Unit]
+Description=Passage à la version suivante du socle
+DefaultDependencies=no
+Requires=sysinit.target dbus.socket
+After=sysinit.target system-update-pre.target dbus.socket
+Before=shutdown.target system-update.target
+ConditionPathExists=/var/lib/djetos/socle/etat.json
+SuccessAction=reboot
+FailureAction=reboot
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/djet-socle --passer
+[Install]
+WantedBy=system-update.target
+O
+printf '[Desktop Entry]\nType=Application\nName=Le socle\nName[en]=The Foundation\nName[es]=La Base\nName[ar]=الأساس\nComment=Passe à l’Ubuntu suivant sans réinstaller\nExec=/usr/local/bin/djet-socle\nIcon=system-software-update\nCategories=Settings;System;\nKeywords=ubuntu;version;mise à niveau;\n' > "$R/usr/share/applications/djet-socle.desktop"
+printf '[Unit]\nDescription=Dis DjetOS\nAfter=pipewire-pulse.service\nConditionPathExists=%%h/.config/djetos-eveil\n[Service]\nExecStart=/usr/local/bin/djet-eveil --veille\nRestart=on-failure\nRestartSec=20\n' > "$R/etc/systemd/user/djet-eveil.service"
+chroot "$R" systemctl enable djet-suite.service djet-socle.service; chroot "$R" djet-vitesse systeme
 # premier démarrage : Windows doit figurer au menu s'il est présent
 cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
@@ -242,6 +261,12 @@ a.resize((S,S),Image.LANCZOS).save(out+"/anneau.png")
 a=Image.new("RGBA",(168,168)); ImageDraw.Draw(a).ellipse((2,2,165,165),fill=(244,114,182,255)); a.resize((42,42),Image.LANCZOS).save(out+"/satellite.png")
 # écran de démarrage : demande de la phrase secrète
 f=ImageFont.truetype(F,26); q=Image.new("RGBA",(620,50)); ImageDraw.Draw(q).text((310,25),"Phrase secrète du disque",font=f,fill=(230,235,255),anchor="mm"); q.save(out+"/phrase.png")
+# écran du passage au système suivant : quatre langues, car aucune police n'est disponible à ce moment-là
+q=Image.new("RGBA",(760,150)); d=ImageDraw.Draw(q)
+for i,t in enumerate(("Mise à niveau en cours. N'éteins pas le PC.","Upgrade in progress. Do not turn off the PC.","Actualización en curso. No apagues el PC.","الترقية جارية. لا تطفئ الحاسوب.")):
+    g=f if i<3 else ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",24)
+    d.text((380,20+i*36),t,font=g,fill=(230,235,255) if i==0 else (150,162,205),anchor="mm")
+q.save(out+"/passage.png"); Image.new("RGBA",(4,8),(34,211,238)).save(out+"/plein.png"); Image.new("RGBA",(4,8),(45,50,90)).save(out+"/vide.png")
 q=Image.new("RGBA",(420,54)); ImageDraw.Draw(q).rounded_rectangle((1,1,418,52),12,fill=(10,13,34,230),outline=(34,211,238),width=2); q.save(out+"/champ.png")
 q=Image.new("RGBA",(64,64)); ImageDraw.Draw(q).ellipse((6,6,58,58),fill="white"); q.resize((16,16),Image.LANCZOS).save(out+"/point.png")
 P
@@ -257,7 +282,7 @@ install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
 X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 grep -q button-icon "$X/xfce4-panel.xml" || sed -i 's|<property name="plugin-1" type="string" value="whiskermenu"/>|<property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="/usr/share/djetos/logo.png"/></property>|' "$X/xfce4-panel.xml"
-T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$T/"
+T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$B/passage.png" "$B/plein.png" "$B/vide.png" "$T/"
 cat > "$T/djetos.plymouth" <<'O'
 [Plymouth Theme]
 Name=DjetOS
@@ -304,6 +329,15 @@ fun normal() {
 }
 Plymouth.SetDisplayPasswordFunction(demande);
 Plymouth.SetDisplayNormalFunction(normal);
+fun passage(p) {
+  if (!vu) {
+    vu = 1; texte = Image("passage.png"); st = Sprite(texte); st.SetPosition(cx - texte.GetWidth() / 2, base + 50, 1);
+    fv = Sprite(Image("vide.png").Scale(400, 8)); fv.SetPosition(cx - 200, base + 24, 1); fp = Sprite();
+  }
+  l = Math.Int(p * 4); if (l < 2) l = 2;
+  fp.SetImage(Image("plein.png").Scale(l, 8)); fp.SetPosition(cx - 200, base + 24, 2);
+}
+Plymouth.SetSystemUpdateFunction(passage);
 O
 
 # --- 2.1 thème DjetOS, dérivé d'Arc (GPL-3) avec les couleurs de la marque

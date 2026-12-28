@@ -1,0 +1,171 @@
+#!/usr/bin/python3
+"""Le socle : passe à l'Ubuntu suivant sans réinstaller.
+djet-socle              fenêtre
+djet-socle --voir       ce qui est possible sur ce PC
+djet-socle --preparer   télécharge et vérifie tout, sans rien changer (administrateur)
+djet-socle --annuler    efface les fichiers préparés (administrateur)
+djet-socle --passer     appelé au redémarrage, hors session"""
+import glob, json, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+SUITE = {"noble": ("resolute", "26.04", "3.14")}   # base installée → base suivante, son numéro, son Python
+D = "/var/lib/djetos/socle"; SOURCES = "/etc/apt/sources.list.d/ubuntu.sources"; LIEN = "/system-update"; ETAT = f"{D}/etat.json"
+APT = ["-o", "Dir::Etc::sourcelist=/dev/null", "-o", f"Dir::Etc::sourceparts={D}/sources", "-o", f"Dir::State::lists={D}/listes", "-o", f"Dir::Cache::archives={D}/paquets", "-o", "Dir::Cache::pkgcache=", "-o", "Dir::Cache::srcpkgcache=",
+       "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "-o", "DPkg::Lock::Timeout=600", "-y"]
+# sans eux, le PC ne démarrerait plus ou n'aurait plus de bureau : aucun ne doit disparaître
+VITAUX = "djetos systemd systemd-resolved network-manager lightdm xfce4-session xfwm4 xfce4-panel thunar plymouth cryptsetup-initramfs grub-efi-amd64-signed shim-signed grub2-common sudo apt pkexec".split()
+class Erreur(Exception): pass
+ENV = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C.UTF-8", "NEEDRESTART_SUSPEND": "1"}
+def run(*c, **k): return subprocess.run(c, capture_output=True, text=True, env=ENV, **k)
+def base(): return next((l.split("=")[1].strip().strip('"') for l in open("/etc/os-release") if l.startswith("VERSION_CODENAME=")), "")
+def cible(): return SUITE.get(base())
+def lire():
+    try: return json.load(open(ETAT))
+    except (OSError, ValueError): return {}
+def ecrire(**k): os.makedirs(D, exist_ok=True); e = {**lire(), **k}; json.dump(e, open(ETAT + ".n", "w")); os.replace(ETAT + ".n", ETAT)
+def libre(p="/"): return shutil.disk_usage(p).free / 1e9
+def secteur():
+    b = glob.glob("/sys/class/power_supply/BAT*"); a = [open(f).read().strip() for f in glob.glob("/sys/class/power_supply/A*/online")]
+    return not b or "1" in a
+def empechements():
+    r = []
+    if "boot=casper" in open("/proc/cmdline").read(): r.append(tr("Impossible depuis la clé USB : installe d'abord DjetOS."))
+    if not cible(): r.append(tr("Tu as déjà la base la plus récente."))
+    if libre() < 9: r.append(tr("Il faut 9 Go libres sur le disque."))
+    if os.path.ismount("/boot") and libre("/boot") < .22: r.append(tr("La petite partition de démarrage est trop pleine."))
+    if run("dpkg", "--audit").stdout.strip(): r.append(tr("Des paquets sont à réparer d'abord : demande à La voix."))
+    return r
+def apt(args, dit=None, plage=(0, 100)):
+    """Lance apt et suit son avancement."""
+    l, e = os.pipe(); p = subprocess.Popen(["apt-get", *APT, "-o", f"APT::Status-Fd={e}", *args], pass_fds=[e], stdin=subprocess.DEVNULL, stdout=open(f"{D}/journal", "a"), stderr=subprocess.STDOUT, env=ENV); os.close(e)
+    for x in os.fdopen(l, errors="replace"):
+        m = re.match(r"(?:dl|pm)status:[^:]*:([\d.]+):", x)
+        if m and dit: dit(plage[0] + float(m[1]) * (plage[1] - plage[0]) / 100)
+    return p.wait()
+def plan(v):
+    """Les demandes faites à apt : la mise à niveau, et le noyau de la nouvelle base à la place de l'ancien."""
+    n = [x for x in ("linux-image-generic-hwe-24.04", "linux-headers-generic-hwe-24.04") if run("dpkg-query", "-W", "-f", "${Status}", x).stdout.endswith("ok installed")]
+    p = run("dpkg-query", "-W", "-f", "${Status}", "ubuntu-drivers-common").stdout.endswith("ok installed")
+    return [*(f"{x}-" for x in n), *(["linux-image-generic"] if n else []), *(["ubuntu-drivers-common"] if p else [])]
+def preparer(dit):
+    e = empechements()
+    if e: raise Erreur("\n".join(e))
+    nom, num, py = cible(); [os.makedirs(f"{D}/{x}", exist_ok=True) for x in ("listes/partial", "paquets/partial", "sources")]   # ce qui est déjà téléchargé est gardé
+    s = open(SOURCES).read(); n = re.sub(rf"\b{base()}\b", nom, s); open(f"{D}/sources/ubuntu.sources", "w").write(n)
+    dit(tr("Je regarde ce qui va changer…"), 2)
+    if apt(["update"]): raise Erreur(tr("Impossible de joindre le serveur des mises à jour."))
+    sim = run("apt-get", *APT, "-s", "full-upgrade", *plan(nom)); part = re.search(r"will be REMOVED:\n((?:  .*\n)+)", sim.stdout); part = part[1].split() if part else []
+    perdus = [x for x in VITAUX if x in part]
+    # « Conf Broken » : la simulation d'apt ne sait pas configurer deux paquets qui s'attendent l'un l'autre, le vrai passage si
+    err = [l for l in sim.stderr.splitlines() if l.startswith("E:") and "Conf Broken" not in l]
+    if err or perdus or " upgraded, " not in sim.stdout: raise Erreur(tr("Le passage abîmerait ce PC, je ne l'ai pas commencé : ") + (", ".join(perdus) or "\n".join(err)[-300:]))
+    taille = sum(int(m[1]) for m in re.finditer(r"^'\S+' \S+ (\d+) ", run("apt-get", *APT, "--print-uris", "full-upgrade", *plan(nom)).stdout, re.M)) / 1e9
+    if libre() < taille + 6: raise Erreur(tr("Il faut {0} Go libres sur le disque.").replace("{0}", f"{taille + 6:.0f}"))
+    dit(tr("Je télécharge le nouveau système…"), 5)
+    for essai in range(3):   # une coupure ne fait pas tout recommencer
+        c = apt(["--download-only", "full-upgrade", *plan(nom)], lambda x: dit(tr("Je télécharge le nouveau système…"), x), (5, 90))
+        if c == 0: break
+        time.sleep(15)
+    if c: raise Erreur(tr("Téléchargement interrompu. Réessaie, il reprendra où il en était : rien n'a été changé."))
+    if os.path.isdir("/usr/share/djetos-voix"):   # la voix dépend de la version de Python
+        dit(tr("Je télécharge la voix…"), 92)
+        if run("djet-modele", "voix", "--dans", f"{D}/voix", "--python", py).returncode: raise Erreur(tr("Téléchargement interrompu. Réessaie, il reprendra où il en était : rien n'a été changé."))
+    ecrire(pret=True, de=base(), vers=nom, numero=num, retires=part, date=time.time()); dit(tr("Tout est prêt."), 100)
+def armer(oui=True):
+    if os.path.islink(LIEN): os.remove(LIEN)
+    if oui:
+        if not lire().get("pret"): raise Erreur(tr("Rien n'est préparé."))
+        if not secteur(): raise Erreur(tr("Branche le chargeur : le passage dure longtemps."))
+        subprocess.run(["/usr/local/bin/djet-point"]); os.symlink(D, LIEN)
+def ecran(texte, x):
+    run("plymouth", "display-message", "--text", texte); run("plymouth", "system-update", f"--progress={int(x)}"); print(f"{int(x)} % {texte}", flush=True)
+def passer():
+    """Au redémarrage, dans system-update.target : aucune session ouverte, aucun logiciel en marche."""
+    e = lire(); n = e.get("essais", 0) + 1
+    # après une coupure de courant, le PC reprend tout seul là où il en était ; au troisième échec il démarre normalement
+    if (n > 3 or not e.get("pret") or e.get("de") != base()) and os.path.islink(LIEN): os.remove(LIEN)
+    if not e.get("pret") or e.get("de") != base(): return
+    if n > 3: ecrire(pret=False, echec=time.time()); return
+    ecrire(essais=n); run("plymouth", "change-mode", "--system-upgrade"); vu = [-1]
+    def dit(x):
+        if int(x) != vu[0]: vu[0] = int(x); ecran(tr("Passage à Ubuntu {0}. N'éteins pas le PC.").replace("{0}", e["numero"]), x)
+    dit(0)
+    if n > 1: run("dpkg", "--configure", "-a"); apt(["--no-download", "-f", "install"])
+    c = apt(["--no-download", "full-upgrade", *plan(e["vers"])], dit, (0, 92))
+    if c:   # seconde chance : finir ce qui est commencé
+        run("dpkg", "--configure", "-a"); apt(["--no-download", "-f", "install"]); c = apt(["--no-download", "full-upgrade", *plan(e["vers"])], dit, (0, 92))
+    if c: ecrire(pret=False, echec=time.time())
+    else: finir(e, dit)
+    if os.path.islink(LIEN): os.remove(LIEN)
+def finir(e, dit=lambda x: None):
+    s = open(SOURCES).read(); open(SOURCES, "w").write(re.sub(rf"\b{e['de']}\b", e["vers"], s))
+    if os.path.isdir(f"{D}/voix/djetos-voix"):
+        shutil.rmtree("/usr/share/djetos-voix", ignore_errors=True); shutil.move(f"{D}/voix/djetos-voix", "/usr/share/djetos-voix"); run("chmod", "-R", "a+rX", "/usr/share/djetos-voix")
+    dit(94); run("djet-vitesse", "systeme"); apt(["--no-download", "autoremove", "--purge"]); dit(96)
+    run("update-initramfs", "-u", "-k", "all"); dit(98)
+    if os.path.exists("/boot/grub/grub.cfg"): run("update-grub")
+    # en dernier : c'est ce qui dit que le passage est fait
+    f = "/usr/lib/os-release"; s = open(f).read(); n = re.sub(r"(?m)^((?:VERSION|UBUNTU)_CODENAME)=.*$", rf"\1={e['vers']}", s); open(f, "w").write(n)
+    for x in ("paquets", "listes", "voix", "sources"): shutil.rmtree(f"{D}/{x}", ignore_errors=True)
+    ecrire(pret=False, fait=time.time()); dit(100)
+if len(sys.argv) > 1:
+    a = sys.argv[1]
+    try:
+        if a == "--voir": print(json.dumps({"base": base(), "vers": cible(), "empechements": empechements(), "etat": lire()}, ensure_ascii=False))
+        elif os.geteuid(): sys.exit("à lancer en administrateur")
+        elif a == "--preparer":
+            preparer(lambda t, x: print(f"{int(x)} {t}", flush=True))
+        elif a == "--annuler": armer(False); shutil.rmtree(D, ignore_errors=True)
+        elif a == "--armer": armer()
+        elif a == "--passer": passer()
+        else: sys.exit(__doc__)
+    except Erreur as e: print(e, file=sys.stderr); sys.exit(1)
+    sys.exit()
+
+import threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .alerte { color: #fbbf24; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Le socle"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.page()
+    def lab(self, t, c=None):
+        l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(60)
+        if c: l.get_style_context().add_class(c)
+        return l
+    def page(self, alerte=""):
+        if self.b: self.remove(self.b)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(self.b); e, emp, c = lire(), empechements(), cible()
+        if e.get("echec"):
+            self.b.add(self.lab("Le passage s'est arrêté en route", "titre")); self.b.add(self.lab("Reviens au point de retour créé juste avant : ton PC redeviendra comme avant. Tes documents ne bougent pas.", "petit"))
+            self.bouton("Revenir en arrière…", lambda: subprocess.Popen(["timeshift-launcher"]))
+        elif not c: self.b.add(self.lab("Ton socle est à jour", "titre")); self.b.add(self.lab("DjetOS repose déjà sur la version d'Ubuntu la plus récente qu'il connaisse.", "petit"))
+        elif e.get("pret"):
+            self.b.add(self.lab("Tout est prêt", "titre"))
+            self.b.add(self.lab("Le PC va redémarrer et faire le passage, sans Internet. Compte de vingt minutes à une heure, et laisse-le branché. Un point de retour est créé juste avant s'il y a la place : garde quand même une copie de tes documents ailleurs.", "petit"))
+            self.b.add(self.lab(alerte, "alerte")); self.bouton("Redémarrer et passer", self.go); self.bouton("Annuler et effacer", lambda: self.admin("annuler"))
+        else:
+            self.b.add(self.lab(tr("Passer à Ubuntu {0}").replace("{0}", c[1]), "titre"))
+            self.b.add(self.lab("Un système plus récent sous DjetOS, sans réinstaller : tes documents, tes logiciels et tes réglages restent. D'abord je télécharge et je vérifie tout pendant que tu travailles, rien ne change avant ton accord.", "petit"))
+            self.b.add(self.lab("\n".join(emp) or alerte, "alerte"))
+            if not emp: self.bouton("Préparer le passage", lambda: self.admin("preparer"))
+        self.barre = Gtk.ProgressBar(show_text=True, no_show_all=True); self.b.add(self.barre); self.b.show_all()
+    def bouton(self, t, f): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START); x.connect("clicked", lambda *_: f()); self.b.add(x)
+    def admin(self, quoi, apres=None):
+        for w in self.b.get_children():
+            if isinstance(w, Gtk.Button): w.set_sensitive(False)
+        self.barre.show(); self.barre.set_text(tr("Un instant…"))
+        def t():
+            p = subprocess.Popen(["pkexec", "/usr/local/bin/djet-admin", "socle", quoi], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            for l in p.stdout:
+                m = re.match(r"(\d+) (.*)", l)
+                if m: GLib.idle_add(lambda m=m: (self.barre.set_fraction(int(m[1]) / 100), self.barre.set_text(m[2])) and False)
+            e = p.stderr.read().strip(); c = p.wait(); GLib.idle_add(lambda: (apres() if apres and c == 0 else self.page(tr(e) if e and c == 1 else "")) and False)
+        threading.Thread(target=t, daemon=True).start()
+    def go(self): self.admin("armer", lambda: subprocess.run(["systemctl", "reboot"]))
+p = Gtk.CssProvider(); p.load_from_data(CSS)
+Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

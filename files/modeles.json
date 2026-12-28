@@ -10,5 +10,17 @@
  "cerveau-petit": {"dossier": "djetos-ia", "fichiers": [
   {"url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf", "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223", "taille": 1280835840, "vers": "petit.gguf"}]},
  "cerveau-grand": {"dossier": "djetos-ia", "fichiers": [
-  {"url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf", "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "taille": 2740937888, "vers": "grand.gguf"}]}
+  {"url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf", "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "taille": 2740937888, "vers": "grand.gguf"}]},
+ "voix-en": {"dossier": "djetos-voix", "fichiers": [
+  {"url": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip", "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498", "taille": 41205931, "zip": "vosk-model-small-en-us-0.15/", "vers": "en"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/en/en_US/kristin/medium/en_US-kristin-medium.onnx", "sha256": "5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4", "taille": 63531379, "vers": "en.onnx"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/en/en_US/kristin/medium/en_US-kristin-medium.onnx.json", "sha256": "5681426d4aead22195de70531eeeeddb46493cfaffc5764b2ea3db73428b651c", "taille": 4968, "vers": "en.onnx.json"}]},
+ "voix-es": {"dossier": "djetos-voix", "fichiers": [
+  {"url": "https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip", "sha256": "09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f", "taille": 39817833, "zip": "vosk-model-small-es-0.42/", "vers": "es"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx", "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07", "taille": 63221984, "vers": "es.onnx"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json", "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256", "taille": 6175, "vers": "es.onnx.json"}]},
+ "voix-ar": {"dossier": "djetos-voix", "fichiers": [
+  {"url": "https://alphacephei.com/vosk/models/vosk-model-ar-mgb2-0.4.zip", "sha256": "357469ae1bb4d7a3810c9cd6b86d33bc135898dfc134e6df8bc2ddd28c5fe77a", "taille": 333241610, "zip": "vosk-model-ar-mgb2-0.4/", "vers": "ar"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/ar/ar_JO/clartts/medium/ar_JO-clartts-medium.onnx", "sha256": "51b34b7b88800a6c76ec6e7ea9a6f968b7c8a76803ca7cf4410b0fc801bc8a09", "taille": 63221984, "vers": "ar.onnx"},
+  {"url": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/ar/ar_JO/clartts/medium/ar_JO-clartts-medium.onnx.json", "sha256": "45a33261eefcb92547bda8a2dd3b3071dc3be1b55a9bdaed266a0dd2deb189bd", "taille": 6064, "vers": "ar.onnx.json"}]}
 }

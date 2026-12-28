@@ -70,7 +70,7 @@ Le murmure|The Whisper|El Susurro|الهمس
 Je t'écoute…|I'm listening…|Te escucho…|أستمع إليك…
 Par exemple : « ouvre internet », « monte le son », « je n'ai plus de Wi-Fi »|In French for now: "ouvre internet", "monte le son"|En francés por ahora: «ouvre internet», «monte le son»|بالفرنسية حاليًا: «ouvre internet» أو «monte le son»
 Il manque le modèle de reconnaissance|The speech model is missing|Falta el modelo de reconocimiento|نموذج التعرف غير موجود
-180 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.|180 MB to download once. After that, everything stays on your computer, offline.|180 MB para descargar una vez. Después, todo ocurre en tu ordenador, sin Internet.|180 ميغابايت تُنزّل مرة واحدة. بعدها يبقى كل شيء على جهازك دون إنترنت.
+Entre 100 et 400 Mo à télécharger une fois, selon la langue. Ensuite, tout se passe sur ton ordinateur, sans Internet.|Between 100 and 400 MB to download once, depending on the language. After that, everything stays on your computer, offline.|Entre 100 y 400 MB para descargar una vez, según el idioma. Después, todo ocurre en tu ordenador, sin Internet.|بين 100 و400 ميغابايت تُنزّل مرة واحدة حسب اللغة. بعدها يبقى كل شيء على جهازك دون إنترنت.
 Téléchargement…|Downloading…|Descargando…|جارٍ التنزيل…
 Télécharger|Download|Descargar|تنزيل
 Oui|Yes|Sí|نعم
@@ -262,3 +262,31 @@ Nettoyer une photo ou un document…|Clean a photo or document…|Limpiar una fo
 Oublier|Forget|Olvidar|نسيان
 Fichier du VPN|VPN file|Archivo de la VPN|ملف VPN
 Fichiers à nettoyer|Files to clean|Archivos que limpiar|ملفات للتنظيف
+Passer à Ubuntu 26.04|Move to Ubuntu 26.04|Pasar a Ubuntu 26.04|الانتقال إلى Ubuntu 26.04
+Passer à Ubuntu {0}|Move to Ubuntu {0}|Pasar a Ubuntu {0}|الانتقال إلى Ubuntu {0}
+Le socle|The Foundation|La Base|الأساس
+Tu as déjà la base la plus récente.|You already have the latest base.|Ya tienes la base más reciente.|لديك بالفعل أحدث أساس.
+Il faut 9 Go libres sur le disque.|9 GB of free disk space are needed.|Hacen falta 9 GB libres en el disco.|يلزم 9 غيغابايت فارغة على القرص.
+La petite partition de démarrage est trop pleine.|The small boot partition is too full.|La pequeña partición de arranque está demasiado llena.|قسم الإقلاع الصغير ممتلئ جدًا.
+Des paquets sont à réparer d'abord : demande à La voix.|Some packages must be repaired first: ask The Voice.|Primero hay que reparar paquetes: pregunta a La Voz.|يجب إصلاح بعض الحزم أولًا: اسأل الصوت.
+Je regarde ce qui va changer…|Checking what will change…|Miro lo que va a cambiar…|أتحقق مما سيتغير…
+Le passage abîmerait ce PC, je ne l'ai pas commencé : |The move would damage this PC, I did not start it: |El paso dañaría este PC, no lo he empezado: |الانتقال سيضر هذا الحاسوب، لم أبدأه: 
+Il faut {0} Go libres sur le disque.|{0} GB of free disk space are needed.|Hacen falta {0} GB libres en el disco.|يلزم {0} غيغابايت فارغة على القرص.
+Je télécharge le nouveau système…|Downloading the new system…|Descargo el nuevo sistema…|أنزّل النظام الجديد…
+Téléchargement interrompu. Réessaie, il reprendra où il en était : rien n'a été changé.|Download interrupted. Try again, it will resume where it stopped: nothing was changed.|Descarga interrumpida. Inténtalo de nuevo, seguirá donde estaba: no se ha cambiado nada.|انقطع التنزيل. حاول مجددًا وسيُستأنف من حيث توقف: لم يتغير شيء.
+Je télécharge la voix…|Downloading the voice…|Descargo la voz…|أنزّل الصوت…
+Tout est prêt.|Everything is ready.|Todo está listo.|كل شيء جاهز.
+Rien n'est préparé.|Nothing is prepared.|No hay nada preparado.|لا شيء جاهز.
+Branche le chargeur : le passage dure longtemps.|Plug in the charger: the move takes a long time.|Conecta el cargador: el paso dura mucho.|وصّل الشاحن: الانتقال يستغرق وقتًا طويلًا.
+Passage à Ubuntu {0}. N'éteins pas le PC.|Moving to Ubuntu {0}. Do not turn off the PC.|Paso a Ubuntu {0}. No apagues el PC.|الانتقال إلى Ubuntu {0}. لا تطفئ الحاسوب.
+Le passage s'est arrêté en route|The move stopped halfway|El paso se detuvo a medias|توقف الانتقال في منتصفه
+Reviens au point de retour créé juste avant : ton PC redeviendra comme avant. Tes documents ne bougent pas.|Go back to the restore point created just before: your PC will be as it was. Your documents do not move.|Vuelve al punto de retorno creado justo antes: tu PC quedará como antes. Tus documentos no se mueven.|عد إلى نقطة الرجوع التي أُنشئت قبله مباشرة: سيعود حاسوبك كما كان. مستنداتك لا تتغير.
+Ton socle est à jour|Your foundation is up to date|Tu base está al día|أساسك محدّث
+DjetOS repose déjà sur la version d'Ubuntu la plus récente qu'il connaisse.|DjetOS already runs on the latest Ubuntu version it knows.|DjetOS ya se apoya en la versión de Ubuntu más reciente que conoce.|يعتمد DjetOS بالفعل على أحدث إصدار من Ubuntu يعرفه.
+Tout est prêt|Everything is ready|Todo está listo|كل شيء جاهز
+Le PC va redémarrer et faire le passage, sans Internet. Compte de vingt minutes à une heure, et laisse-le branché. Un point de retour est créé juste avant s'il y a la place : garde quand même une copie de tes documents ailleurs.|The PC will restart and make the move, without Internet. Allow twenty minutes to an hour and keep it plugged in. A restore point is created just before if there is room: still keep a copy of your documents elsewhere.|El PC se reiniciará y hará el paso, sin Internet. Calcula de veinte minutos a una hora y déjalo enchufado. Se crea un punto de retorno justo antes si hay sitio: guarda aun así una copia de tus documentos en otro lugar.|سيُعاد تشغيل الحاسوب ويتم الانتقال دون إنترنت. توقع من عشرين دقيقة إلى ساعة وأبقه موصولًا بالكهرباء. تُنشأ نقطة رجوع قبله مباشرة إن توفرت المساحة: احتفظ مع ذلك بنسخة من مستنداتك في مكان آخر.
+Redémarrer et passer|Restart and move|Reiniciar y pasar|إعادة التشغيل والانتقال
+Annuler et effacer|Cancel and delete|Cancelar y borrar|إلغاء ومحو
+Un système plus récent sous DjetOS, sans réinstaller : tes documents, tes logiciels et tes réglages restent. D'abord je télécharge et je vérifie tout pendant que tu travailles, rien ne change avant ton accord.|A newer system under DjetOS, without reinstalling: your documents, software and settings stay. First I download and check everything while you work, nothing changes before you agree.|Un sistema más reciente bajo DjetOS, sin reinstalar: tus documentos, programas y ajustes se quedan. Primero descargo y compruebo todo mientras trabajas, nada cambia antes de tu acuerdo.|نظام أحدث تحت DjetOS دون إعادة تثبيت: تبقى مستنداتك وبرامجك وإعداداتك. أولًا أنزّل وأتحقق من كل شيء أثناء عملك، ولا يتغير شيء قبل موافقتك.
+Préparer le passage|Prepare the move|Preparar el paso|تحضير الانتقال
+Répondre quand je dis « Dis DjetOS ». Le micro reste ouvert, mais rien n'est enregistré ni envoyé.|Answer when I say “Hey DjetOS”. The microphone stays open, but nothing is recorded or sent.|Responder cuando digo «Oye DjetOS». El micrófono queda abierto, pero nada se graba ni se envía.|الرد عندما أقول «Dis DjetOS». يبقى الميكروفون مفتوحًا لكن لا يُسجَّل شيء ولا يُرسَل.

@@ -1,13 +1,15 @@
 #!/usr/bin/python3
-"""Dit une phrase avec la voix naturelle de DjetOS.  djet-dire TEXTE | djet-dire --fichier SORTIE.wav TEXTE"""
+"""Dit une phrase avec la voix naturelle de DjetOS.  djet-dire [--langue fr|en|es|ar] [--fichier SORTIE.wav] TEXTE"""
 import os, subprocess, sys, wave
-sys.path.insert(0, "/usr/share/djetos"); from djet_voix import LIEUX
-D = next((d for d in LIEUX if os.path.exists(d + "/siwis.onnx")), None); a = sys.argv[1:]
+sys.path.insert(0, "/usr/share/djetos"); from djet_voix import LIEUX, bouche
+a = sys.argv[1:]; c = "fr"
+if a[:1] == ["--langue"]: c = a[1]; a = a[2:]
 if not a: sys.exit(__doc__)
-if not D: sys.exit("voix absente")
-sys.path.insert(0, D + "/py")
+V = bouche(c)
+if not V: sys.exit("voix absente")
+sys.path[0:0] = [d + "/py" for d in LIEUX if os.path.isdir(d + "/py")]
 from piper_tts import PiperVoice
-v = PiperVoice.load(D + "/siwis.onnx")
+v = PiperVoice.load(V)
 if a[0] == "--fichier":
     with wave.open(a[1], "wb") as w: v.synthesize_wav(" ".join(a[2:]), w)
     sys.exit()

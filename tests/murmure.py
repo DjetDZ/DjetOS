@@ -1,6 +1,6 @@
 # phrases dites comme dans la vraie vie, et ce que DjetOS doit en faire
 import re, sys
-s = open("files/djet-ecoute").read(); exec(re.sub(r"from djet_langue.*", "tr = str", s[:s.index("def modele():")]))
+s = open("files/djet-ecoute").read(); exec(re.sub(r"from djet_langue.*", "tr = str; CODE = 'fr'", s[:s.index("def modele():")]))
 L = {"navigateur web": "web", "vlc media player": "vlc", "vlc": "vlc", "libreoffice writer": "writer", "libreoffice calc": "calc", "gimp": "gimp", "steam": "steam", "firefox": "ff", "gnu image manipulation program": "gimp"}
 CAS = {"monte le son": "volume+", "baisse un peu le volume": "volume-", "mets le son à cinquante pour cent": "volume", "coupe le son": "muet", "remets le son": "son", "je n'ai plus de son": "aide", "le son ne marche pas": "aide",
  "ouvre internet": "ouvrir:internet", "ouvre-moi mes documents": "ouvrir:documents", "lance vlc": "ouvrir:vlc", "peux-tu ouvrir gimp": "ouvrir:gimp", "ouvre le tableur": "ouvrir:tableur", "ouvre mes photos": "ouvrir:photos", "lance steam": "ouvrir:steam",

@@ -1,15 +1,21 @@
 """Écouter (Vosk) et parler (Piper), sans Internet."""
 import ctypes, json, locale, os, subprocess
 LIEUX = ["/usr/share/djetos-voix", os.path.expanduser("~/.local/share/djetos-voix")]
-def lieu(): return next((d for d in LIEUX if os.path.exists(d + "/libvosk.so") and os.path.exists(d + "/fr/am/final.mdl")), None)
+VOIX = {"fr": "siwis.onnx", "en": "en.onnx", "es": "es.onnx", "ar": "ar.onnx"}
+def lieu(): return next((d for d in LIEUX if os.path.exists(d + "/libvosk.so")), None)
+def oreille(c="fr"): return next((f"{d}/{c}" for d in LIEUX if os.path.exists(f"{d}/{c}/am/final.mdl")), None)
+def bouche(c="fr"): return next((f"{d}/{VOIX[c]}" for d in LIEUX if c in VOIX and os.path.exists(f"{d}/{VOIX[c]}") and any(os.path.isdir(x + "/py") for x in LIEUX)), None)
+def manque(c="fr"):
+    """les téléchargements qu'il faut encore pour parler et écouter dans cette langue"""
+    return ([] if lieu() and oreille() else ["voix"]) + ([] if c == "fr" or oreille(c) and bouche(c) else ["voix-" + c])
 class Oreille:
     """moteur partagé ; ecoute() rend un reconnaisseur, guidé par une liste de phrases s'il y en a une"""
-    def __init__(self):
+    def __init__(self, langue="fr"):
         locale.setlocale(locale.LC_NUMERIC, "C")   # sinon le moteur écrit « 0,98 » en français, ce que JSON refuse
         d = lieu(); l = self.l = ctypes.CDLL(d + "/libvosk.so"); P, S, F, I = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_float, ctypes.c_int
         for n, r, a in (("set_log_level", None, [I]), ("model_new", P, [S]), ("recognizer_new", P, [P, F]), ("recognizer_new_grm", P, [P, F, S]), ("recognizer_set_words", None, [P, I]), ("recognizer_accept_waveform", I, [P, S, I]), ("recognizer_result", S, [P]), ("recognizer_partial_result", S, [P]), ("recognizer_final_result", S, [P]), ("recognizer_free", None, [P])):
             f = getattr(l, "vosk_" + n); f.restype = r; f.argtypes = a
-        l.vosk_set_log_level(-1); self.m = l.vosk_model_new((d + "/fr").encode())
+        l.vosk_set_log_level(-1); self.m = l.vosk_model_new(oreille(langue).encode())
         if not self.m: raise RuntimeError("modèle de voix illisible")
     def ecoute(self, phrases=None):
         l, o = self.l, self
@@ -24,5 +30,5 @@ class Oreille:
         return R()
 def dire(t, langue="fr"):
     """parle avec la voix naturelle, ou la voix de secours ; rend le processus"""
-    if langue == "fr" and any(os.path.exists(d + "/siwis.onnx") for d in LIEUX): return subprocess.Popen(["djet-dire", t], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    if bouche(langue): return subprocess.Popen(["djet-dire", "--langue", langue, t], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     return subprocess.Popen(["spd-say", "-w", "-l", langue, t])

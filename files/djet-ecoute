@@ -5,7 +5,8 @@ djet-ecoute --fichier WAV    transcrit un fichier 16 kHz mono et dit ce qui sera
 djet-ecoute --phrase TEXTE   dit ce qui serait fait"""
 import difflib, os, re, subprocess, sys, threading, time, unicodedata, wave
 sys.path.insert(0, "/usr/share/djetos")
-from djet_langue import tr, sens
+from djet_langue import tr, sens, CODE
+LANGUE = CODE if CODE in ("en", "es", "ar") else "fr" if CODE == "fr" else "en"
 CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def plat(t):
     t = unicodedata.normalize("NFD", t.lower().replace("œ", "oe")); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
@@ -104,12 +105,14 @@ def choisir(libre, guide, conf):
     seuil = .5 if comprendre(libre, {})[0].split(":")[0] in ("aide", "rien", "inconnu") else .62 if conf >= .95 else 2
     return o if difflib.SequenceMatcher(None, noyau(libre).replace(" ", ""), noyau(o).replace(" ", "")).ratio() >= seuil else libre
 def modele():
-    from djet_voix import lieu
-    return lieu()
+    from djet_voix import manque
+    return not manque(LANGUE)
+if LANGUE != "fr": import djet_ordres; comprendre, ordres, noyau = djet_ordres.fabrique(LANGUE, lance, applis, CERVEAU)
 def moteur():
     from djet_voix import Oreille
-    o = Oreille(); return o.ecoute(), o.ecoute(ordres() + ["[unk]"])
+    o = Oreille(LANGUE); return o.ecoute(), o.ecoute(ordres() + ["[unk]"]) if ordres() else None
 def reecoute(g, son, libre):
+    if not g: return libre
     g.donne(son); r = g.fin(); c = [w["conf"] for w in r.get("result", [])]
     return choisir(libre, r.get("text", ""), sum(c) / len(c) if c else 0)
 a = sys.argv[1:]
@@ -145,10 +148,11 @@ class Fen(Gtk.Window):
         for n, f in bs: x = Gtk.Button(label=tr(n)); x.connect("clicked", lambda _b, f=f: f()); l.add(x)
         self.show_all()
     def absent(self):
-        self.dit.set_text(tr("Il manque le modèle de reconnaissance")); self.sous.set_text(tr("180 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.")); self.niv.hide()
+        self.dit.set_text(tr("Il manque le modèle de reconnaissance")); self.sous.set_text(tr("Entre 100 et 400 Mo à télécharger une fois, selon la langue. Ensuite, tout se passe sur ton ordinateur, sans Internet.")); self.niv.hide()
         def prendre():
             self.dit.set_text(tr("Téléchargement…"))
-            def t(): c = subprocess.run(["djet-modele", "voix"], capture_output=True).returncode; GLib.idle_add(lambda: (self.destroy(), c or subprocess.Popen(["djet-ecoute"], start_new_session=True)) and False if not c else self.dit.set_text(tr("Vérifie ta connexion Internet, puis réessaie.")))
+            from djet_voix import manque
+            def t(): c = any(subprocess.run(["djet-modele", x], capture_output=True).returncode for x in manque(LANGUE)); GLib.idle_add(lambda: (self.destroy(), c or subprocess.Popen(["djet-ecoute"], start_new_session=True)) and False if not c else self.dit.set_text(tr("Vérifie ta connexion Internet, puis réessaie.")))
             threading.Thread(target=t, daemon=True).start()
         self.boutons(("Télécharger", prendre), ("Annuler", self.destroy))
     def sur(self):
@@ -174,7 +178,7 @@ class Fen(Gtk.Window):
                 if q and q != vu: vu, quand = q, time.time(); GLib.idle_add(self.dit.set_text, "« " + q + " »")
         self.p.terminate(); texte = reecoute(g, son, texte or k.fin()["text"]); GLib.idle_add(self.agir, texte)
     def agir(self, t):
-        nom, cmd, rep, sur = comprendre(t); self.dit.set_text("« " + t + " »" if t else rep); self.sous.set_text(rep); self.niv.hide(); dire(rep)
+        nom, cmd, rep, sur = comprendre(t); self.dit.set_text("« " + t + " »" if t else rep); self.sous.set_text(rep); self.niv.hide(); dire(rep, LANGUE)
         if sur: return self.boutons(("Oui", lambda: (subprocess.Popen(cmd), self.destroy())), ("Annuler", self.destroy))
         if cmd: subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         GLib.timeout_add(2600, self.destroy)

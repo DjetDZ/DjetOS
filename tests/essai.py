@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Démarre l'image DjetOS dans une machine virtuelle et vérifie que le bureau s'affiche.
 usage : essai.py IMAGE.iso bios|uefi [secondes]"""
-import json, os, shutil, socket, subprocess, sys, tempfile, time
+import json, os, re, shutil, socket, subprocess, sys, tempfile, time
 from PIL import Image
 iso, mode, limite = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 600
 d = tempfile.mkdtemp()
@@ -39,7 +39,7 @@ try:
         if ok >= 3:
             print(f"{mode} : bureau affiché en {time.time() - debut:.0f} s")
             while time.time() - debut < limite + 120:   # le système dit lui-même si le réseau et les services vont bien
-                b = [l for l in open(f"{d}/serie", errors="replace") if l.startswith("DJETOS ")]
+                b = re.findall(r"DJETOS noms=.*", open(f"{d}/serie", errors="replace").read())
                 if b: print(b[0].strip()); sys.exit(0 if "noms=ok" in b[0] and "pannes= " in b[0] else 1)
                 time.sleep(3)
             print("pas de bilan reçu"); sys.exit(1)
