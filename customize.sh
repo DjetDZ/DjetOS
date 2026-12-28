@@ -287,7 +287,7 @@ cat > "$C/branding/djetos/show.qml" <<'O'
 import QtQuick 2.0
 import calamares.slideshow 1.0
 Presentation {
-    Slide { Text { anchors.centerIn: parent; text: "Installation de DjetOS…"; font.pointSize: 20 } }
+    Slide { Text { anchors.centerIn: parent; text: "DjetOS…"; font.pointSize: 20 } }
 }
 O
 cat > "$C/modules/welcome.conf" <<'O'
