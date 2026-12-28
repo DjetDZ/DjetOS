@@ -116,7 +116,8 @@ MOTS = {  # mots reconnus par la voix, par fiche
  "Ma clé USB n'apparaît pas": ("usb stick drive external card sd plug", "usb memoria pendrive externo tarjeta sd", "مفتاح usb خارجي بطاقة"),
  "J'ai du mal à lire l'écran": ("read big bigger small text vision contrast blind accessibility font", "leer grande pequeno texto vista contraste accesibilidad letra", "قراءة نص كبير صغير تباين بصر"),
  "Changer l'apparence": ("theme look colour color background desktop dark light mac", "tema apariencia color fondo escritorio claro oscuro mac", "مظهر لون خلفية سمة"),
- "Installer un jeu Windows": ("game play steam proton exe windows epic", "juego jugar steam proton exe windows epic", "لعبة ألعاب لعب steam windows"),
+ "Ouvrir un logiciel Windows": ("software program exe msi windows wine open office photoshop setup", "programa exe msi windows wine abrir office photoshop setup", "برنامج برامج ويندوز exe msi windows"),
+ "Installer un jeu Windows": ("game play steam proton windows epic", "juego jugar steam proton exe windows epic", "لعبة ألعاب لعب steam windows"),
  "Vérifier tout mon matériel": ("hardware check diagnostic webcam camera microphone battery laptop sleep", "equipo hardware revisar camara microfono bateria portatil suspender", "عتاد فحص كاميرا ميكروفون بطارية"),
 }
 EXPL = {  # explications de la voix
@@ -135,6 +136,7 @@ EXPL = {  # explications de la voix
  "Ma clé USB n'apparaît pas": ("Unplug it, wait 5 seconds and plug it into another port.", "Desconéctala, espera 5 segundos y prueba otro puerto.", "افصله وانتظر 5 ثوانٍ ثم وصّله بمنفذ آخر."),
  "J'ai du mal à lire l'écran": ("I can enlarge the text and increase contrast, or read the screen aloud.", "Puedo agrandar el texto y aumentar el contraste, o leer la pantalla en voz alta.", "يمكنني تكبير النص وزيادة التباين، أو قراءة الشاشة بصوت عالٍ."),
  "Changer l'apparence": ("Pick the layout and colours you like.", "Elige la disposición y los colores que te gusten.", "اختر التخطيط والألوان التي تعجبك."),
+ "Ouvrir un logiciel Windows": ("Double-click the .exe or .msi file. The first time, DjetOS installs Wine, the translator it needs. Many programs work, not all.", "Haz doble clic en el archivo .exe o .msi. La primera vez, DjetOS instala Wine, el traductor necesario. Muchos programas funcionan, no todos.", "انقر مرتين على ملف .exe أو .msi. في المرة الأولى يثبّت DjetOS برنامج Wine اللازم. تعمل برامج كثيرة وليس كلها."),
  "Installer un jeu Windows": ("Install Steam with the Gaming profile. In Steam, turn on Proton under Settings, Compatibility. Some online games with anti-cheat do not run on Linux.", "Instala Steam con el perfil Juegos. En Steam, activa Proton en Parámetros, Compatibilidad. Algunos juegos en línea con antitrampas no funcionan en Linux.", "ثبّت Steam من ملف الألعاب. فعّل Proton من إعدادات Steam ثم التوافق. بعض الألعاب عبر الإنترنت ذات الحماية من الغش لا تعمل على Linux."),
  "Vérifier tout mon matériel": ("I check every component and point out the ones that need a driver.", "Reviso todos los componentes y señalo los que necesitan un controlador.", "أفحص كل المكونات وأشير إلى ما يحتاج إلى تعريف."),
 }
@@ -184,6 +186,45 @@ Photographie d'abord le bilan. Le PC va s'endormir : attends 10 secondes, puis a
 S'il ne se réveille pas, garde le bouton d'allumage appuyé 10 secondes et dis-le dans ton message.|If it does not wake up, hold the power button for 10 seconds and mention it in your message.|Si no despierta, mantén pulsado el botón de encendido 10 segundos y dilo en tu mensaje.|إن لم يستيقظ فاضغط زر التشغيل عشر ثوانٍ واذكر ذلك في رسالتك.
 Endormir le PC|Put the PC to sleep|Suspender el PC|تنويم الجهاز
 L'image, le son et le Wi-Fi sont-ils revenus ?|Did the picture, sound and Wi-Fi come back?|¿Volvieron la imagen, el sonido y el Wi-Fi?|هل عادت الصورة والصوت والواي فاي؟
+Logiciels Windows|Windows software|Programas de Windows|برامج ويندوز
+Tes logiciels Windows|Your Windows software|Tus programas de Windows|برامج ويندوز الخاصة بك
+Double-clique sur un fichier .exe ou .msi : DjetOS s'occupe du reste. Tous ne sont pas compatibles.|Double-click an .exe or .msi file and DjetOS does the rest. Not all are compatible.|Haz doble clic en un archivo .exe o .msi: DjetOS hace el resto. No todos son compatibles.|انقر مرتين على ملف .exe أو .msi وسيتكفل DjetOS بالباقي. ليست كلها متوافقة.
+Ouvrir un logiciel Windows|Open a Windows program|Abrir un programa de Windows|فتح برنامج ويندوز
+Impossible sur cet ordinateur|Not possible on this computer|Imposible en este ordenador|غير ممكن على هذا الجهاز
+Les logiciels Windows demandent un PC à processeur Intel ou AMD.|Windows software needs a PC with an Intel or AMD processor.|Los programas de Windows necesitan un PC con procesador Intel o AMD.|تحتاج برامج ويندوز إلى جهاز بمعالج Intel أو AMD.
+Il manque Wine, le traducteur qui fait tourner les programmes Windows. Je peux l'installer : environ 1 Go, une seule fois.|Wine, the translator that runs Windows programs, is missing. I can install it: about 1 GB, only once.|Falta Wine, el traductor que ejecuta programas de Windows. Puedo instalarlo: alrededor de 1 GB, una sola vez.|ينقص Wine، المترجم الذي يشغّل برامج ويندوز. يمكنني تثبيته: نحو 1 غيغابايت، مرة واحدة.
+Beaucoup de logiciels marchent, pas tous. Les gros jeux passent mieux par Steam.|Many programs work, not all. Big games run better through Steam.|Muchos programas funcionan, no todos. Los juegos grandes van mejor con Steam.|تعمل برامج كثيرة وليس كلها. الألعاب الكبيرة أفضل عبر Steam.
+Installer|Install|Instalar|تثبيت
+Annuler|Cancel|Cancelar|إلغاء
+Fermer|Close|Cerrar|إغلاق
+Impossible d'ouvrir ce fichier|This file cannot be opened|No se puede abrir este archivo|تعذّر فتح هذا الملف
+Ce fichier n'est pas un programme Windows valide. Télécharge-le de nouveau.|This file is not a valid Windows program. Download it again.|Este archivo no es un programa de Windows válido. Descárgalo de nuevo.|هذا الملف ليس برنامج ويندوز صالحًا. نزّله من جديد.
+Ce programme est fait pour les PC Windows ARM. Cherche une version x64 ou x86.|This program is for ARM Windows PCs. Look for an x64 or x86 version.|Este programa es para PC Windows ARM. Busca una versión x64 o x86.|هذا البرنامج لأجهزة ويندوز ARM. ابحث عن نسخة x64 أو x86.
+Ouvrir ce programme Windows ?|Open this Windows program?|¿Abrir este programa de Windows?|هل تريد فتح برنامج ويندوز هذا؟
+Il aura accès à tes fichiers. N'ouvre que les programmes dont tu connais la provenance.|It will have access to your files. Only open programs whose source you know.|Tendrá acceso a tus archivos. Abre solo programas cuyo origen conozcas.|سيتمكن من الوصول إلى ملفاتك. لا تفتح إلا البرامج التي تعرف مصدرها.
+Ouvrir|Open|Abrir|فتح
+Installation en cours…|Installing…|Instalando…|جارٍ التثبيت…
+Quelques minutes selon ta connexion.|A few minutes depending on your connection.|Unos minutos según tu conexión.|بضع دقائق حسب اتصالك.
+L'installation n'a pas abouti|The installation did not finish|La instalación no terminó|لم يكتمل التثبيت
+Vérifie ta connexion Internet, puis réessaie.|Check your Internet connection, then try again.|Comprueba tu conexión a Internet e inténtalo de nuevo.|تحقق من اتصالك بالإنترنت ثم أعد المحاولة.
+Ouverture…|Opening…|Abriendo…|جارٍ الفتح…
+La première fois, la préparation prend une à deux minutes.|The first time, preparation takes one to two minutes.|La primera vez, la preparación tarda uno o dos minutos.|في المرة الأولى يستغرق الإعداد دقيقة أو دقيقتين.
+Le programme s'est arrêté|The program stopped|El programa se detuvo|توقف البرنامج
+Il n'est peut-être pas compatible avec Wine. Cherche une version pour Linux dans la boutique, ou une autre version du logiciel.|It may not be compatible with Wine. Look for a Linux version in the store, or another version of the program.|Quizá no sea compatible con Wine. Busca una versión para Linux en la tienda u otra versión del programa.|قد لا يكون متوافقًا مع Wine. ابحث عن نسخة لينكس في المتجر أو نسخة أخرى من البرنامج.
+Double-clique sur un fichier .exe ou .msi pour l'ouvrir. Les logiciels installés apparaissent dans le menu, rubrique Wine.|Double-click an .exe or .msi file to open it. Installed programs appear in the menu, under Wine.|Haz doble clic en un archivo .exe o .msi para abrirlo. Los programas instalados aparecen en el menú, sección Wine.|انقر مرتين على ملف .exe أو .msi لفتحه. تظهر البرامج المثبتة في القائمة ضمن قسم Wine.
+Choisir un programme…|Choose a program…|Elegir un programa…|اختيار برنامج…
+Désinstaller un logiciel|Uninstall a program|Desinstalar un programa|إزالة برنامج
+Réglages de Wine|Wine settings|Ajustes de Wine|إعدادات Wine
+Nouveautés de DjetOS|What's new in DjetOS|Novedades de DjetOS|جديد DjetOS
+DjetOS est à jour.|DjetOS is up to date.|DjetOS está al día.|DjetOS محدّث.
+Mise à jour refusée : origine ou empreinte inattendue.|Update refused: unexpected source or fingerprint.|Actualización rechazada: origen o huella inesperados.|رُفض التحديث: مصدر أو بصمة غير متوقعة.
+Voir|View|Ver|عرض
+DjetOS a du nouveau|DjetOS has something new|DjetOS tiene novedades|لدى DjetOS جديد
+Impossible de joindre le serveur des mises à jour.|Cannot reach the update server.|No se puede contactar con el servidor de actualizaciones.|تعذّر الوصول إلى خادم التحديثات.
+Version installée : |Installed version: |Versión instalada: |النسخة المثبتة: 
+Recherche…|Searching…|Buscando…|جارٍ البحث…
+La mise à jour n'a pas abouti, rien n'est perdu. Réessaie plus tard.|The update did not finish, nothing is lost. Try again later.|La actualización no terminó, no se ha perdido nada. Inténtalo más tarde.|لم يكتمل التحديث ولم يُفقد شيء. أعد المحاولة لاحقًا.
+C'est fait. Redémarre quand tu veux pour tout voir.|Done. Restart whenever you like to see everything.|Hecho. Reinicia cuando quieras para verlo todo.|تم. أعد التشغيل متى شئت لرؤية كل شيء.
 Rallumer le Bluetooth|Turn on Bluetooth|Encender el Bluetooth|تشغيل البلوتوث
 Chercher un appareil|Find a device|Buscar un dispositivo|البحث عن جهاز
 Couper les effets|Turn off effects|Quitar los efectos|إيقاف المؤثرات
@@ -206,7 +247,7 @@ Faire le bilan|Run the report|Hacer el informe|إعداد التقرير
 """
 for i, code in enumerate(("en", "es", "ar"), 1):
     d = {}
-    for l in (L + BOUTONS).split("\n"):
+    for l in (L + BOUTONS + open("langues2.txt").read()).split("\n"):
         if l.count("|") == 3:
             c = l.split("|"); d[c[0].replace("\\n", "\n")] = c[i].replace("\\n", "\n")
         elif l.strip(): raise SystemExit("ligne mal formée : " + l)

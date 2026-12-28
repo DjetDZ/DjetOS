@@ -6,13 +6,27 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 
 ## Contenu
 
-- Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre
-- La voix : décris ton problème en français simple, elle propose la réparation
-- Assistant d'accueil : logiciels par profil (bureau, création, jeu, développement, école)
-- Points de retour automatiques avant les mises à jour
-- Installation à côté de Windows, disque chiffré, réparation depuis la clé USB
-- Lien avec le téléphone, sauvegarde sur disque externe, export des réglages
+**Simple**
+- La voix : écris ton problème en français simple, elle propose la réparation
+- Boutique DjetOS : une sélection de logiciels, un clic pour installer
+- Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre, mode tablette
 - Français, anglais, espagnol, arabe
+
+**Pour chacun**
+- Logiciels par profil : bureau, création, jeu, développement, école
+- Logiciels Windows ouverts d'un double clic, avec Wine (tous ne sont pas compatibles)
+- Grand écran : une interface de console pour la télé, à la manette
+- Comptes enfants : temps d'écran et sites filtrés
+
+**Solide**
+- Point de retour avant chaque mise à jour, mises à jour de sécurité automatiques
+- DjetOS reçoit ses nouveautés sans réinstaller
+- Le guetteur prévient avant la panne : disque, batterie, chaleur
+- Installation à côté de Windows, disque chiffré, réparation depuis la clé USB
+- Sauvegarde sur disque externe, lien avec le téléphone, export des réglages
+
+**À toi**
+- La forge : fabrique ta propre édition de DjetOS
 - Trois versions : complète, légère (vieux PC), Raspberry Pi (expérimentale)
 
 ## Essayer
@@ -27,7 +41,7 @@ Il faut un PC 64 bits (x86-64), 2 Go de mémoire (4 conseillés) et 20 Go de dis
 
 ## Construire l'image
 
-Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`
+Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec `BASE=resolute`, l'image part d'Ubuntu 26.04 (expérimental).
 
 | Fichier | Rôle |
 |---|---|
@@ -35,6 +49,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`
 | `customize.sh` | logiciels, identité, installateur, assistant |
 | `package.sh`, `package-pi.sh` | image ISO, carte SD Raspberry Pi |
 | `tests/` | démarrage automatique de chaque image |
+| `paquet.sh` | paquet `djetos`, pour les mises à jour |
 | `files/` | outils DjetOS |
 
 ## La suite

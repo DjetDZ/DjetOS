@@ -4,23 +4,25 @@ cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs; I=$PWD/iso
 # VARIANTE : complete (défaut), legere (vieux PC), pi (Raspberry Pi, à lancer sur une machine ARM)
 export VARIANTE=${VARIANTE:-complete}
-OUTILS="grub-pc-bin grub-efi-amd64-bin grub-common"; NOYAU="linux-image-generic-hwe-24.04 casper"; MIROIR=http://archive.ubuntu.com/ubuntu/; SECU=http://security.ubuntu.com/ubuntu/
+# BASE : noble (Ubuntu 24.04, défaut) ou resolute (Ubuntu 26.04)
+export BASE=${BASE:-noble}; HWE=linux-image-generic; [ $BASE = noble ] && HWE=linux-image-generic-hwe-24.04
+OUTILS="grub-pc-bin grub-efi-amd64-bin grub-common"; NOYAU="$HWE casper"; MIROIR=http://archive.ubuntu.com/ubuntu/; SECU=http://security.ubuntu.com/ubuntu/
 if [ "$VARIANTE" = pi ]; then OUTILS="fdisk xz-utils"; NOYAU=""; MIROIR=http://ports.ubuntu.com/ubuntu-ports/; SECU=$MIROIR; fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y debootstrap squashfs-tools xorriso $OUTILS mtools dosfstools binutils python3-pil python3-numpy libglib2.0-bin libglib2.0-dev-bin fonts-dejavu-core
-rm -rf "$R" "$I"
-debootstrap --variant=minbase noble "$R" $MIROIR
+rm -rf "$R" "$I"; mkdir -p /usr/share/debootstrap/scripts; [ -e /usr/share/debootstrap/scripts/$BASE ] || ln -s gutsy /usr/share/debootstrap/scripts/$BASE
+debootstrap --variant=minbase $BASE "$R" $MIROIR
 cat > "$R/etc/apt/sources.list.d/ubuntu.sources" <<O
 Types: deb
 URIs: $MIROIR
-Suites: noble noble-updates noble-backports
+Suites: $BASE $BASE-updates $BASE-backports
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 Types: deb
 URIs: $SECU
-Suites: noble-security
+Suites: $BASE-security
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 O
@@ -54,6 +56,7 @@ VERSION_ID="1.0"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
 O
+sed -i --follow-symlinks "s/=noble/=$BASE/" "$R/etc/os-release"
 cat > "$R/etc/casper.conf" <<'O'
 export USERNAME="djetos"
 export USERFULLNAME="DjetOS"

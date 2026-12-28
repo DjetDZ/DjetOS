@@ -2,10 +2,10 @@
 """Assistant d'accueil de DjetOS."""
 import os, subprocess, sys, threading
 import sys as _s; _s.path.insert(0, "/usr/share/djetos")
-from djet_langue import tr, sens, T
+from djet_langue import tr, sens
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, GLib, Gdk, GdkPixbuf, Pango
+from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
 
 sens(Gtk)
 LIVE = "boot=casper" in open("/proc/cmdline").read()
@@ -32,8 +32,8 @@ CSS = b"""
 class Accueil(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Bienvenue dans DjetOS"))
-        self.set_default_size(760, 620)
-        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_default_size(760, 0)
+        self.set_position(Gtk.WindowPosition.CENTER_ALWAYS)
         self.set_icon_from_file("/usr/share/djetos/logo.png")
         self.get_style_context().add_class("djet")
         self.boutons = []
@@ -44,7 +44,9 @@ class Accueil(Gtk.Window):
         haut.pack_start(Gtk.Image.new_from_pixbuf(
             GdkPixbuf.Pixbuf.new_from_file_at_size("/usr/share/djetos/logo.png", 64, 64)), False, False, 0)
         textes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        textes.add(self.label("Bienvenue dans DjetOS", "titre"))
+        try: edition = open("/etc/djetos/edition").read().strip()
+        except OSError: edition = ""
+        textes.add(self.label(tr("Bienvenue dans DjetOS").replace("DjetOS", edition or "DjetOS"), "titre"))
         textes.add(self.label("Tu essaies DjetOS sans rien installer." if LIVE else
                               "Prépare ton ordinateur en quelques clics.", "petit"))
         haut.pack_start(textes, True, True, 0)
@@ -56,7 +58,7 @@ class Accueil(Gtk.Window):
             b = Gtk.Button(label=tr("Tester mon PC"), valign=Gtk.Align.CENTER); b.connect("clicked", lambda *_: subprocess.Popen(["djet-essai"])); haut.pack_end(b, False, False, 0)
         page.pack_start(haut, False, False, 0)
 
-        pile = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        pile = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vhomogeneous=False)
         onglets = Gtk.StackSwitcher(stack=pile, halign=Gtk.Align.CENTER)
         corps = page
         corps.pack_start(onglets, False, False, 4); corps.pack_start(pile, False, False, 0)
@@ -73,9 +75,13 @@ class Accueil(Gtk.Window):
             case.add(t); self.cases[cle] = case
             grille.attach(case, i % 2, i // 2, 1, 1)
         page.pack_start(grille, False, False, 0)
-        b = self.bouton("Installer les logiciels cochés", self.installer)
-        b.set_halign(Gtk.Align.START)
-        page.pack_start(b, False, False, 0)
+        ligne = Gtk.Box(spacing=8); page.pack_start(ligne, False, False, 0)
+        ligne.pack_start(self.bouton("Installer les logiciels cochés", self.installer), False, False, 0)
+        b = Gtk.Button(label=tr("Ouvrir la boutique")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-boutique"])); ligne.pack_start(b, False, False, 0)
+        if os.uname().machine == "x86_64":
+            page.pack_start(self.label("Tes logiciels Windows", "section"), False, False, 0)
+            page.pack_start(self.label("Double-clique sur un fichier .exe ou .msi : DjetOS s'occupe du reste. Tous ne sont pas compatibles.", "petit"), False, False, 0)
+            b = Gtk.Button(label=tr("Ouvrir un logiciel Windows"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-windows"])); page.pack_start(b, False, False, 0)
 
         page = onglet("apparence", "Apparence")
         page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
@@ -100,6 +106,11 @@ class Accueil(Gtk.Window):
         jeu.pack_start(self.jeu, False, False, 0)
         jeu.pack_start(self.label("Coupe les effets et les notifications, pousse les performances", "petit"), False, False, 0)
         page.pack_start(jeu, False, False, 0)
+        page.pack_start(self.label("Mode tablette", "section"), False, False, 0)
+        tab = Gtk.Box(spacing=12); t = Gtk.Switch(valign=Gtk.Align.CENTER); t.set_active(self.sortie("djet-tablette", "etat") == "on")
+        t.connect("state-set", lambda s, on: subprocess.Popen(["djet-tablette", "on" if on else "off"]) and False); tab.pack_start(t, False, False, 0)
+        tab.pack_start(self.label("Grandes touches, clavier à l'écran, rotation automatique", "petit"), False, False, 0); page.pack_start(tab, False, False, 0)
+        b = Gtk.Button(label=tr("Grand écran : jouer sur la télé, à la manette"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-console"])); page.pack_start(b, False, False, 0)
 
         page = onglet("entretien", "Entretien")
         page.pack_start(self.label("Un problème ?", "section"), False, False, 0)
@@ -112,6 +123,8 @@ class Accueil(Gtk.Window):
         if GLib.find_program_in_path("timeshift"): ligne.pack_start(self.bouton("Revenir en arrière…", lambda *_: subprocess.Popen(["timeshift-launcher"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
         ligne = Gtk.Box(spacing=8)
+        b = Gtk.Button(label=tr("Santé du PC")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-guetteur"])); ligne.pack_start(b, False, False, 0)
+        b = Gtk.Button(label=tr("Nouveautés de DjetOS")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-maj"])); ligne.pack_start(b, False, False, 0)
         b = Gtk.Button(label=tr("Tester mon PC")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-essai"])); ligne.pack_start(b, False, False, 0)
         ligne.pack_start(self.bouton("Vérifier mon matériel", lambda *_: self.lancer([None], "Bilan du matériel")), False, False, 0)
         if LIVE:
@@ -123,6 +136,7 @@ class Accueil(Gtk.Window):
         for titre, texte, boutons in (
             ("Ton téléphone", "Installe KDE Connect sur ton téléphone, sur le même Wi-Fi : fichiers, notifications et presse-papiers passent de l'un à l'autre.", [("Relier mon téléphone", ["kdeconnect-app"])]),
             ("Tes fichiers", "Copie tes fichiers sur un disque externe ou une clé USB, chaque jour si tu veux.", [("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
+            ("Tes enfants", "Crée-leur un compte, avec un temps d'écran et des sites filtrés.", [("Comptes enfants", ["djet-famille"])]),
             ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])):
             page.pack_start(self.label(titre, "section"), False, False, 0)
             page.pack_start(self.label(texte, "petit"), False, False, 0)
@@ -136,7 +150,7 @@ class Accueil(Gtk.Window):
         self.barre = Gtk.ProgressBar(show_text=True, text=tr("Prêt"))
         page.pack_start(self.barre, False, False, 4)
         self.journal = Gtk.TextView(editable=False, cursor_visible=False, monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR)
-        defile = Gtk.ScrolledWindow(); defile.add(self.journal)
+        defile = self.defile = Gtk.ScrolledWindow(min_content_height=90); defile.add(self.journal)
         page.pack_start(defile, True, True, 0)
 
         auto = Gtk.CheckButton(); auto.add(self.label("Afficher cette fenêtre à chaque démarrage", "petit"))
@@ -144,6 +158,8 @@ class Accueil(Gtk.Window):
         auto.connect("toggled", self.memoriser)
         page.pack_end(auto, False, False, 0)
         self.connect("destroy", Gtk.main_quit)
+        for w in (self.barre, defile): w.show_all(); w.hide(); w.set_no_show_all(True)   # n'apparaissent que pendant un travail
+        pile.connect("notify::visible-child", lambda *_: GLib.idle_add(lambda: self.resize(760, 1) and False))
 
     def label(self, texte, classe=None):
         l = Gtk.Label(label=tr(texte), xalign=0, wrap=True)
@@ -162,7 +178,7 @@ class Accueil(Gtk.Window):
         if action == "exporter": d.set_current_name("reglages-djetos.tar.gz"); d.set_do_overwrite_confirmation(True)
         if d.run() == Gtk.ResponseType.ACCEPT:
             p = subprocess.run(["djet-reglages", action, d.get_filename()], capture_output=True, text=True)
-            self.barre.set_text(tr(nom) + (tr(" : terminé") if p.returncode == 0 else " : " + p.stderr.strip()))
+            self.barre.show(); self.barre.set_text(tr(nom) + (tr(" : terminé") if p.returncode == 0 else " : " + p.stderr.strip()))
         d.destroy()
 
     def sortie(self, *cmd):
@@ -177,11 +193,12 @@ class Accueil(Gtk.Window):
     def installer(self, *_):
         choix = [["profil", c] for c, case in self.cases.items() if case.get_active()]
         if not choix:
-            self.barre.set_text(tr("Coche au moins un profil")); return
+            self.barre.show(); self.barre.set_text(tr("Coche au moins un profil")); return
         self.lancer(choix, "Installation")
 
     def lancer(self, actions, nom):
         for b in self.boutons: b.set_sensitive(False)
+        self.barre.show(); self.defile.show()
         self.barre.set_text(tr(nom) + tr(" en cours…"))
         self.pouls = GLib.timeout_add(120, lambda: self.barre.pulse() or True)
         threading.Thread(target=self.travail, args=(actions, nom), daemon=True).start()

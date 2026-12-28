@@ -1,0 +1,96 @@
+#!/usr/bin/python3
+"""La forge : fabrique ta propre édition de DjetOS à partir de l'image officielle.
+djet-forge                          fenêtre
+djet-forge --fabriquer CONFIG.json  (administrateur)
+CONFIG : {"iso": …, "sortie": …, "nom": …, "fond": … ou "", "profils": ["jeu", …], "paquets": ["krita", …]}"""
+import json, os, re, shutil, subprocess, sys, unicodedata
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+def etape(n, t): print(f"@{n} {t}", flush=True)
+def fabriquer(c):
+    if os.geteuid(): sys.exit("à lancer en administrateur")
+    iso, sortie, nom = os.path.realpath(c["iso"]), os.path.abspath(c["sortie"]), c["nom"].strip()
+    if not re.fullmatch(r"[\w .+-]{2,30}", nom): sys.exit("Nom refusé : 2 à 30 lettres, chiffres ou espaces.")
+    if not all(re.fullmatch(r"[a-z0-9][a-z0-9.+-]+", p) for p in c["paquets"]) or not set(c["profils"]) <= {"creation", "jeu", "dev", "ecole", "bureau", "windows"}: sys.exit("Logiciel refusé.")
+    if os.path.exists(sortie): sys.exit("Ce fichier existe déjà : " + sortie)
+    lu = subprocess.run(["xorriso", "-indev", iso, "-find", "/casper/filesystem.squashfs", "-exec", "lsdl"], capture_output=True, text=True).stdout
+    if "filesystem.squashfs" not in lu: sys.exit("Ce fichier n'est pas une image DjetOS.")
+    T = os.path.join(os.path.dirname(sortie), ".djet-forge-%d" % os.getpid()); libre = shutil.disk_usage(os.path.dirname(sortie)).free / 1e9
+    if libre < 14: sys.exit(f"Il faut 14 Go libres à cet endroit, il en reste {libre:.0f}.")
+    R = T + "/racine"; os.mkdir(T, 0o700); montes = []
+    def run(*a, **k):
+        p = subprocess.run(a, **k)
+        if p.returncode: raise RuntimeError(" ".join(a[:3]))
+    try:
+        etape(1, "Ouverture de l'image"); run("xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/casper/filesystem.squashfs", T + "/base.squashfs", "-extract", "/boot/grub/grub.cfg", T + "/grub.cfg", stderr=subprocess.DEVNULL)
+        run("unsquashfs", "-q", "-n", "-d", R, T + "/base.squashfs", stdout=subprocess.DEVNULL); os.remove(T + "/base.squashfs")
+        if "ID=djetos" not in open(R + "/usr/lib/os-release").read(): raise RuntimeError("cette image n'est pas DjetOS")
+        etape(2, "Installation de tes logiciels")
+        if c["profils"] or c["paquets"]:
+            for d in ("proc", "sys", "dev", "dev/pts"): run("mount", "--bind", "/" + d, f"{R}/{d}"); montes.append(f"{R}/{d}")
+            os.rename(R + "/etc/resolv.conf", R + "/etc/resolv.conf.forge"); shutil.copy("/etc/resolv.conf", R + "/etc/resolv.conf")
+            open(R + "/usr/sbin/policy-rc.d", "w").write("#!/bin/sh\nexit 101\n"); os.chmod(R + "/usr/sbin/policy-rc.d", 0o755)
+            env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C.UTF-8", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"}
+            s = open(R + "/usr/local/bin/djet-admin").read(); P = list(c["paquets"])
+            for x in c["profils"]:
+                m = re.search(rf'^\s+{x}\)(.*?)P="([^"]+)"', s, re.M); P += m[2].split(); "i386" in m[1] and run("chroot", R, "dpkg", "--add-architecture", "i386")
+            run("chroot", R, "apt-get", "update", env=env); run("chroot", R, "apt-get", "install", "-y", *P, env=env); run("chroot", R, "apt-get", "clean", env=env)
+            os.remove(R + "/usr/sbin/policy-rc.d"); os.remove(R + "/etc/resolv.conf"); os.rename(R + "/etc/resolv.conf.forge", R + "/etc/resolv.conf")
+        etape(3, "Ton identité")
+        if c.get("fond"):
+            import gi; gi.require_version("GdkPixbuf", "2.0")
+            from gi.repository import GdkPixbuf
+            p = GdkPixbuf.Pixbuf.new_from_file(c["fond"]); w, h = p.get_width(), p.get_height(); e = max(1920 / w, 1080 / h); p = p.scale_simple(round(w * e), round(h * e), GdkPixbuf.InterpType.BILINEAR)
+            p = p.new_subpixbuf((p.get_width() - 1920) // 2, (p.get_height() - 1080) // 2, 1920, 1080)
+            os.makedirs(R + "/usr/share/djetos-edition", exist_ok=True)
+            p.savev(R + "/usr/share/djetos-edition/wallpaper.png", "png", [], [])
+        os.makedirs(R + "/etc/djetos", exist_ok=True); open(R + "/etc/djetos/edition", "w").write(nom + "\n")
+        for m in reversed(montes): run("umount", "-l", m)
+        montes.clear()
+        etape(4, "Compression, la partie la plus longue"); run("mksquashfs", R, T + "/filesystem.squashfs", "-comp", "zstd", "-noappend", "-no-progress", stdout=subprocess.DEVNULL); shutil.rmtree(R)
+        if os.path.getsize(T + "/filesystem.squashfs") >= 1 << 32: raise RuntimeError("l'édition dépasse 4 Go, retire quelques logiciels")
+        sans = "".join(x for x in unicodedata.normalize("NFD", nom) if ord(x) < 128)   # le menu de démarrage n'a pas les accents
+        g = open(T + "/grub.cfg").read(); open(T + "/grub.cfg", "w").write(re.sub(r'"DjetOS [^"(]*?( \([^"]*\))?"', lambda m: f'"{sans}{m[1] or ""}"', g)); open(T + "/info", "w").write(nom + " (DjetOS)\n")
+        etape(5, "Écriture de l'image"); run("xorriso", "-indev", iso, "-outdev", sortie, "-boot_image", "any", "replay", "-overwrite", "on", "-map", T + "/filesystem.squashfs", "/casper/filesystem.squashfs", "-map", T + "/grub.cfg", "/boot/grub/grub.cfg", "-map", T + "/info", "/.disk/info", stderr=subprocess.DEVNULL)
+        s = os.stat(os.path.dirname(sortie)); os.chown(sortie, s.st_uid, s.st_gid); etape(6, sortie); return 0
+    except (RuntimeError, OSError, TypeError) as e:
+        if os.path.exists(sortie): os.remove(sortie)
+        print("Échec :", e, flush=True); return 1
+    finally:
+        for m in reversed(montes): subprocess.run(["umount", "-l", m])
+        if not subprocess.run(["findmnt", "-R", R], capture_output=True).stdout: shutil.rmtree(T, ignore_errors=True)   # jamais tant que /dev y est monté
+if len(sys.argv) == 3 and sys.argv[1] == "--fabriquer": sys.exit(fabriquer(json.load(open(sys.argv[2]))))
+if len(sys.argv) > 1: sys.exit(__doc__)
+import tempfile, threading, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+PROFILS = [("bureau", "Bureau et études"), ("creation", "Création"), ("jeu", "Jeu"), ("dev", "Développement"), ("ecole", "Enfants et école"), ("windows", "Logiciels Windows")]
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("La forge"), resizable=False); self.set_default_size(640, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); self.b = b; b.add(self.lab("Fabrique ta propre édition", "titre")); b.add(self.lab("Pars de l'image DjetOS, ajoute tes logiciels et ton fond d'écran, puis mets le résultat sur une clé USB. Il faut 14 Go libres.", "petit"))
+        g = Gtk.Grid(column_spacing=12, row_spacing=10); b.add(g); self.iso = Gtk.FileChooserButton(title="ISO", action=Gtk.FileChooserAction.OPEN); f = Gtk.FileFilter(); f.add_pattern("*.iso"); self.iso.add_filter(f); self.nom = Gtk.Entry(text="Mon DjetOS", hexpand=True); self.fond = Gtk.FileChooserButton(title=tr("Fond d'écran"), action=Gtk.FileChooserAction.OPEN); f = Gtk.FileFilter(); f.add_pixbuf_formats(); self.fond.add_filter(f); self.plus = Gtk.Entry(placeholder_text="krita, vlc, geany…")
+        for i, (n, w) in enumerate((("Image DjetOS (.iso)", self.iso), ("Nom de ton édition", self.nom), ("Fond d'écran (facultatif)", self.fond), ("Autres logiciels (facultatif)", self.plus))): g.attach(self.lab(n), 0, i, 1, 1); g.attach(w, 1, i, 1, 1)
+        p = Gtk.Grid(column_spacing=16, row_spacing=4); b.add(p); self.p = {}
+        for i, (c, n) in enumerate(PROFILS): x = Gtk.CheckButton(); x.add(self.lab(n)); self.p[c] = x; p.attach(x, i % 3, i // 3, 1, 1)
+        self.go = Gtk.Button(label=tr("Fabriquer"), halign=Gtk.Align.START); self.go.get_style_context().add_class("suggested-action"); self.go.connect("clicked", self.lance); b.add(self.go); self.barre = Gtk.ProgressBar(); b.add(self.barre); self.etat = self.lab("", "petit"); b.add(self.etat)
+    def lab(self, t, c=None): l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(66); c and l.get_style_context().add_class(c); return l
+    def lance(self, *_):
+        iso = self.iso.get_filename(); nom = self.nom.get_text().strip()
+        if not iso or not nom: return self.etat.set_text(tr("Choisis l'image DjetOS et un nom."))
+        import re
+        c = {"iso": iso, "sortie": os.path.join(os.path.dirname(iso), re.sub(r"[^\w.-]+", "-", nom) + ".iso"), "nom": nom, "fond": self.fond.get_filename() or "", "profils": [k for k, x in self.p.items() if x.get_active()], "paquets": re.findall(r"[a-z0-9][a-z0-9.+-]+", self.plus.get_text().lower())}
+        f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False); json.dump(c, f); f.close(); self.go.set_sensitive(False)
+        def t():
+            r = subprocess.Popen(["pkexec", "/usr/local/bin/djet-admin", "forge", f.name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"); fin = ""
+            for l in r.stdout:
+                l = l.strip()
+                if l.startswith("@"): GLib.idle_add(self.barre.set_fraction, int(l[1]) / 6); GLib.idle_add(self.etat.set_text, tr(l[3:]))
+                elif l: fin = l
+            code = r.wait(); os.unlink(f.name); GLib.idle_add(lambda: (self.go.set_sensitive(True), self.etat.set_text(fin[-150:] if code else tr("C'est prêt : ") + c["sortie"])) and False)
+        threading.Thread(target=t, daemon=True).start()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

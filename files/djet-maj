@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""La relève : DjetOS reçoit ses nouveautés sans réinstaller.
+djet-maj                fenêtre
+djet-maj --voir         affiche la nouvelle version s'il y en a une
+djet-maj --auto         prévient une fois par version
+djet-maj --installer    télécharge, vérifie et installe (administrateur)"""
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.request
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+SOURCE = "https://api.github.com/repos/DjetDZ/DjetOS/releases"
+DEPOT = "https://github.com/DjetDZ/DjetOS/"
+try: SOURCE = open("/etc/djetos/source").read().strip() or SOURCE; DEPOT = SOURCE.rsplit("/", 1)[0] + "/"   # réservé aux essais, modifiable par l'administrateur seul
+except OSError: pass
+def lire(url, t=20): return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "DjetOS"}), timeout=t)
+def actuelle(): return subprocess.run(["dpkg-query", "-W", "-f", "${Version}", "djetos"], capture_output=True, text=True).stdout.strip() or "0"
+def plus_recente(a, b): return subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
+def derniere():
+    """(version, notes, adresse, empreinte) de la version publiée la plus récente, ou None"""
+    mieux, ici = None, actuelle()
+    for r in json.load(lire(SOURCE)):
+        if r.get("draft"): continue
+        for a in r.get("assets", []):
+            m = re.fullmatch(r"djetos_([0-9][0-9A-Za-z.~+-]*)_all\.deb", a["name"].replace("%7E", "~"))
+            if not m: continue
+            v = m[1].replace(".beta", "~beta")   # GitHub remplace le tilde par un point
+            if plus_recente(v, mieux[0] if mieux else ici): mieux = (v, r.get("body") or "", a["browser_download_url"], a.get("digest") or "")
+    return mieux
+def installer():
+    if os.geteuid(): sys.exit("à lancer en administrateur")
+    n = derniere()
+    if not n: print(tr("DjetOS est à jour.")); return 0
+    v, _, url, digest = n
+    if not url.startswith(DEPOT) or not digest.startswith("sha256:"): print(tr("Mise à jour refusée : origine ou empreinte inattendue.")); return 5
+    print(f"DjetOS {v}", flush=True); d = tempfile.mkdtemp(prefix="djetos-"); os.chmod(d, 0o755)
+    try:
+        f, h = f"{d}/djetos.deb", hashlib.sha256()
+        with lire(url, 60) as r, open(f, "wb") as s:
+            for b in iter(lambda: r.read(1 << 18), b""): s.write(b); h.update(b)
+        if h.hexdigest() != digest[7:]: print(tr("Mise à jour refusée : origine ou empreinte inattendue.")); return 5
+        if subprocess.run(["dpkg-deb", "-f", f, "Package"], capture_output=True, text=True).stdout.strip() != "djetos": return 5
+        os.chmod(f, 0o644); subprocess.run(["apt-get", "update"], stdout=subprocess.DEVNULL)
+        return subprocess.run(["apt-get", "-y", "-o", "DPkg::Lock::Timeout=300", "-o", "Dpkg::Options::=--force-confnew", "install", f], env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"}).returncode
+    finally: shutil.rmtree(d, ignore_errors=True)
+LIVE = "boot=casper" in open("/proc/cmdline").read()
+a = sys.argv[1] if len(sys.argv) > 1 else ""
+if a:
+    try:
+        if a == "--installer": sys.exit(installer())
+        if a == "--voir":
+            n = derniere(); print(n[0] if n else tr("DjetOS est à jour.")); sys.exit(0 if n else 1)
+        if a == "--auto":
+            if LIVE: sys.exit()
+            n = derniere(); vu = os.path.expanduser("~/.config/djetos-maj-vue")
+            if not n or (os.path.exists(vu) and open(vu).read().strip() == n[0]): sys.exit()
+            p = subprocess.run(["notify-send", "-a", "DjetOS", "-i", "/usr/share/djetos/logo.png", "-t", "30000", "--action=voir=" + tr("Voir"), tr("DjetOS a du nouveau"), "DjetOS " + n[0].replace("~", " ")], capture_output=True, text=True)
+            open(vu, "w").write(n[0])
+            if p.stdout.strip() == "voir": subprocess.Popen(["djet-maj"], start_new_session=True)
+            sys.exit()
+    except (OSError, ValueError) as e: print(tr("Impossible de joindre le serveur des mises à jour.")); sys.exit(4)
+    sys.exit(__doc__)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .djet button { padding: 6px 14px; } .djet textview text { background: #0a0d22; color: #cdd5f0; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Nouveautés de DjetOS")); self.set_default_size(620, 460); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b)
+        self.t = Gtk.Label(label=tr("Recherche…"), xalign=0, wrap=True); self.t.get_style_context().add_class("titre"); b.pack_start(self.t, False, False, 0)
+        self.p = Gtk.Label(label=tr("Version installée : ") + actuelle().replace("~", " "), xalign=0); self.p.get_style_context().add_class("petit"); b.pack_start(self.p, False, False, 0)
+        self.v = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD, left_margin=10, top_margin=10); s = Gtk.ScrolledWindow(); s.add(self.v); b.pack_start(s, True, True, 0)
+        self.barre = Gtk.ProgressBar(); b.pack_start(self.barre, False, False, 0)
+        self.go = Gtk.Button(label=tr("Mettre à jour"), sensitive=False, halign=Gtk.Align.START); self.go.get_style_context().add_class("suggested-action"); self.go.connect("clicked", self.lance); b.pack_start(self.go, False, False, 0)
+        threading.Thread(target=self.cherche, daemon=True).start()
+    def ecrire(self, t, ajout=True):
+        z = self.v.get_buffer()
+        if not ajout: z.set_text("")
+        z.insert(z.get_end_iter(), t); self.v.scroll_to_mark(z.create_mark(None, z.get_end_iter(), False), 0, False, 0, 0)
+    def cherche(self):
+        try: n = derniere(); m = f"DjetOS {n[0].replace('~', ' ')}" if n else tr("DjetOS est à jour.")
+        except (OSError, ValueError): n = None; m = tr("Impossible de joindre le serveur des mises à jour.")
+        def f():
+            self.t.set_text(m)
+            if n: self.ecrire(re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", re.sub(r"[*`#]", "", n[1])), False); self.go.set_sensitive(not LIVE)
+        GLib.idle_add(f)
+    def lance(self, *_):
+        self.go.set_sensitive(False); self.t.set_text(tr("Installation en cours…")); self.ecrire("", False); pouls = GLib.timeout_add(120, lambda: self.barre.pulse() or True)
+        def t():
+            p = subprocess.Popen(["pkexec", "/usr/local/bin/djet-admin", "djetos"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            for l in p.stdout: GLib.idle_add(self.ecrire, l)
+            c = p.wait()
+            def f():
+                GLib.source_remove(pouls); self.barre.set_fraction(0 if c else 1); self.p.set_text(tr("Version installée : ") + actuelle().replace("~", " "))
+                self.t.set_text(tr("La mise à jour n'a pas abouti, rien n'est perdu. Réessaie plus tard.") if c else tr("C'est fait. Redémarre quand tu veux pour tout voir."))
+            GLib.idle_add(f)
+        threading.Thread(target=t, daemon=True).start()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

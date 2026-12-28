@@ -1,0 +1,80 @@
+#!/usr/bin/python3
+"""La boutique de DjetOS : une sélection courte, un clic pour installer ou enlever.
+djet-boutique | djet-boutique --cible CIBLE installer|enlever   (administrateur, réservé au catalogue)"""
+import json, os, subprocess, sys, threading, unicodedata
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+CATALOGUE = json.load(open("/usr/share/djetos/boutique.json"))
+CIBLES = {a[3] for _, l in CATALOGUE for a in l}
+if len(sys.argv) == 4 and sys.argv[1] == "--cible":
+    c, f = sys.argv[2:]
+    if os.geteuid() or c not in CIBLES or not c.startswith("apt:") or f not in ("installer", "enlever"): sys.exit(2)
+    base = ["apt-get", "-y", "-o", "DPkg::Lock::Timeout=300"]; env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive"}
+    if f == "installer": subprocess.run(base + ["update"], env=env); sys.exit(subprocess.run(base + ["install", c[4:]], env=env).returncode)
+    sys.exit(subprocess.run(base + ["remove", c[4:]], env=env).returncode)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+def sortie(*c):
+    try: return subprocess.run(c, capture_output=True, text=True).stdout
+    except OSError: return ""
+def installes():
+    d = {"apt:" + l.split(" ")[0].split(":")[0] for l in sortie("dpkg-query", "-W", "-f", "${Package} ${db:Status-Status}\n").splitlines() if l.endswith(" installed")}
+    d |= {"flatpak:" + l.strip() for l in sortie("flatpak", "list", "--app", "--columns=application").splitlines()}
+    if "apt:steam-installer" in d: d.add("profil:jeu")
+    return d
+def plat(t): return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .rayon { font-size: 17px; font-weight: bold; color: #22d3ee; } .nom { font-size: 16px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Boutique DjetOS")); self.set_default_size(940, 660); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=20); self.add(b); h = Gtk.Box(spacing=12); b.pack_start(h, False, False, 0)
+        h.pack_start(self.lab(tr("Boutique DjetOS"), "titre"), False, False, 0); self.q = Gtk.SearchEntry(placeholder_text=tr("Chercher un logiciel")); self.q.connect("search-changed", lambda *_: self.dessine()); h.pack_end(self.q, False, False, 0)
+        if GLib.find_program_in_path("gnome-software"):
+            t = Gtk.Button(label=tr("Tous les logiciels")); t.connect("clicked", lambda *_: subprocess.Popen(["gnome-software"])); h.pack_end(t, False, False, 0)
+        s = Gtk.ScrolledWindow(); s.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); b.pack_start(s, True, True, 0); self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); s.add(self.z)
+        self.etat = self.lab("", "petit"); b.pack_start(self.etat, False, False, 0); self.barre = Gtk.ProgressBar(no_show_all=True); b.pack_start(self.barre, False, False, 0); self.file = []; self.ok = installes(); self.dessine()
+    def lab(self, t, c): l = Gtk.Label(label=t, xalign=0, wrap=True); l.get_style_context().add_class(c); return l
+    def dessine(self):
+        for w in self.z.get_children(): self.z.remove(w)
+        q = plat(self.q.get_text().strip()); n = 0; th = Gtk.IconTheme.get_default()
+        for rayon, l in CATALOGUE:
+            l = [a for a in l if (not a[3].startswith("flatpak:") or GLib.find_program_in_path("flatpak")) and (not q or q in plat(" ".join((a[0], a[1], tr(a[1]), rayon, tr(rayon)))))]
+            if not l: continue
+            self.z.pack_start(self.lab(tr(rayon), "rayon"), False, False, 0); g = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=2, max_children_per_line=3, row_spacing=8, column_spacing=8); self.z.pack_start(g, False, False, 0)
+            for nom, desc, icone, cible in l:
+                n += 1; f = Gtk.Box(spacing=12); f.get_style_context().add_class("fiche"); i = Gtk.Image.new_from_icon_name(icone if th.has_icon(icone) else "application-x-executable", Gtk.IconSize.DND); i.set_pixel_size(48); f.pack_start(i, False, False, 0)
+                t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.CENTER); t.add(self.lab(nom, "nom")); d = self.lab(tr(desc), "petit"); d.set_max_width_chars(20); t.add(d); f.pack_start(t, True, True, 0)
+                la = cible in self.ok; x = Gtk.Button(label=tr("En attente…") if cible in self.file else tr("Enlever") if la else tr("Installer"), valign=Gtk.Align.CENTER, sensitive=cible not in self.file)
+                if not la: x.get_style_context().add_class("suggested-action")
+                x.connect("clicked", lambda _b, a=(nom, cible, la): self.demande(*a)); f.pack_end(x, False, False, 0); g.add(f)
+        if not n: self.z.pack_start(self.lab(tr("Rien de ce nom dans la sélection. Essaie « Tous les logiciels »."), "nom"), False, False, 0)
+        self.show_all(); self.barre.set_visible(bool(self.file))
+    def demande(self, nom, cible, la): self.file.append(cible); self.dessine(); len(self.file) == 1 and self.travaille(nom, cible, la); len(self.file) > 1 and self.attente.append((nom, cible, la))
+    attente = []
+    def travaille(self, nom, cible, la):
+        k, v = cible.split(":", 1); self.etat.set_text(f"{nom}…"); pouls = GLib.timeout_add(120, lambda: self.barre.pulse() or True)
+        if k == "apt": cmd = [["pkexec", "/usr/local/bin/djet-admin", "boutique", cible, "enlever" if la else "installer"]]
+        elif k == "profil": cmd = [["pkexec", "/usr/local/bin/djet-admin", "profil", v]] if not la else [["gnome-software", "--search", "steam"]]
+        elif la: cmd = [["flatpak", "uninstall", "--user", "-y", v]]
+        else: cmd = [["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"], ["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", v]]
+        def t():
+            code, fin = 0, ""
+            for c in cmd:
+                try: p = subprocess.Popen(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+                except OSError as e: code, fin = 1, str(e); break
+                for l in p.stdout:
+                    if l.strip(): fin = l.strip(); GLib.idle_add(self.etat.set_text, f"{nom} : {fin[:90]}")
+                code = p.wait()
+                if code: break
+            ok = installes()
+            def f():
+                GLib.source_remove(pouls); self.ok = ok; self.file.remove(cible); self.etat.set_text(f"{nom} : " + (tr("c'est fait.") if not code else tr("ça n'a pas marché. ") + fin[:110])); self.dessine()
+                if self.attente: self.travaille(*self.attente.pop(0))
+            GLib.idle_add(f)
+        threading.Thread(target=t, daemon=True).start()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.Settings.get_default().set_property("gtk-icon-theme-name", "Papirus-Dark")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

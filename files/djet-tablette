@@ -1,0 +1,45 @@
+#!/usr/bin/python3
+"""Mode tablette : grandes touches, clavier à l'écran, rotation automatique, gestes.
+djet-tablette on|off|etat     djet-tablette tourner normal|gauche|droite|inverse     djet-tablette --suivre"""
+import os, re, shutil, subprocess, sys
+ETAT = os.path.expanduser("~/.config/djetos-tablette")
+SENS = {"normal": ("normal", "1 0 0 0 1 0 0 0 1"), "gauche": ("left", "0 -1 1 1 0 0 0 0 1"), "droite": ("right", "0 1 0 -1 0 1 0 0 1"), "inverse": ("inverted", "-1 0 1 0 -1 1 0 0 1")}
+CAPTEUR = {"normal": "normal", "left-up": "gauche", "right-up": "droite", "bottom-up": "inverse"}
+def run(*c): return subprocess.run(c, capture_output=True, text=True).stdout
+def regle(c, p, t, v): run("xfconf-query", "-c", c, "-p", p, "-n", "-t", t, "-s", str(v))
+def ecran():   # la dalle intégrée, sinon l'écran principal
+    l = [x.split()[0] for x in run("xrandr").splitlines() if " connected" in x]
+    return next((x for x in l if x.startswith(("eDP", "LVDS", "DSI"))), l[0] if l else None)
+def tourner(s):
+    e = ecran()
+    if not e: return
+    run("xrandr", "--output", e, "--rotate", SENS[s][0])
+    for i in run("xinput", "list", "--id-only").split():   # le doigt et le stylet suivent l'image
+        n = re.sub(r"\D", "", i); p = run("xinput", "list-props", n)
+        if "Coordinate Transformation Matrix" in p and re.search(r"touch(?!pad)|finger|stylus|pen\b|wacom", run("xinput", "list", "--name-only", n), re.I): run("xinput", "set-prop", n, "Coordinate Transformation Matrix", *SENS[s][1].split())
+def suivre():
+    if not shutil.which("monitor-sensor"): return
+    p = subprocess.Popen(["monitor-sensor"], stdout=subprocess.PIPE, text=True)
+    for l in p.stdout:
+        if not os.path.exists(ETAT): p.terminate(); break
+        m = re.search(r"orientation(?: changed)?:? *(normal|left-up|right-up|bottom-up)", l)
+        if m: tourner(CAPTEUR[m[1]])
+def mode(on):
+    regle("xsettings", "/Xft/DPI", "int", 128 if on else -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 32 if on else 24)
+    regle("xfce4-desktop", "/desktop-icons/single-click", "bool", "true" if on else "false"); regle("xfce4-desktop", "/desktop-icons/icon-size", "uint", 64 if on else 48)
+    regle("xfce4-panel", "/panels/panel-1/size", "uint", 56 if on else 40)
+    if on:
+        open(ETAT, "w").close()
+        for a in ("org.gnome.desktop.a11y.applications screen-keyboard-enabled true", "org.onboard.auto-show enabled true", "org.gnome.desktop.interface toolkit-accessibility true"): run("gsettings", "set", *a.split())
+        if shutil.which("onboard"): subprocess.Popen(["onboard"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if shutil.which("touchegg"): subprocess.Popen(["touchegg"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["djet-tablette", "--suivre"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        if os.path.exists(ETAT): os.remove(ETAT)
+        run("gsettings", "set", "org.gnome.desktop.a11y.applications", "screen-keyboard-enabled", "false"); u = str(os.getuid()); run("pkill", "-x", "-u", u, "onboard"); run("pkill", "-u", u, "-f", "djet-tablette --suivre"); tourner("normal")
+a = sys.argv[1:]
+if a == ["on"] or a == ["off"]: mode(a[0] == "on")
+elif a == ["etat"]: print("on" if os.path.exists(ETAT) else "off")
+elif a == ["--suivre"]: suivre()
+elif len(a) == 2 and a[0] == "tourner" and a[1] in SENS: tourner(a[1])
+else: sys.exit(__doc__)

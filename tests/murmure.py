@@ -1,0 +1,13 @@
+# phrases dites comme dans la vraie vie, et ce que DjetOS doit en faire
+import re, sys
+s = open("files/djet-ecoute").read(); exec(re.sub(r"from djet_langue.*", "tr = str", s[:s.index("def modele():")]))
+L = {"navigateur web": "web", "vlc media player": "vlc", "vlc": "vlc", "libreoffice writer": "writer", "libreoffice calc": "calc", "gimp": "gimp", "steam": "steam", "firefox": "ff", "gnu image manipulation program": "gimp"}
+CAS = {"monte le son": "volume+", "baisse un peu le volume": "volume-", "mets le son à cinquante pour cent": "volume", "coupe le son": "muet", "remets le son": "son", "je n'ai plus de son": "aide", "le son ne marche pas": "aide",
+ "ouvre internet": "ouvrir:internet", "ouvre-moi mes documents": "ouvrir:documents", "lance vlc": "ouvrir:vlc", "peux-tu ouvrir gimp": "ouvrir:gimp", "ouvre le tableur": "ouvrir:tableur", "ouvre mes photos": "ouvrir:photos", "lance steam": "ouvrir:steam",
+ "éteins l'ordinateur": "eteindre", "redémarre le pc": "redemarrer", "mets l'ordinateur en veille": "veille", "verrouille la session": "verrouiller", "quelle heure est-il": "heure", "quel jour on est": "date", "l'heure est fausse": "aide",
+ "fais une capture d'écran": "capture", "active le mode jeu": "jeu-on", "coupe le mode jeu": "jeu-off", "mets le thème clair": "theme-clair", "cherche une recette de crêpes": "chercher:une recette de crepes", "recherche sur internet le temps à belfort": "chercher:le temps a belfort",
+ "baisse la luminosité": "luminosite-", "je n'arrive pas à imprimer": "aide", "ouvre le machin truc": "inconnu:machin truc", "mets à jour": "maj", "annule": "annuler", "": "rien", "comment va la batterie de l'ordinateur": "aide", "quel est l'état du disque": "sante"}
+ko = [(k, v, comprendre(k, L)[0]) for k, v in CAS.items() if comprendre(k, L)[0] != v]
+assert not ko, ko
+for t, n in {"quatre vingt dix sept": 97, "soixante et onze": 71, "trente cinq": 35, "cent": 100, "a 40 pour cent": 40}.items(): assert nombre(t) == n, (t, nombre(t))
+print("murmure :", len(CAS), "phrases comprises")

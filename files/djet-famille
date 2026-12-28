@@ -1,0 +1,132 @@
+#!/usr/bin/python3
+"""Les héritiers : comptes enfants, temps d'écran, sites filtrés.
+djet-famille                                   fenêtre
+(administrateur) --creer LOGIN NOM  (mot de passe sur l'entrée standard)
+                 --regler LOGIN MINUTES DEBUT FIN FILTRE    ex. --regler lina 90 8 20 oui   (MINUTES 0 : sans limite)
+                 --supprimer LOGIN   --garde   --reseau"""
+import datetime, grp, json, os, pwd, re, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+CONF = "/etc/djetos/enfants.json"; TEMPS = "/var/lib/djetos/temps"; BLOC = "djetos-bloques"; DNS = "/etc/djetos/dns-enfants.conf"; PORT = 5399
+def lire(p, d):
+    try: return json.load(open(p))
+    except (OSError, ValueError): return d
+def ecrire(p, v):
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p + ".n", "w").write(json.dumps(v, ensure_ascii=False, indent=1)); os.chmod(p + ".n", 0o644); os.replace(p + ".n", p)
+def run(*c, **k): return subprocess.run(c, capture_output=True, text=True, **k)
+def enfants(): return {n: e for n, e in lire(CONF, {}).items() if any(u.pw_name == n for u in pwd.getpwall())}
+def etat(e, passe, h):
+    """minutes restantes (None : sans limite), 0 si c'est fermé ; h : heure en minutes"""
+    r = []
+    if e["minutes"]: r.append(max(0, e["minutes"] - passe))
+    d, f = e["debut"] * 60, e["fin"] * 60
+    if (d, f) != (0, 1440): r.append(f - h if d <= h < f else 0)
+    return min(r) if r else None
+def garde(maintenant=None):
+    m = maintenant or datetime.datetime.now(); os.makedirs(TEMPS, exist_ok=True); run("groupadd", "-f", "-r", BLOC); bloques = grp.getgrnam(BLOC).gr_mem
+    for n, e in enfants().items():
+        j = f"{TEMPS}/{n}.json"; t = lire(j, {}); jour = m.strftime("%Y-%m-%d"); passe = t.get(jour, 0)
+        actif = "active" in run("loginctl", "show-user", n, "-p", "State", "--value").stdout and run("loginctl", "show-user", n, "-p", "State", "--value").stdout.strip() == "active"
+        if actif: passe += 1; ecrire(j, {jour: passe})
+        reste = etat(e, passe, m.hour * 60 + m.minute)
+        if reste == 0:   # la connexion est refusée aux membres de ce groupe, et à eux seuls
+            if n not in bloques: run("gpasswd", "-a", n, BLOC)
+            if actif: run("loginctl", "terminate-user", n)
+        else:
+            if n in bloques: run("gpasswd", "-d", n, BLOC)
+            if actif and reste in (15, 5, 1):
+                u = pwd.getpwnam(n).pw_uid
+                run("runuser", "-u", n, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{u}/bus", "notify-send", "-u", "critical", "-i", "appointment-soon", tr("Bientôt fini"), tr("Il te reste {0} min. Enregistre ton travail.").format(reste))
+def reseau():
+    """les demandes de noms des enfants filtrés passent par un serveur familial"""
+    u = [str(pwd.getpwnam(n).pw_uid) for n, e in enfants().items() if e["filtre"]]
+    run("nft", "delete", "table", "ip", "djetos_famille"); run("nft", "delete", "table", "inet", "djetos_famille_x")
+    if not u: run("systemctl", "stop", "djet-famille-dns.service"); return
+    amont = lire("/etc/djetos/dns-amont.json", ["1.1.1.3", "1.0.0.3"])   # serveurs « famille » de Cloudflare
+    g = ["google.com", "google.fr", "google.be", "google.ch", "google.es", "google.dz", "google.co.uk"]
+    open(DNS, "w").write("\n".join([f"port={PORT}", "listen-address=127.0.0.1", "bind-interfaces", "no-resolv", "no-hosts", "cache-size=1000", *(f"server={a}" for a in amont),
+        # recherche sans contenu adulte, et pas de contournement par le navigateur
+        *(f"host-record=www.{x},216.239.38.120" for x in g), "address=/youtube.com/216.239.38.119", "address=/www.bing.com/204.79.197.220", "address=/use-application-dns.net/",
+        *(f"address=/{x}/" for x in ("dns.google", "cloudflare-dns.com", "mozilla.cloudflare-dns.com", "dns.quad9.net", "doh.opendns.com", "dns.adguard-dns.com", "dns.nextdns.io"))]) + "\n")
+    run("systemctl", "restart", "djet-famille-dns.service"); s = ", ".join(u)
+    regles = f"""table ip djetos_famille {{ chain sortie {{ type nat hook output priority -100; policy accept;
+ meta skuid {{ {s} }} udp dport 53 dnat to 127.0.0.1:{PORT}
+ meta skuid {{ {s} }} tcp dport 53 dnat to 127.0.0.1:{PORT}
+ }}
+}}
+table inet djetos_famille_x {{ chain sortie {{ type filter hook output priority 0; policy accept;
+ meta skuid {{ {s} }} meta l4proto {{ tcp, udp }} th dport 853 reject
+ meta skuid {{ {s} }} meta nfproto ipv6 meta l4proto {{ tcp, udp }} th dport 53 reject
+ }}
+}}
+"""
+    r = run("nft", "-f", "-", input=regles)
+    if r.returncode: print(r.stderr); sys.exit(5)
+a = sys.argv[1:]
+if a:
+    if os.geteuid(): sys.exit("à lancer en administrateur")
+    if a[0] == "--garde": garde()
+    elif a[0] == "--reseau": reseau()
+    elif a[0] == "--creer" and len(a) == 3:
+        n = a[1]; mdp = sys.stdin.readline().rstrip("\n")
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", n) or ":" in a[2] or len(mdp) < 4: print(tr("Nom ou mot de passe refusé (4 caractères au moins).")); sys.exit(2)
+        if any(u.pw_name == n for u in pwd.getpwall()): print(tr("Ce compte existe déjà.")); sys.exit(3)
+        r = run("useradd", "-m", "-s", "/bin/bash", "-G", "audio,video,plugdev", "-c", a[2].replace(",", " "), n)   # jamais administrateur
+        if r.returncode: print(r.stderr); sys.exit(4)
+        run("chpasswd", input=f"{n}:{mdp}\n"); c = lire(CONF, {}); c[n] = {"nom": a[2], "minutes": 120, "debut": 8, "fin": 20, "filtre": True}; ecrire(CONF, c); reseau()
+    elif a[0] == "--regler" and len(a) == 6:
+        c = lire(CONF, {})
+        if a[1] not in c: sys.exit("compte inconnu")
+        mn, d, f = int(a[2]), int(a[3]), int(a[4])
+        if not (0 <= mn <= 1440 and 0 <= d < f <= 24): sys.exit("heures invalides")
+        c[a[1]].update(minutes=mn, debut=d, fin=f, filtre=a[5] == "oui"); ecrire(CONF, c); reseau(); garde()
+    elif a[0] == "--supprimer" and len(a) == 2:
+        c = lire(CONF, {})
+        if a[1] not in c: sys.exit("compte inconnu")   # seuls les comptes créés ici
+        run("loginctl", "terminate-user", a[1]); r = run("userdel", "-r", a[1]); c.pop(a[1]); ecrire(CONF, c); reseau()
+        f = f"{TEMPS}/{a[1]}.json"
+        if os.path.exists(f): os.remove(f)
+    else: sys.exit(__doc__)
+    sys.exit()
+import threading, gi, unicodedata
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 14px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Comptes enfants"), resizable=False); self.set_default_size(660, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(self.b); self.dessine()
+    def lab(self, t, c=None, brut=False):
+        l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(68); c and l.get_style_context().add_class(c); return l
+    def dessine(self, info=""):
+        for w in self.b.get_children(): self.b.remove(w)
+        self.b.add(self.lab("Comptes enfants", "titre")); self.b.add(self.lab("Un compte sans droits d'installation, avec un temps d'écran et des sites filtrés. Le filtre aide, il ne remplace pas ta présence.", "petit"))
+        for n, e in enfants().items():
+            f = Gtk.Grid(column_spacing=12, row_spacing=8); f.get_style_context().add_class("fiche"); self.b.add(f); f.attach(self.lab(e["nom"], "nom", True), 0, 0, 4, 1)
+            j = lire(f"{TEMPS}/{n}.json", {}).get(datetime.date.today().isoformat(), 0); f.attach(self.lab(tr("Aujourd'hui : {0} min").format(j), "petit", True), 0, 1, 4, 1)
+            def nb(v, x, y, pas=1): s = Gtk.SpinButton.new_with_range(x, y, pas); s.set_value(v); return s
+            m, d, z = nb(e["minutes"], 0, 720, 15), nb(e["debut"], 0, 23), nb(e["fin"], 1, 24); c = Gtk.CheckButton(); c.add(self.lab("Filtrer les sites pour adultes")); c.set_active(e["filtre"])
+            f.attach(self.lab("Minutes par jour (0 : sans limite)"), 0, 2, 1, 1); f.attach(m, 1, 2, 1, 1); f.attach(self.lab("De (heure)"), 0, 3, 1, 1); f.attach(d, 1, 3, 1, 1); f.attach(self.lab("à"), 2, 3, 1, 1); f.attach(z, 3, 3, 1, 1); f.attach(c, 0, 4, 4, 1)
+            l = Gtk.Box(spacing=8); g = Gtk.Button(label=tr("Enregistrer")); g.connect("clicked", lambda _b, n=n, m=m, d=d, z=z, c=c: self.fait("--regler", n, str(int(m.get_value())), str(int(d.get_value())), str(int(z.get_value())), "oui" if c.get_active() else "non")); l.add(g)
+            s = Gtk.Button(label=tr("Supprimer ce compte")); s.connect("clicked", lambda _b, n=n, e=e: self.supprime(n, e)); l.add(s); f.attach(l, 0, 5, 4, 1)
+        l = Gtk.Box(spacing=8); self.nom = Gtk.Entry(placeholder_text=tr("Prénom")); self.mdp = Gtk.Entry(placeholder_text=tr("Mot de passe"), visibility=False); g = Gtk.Button(label=tr("Créer un compte enfant")); g.get_style_context().add_class("suggested-action"); g.connect("clicked", self.cree)
+        for w in (self.nom, self.mdp, g): l.add(w)
+        self.b.add(l); self.etat = self.lab(info, "petit", True); self.b.add(self.etat); self.show_all()
+    def cree(self, *_):
+        p = self.nom.get_text().strip(); n = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", p.lower()))[:30]
+        if not n or not n[0].isalpha(): n = "enfant" + str(len(enfants()) + 1)
+        if p: self.fait("--creer", n, p, entree=self.mdp.get_text() + "\n")
+    def supprime(self, n, e):
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.OK_CANCEL, text=tr("Supprimer le compte de {0} et tous ses fichiers ?").format(e["nom"])); r = d.run(); d.destroy()
+        if r == Gtk.ResponseType.OK: self.fait("--supprimer", n)
+    def fait(self, *c, entree=None):
+        self.b.set_sensitive(False)
+        def t():
+            r = subprocess.run(["pkexec", "/usr/local/bin/djet-admin", "enfant", *c], input=entree or "", capture_output=True, text=True)
+            GLib.idle_add(lambda: (self.b.set_sensitive(True), self.dessine(tr("C'est enregistré.") if not r.returncode else (r.stdout + r.stderr).strip()[-160:])) and False)
+        threading.Thread(target=t, daemon=True).start()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

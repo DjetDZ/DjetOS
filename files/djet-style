@@ -7,6 +7,7 @@ WHISKER = ("whiskermenu", {"button-icon": ("string", "/usr/share/djetos/logo.png
 VIDE = ("separator", {"expand": ("bool", "true"), "style": ("uint", "0")})
 ESPACE = ("separator", {"style": ("uint", "0")})
 FIN = [("systray", {"square-icons": ("bool", "true")}), ("pulseaudio", {}), ("clock", {})]
+E = "/usr/share/djetos-edition/wallpaper.png"; FOND = E if os.path.exists(E) else "/usr/share/djetos/wallpaper.png"   # édition fabriquée avec la forge
 def lanceurs(): return [("launcher", {"@": f}) for f in FAVORIS if os.path.exists(f"{APPS}/{f}")]
 # position : p=8 bas pleine largeur, p=6 haut, p=10 bas centré
 BUREAUX = {
@@ -51,7 +52,7 @@ def theme(nom):
     regle("xsettings", "/Net/ThemeName", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
     regle("xsettings", "/Net/IconThemeName", "string", "Papirus-Dark" if s else "Papirus")
     regle("xfwm4", "/general/theme", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
-    fond = "/usr/share/djetos/wallpaper.png" if s else "/usr/share/djetos/wallpaper-clair.png"
+    fond = FOND if s else "/usr/share/djetos/wallpaper-clair.png"
     for l in run("xfconf-query", "-c", "xfce4-desktop", "-l").stdout.split():
         if l.endswith("/last-image"): regle("xfce4-desktop", l, "string", fond)
     run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-dark" if s else "default")

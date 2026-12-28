@@ -1,0 +1,103 @@
+#!/usr/bin/python3
+"""Passe-frontière : ouvre un programme Windows (.exe, .msi) avec Wine, installé à la première utilisation.
+djet-windows FICHIER | djet-windows (fenêtre) """
+import os, shutil, subprocess, sys, threading
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+F = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
+D = os.path.expanduser("~/.local/share/djetos-windows"); VUS = D + "/djetos-autorises"
+ENV = {**os.environ, "WINEPREFIX": D, "WINEDEBUG": "-all"}
+def pret(): return bool(shutil.which("wine"))
+def empreinte():
+    import hashlib
+    h = hashlib.sha256()
+    with open(F, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+    return h.hexdigest()
+def connu(e):
+    try: return e in open(VUS).read().split()
+    except OSError: return False
+def refus():   # ce que Wine ne sait pas faire : mieux vaut le dire que laisser planter
+    with open(F, "rb") as f: t = f.read(4096)
+    if F.lower().endswith(".msi"): return None
+    if t[:2] != b"MZ": return "Ce fichier n'est pas un programme Windows valide. Télécharge-le de nouveau."
+    p = int.from_bytes(t[60:64], "little"); m = t[p + 4:p + 6] if len(t) > p + 6 else b""
+    if m == b"\x64\xaa": return "Ce programme est fait pour les PC Windows ARM. Cherche une version x64 ou x86."
+def ouvrir():
+    cmd = ["wine", "msiexec", "/i", F] if F.lower().endswith(".msi") else ["wine", F]
+    p = subprocess.Popen(cmd, cwd=os.path.dirname(F), env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return p.wait()
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .djet button { padding: 6px 14px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Logiciels Windows"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(self.b); self.suite()
+    def lab(self, t, c=None, brut=False):
+        l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(60)
+        if c: l.get_style_context().add_class(c)
+        self.b.add(l); return l
+    def boutons(self, *bs):
+        l = Gtk.Box(spacing=10)
+        for i, (n, f) in enumerate(bs):
+            b = Gtk.Button(label=tr(n)); b.connect("clicked", lambda _b, f=f: f())
+            if i == 0: b.get_style_context().add_class("suggested-action")
+            l.add(b)
+        self.b.add(l)
+    def vide(self):
+        for w in self.b.get_children(): self.b.remove(w)
+    def message(self, titre, texte):
+        self.vide(); self.lab(titre, "titre"); self.lab(texte); self.boutons(("Fermer", self.destroy)); self.show_all()
+    def suite(self):
+        self.vide()
+        if os.uname().machine != "x86_64": return self.message("Impossible sur cet ordinateur", "Les logiciels Windows demandent un PC à processeur Intel ou AMD.")
+        if not pret():
+            self.lab("Logiciels Windows", "titre"); self.lab("Il manque Wine, le traducteur qui fait tourner les programmes Windows. Je peux l'installer : environ 1 Go, une seule fois.")
+            self.lab("Beaucoup de logiciels marchent, pas tous. Les gros jeux passent mieux par Steam.", "petit")
+            self.boutons(("Installer", self.installer), ("Annuler", self.destroy))
+        elif not F: self.accueil()
+        else:
+            r = refus()
+            if r: return self.message("Impossible d'ouvrir ce fichier", r)
+            self.e = empreinte()
+            if connu(self.e): return self.lancer()
+            self.lab("Ouvrir ce programme Windows ?", "titre"); self.lab(os.path.basename(F), None, True)
+            self.lab("Il aura accès à tes fichiers. N'ouvre que les programmes dont tu connais la provenance.", "petit")
+            self.boutons(("Ouvrir", self.lancer), ("Annuler", self.destroy))
+        self.show_all()
+    def installer(self):
+        self.vide(); self.lab("Installation en cours…", "titre"); barre = Gtk.ProgressBar(); self.b.add(barre); etat = self.lab("Quelques minutes selon ta connexion.", "petit"); self.show_all()
+        pouls = GLib.timeout_add(120, lambda: barre.pulse() or True)
+        def t():
+            p = subprocess.Popen(["pkexec", "/usr/local/bin/djet-admin", "profil", "windows"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            for l in p.stdout: GLib.idle_add(etat.set_text, l.strip()[:70])
+            p.wait(); GLib.idle_add(fini)
+        def fini():
+            GLib.source_remove(pouls); self.suite() if pret() else self.message("L'installation n'a pas abouti", "Vérifie ta connexion Internet, puis réessaie.")
+        threading.Thread(target=t, daemon=True).start()
+    def lancer(self):
+        os.makedirs(D, exist_ok=True)
+        if not connu(self.e): open(VUS, "a").write(self.e + "\n")
+        premiere = not os.path.exists(D + "/system.reg")
+        self.vide(); self.lab("Ouverture…", "titre"); self.lab("La première fois, la préparation prend une à deux minutes." if premiere else os.path.basename(F), "petit", not premiere); self.show_all()
+        def t():
+            if premiere: subprocess.run(["wineboot", "-i"], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            GLib.timeout_add(9000, lambda: self.hide() and False)
+            import time; d = time.time(); c = ouvrir()
+            GLib.idle_add(lambda: self.message("Le programme s'est arrêté", "Il n'est peut-être pas compatible avec Wine. Cherche une version pour Linux dans la boutique, ou une autre version du logiciel.") if c and time.time() - d < 15 else self.destroy())
+        threading.Thread(target=t, daemon=True).start()
+    def accueil(self):
+        self.lab("Logiciels Windows", "titre"); self.lab("Double-clique sur un fichier .exe ou .msi pour l'ouvrir. Les logiciels installés apparaissent dans le menu, rubrique Wine.")
+        self.boutons(("Choisir un programme…", self.choisir), ("Désinstaller un logiciel", lambda: subprocess.Popen(["wine", "uninstaller"], env=ENV)), ("Réglages de Wine", lambda: subprocess.Popen(["winecfg"], env=ENV)))
+    def choisir(self):
+        global F
+        d = Gtk.FileChooserNative(title=tr("Choisir un programme…"), transient_for=self, action=Gtk.FileChooserAction.OPEN); f = Gtk.FileFilter(); f.set_name(".exe, .msi")
+        for m in ("*.exe", "*.msi", "*.EXE", "*.MSI"): f.add_pattern(m)
+        d.add_filter(f); r = d.run(); F = d.get_filename() if r == Gtk.ResponseType.ACCEPT else None; d.destroy(); self.suite()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

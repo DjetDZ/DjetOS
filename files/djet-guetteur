@@ -1,0 +1,113 @@
+#!/usr/bin/python3
+"""Le guetteur : surveille disque, batterie, chaleur et place, et prévient avant la panne.
+djet-guetteur --releve   relevé (service système, toutes les heures)
+djet-guetteur --auto     prévient l'utilisateur, une fois par problème
+djet-guetteur --texte    état en clair
+djet-guetteur            fenêtre"""
+import glob, json, os, re, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+ETAT = "/var/lib/djetos/sante.json"; SYS = os.environ.get("DJET_SYS", "/sys") if os.geteuid() or "--releve" not in sys.argv else "/sys"
+def run(*c, t=40):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=t, env={**os.environ, "LC_ALL": "C"}).stdout
+    except (OSError, subprocess.TimeoutExpired): return ""
+def lire(p, d=""):
+    try: return open(p).read().strip()
+    except OSError: return d
+def nombre(p):
+    try: return int(lire(p, "0") or 0)
+    except ValueError: return 0
+# niveaux : 0 tout va bien, 1 à surveiller, 2 urgent. Phrases avec {0} {1} pour la traduction.
+def smart(j):
+    """lit la réponse JSON de smartctl et rend (niveau, phrase, valeurs)"""
+    if j.get("smart_status", {}).get("passed") is False: return 2, "Le disque {0} annonce sa propre panne. Sauvegarde tes fichiers aujourd'hui et remplace-le.", []
+    a = {x["id"]: x["raw"]["value"] for x in j.get("ata_smart_attributes", {}).get("table", [])}
+    n = j.get("nvme_smart_health_information_log", {})
+    if n:
+        if n.get("critical_warning"): return 2, "Le disque {0} signale un problème grave. Sauvegarde tes fichiers aujourd'hui.", []
+        if n.get("available_spare", 100) <= n.get("available_spare_threshold", 0) or n.get("media_errors", 0) > 0: return 2, "Le disque {0} commence à perdre des données. Sauvegarde tes fichiers aujourd'hui.", []
+        if n.get("percentage_used", 0) >= 90: return 1, "Le disque {0} est usé à {1} %. Prévois son remplacement.", [n["percentage_used"]]
+        return 0, "Disque {0} : en bonne santé, usé à {1} %.", [n.get("percentage_used", 0)]
+    if a.get(197, 0) > 0 or a.get(198, 0) > 0: return 2, "Le disque {0} a {1} zones illisibles. Sauvegarde tes fichiers aujourd'hui.", [max(a.get(197, 0), a.get(198, 0))]
+    if a.get(5, 0) > 0: return 1, "Le disque {0} a remplacé {1} zones abîmées. Garde une sauvegarde à jour.", [a[5]]
+    return (0, "Disque {0} : en bonne santé.", []) if a or "smart_status" in j else None
+def releve():
+    r = []
+    def note(cle, niveau, phrase, *v): r.append({"cle": cle, "niveau": niveau, "phrase": phrase, "v": [str(x) for x in v]})
+    for l in run("lsblk", "-dnro", "NAME,TYPE,TRAN").splitlines():
+        c = l.split(" ")
+        if c[1] != "disk" or c[0].startswith(("zram", "loop", "vd")) or (len(c) > 2 and c[2] == "usb"): continue
+        try: s = smart(json.loads(run("smartctl", "-n", "standby", "-H", "-A", "-j", "/dev/" + c[0]) or "{}"))
+        except (ValueError, KeyError, TypeError): s = None
+        if s: note("disque-" + c[0], s[0], s[1], c[0], *s[2])
+    for b in glob.glob(SYS + "/class/power_supply/BAT*"):
+        for k in ("energy", "charge"):
+            plein, neuf = nombre(f"{b}/{k}_full"), nombre(f"{b}/{k}_full_design")
+            if plein and neuf:
+                p = min(100, round(100 * plein / neuf)); note("batterie", 1 if p < 60 else 0, "La batterie ne garde plus que {0} % de sa capacité. Elle tiendra moins longtemps." if p < 60 else "Batterie : {0} % de sa capacité d'origine.", p); break
+    chaud = 0
+    for h in glob.glob(SYS + "/class/hwmon/hwmon*"):
+        if lire(h + "/name") in ("coretemp", "k10temp", "zenpower", "cpu_thermal", "acpitz"):
+            chaud = max([chaud] + [nombre(t) // 1000 for t in glob.glob(h + "/temp*_input")])
+    chaud = chaud or max([0] + [nombre(t) // 1000 for t in glob.glob(SYS + "/class/thermal/thermal_zone*/temp")])
+    if 0 < chaud < 130: note("chaleur", 2 if chaud >= 95 else 1 if chaud >= 88 else 0, "Le processeur est à {0} °C, c'est trop chaud. Dégage les aérations et enlève la poussière." if chaud >= 88 else "Température : {0} °C.", chaud)
+    for m, nom in (("/", "système"), ("/home", "fichiers"), ("/boot", "démarrage")):
+        if m != "/" and not os.path.ismount(m): continue
+        s = os.statvfs(m); p = round(100 * (1 - s.f_bavail / max(s.f_blocks, 1))); libre = s.f_bavail * s.f_frsize / 1e9
+        n = 2 if p >= 97 or (m == "/" and libre < 1) else 1 if p >= 90 else 0
+        if n or m == "/": note("place" + m, n, "Le disque est presque plein : il reste {0} Go. Vide la corbeille ou déplace des fichiers." if n else "Place libre : {0} Go.", f"{libre:.1f}".replace(".", ","))
+    j = run("journalctl", "-k", "--since", "-1 day", "--no-pager", "-o", "cat")
+    e = len(re.findall(r"(?:I/O error, dev (?!sr|fd|loop)|EXT4-fs error)", j))
+    if e: note("lecture", 2, "Erreurs de lecture du disque depuis hier : {0}. Sauvegarde tes fichiers aujourd'hui.", e)
+    if "Out of memory: Killed process" in j: note("memoire", 1, "La mémoire a été saturée : un programme a été fermé de force. Ferme des onglets ou des logiciels.")
+    f = [x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain").splitlines() if x.strip()]
+    if f: note("services", 1, "Un service du système ne démarre plus : {0}.", ", ".join(f[:3]))
+    return {"date": time.time(), "releves": r}
+def phrase(x): return tr(x["phrase"]).format(*x["v"])
+def charger():
+    try: return json.load(open(ETAT))
+    except (OSError, ValueError): return {"date": 0, "releves": []}
+a = sys.argv[1] if len(sys.argv) > 1 else ""
+if a == "--releve":
+    os.makedirs(os.path.dirname(ETAT), exist_ok=True); open(ETAT + ".n", "w").write(json.dumps(releve(), ensure_ascii=False)); os.chmod(ETAT + ".n", 0o644); os.replace(ETAT + ".n", ETAT); sys.exit()
+if a == "--texte":
+    e = charger()
+    for x in sorted(e["releves"], key=lambda x: -x["niveau"]): print("✔!✘"[x["niveau"]], phrase(x))
+    sys.exit()
+if a == "--auto":
+    if "boot=casper" in open("/proc/cmdline").read(): sys.exit()
+    m = os.path.expanduser("~/.config/djetos-guetteur.json")
+    try: vus = json.load(open(m))
+    except (OSError, ValueError): vus = {}
+    e = charger(); neufs = {}
+    for x in e["releves"]:
+        if not x["niveau"]: continue
+        d, n = vus.get(x["cle"], [0, 0])
+        if x["niveau"] > n or time.time() - d > 7 * 86400:   # rappel chaque semaine tant que rien ne change
+            subprocess.run(["notify-send", "-a", "DjetOS", "-u", "critical" if x["niveau"] == 2 else "normal", "-i", "dialog-warning", tr("Le guetteur de DjetOS"), phrase(x)]); neufs[x["cle"]] = [time.time(), x["niveau"]]
+        else: neufs[x["cle"]] = [d, n]
+    os.makedirs(os.path.dirname(m), exist_ok=True); json.dump(neufs, open(m, "w")); sys.exit()
+if a: sys.exit(__doc__)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 10px; padding: 12px; } .n0 { color: #4ade80; font-weight: bold; } .djet .n1 { color: #fbbf24; font-weight: bold; } .djet .n2 { color: #fb7185; font-weight: bold; } .djet .n0 { color: #4ade80; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("Santé du PC"), resizable=False); self.set_default_size(620, 0); self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=22); self.add(b); e = charger(); r = sorted(e["releves"], key=lambda x: -x["niveau"]); pire = r[0]["niveau"] if r else 0
+        def lab(t, c=None):
+            l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(62); c and l.get_style_context().add_class(c); return l
+        b.add(lab(tr(("Tout va bien", "À surveiller", "À régler maintenant")[pire] if r else "Premier relevé dans quelques minutes"), "titre"))
+        for x in r:
+            f = Gtk.Box(spacing=12); f.get_style_context().add_class("fiche"); f.pack_start(lab("✔!✘"[x["niveau"]], f"n{x['niveau']}"), False, False, 0); f.pack_start(lab(phrase(x)), True, True, 0); b.add(f)
+        if e["date"]: b.add(lab(tr("Dernier relevé : ") + time.strftime("%d/%m %H:%M", time.localtime(e["date"])), "petit"))
+        l = Gtk.Box(spacing=8)
+        for n, c in (("Sauvegarder mes fichiers", ["djet-sauvegarde"]), ("Demander à la voix, l'aide de DjetOS", ["djet-aide"])):
+            z = Gtk.Button(label=tr(n)); z.connect("clicked", lambda _b, c=c: subprocess.Popen(c)); l.add(z)
+        b.add(l)
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen().show_all(); Gtk.main()

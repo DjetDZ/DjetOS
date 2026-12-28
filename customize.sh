@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs
 V=$(cat VERSION)
-VARIANTE=${VARIANTE:-complete}
+VARIANTE=${VARIANTE:-complete}; BASE=$(sed -n 's/^VERSION_CODENAME=//p' rootfs/usr/lib/os-release rootfs/etc/os-release | head -1)
 cp /etc/resolv.conf "$R/etc/resolv.conf.build"; rm -f "$R/etc/resolv.conf"; mv "$R/etc/resolv.conf.build" "$R/etc/resolv.conf"
 env | grep -i '^https\?_proxy=' | sed 's/^/export /' > "$R/tmp/proxy.sh" || true
 mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
@@ -16,39 +16,48 @@ EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom/sm*
 [ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
 : > "$R/etc/dpkg/dpkg.cfg.d/djetos"
 for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -rf "$R"/usr/lib/firmware/$e; done
-chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
+chroot "$R" env VARIANTE="$VARIANTE" BASE="$BASE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect orca onboard mangohud gamemode mesa-vulkan-drivers"
 [ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
+# quotidien : imprimantes et scanners sans pilote, aperçus, archives, disques, vidéo accélérée
+QUOTIDIEN="alsa-utils alsa-topology-conf avahi-daemon libnss-mdns ipp-usb cups-browsed sane-utils sane-airscan powermgmt-base earlyoom smartmontools tumbler thunar-archive-plugin 7zip unzip xfce4-taskmanager xfce4-clipman-plugin gnome-disk-utility gnome-calculator catfish plocate bash-completion nano less man-db dnsmasq-base nftables va-driver-all mesa-vulkan-drivers iio-sensor-proxy touchegg usb-modeswitch modemmanager mobile-broadband-provider-info hunspell-fr network-manager-openvpn-gnome smbclient"
+[ "$VARIANTE" != pi ] && QUOTIDIEN="$QUOTIDIEN thermald fwupd bolt fprintd libpam-fprintd"
+if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN printer-driver-gutenprint printer-driver-splix printer-driver-brlaser hplip simple-scan heif-gdk-pixbuf libheif-plugin-libde265 webp-pixbuf-loader tumbler-plugins-extra ffmpegthumbnailer fonts-noto-core fonts-noto-cjk fonts-liberation gparted hunspell-es hunspell-ar libreoffice-l10n-es libreoffice-l10n-ar libreoffice-l10n-en-gb nvidia-prime switcheroo-control"; fi
+[ "$VARIANTE" = pi ] && QUOTIDIEN=${QUOTIDIEN/ nvidia-prime switcheroo-control/}
 PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
-apt-get install -y --no-install-recommends $LOURD $PC \
-  vlc vlc-plugin-base atril file-roller xfce4-screenshooter \
-  packagekit appstream ca-certificates \
-  parted dosfstools e2fsprogs rsync squashfs-tools \
-  librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n \
-  wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd \
-  gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs \
-  systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji \
-  gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer \
-  python3-gi gir1.2-gtk-3.0 \
-  alsa-ucm-conf zstd \
-  console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils \
-  espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils \
-  language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar
+TOUT="$LOURD $PC $QUOTIDIEN    vlc vlc-plugin-base atril file-roller xfce4-screenshooter    packagekit appstream ca-certificates    parted dosfstools e2fsprogs rsync squashfs-tools    librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n    wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd    gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs    systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji    gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer    python3-gi gir1.2-gtk-3.0    alsa-ucm-conf zstd    console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils libnotify-bin xorriso    espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils    language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar"
+# un paquet absent de cette base Ubuntu est signalé, sans tout arrêter
+VOULUS=""; N=0; for p in $TOUT; do c=$(LC_ALL=C apt-cache policy "$p" | sed -n 's/^ *Candidate: *//p'); if [ -n "$c" ] && [ "$c" != "(none)" ]; then VOULUS="$VOULUS $p"; else echo "ABSENT de $BASE : $p"; N=$((N+1)); fi; done
+[ $N -le 8 ] || { echo "Trop de paquets absents : $N"; exit 1; }
+apt-get install -y --no-install-recommends $VOULUS
 # noyau récent pour les PC récents
-if [ "$VARIANTE" != pi ] && ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
+if [ "$VARIANTE" != pi ] && [ "$BASE" = noble ] && ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
 fi
-[ "$VARIANTE" = pi ] || apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
+[ "$VARIANTE" = pi ] || [ "$BASE" != noble ] || apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
 apt-get -y full-upgrade
 apt-get -y autoremove --purge
 systemctl enable systemd-timesyncd bluetooth cups unattended-upgrades || true
+# inutile sur un PC personnel, et ralentit le démarrage
+systemctl disable NetworkManager-wait-online motd-news.timer ua-timer.timer ua-reboot-cmds ubuntu-advantage openvpn e2scrub_reap 2>/dev/null || true
 C
 sed -i 's/^ENABLED=.*/ENABLED=yes/' "$R/etc/ufw/ufw.conf"
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > "$R/etc/apt/apt.conf.d/20auto-upgrades"
+# les paquets viennent d'Ubuntu : sans ces lignes, la sécurité ne se mettrait jamais à jour sous le nom DjetOS
+cat > "$R/etc/apt/apt.conf.d/52djetos" <<'O'
+Unattended-Upgrade::Allowed-Origins {
+  "Ubuntu:${distro_codename}";
+  "Ubuntu:${distro_codename}-security";
+  "Ubuntu:${distro_codename}-updates";
+};
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+O
+for x in info mirrors; do ln -sf Ubuntu.$x "$R/usr/share/python-apt/templates/DjetOS.$x"; done
 # point de retour avant les mises à jour de nuit
 mkdir -p "$R/etc/systemd/system/apt-daily-upgrade.service.d"
 printf '[Service]\nExecStartPre=-/usr/local/bin/djet-point\nTimeoutStartSec=infinity\n' > "$R/etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf"
@@ -58,12 +67,35 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai "$R/usr/local/bin/"
-mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette "$R/usr/local/bin/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/boutique.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Timer]\nOnStartupSec=10min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n' > "$R/etc/systemd/user/djet-sauvegarde.timer"
 ln -sf ../djet-sauvegarde.timer "$R/etc/systemd/user/timers.target.wants/djet-sauvegarde.timer"
+printf '[Unit]\nDescription=Nouveautés de DjetOS\n[Service]\nType=oneshot\nTimeoutStartSec=120\nExecStart=/usr/local/bin/djet-maj --auto\n' > "$R/etc/systemd/user/djet-maj.service"
+printf '[Unit]\nDescription=Nouveautés de DjetOS\n[Timer]\nOnStartupSec=5min\nOnUnitActiveSec=1d\n[Install]\nWantedBy=timers.target\n' > "$R/etc/systemd/user/djet-maj.timer"
+ln -sf ../djet-maj.timer "$R/etc/systemd/user/timers.target.wants/djet-maj.timer"
+unite() { printf '%b' "$2" > "$R/etc/systemd/$1"; }
+# le guetteur : relevé toutes les heures, avis à l'utilisateur
+unite system/djet-guetteur.service '[Unit]\nDescription=Le guetteur de DjetOS\n[Service]\nType=oneshot\nNice=10\nExecStart=/usr/local/bin/djet-guetteur --releve\n'
+unite system/djet-guetteur.timer '[Unit]\nDescription=Le guetteur de DjetOS\n[Timer]\nOnBootSec=3min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n'
+unite user/djet-guetteur-avis.service '[Unit]\nDescription=Avis du guetteur\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-guetteur --auto\n'
+unite user/djet-guetteur-avis.timer '[Unit]\nDescription=Avis du guetteur\n[Timer]\nOnStartupSec=4min\nOnUnitActiveSec=30min\n[Install]\nWantedBy=timers.target\n'
+ln -sf ../djet-guetteur-avis.timer "$R/etc/systemd/user/timers.target.wants/djet-guetteur-avis.timer"
+# comptes enfants : temps d'écran chaque minute, noms de sites filtrés
+unite system/djet-famille.service '[Unit]\nDescription=Temps d ecran des enfants\nConditionPathExists=/etc/djetos/enfants.json\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-famille --garde\n'
+unite system/djet-famille.timer '[Unit]\nDescription=Temps d ecran des enfants\n[Timer]\nOnBootSec=20s\nOnUnitActiveSec=60s\nAccuracySec=1s\n[Install]\nWantedBy=timers.target\n'
+unite system/djet-famille-reseau.service '[Unit]\nDescription=Filtre de sites des enfants\nConditionPathExists=/etc/djetos/enfants.json\nAfter=ufw.service nftables.service\nBefore=display-manager.service\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/usr/local/bin/djet-famille --reseau\n[Install]\nWantedBy=multi-user.target\n'
+unite system/djet-famille-dns.service '[Unit]\nDescription=Noms de sites pour les enfants\n[Service]\nExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/djetos/dns-enfants.conf --user=nobody\nRestart=on-failure\n'
+mkdir -p "$R/usr/share/pam-configs"
+printf 'Name: Temps d ecran des enfants (DjetOS)\nDefault: yes\nPriority: 0\nAccount-Type: Additional\nAccount:\n\t[success=2 default=ignore]\tpam_succeed_if.so quiet user notingroup djetos-bloques\n\toptional\tpam_echo.so file=/usr/share/djetos/temps-fini\n\trequisite\tpam_deny.so\n' > "$R/usr/share/pam-configs/djetos-famille"
+echo "Ton temps d'écran est terminé pour le moment." > "$R/usr/share/djetos/temps-fini"
+# session « Grand écran » au choix à la connexion
+mkdir -p "$R/usr/share/xsessions"
+printf '[Desktop Entry]\nName=DjetOS Grand écran\nComment=Comme une console, pour la télé\nExec=/usr/local/bin/djet-console --session\nType=Application\n' > "$R/usr/share/xsessions/djetos-grand-ecran.desktop"
+for x in "djet-console|Grand écran|Big Screen|Jouer sur la télé à la manette|applications-games|Game;" "djet-famille|Comptes enfants|Child accounts|Temps d écran et sites filtrés|system-users|Settings;System;" "djet-boutique|Boutique DjetOS|DjetOS Store|Une sélection de logiciels|system-software-install|System;PackageManager;" "djet-forge|La forge|The Forge|Fabrique ta propre édition de DjetOS|package-x-generic|System;" "djet-guetteur|Santé du PC|PC Health|Disque, batterie, chaleur|utilities-system-monitor|System;"; do IFS='|' read -r e n en co ic ca <<< "$x"
+  printf '[Desktop Entry]\nType=Application\nName=%s\nName[en]=%s\nComment=%s\nExec=/usr/local/bin/%s\nIcon=%s\nCategories=%s\n' "$n" "$en" "$co" "$e" "$ic" "$ca" > "$R/usr/share/applications/$e.desktop"; done
 # KDE Connect à travers le pare-feu, sur le réseau local seulement
 for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for pr in tcp udp; do
   L="### tuple ### allow $pr 1714:1764 0.0.0.0/0 any $n in"; grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr -m multiport --dports 1714:1764 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"
@@ -72,9 +104,14 @@ install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nName[en]=Welcome to DjetOS\nName[es]=Bienvenido a DjetOS\nName[ar]=مرحبًا بك في DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
 printf '[Desktop Entry]\nType=Application\nName=La voix\nName[en]=The Voice\nName[es]=La Voz\nName[ar]=الصوت\nGenericName=Aide de DjetOS\nComment=Décris ton problème, DjetOS le répare\nExec=/usr/local/bin/djet-aide\nIcon=help-browser\nCategories=Settings;System;Utility;\nKeywords=aide;problème;réparer;\n' > "$R/usr/share/applications/djet-aide.desktop"
+if [ "$VARIANTE" != pi ]; then
+printf '[Desktop Entry]\nType=Application\nName=Logiciels Windows\nName[en]=Windows software\nName[es]=Programas de Windows\nName[ar]=برامج ويندوز\nComment=Ouvre les fichiers .exe et .msi\nExec=/usr/local/bin/djet-windows %%f\nIcon=application-x-ms-dos-executable\nCategories=System;Utility;\nMimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;\n' > "$R/usr/share/applications/djet-windows.desktop"
+mkdir -p "$R/etc/xdg"; printf '[Default Applications]\napplication/x-ms-dos-executable=djet-windows.desktop\napplication/x-msdownload=djet-windows.desktop\napplication/vnd.microsoft.portable-executable=djet-windows.desktop\napplication/x-msi=djet-windows.desktop\n' > "$R/etc/xdg/mimeapps.list"
+fi
 printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1\nOnlyShowIn=XFCE;\n' > "$R/etc/xdg/autostart/djet-polkit.desktop"
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
-chroot "$R" systemctl enable djet-live.service
+chroot "$R" systemctl enable djet-live.service djet-guetteur.timer djet-famille.timer djet-famille-reseau.service
+chroot "$R" pam-auth-update --package
 # premier démarrage : Windows doit figurer au menu s'il est présent
 cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
@@ -101,7 +138,7 @@ VERSION_ID="1.0"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
 O
-ln -s ../usr/lib/os-release "$R/etc/os-release"
+sed -i "s/=noble/=$BASE/" "$R/usr/lib/os-release"; ln -s ../usr/lib/os-release "$R/etc/os-release"
 printf 'DjetOS 1.0 \\n \\l\n' > "$R/etc/issue"
 
 # --- 0.2 corrections ---
@@ -167,7 +204,7 @@ cat > "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf" <<'O'
 background=/usr/share/djetos/connexion.png
 theme-name=Arc-Dark
 icon-theme-name=Papirus-Dark
-indicators=~host;~spacer;~clock;~spacer;~power
+indicators=~host;~spacer;~clock;~spacer;~session;~a11y;~power
 O
 install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
@@ -295,7 +332,23 @@ cat > "$C/branding/djetos/show.qml" <<'O'
 import QtQuick 2.0
 import calamares.slideshow 1.0
 Presentation {
-    Slide { Text { anchors.centerIn: parent; text: "DjetOS…"; font.pointSize: 20 } }
+    id: p
+    Timer { interval: 14000; running: true; repeat: true; onTriggered: p.goToNextSlide() }
+    Rectangle { anchors.fill: parent; z: -1; gradient: Gradient { GradientStop { position: 0; color: "#0b1030" } GradientStop { position: 1; color: "#290c3c" } } }
+    property var pages: ({
+        fr: [["Bienvenue dans DjetOS", "L'installation prend quelques minutes. Laisse-la travailler."], ["Un problème ? Écris-le.", "« Je n'ai plus de son », « mon PC rame » : La voix comprend et propose la réparation."], ["Choisis tes logiciels", "Bureau, création, jeu, développement, école : un clic installe ce qu'il faut."], ["Tes logiciels Windows aussi", "Double-clique sur un .exe, DjetOS s'occupe du reste. Tous ne sont pas compatibles."], ["Jamais coincé", "Un point de retour est créé avant chaque mise à jour."]],
+        en: [["Welcome to DjetOS", "Installation takes a few minutes. Just let it work."], ["A problem? Write it down.", "\"I have no sound\", \"my PC is slow\": The Voice understands and offers a fix."], ["Choose your software", "Office, creation, gaming, development, school: one click installs what you need."], ["Your Windows software too", "Double-click an .exe and DjetOS does the rest. Not all are compatible."], ["Never stuck", "A restore point is created before every update."]],
+        es: [["Bienvenido a DjetOS", "La instalación tarda unos minutos. Déjala trabajar."], ["¿Un problema? Escríbelo.", "«No tengo sonido», «mi PC va lento»: La Voz entiende y propone la reparación."], ["Elige tus programas", "Oficina, creación, juegos, desarrollo, escuela: un clic instala lo necesario."], ["También tus programas de Windows", "Haz doble clic en un .exe y DjetOS hace el resto. No todos son compatibles."], ["Nunca atascado", "Se crea un punto de restauración antes de cada actualización."]],
+        ar: [["مرحبًا بك في DjetOS", "يستغرق التثبيت بضع دقائق. دعه يعمل."], ["مشكلة؟ اكتبها.", "«لا يوجد صوت»، «جهازي بطيء»: الصوت يفهم ويقترح الإصلاح."], ["اختر برامجك", "مكتب، إبداع، ألعاب، تطوير، مدرسة: نقرة واحدة تكفي."], ["وبرامج ويندوز أيضًا", "انقر مرتين على ملف .exe وسيتكفل DjetOS بالباقي. ليست كلها متوافقة."], ["لن تعلق أبدًا", "تُنشأ نقطة استعادة قبل كل تحديث."]]
+    })
+    property var ici: pages[Qt.locale().name.substring(0, 2)] || pages.en
+    Repeater { model: 5
+        Slide { anchors.fill: parent
+            Column { anchors.centerIn: parent; width: parent.width * 0.8; spacing: 22
+                Image { source: "logo.png"; width: 84; height: 84; anchors.horizontalCenter: parent.horizontalCenter }
+                Text { text: p.ici[index][0]; color: "#ffffff"; font.pixelSize: 32; font.bold: true; width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
+                Text { text: p.ici[index][1]; color: "#cdd6f2"; font.pixelSize: 19; width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
+            } } }
 }
 O
 cat > "$C/modules/welcome.conf" <<'O'
@@ -401,7 +454,7 @@ O
 chmod +x "$R/etc/skel/Desktop/installer.desktop"
 fi
 
-chroot "$R" env VARIANTE="$VARIANTE" bash -euo pipefail <<'C'
+chroot "$R" env VARIANTE="$VARIANTE" BASE="$BASE" bash -euo pipefail <<'C'
 if [ "$VARIANTE" != pi ]; then
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth
@@ -415,5 +468,7 @@ if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
 fi
 C
 sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
+# les outils appartiennent à un paquet : ils se mettent à jour sans réinstaller
+./paquet.sh; cp djetos_*_all.deb "$R/tmp/djetos.deb"; chroot "$R" dpkg -i /tmp/djetos.deb
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"

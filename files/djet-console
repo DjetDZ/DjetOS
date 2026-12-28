@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Grand écran : DjetOS comme une console, à la manette ou au clavier, pour la télé.
+djet-console            par-dessus le bureau
+djet-console --session  session complète, choisie à l'écran de connexion"""
+import glob, json, os, re, shutil, struct, subprocess, sys, threading, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk, Gio, GdkPixbuf
+SESSION = "--session" in sys.argv
+if SESSION:
+    for c in (["xfsettingsd"], ["xfwm4"], ["/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"], ["nm-applet"]):
+        if shutil.which(c[0]): subprocess.Popen(c, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["xset", "s", "off", "-dpms"])
+    for _ in range(60):   # le clavier n'arrive qu'une fois le gestionnaire de fenêtres prêt
+        if "window id" in subprocess.run(["xprop", "-root", "_NET_SUPPORTING_WM_CHECK"], capture_output=True, text=True).stdout: break
+        time.sleep(.5)
+def steam():
+    r, vus = [], set()
+    for base in ("~/.steam/steam", "~/.local/share/Steam", "~/.steam/debian-installation", "~/.var/app/com.valvesoftware.Steam/.local/share/Steam"):
+        base = os.path.expanduser(base); biblios = {base}
+        try: biblios |= set(re.findall(r'"path"\s+"([^"]+)"', open(base + "/steamapps/libraryfolders.vdf").read()))
+        except OSError: pass
+        for b in biblios:
+            for f in glob.glob(b + "/steamapps/appmanifest_*.acf"):
+                try: t = open(f, errors="replace").read()
+                except OSError: continue
+                i, n = re.search(r'"appid"\s+"(\d+)"', t), re.search(r'"name"\s+"([^"]+)"', t)
+                if not i or not n or i[1] in vus or re.match(r"Proton|Steam Linux Runtime|Steamworks", n[1]): continue
+                vus.add(i[1]); im = [x for m in (f"{base}/appcache/librarycache/{i[1]}_library_600x900.jpg", f"{base}/appcache/librarycache/{i[1]}/library_600x900.jpg") for x in glob.glob(m)]
+                r.append((n[1], im[0] if im else "steam", ["steam", "-silent", f"steam://rungameid/{i[1]}"]))
+    return r
+def lutris():
+    if not shutil.which("lutris"): return []
+    try: l = json.loads(subprocess.run(["lutris", "-l", "-j", "-o"], capture_output=True, text=True, timeout=15).stdout or "[]")
+    except (ValueError, subprocess.TimeoutExpired): return []
+    return [(g["name"], g.get("coverPath") or "lutris", ["lutris", f"lutris:rungameid/{g['id']}"]) for g in l]
+def applis(*cats, sauf=()):
+    r = []
+    for a in Gio.AppInfo.get_all():
+        c = (a.get_categories() or "").split(";")
+        if not a.should_show() or not any(x in c for x in cats) or a.get_id() in sauf: continue
+        i = a.get_icon(); r.append((a.get_display_name(), i.to_string() if i else "applications-games", a))
+    return sorted(r, key=lambda x: x[0].lower())
+def rayons():
+    jeux = sorted(steam() + lutris(), key=lambda x: x[0].lower()) + applis("Game", sauf=("steam.desktop", "net.lutris.Lutris.desktop", "djet-console.desktop"))
+    if shutil.which("steam"): jeux.insert(0, ("Steam", "steam", ["steam", "-bigpicture"]))
+    if not jeux: jeux = [(tr("Installer des jeux"), "system-software-install", ["djet-accueil"])]
+    R = [(tr("Jeux"), jeux), (tr("Films et musique"), applis("AudioVideo", "Player", sauf=("pavucontrol.desktop", "org.pulseaudio.pavucontrol.desktop"))), (tr("Internet"), applis("WebBrowser")),
+         (tr("Console"), [(tr("Volume +"), "audio-volume-high", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+10%"]), (tr("Volume −"), "audio-volume-low", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"]), (tr("Manette Bluetooth"), "bluetooth", ["blueman-manager"]),
+           (tr("Retour au bureau") if not SESSION else tr("Fermer la session"), "system-log-out", None), (tr("Mettre en veille"), "system-suspend", ["systemctl", "suspend"]), (tr("Éteindre"), "system-shutdown", ["systemctl", "poweroff"])])]
+    return [r for r in R if r[1]]
+CSS = b""".salon { background: linear-gradient(150deg, #0a0f2c, #2a0b3d); } .salon label { color: #e6ebff; } .rayon { font-size: 30px; font-weight: bold; } .tuile { background: rgba(255,255,255,.07); border-radius: 18px; padding: 18px; border: 5px solid transparent; }
+.tuile.choisie { border-color: #22d3ee; background: rgba(34,211,238,.20); } .nom { font-size: 19px; font-weight: bold; } .heure { font-size: 26px; } .pied { font-size: 17px; color: #aab4dc; }"""
+class Salon(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="DjetOS"); self.get_style_context().add_class("salon"); self.fullscreen(); self.connect("destroy", Gtk.main_quit); self.connect("key-press-event", self.touche)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20, border_width=40); self.add(b); h = Gtk.Box(spacing=16)
+        h.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size("/usr/share/djetos/logo.png", 56, 56)), False, False, 0); self.heure = self.lab("", "heure"); h.pack_end(self.heure, False, False, 0); b.pack_start(h, False, False, 0)
+        self.d = Gtk.ScrolledWindow(); self.d.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.EXTERNAL); b.pack_start(self.d, True, True, 0)
+        self.pied = self.lab(tr("Manette : croix ou stick pour choisir, A pour ouvrir. Clavier : flèches et Entrée."), "pied"); b.pack_start(self.pied, False, False, 0)
+        self.occupe = False; self.construire(); self.tic(); GLib.timeout_add_seconds(20, self.tic); GLib.timeout_add_seconds(1, self.devant); threading.Thread(target=self.manettes, daemon=True).start(); self.connect("realize", lambda *_: self.get_window().set_cursor(Gdk.Cursor.new_from_name(Gdk.Display.get_default(), "none")))
+    essais = 0
+    def devant(self):   # prend le clavier au démarrage
+        self.essais += 1
+        if not self.is_active() and not self.occupe: self.present_with_time(Gdk.CURRENT_TIME); self.get_window() and self.get_window().focus(Gdk.CURRENT_TIME)
+        return self.essais < 8 and not self.is_active()
+    def lab(self, t, c):
+        l = Gtk.Label(label=t, xalign=0, ellipsize=3); l.get_style_context().add_class(c); return l
+    def tic(self): self.heure.set_text(time.strftime("%H:%M")); return True
+    def construire(self):
+        for w in self.d.get_children(): self.d.remove(w)
+        self.r = rayons(); self.w = []; self.x = [0] * len(self.r); self.y = 0; v = self.v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=26); self.d.add(v)
+        for nom, l in self.r:
+            v.pack_start(self.lab(nom, "rayon"), False, False, 0); s = Gtk.ScrolledWindow(); s.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER); s.set_can_focus(False); z = Gtk.Box(spacing=18); s.add(z); v.pack_start(s, False, False, 0); t = []
+            for n, im, c in l:
+                e = Gtk.EventBox(); q = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); q.set_size_request(190, 210); q.get_style_context().add_class("tuile"); e.add(q)
+                try: i = Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(im, 170, 150)) if im.startswith("/") else None
+                except GLib.Error: i = None
+                if not i: i = Gtk.Image.new_from_gicon(Gio.Icon.new_for_string(im if not im.startswith("/") else "applications-games"), Gtk.IconSize.DIALOG); i.set_pixel_size(112)
+                q.pack_start(i, True, True, 0); g = self.lab(n, "nom"); g.set_xalign(.5); g.set_max_width_chars(15); g.set_width_chars(13); g.set_line_wrap(True); g.set_lines(2); g.set_justify(Gtk.Justification.CENTER); g.set_size_request(-1, 52); q.pack_start(g, False, False, 0)
+                e.connect("button-press-event", lambda _w, _e, c=c: self.ouvrir(c)); z.pack_start(e, False, False, 0); t.append((q, e, s))
+            self.w.append(t)
+        self.show_all(); self.v.connect("size-allocate", lambda *_: GLib.idle_add(self.choix))
+    def choix(self):
+        for t in self.w:
+            for q, *_ in t: q.get_style_context().remove_class("choisie")
+        q, e, s = self.w[self.y][self.x[self.y]]; q.get_style_context().add_class("choisie"); a = e.get_allocation(); h = s.get_hadjustment(); h.set_value(max(0, a.x - (h.get_page_size() - a.width) / 2))
+        v = self.d.get_vadjustment(); y = s.translate_coordinates(self.v, 0, 0); r = s.get_allocation()
+        if y: v.set_value(max(0, y[1] - 30 - (v.get_page_size() - r.height) / 2)); return False
+    def bouge(self, dx, dy):
+        if dy: self.y = max(0, min(len(self.w) - 1, self.y + dy))
+        if dx: self.x[self.y] = max(0, min(len(self.w[self.y]) - 1, self.x[self.y] + dx))
+        self.choix()
+    def valide(self): self.ouvrir(self.r[self.y][1][self.x[self.y]][2])
+    def ouvrir(self, c):
+        if self.occupe: return
+        if c is None: return self.destroy()
+        if isinstance(c, list) and c[0] in ("pactl", "systemctl"): subprocess.Popen(c); return
+        self.occupe = True; self.pied.set_text(tr("Ouverture…"))
+        if isinstance(c, list): p = subprocess.Popen(c, start_new_session=True)
+        else:
+            cmd = [x for x in GLib.shell_parse_argv(re.sub(r"%[a-zA-Z]", "", c.get_commandline() or ""))[1] if x]; p = subprocess.Popen(cmd, start_new_session=True)
+        def attendre():
+            p.wait(); GLib.idle_add(self.revient)
+        threading.Thread(target=attendre, daemon=True).start(); GLib.timeout_add_seconds(8, self.libere)
+    def libere(self): self.occupe = False; self.pied.set_text(tr("Manette : croix ou stick pour choisir, A pour ouvrir. Clavier : flèches et Entrée.")); return False
+    def revient(self): self.libere(); self.present(); return False
+    def touche(self, _w, e):
+        k = Gdk.keyval_name(e.keyval)
+        if k in ("Left", "Right", "Up", "Down"): self.bouge({"Left": -1, "Right": 1}.get(k, 0), {"Up": -1, "Down": 1}.get(k, 0))
+        elif k in ("Return", "KP_Enter", "space"): self.valide()
+        elif k == "Escape" and not SESSION: self.destroy()
+        else: return False
+        return True
+    def manettes(self):   # interface joystick du noyau : aucune bibliothèque nécessaire
+        import select
+        ouvertes = {}; dernier = {}
+        while True:
+            for p in glob.glob(os.environ.get("DJET_MANETTE", "/dev/input/js*")):
+                if p not in ouvertes:
+                    try: ouvertes[p] = os.open(p, os.O_RDONLY | os.O_NONBLOCK)
+                    except OSError: pass
+            if not ouvertes: time.sleep(2); continue
+            pretes, _, _ = select.select(list(ouvertes.values()), [], [], 2)
+            for fd in pretes:
+                try: d = os.read(fd, 8 * 32)
+                except OSError: os.close(fd); ouvertes = {k: v for k, v in ouvertes.items() if v != fd}; continue
+                for i in range(0, len(d) - 7, 8):
+                    _t, val, typ, num = struct.unpack("IhBB", d[i:i + 8])
+                    if typ & 0x80: continue
+                    if typ == 1 and val: GLib.idle_add(self.bouton, num)
+                    if typ == 2 and num in (0, 1, 6, 7):   # stick gauche et croix
+                        s = 0 if abs(val) < 16000 else (1 if val > 0 else -1)
+                        if s != dernier.get((fd, num), 0):
+                            dernier[(fd, num)] = s
+                            if s: GLib.idle_add(self.croix, *((s, 0) if num in (0, 6) else (0, s)))
+    def croix(self, dx, dy):
+        if self.is_active(): self.bouge(dx, dy)
+        return False
+    def bouton(self, n):
+        if self.is_active() and n == 0: self.valide()
+        return False
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.Settings.get_default().set_property("gtk-icon-theme-name", "Papirus-Dark")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600); sens(Gtk)
+Salon().show_all(); Gtk.main()

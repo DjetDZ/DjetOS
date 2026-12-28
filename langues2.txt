@@ -1,0 +1,144 @@
+La forge|The Forge|La Forja|المصهر
+Fond d'écran|Wallpaper|Fondo de pantalla|خلفية الشاشة
+Fabriquer|Build|Crear|إنشاء
+Choisis l'image DjetOS et un nom.|Choose the DjetOS image and a name.|Elige la imagen de DjetOS y un nombre.|اختر صورة DjetOS واسمًا.
+C'est prêt : |Ready: |Listo: |جاهز: 
+Fabrique ta propre édition|Build your own edition|Crea tu propia edición|اصنع نسختك الخاصة
+Pars de l'image DjetOS, ajoute tes logiciels et ton fond d'écran, puis mets le résultat sur une clé USB. Il faut 14 Go libres.|Start from the DjetOS image, add your software and wallpaper, then put the result on a USB stick. You need 14 GB free.|Parte de la imagen de DjetOS, añade tus programas y tu fondo, y pon el resultado en una memoria USB. Hacen falta 14 GB libres.|ابدأ من صورة DjetOS وأضف برامجك وخلفيتك ثم ضع الناتج على مفتاح USB. يلزم 14 غيغابايت.
+Image DjetOS (.iso)|DjetOS image (.iso)|Imagen de DjetOS (.iso)|صورة DjetOS (.iso)
+Nom de ton édition|Name of your edition|Nombre de tu edición|اسم نسختك
+Fond d'écran (facultatif)|Wallpaper (optional)|Fondo de pantalla (opcional)|خلفية الشاشة (اختياري)
+Autres logiciels (facultatif)|Other software (optional)|Otros programas (opcional)|برامج أخرى (اختياري)
+Ouverture de l'image|Opening the image|Abriendo la imagen|فتح الصورة
+Installation de tes logiciels|Installing your software|Instalando tus programas|تثبيت برامجك
+Ton identité|Your identity|Tu identidad|هويتك
+Compression, la partie la plus longue|Compressing, the longest part|Comprimiendo, la parte más larga|الضغط، الجزء الأطول
+Écriture de l'image|Writing the image|Escribiendo la imagen|كتابة الصورة
+Boutique DjetOS|DjetOS Store|Tienda DjetOS|متجر DjetOS
+Chercher un logiciel|Search for software|Buscar un programa|ابحث عن برنامج
+Tous les logiciels|All software|Todos los programas|كل البرامج
+En attente…|Waiting…|En espera…|في الانتظار…
+Enlever|Remove|Quitar|إزالة
+Rien de ce nom dans la sélection. Essaie « Tous les logiciels ».|Nothing by that name in the selection. Try "All software".|Nada con ese nombre en la selección. Prueba «Todos los programas».|لا شيء بهذا الاسم. جرّب «كل البرامج».
+Ouvrir la boutique|Open the store|Abrir la tienda|فتح المتجر
+Grand écran : jouer sur la télé, à la manette|Big screen: play on the TV with a controller|Pantalla grande: jugar en la tele con mando|الشاشة الكبيرة: العب على التلفاز بيد التحكم
+Santé du PC|PC health|Salud del PC|صحة الجهاز
+Tes enfants|Your children|Tus hijos|أطفالك
+Crée-leur un compte, avec un temps d'écran et des sites filtrés.|Create an account for them, with screen time and filtered sites.|Créales una cuenta, con tiempo de pantalla y sitios filtrados.|أنشئ لهم حسابًا بوقت شاشة محدد ومواقع مصفّاة.
+Bientôt fini|Almost over|Casi se acaba|أوشك الوقت على الانتهاء
+Il te reste {0} min. Enregistre ton travail.|You have {0} min left. Save your work.|Te quedan {0} min. Guarda tu trabajo.|بقي لك {0} دقيقة. احفظ عملك.
+Nom ou mot de passe refusé (4 caractères au moins).|Name or password refused (at least 4 characters).|Nombre o contraseña rechazados (4 caracteres como mínimo).|رُفض الاسم أو كلمة المرور (4 أحرف على الأقل).
+Ce compte existe déjà.|This account already exists.|Esta cuenta ya existe.|هذا الحساب موجود.
+Comptes enfants|Child accounts|Cuentas infantiles|حسابات الأطفال
+Aujourd'hui : {0} min|Today: {0} min|Hoy: {0} min|اليوم: {0} دقيقة
+Enregistrer|Save|Guardar|حفظ
+Supprimer ce compte|Delete this account|Eliminar esta cuenta|حذف هذا الحساب
+Prénom|First name|Nombre|الاسم
+Mot de passe|Password|Contraseña|كلمة المرور
+Créer un compte enfant|Create a child account|Crear una cuenta infantil|إنشاء حساب طفل
+Supprimer le compte de {0} et tous ses fichiers ?|Delete {0}'s account and all their files?|¿Eliminar la cuenta de {0} y todos sus archivos?|حذف حساب {0} وكل ملفاته؟
+C'est enregistré.|Saved.|Guardado.|تم الحفظ.
+Un compte sans droits d'installation, avec un temps d'écran et des sites filtrés. Le filtre aide, il ne remplace pas ta présence.|An account that cannot install software, with screen time and filtered sites. The filter helps, it does not replace you.|Una cuenta que no puede instalar programas, con tiempo de pantalla y sitios filtrados. El filtro ayuda, no te sustituye.|حساب بلا صلاحية تثبيت، بوقت شاشة ومواقع مصفّاة. التصفية تساعد ولا تغني عن وجودك.
+Filtrer les sites pour adultes|Filter adult sites|Filtrar sitios para adultos|تصفية مواقع البالغين
+Minutes par jour (0 : sans limite)|Minutes per day (0: no limit)|Minutos al día (0: sin límite)|دقائق يوميًا (0: بلا حد)
+De (heure)|From (hour)|De (hora)|من (ساعة)
+à|to|a|إلى
+Le guetteur de DjetOS|DjetOS watchman|El vigía de DjetOS|حارس DjetOS
+Dernier relevé : |Last check: |Última revisión: |آخر فحص: 
+Premier relevé dans quelques minutes|First check in a few minutes|Primera revisión en unos minutos|أول فحص بعد دقائق
+Le disque {0} annonce sa propre panne. Sauvegarde tes fichiers aujourd'hui et remplace-le.|Drive {0} reports it is failing. Back up your files today and replace it.|El disco {0} anuncia su propio fallo. Guarda tus archivos hoy y cámbialo.|القرص {0} ينذر بعطله. انسخ ملفاتك اليوم واستبدله.
+Le disque {0} signale un problème grave. Sauvegarde tes fichiers aujourd'hui.|Drive {0} reports a serious problem. Back up your files today.|El disco {0} señala un problema grave. Guarda tus archivos hoy.|القرص {0} يبلّغ عن مشكلة خطيرة. انسخ ملفاتك اليوم.
+Le disque {0} commence à perdre des données. Sauvegarde tes fichiers aujourd'hui.|Drive {0} is starting to lose data. Back up your files today.|El disco {0} empieza a perder datos. Guarda tus archivos hoy.|القرص {0} بدأ يفقد البيانات. انسخ ملفاتك اليوم.
+Le disque {0} est usé à {1} %. Prévois son remplacement.|Drive {0} is {1}% worn. Plan to replace it.|El disco {0} está gastado al {1} %. Prevé cambiarlo.|القرص {0} مستهلك بنسبة {1}٪. خطط لاستبداله.
+Disque {0} : en bonne santé, usé à {1} %.|Drive {0}: healthy, {1}% worn.|Disco {0}: en buen estado, gastado al {1} %.|القرص {0}: سليم، مستهلك {1}٪.
+Le disque {0} a {1} zones illisibles. Sauvegarde tes fichiers aujourd'hui.|Drive {0} has {1} unreadable areas. Back up your files today.|El disco {0} tiene {1} zonas ilegibles. Guarda tus archivos hoy.|في القرص {0} عدد {1} من المناطق غير المقروءة. انسخ ملفاتك اليوم.
+Le disque {0} a remplacé {1} zones abîmées. Garde une sauvegarde à jour.|Drive {0} replaced {1} damaged areas. Keep an up-to-date backup.|El disco {0} ha reemplazado {1} zonas dañadas. Mantén una copia al día.|استبدل القرص {0} عدد {1} من المناطق التالفة. احتفظ بنسخة محدّثة.
+Disque {0} : en bonne santé.|Drive {0}: healthy.|Disco {0}: en buen estado.|القرص {0}: سليم.
+La batterie ne garde plus que {0} % de sa capacité. Elle tiendra moins longtemps.|The battery only keeps {0}% of its capacity. It will not last as long.|La batería solo conserva el {0} % de su capacidad. Durará menos.|تحتفظ البطارية بـ {0}٪ فقط من سعتها. ستدوم أقل.
+Batterie : {0} % de sa capacité d'origine.|Battery: {0}% of its original capacity.|Batería: {0} % de su capacidad original.|البطارية: {0}٪ من سعتها الأصلية.
+Le processeur est à {0} °C, c'est trop chaud. Dégage les aérations et enlève la poussière.|The processor is at {0} °C, that is too hot. Clear the vents and remove dust.|El procesador está a {0} °C, demasiado caliente. Despeja las rejillas y quita el polvo.|المعالج عند {0} درجة، وهذا مرتفع جدًا. أفرغ فتحات التهوية ونظّف الغبار.
+Température : {0} °C.|Temperature: {0} °C.|Temperatura: {0} °C.|الحرارة: {0} درجة.
+Le disque est presque plein : il reste {0} Go. Vide la corbeille ou déplace des fichiers.|The disk is almost full: {0} GB left. Empty the trash or move files.|El disco está casi lleno: quedan {0} GB. Vacía la papelera o mueve archivos.|القرص شبه ممتلئ: بقي {0} غيغابايت. أفرغ السلة أو انقل ملفات.
+Place libre : {0} Go.|Free space: {0} GB.|Espacio libre: {0} GB.|المساحة الحرة: {0} غيغابايت.
+Erreurs de lecture du disque depuis hier : {0}. Sauvegarde tes fichiers aujourd'hui.|Disk read errors since yesterday: {0}. Back up your files today.|Errores de lectura del disco desde ayer: {0}. Guarda tus archivos hoy.|أخطاء قراءة القرص منذ أمس: {0}. انسخ ملفاتك اليوم.
+Un service du système ne démarre plus : {0}.|A system service no longer starts: {0}.|Un servicio del sistema ya no arranca: {0}.|لم تعد إحدى خدمات النظام تعمل: {0}.
+La mémoire a été saturée : un programme a été fermé de force. Ferme des onglets ou des logiciels.|Memory was full: a program was force-closed. Close some tabs or programs.|La memoria se llenó: se cerró un programa a la fuerza. Cierra pestañas o programas.|امتلأت الذاكرة: أُغلق برنامج بالقوة. أغلق بعض الألسنة أو البرامج.
+Tout va bien|All is well|Todo va bien|كل شيء على ما يرام
+À surveiller|Keep an eye on it|Para vigilar|يحتاج إلى مراقبة
+À régler maintenant|Fix this now|Para resolver ahora|يجب حله الآن
+Le murmure|The Whisper|El Susurro|الهمس
+Je t'écoute…|I'm listening…|Te escucho…|أستمع إليك…
+Par exemple : « ouvre internet », « monte le son », « je n'ai plus de Wi-Fi »|In French for now: "ouvre internet", "monte le son"|En francés por ahora: «ouvre internet», «monte le son»|بالفرنسية حاليًا: «ouvre internet» أو «monte le son»
+Il manque le modèle de reconnaissance|The speech model is missing|Falta el modelo de reconocimiento|نموذج التعرف غير موجود
+41 Mo à télécharger une fois. Ensuite, tout se passe sur ton ordinateur, sans Internet.|41 MB to download once. After that, everything stays on your computer, offline.|41 MB para descargar una vez. Después, todo ocurre en tu ordenador, sin Internet.|41 ميغابايت تُنزّل مرة واحدة. بعدها يبقى كل شيء على جهازك دون إنترنت.
+Téléchargement…|Downloading…|Descargando…|جارٍ التنزيل…
+Télécharger|Download|Descargar|تنزيل
+Oui|Yes|Sí|نعم
+Installer des jeux|Install games|Instalar juegos|تثبيت ألعاب
+Jeux|Games|Juegos|ألعاب
+Films et musique|Movies and music|Películas y música|أفلام وموسيقى
+Internet|Internet|Internet|إنترنت
+Console|Console|Consola|الجهاز
+Volume +|Volume +|Volumen +|رفع الصوت
+Volume −|Volume −|Volumen −|خفض الصوت
+Manette Bluetooth|Bluetooth controller|Mando Bluetooth|يد تحكم بلوتوث
+Retour au bureau|Back to desktop|Volver al escritorio|العودة إلى سطح المكتب
+Fermer la session|Log out|Cerrar sesión|تسجيل الخروج
+Mettre en veille|Sleep|Suspender|سكون
+Éteindre|Shut down|Apagar|إيقاف التشغيل
+Manette : croix ou stick pour choisir, A pour ouvrir. Clavier : flèches et Entrée.|Controller: D-pad or stick to choose, A to open. Keyboard: arrows and Enter.|Mando: cruceta o stick para elegir, A para abrir. Teclado: flechas e Intro.|يد التحكم: الأسهم للاختيار وA للفتح. لوحة المفاتيح: الأسهم وEnter.
+Le navigateur libre, compatible avec les sites de films|The free browser, works with film sites|El navegador libre, compatible con webs de películas|المتصفح الحر، متوافق مع مواقع الأفلام
+Le navigateur de Google|Google's browser|El navegador de Google|متصفح جوجل
+Discuter à l'écrit, en vocal et en vidéo|Chat by text, voice and video|Chatear por texto, voz y vídeo|دردشة كتابية وصوتية ومرئية
+Messagerie rapide|Fast messaging|Mensajería rápida|مراسلة سريعة
+Courrier et agenda|Mail and calendar|Correo y agenda|بريد وتقويم
+Courrier, contacts et agenda|Mail, contacts and calendar|Correo, contactos y agenda|بريد وجهات اتصال وتقويم
+Télécharger des torrents|Download torrents|Descargar torrents|تنزيل التورنت
+Envoyer des fichiers sur un serveur|Send files to a server|Enviar archivos a un servidor|إرسال ملفات إلى خادم
+Réunions en vidéo|Video meetings|Reuniones por vídeo|اجتماعات مرئية
+Musique en ligne|Online music|Música en línea|موسيقى عبر الإنترنت
+Ta bibliothèque musicale|Your music library|Tu biblioteca musical|مكتبتك الموسيقية
+Convertir des vidéos|Convert videos|Convertir vídeos|تحويل الفيديو
+Un centre multimédia pour la télé|A media centre for the TV|Un centro multimedia para la tele|مركز وسائط للتلفاز
+Trier et retoucher tes photos|Sort and edit your photos|Ordenar y retocar tus fotos|ترتيب صورك وتعديلها
+Retoucher des photos|Edit photos|Retocar fotos|تعديل الصور
+Dessin vectoriel et logos|Vector drawing and logos|Dibujo vectorial y logos|رسم متجهي وشعارات
+Peinture numérique|Digital painting|Pintura digital|رسم رقمي
+Montage vidéo|Video editing|Edición de vídeo|مونتاج الفيديو
+Enregistrer et couper du son|Record and cut sound|Grabar y cortar sonido|تسجيل الصوت وقصه
+Filmer ton écran et diffuser en direct|Record your screen and stream live|Grabar la pantalla y emitir en directo|تسجيل الشاشة والبث المباشر
+Animation et images 3D|3D images and animation|Animación e imágenes 3D|رسوم وصور ثلاثية الأبعاد
+Conception de pièces en 3D|3D part design|Diseño de piezas en 3D|تصميم قطع ثلاثية الأبعاد
+Développer des photos RAW|Develop RAW photos|Revelar fotos RAW|معالجة صور RAW
+Composer de la musique|Compose music|Componer música|تأليف الموسيقى
+La plus grande boutique de jeux PC|The biggest PC game store|La mayor tienda de juegos de PC|أكبر متجر لألعاب الحاسوب
+Jeux Epic Games et GOG|Epic Games and GOG games|Juegos de Epic Games y GOG|ألعاب Epic Games وGOG
+Le lanceur officiel|The official launcher|El lanzador oficial|المشغّل الرسمي
+Courses de karting|Kart racing|Carreras de karts|سباق الكارتينغ
+Stratégie dans l'Antiquité|Ancient strategy|Estrategia en la Antigüedad|استراتيجية في العصور القديمة
+Un monde de blocs à construire|A world of blocks to build|Un mundo de bloques para construir|عالم من المكعبات للبناء
+Stratégie au tour par tour|Turn-based strategy|Estrategia por turnos|استراتيجية بالأدوار
+Émulateur de vieilles consoles|Old console emulator|Emulador de consolas antiguas|محاكي أجهزة الألعاب القديمة
+Jouer aux vieux jeux DOS|Play old DOS games|Jugar a viejos juegos de DOS|تشغيل ألعاب DOS القديمة
+Textes, tableaux, présentations, dessins|Documents, sheets, slides, drawings|Textos, hojas, presentaciones, dibujos|نصوص وجداول وعروض ورسوم
+Proche de Microsoft Office|Close to Microsoft Office|Parecido a Microsoft Office|قريب من مايكروسوفت أوفيس
+Lire et annoter des PDF|Read and annotate PDFs|Leer y anotar PDF|قراءة ملفات PDF والتعليق عليها
+Fusionner et découper des PDF|Merge and split PDFs|Unir y dividir PDF|دمج ملفات PDF وتقسيمها
+Notes manuscrites au stylet|Handwritten notes with a pen|Notas a mano con lápiz|ملاحظات بخط اليد بالقلم
+Apprendre par cartes mémoire|Learn with flashcards|Aprender con tarjetas|التعلم بالبطاقات
+Géométrie et courbes|Geometry and graphs|Geometría y curvas|هندسة ومنحنيات
+Jeux éducatifs de 2 à 10 ans|Educational games, ages 2 to 10|Juegos educativos de 2 a 10 años|ألعاب تعليمية من سنتين إلى عشر سنوات
+Le ciel étoilé en temps réel|The night sky in real time|El cielo estrellado en tiempo real|السماء المرصعة في الوقت الحقيقي
+Garder tes mots de passe en sécurité|Keep your passwords safe|Guardar tus contraseñas seguras|حفظ كلمات مرورك بأمان
+Technique|Technical|Técnica|تقني
+Éditeur de code de Microsoft|Microsoft's code editor|Editor de código de Microsoft|محرر الشيفرة من مايكروسوفت
+Éditeur de code léger|Light code editor|Editor de código ligero|محرر شيفرة خفيف
+Programmer des cartes Arduino|Program Arduino boards|Programar placas Arduino|برمجة لوحات أردوينو
+Dessiner des circuits électroniques|Design electronic circuits|Diseñar circuitos electrónicos|تصميم الدوائر الإلكترونية
+Faire tourner un autre système|Run another system|Ejecutar otro sistema|تشغيل نظام آخر
+Analyser le réseau|Analyse the network|Analizar la red|تحليل الشبكة
+Prendre la main sur un PC à distance|Control a remote PC|Controlar un PC a distancia|التحكم بجهاز عن بعد
+Connexion série et SSH|Serial and SSH connections|Conexión serie y SSH|اتصال تسلسلي وSSH
+Mode tablette|Tablet mode|Modo tableta|وضع الجهاز اللوحي
+Grandes touches, clavier à l'écran, rotation automatique|Large buttons, on-screen keyboard, automatic rotation|Botones grandes, teclado en pantalla, rotación automática|أزرار كبيرة ولوحة مفاتيح على الشاشة ودوران تلقائي
+Machines|Machines|Máquinas|أجهزة
