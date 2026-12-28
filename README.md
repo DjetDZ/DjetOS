@@ -57,7 +57,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 
 ## La suite
 
-![Feuille de route](captures/saga-3.jpg)
+![Feuille de route](captures/saga-4.jpg)
 
 ## Origine
 
