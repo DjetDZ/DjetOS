@@ -283,6 +283,7 @@ P
 mkdir -p "$R/etc/lightdm/lightdm-gtk-greeter.conf.d" "$R/etc/xdg/autostart" "$R/usr/local/bin"
 cat > "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf" <<'O'
 [greeter]
+user-background=false
 background=/usr/share/djetos/connexion.png
 theme-name=Arc-Dark
 icon-theme-name=Papirus-Dark

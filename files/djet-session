@@ -23,6 +23,7 @@ fi
 djet-vitesse leger auto
 [ -e "$c/djetos-eveil" ] && { systemctl --user import-environment DISPLAY XAUTHORITY LANG; systemctl --user start djet-eveil.service; }
 [ -x /usr/bin/xdotool ] && [ ! -e "$c/djetos-dictee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>h' -n -t string -s 'djet-copiste --dicter'; touch "$c/djetos-dictee-ok"; }
+[ -s "$HOME/.local/share/djetos/rappels.json" ] && djet-double --reprendre
 djet-accueil --auto &
 if [ ! -e "$c/djetos-flathub-ok" ]; then
   timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"

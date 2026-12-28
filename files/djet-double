@@ -2,10 +2,12 @@
 """Le double : tu demandes, il prépare, tu donnes ton accord, il agit. Sans Internet.
 djet-double [DEMANDE]            fenêtre
 djet-double --plan DEMANDE       montre ce qui serait fait, sans rien faire"""
-import datetime, json, os, re, shutil, subprocess, sys, threading, time, unicodedata
+import datetime, json, locale, os, re, shutil, subprocess, sys, threading, time, unicodedata
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
 from djet_moteur import Moteur, modele
+try: locale.setlocale(locale.LC_ALL, "")   # pour trouver les logiciels par leur nom traduit
+except locale.Error: pass
 H = os.path.realpath(os.path.expanduser("~")); JOURNAL = f"{H}/.local/share/djetos/double.json"
 GENRES = {"image": "jpg jpeg png gif webp heic bmp tif tiff svg raw", "document": "pdf doc docx odt txt md rtf xls xlsx ods csv ppt pptx odp epub", "video": "mp4 mkv avi mov webm m4v", "musique": "mp3 flac ogg wav m4a opus aac", "archive": "zip 7z rar tar gz xz tgz", "logiciel": "exe msi deb appimage flatpakref iso"}
 GENRES = {k: set(v.split()) for k, v in GENRES.items()}
@@ -34,6 +36,9 @@ Exemples :
 « range mes téléchargements et mets le thème sombre » → {{"etapes":[{{"outil":"ranger","lieu":"telechargements","par":"type"}},{{"outil":"reglage","nom":"theme_sombre"}}],"impossible":""}}
 « mets les photos de cette semaine dans un dossier Vacances » → {{"etapes":[{{"outil":"chercher","mots":[],"genre":"image","lieu":"partout","depuis_jours":7,"plus_vieux_que_jours":0}},{{"outil":"deplacer_trouves","vers":"Vacances"}}],"impossible":""}}
 « rappelle-moi le gâteau dans une demi-heure » → {{"etapes":[{{"outil":"rappel","minutes":30,"texte":"le gâteau"}}],"impossible":""}}
+« rappelle-moi demain à la même heure d'aller chez le dentiste » → {{"etapes":[{{"outil":"rappel","minutes":1440,"texte":"aller chez le dentiste"}}],"impossible":""}}
+« où est ma lettre de motivation » → {{"etapes":[{{"outil":"chercher","mots":["motivation"],"genre":"tout","lieu":"partout","depuis_jours":0,"plus_vieux_que_jours":0}}],"impossible":""}}
+« ouvre gimp et coupe le son » → {{"etapes":[{{"outil":"ouvrir_logiciel","nom":"gimp"}},{{"outil":"reglage","nom":"son_coupe"}}],"impossible":""}}
 « supprime les vieux films des téléchargements, plus de 6 mois » → {{"etapes":[{{"outil":"chercher","mots":[],"genre":"video","lieu":"telechargements","depuis_jours":0,"plus_vieux_que_jours":180}},{{"outil":"corbeille_trouves"}}],"impossible":""}}
 « mets le son à 60, active le mode jeu et ouvre steam » → {{"etapes":[{{"outil":"volume","pour_cent":60}},{{"outil":"reglage","nom":"mode_jeu_on"}},{{"outil":"ouvrir_logiciel","nom":"steam"}}],"impossible":""}}
 « note que le code du portail est 1234 » → {{"etapes":[{{"outil":"note","titre":"Code du portail","texte":"Le code du portail est 1234."}}],"impossible":""}}
@@ -94,7 +99,7 @@ def preparer(plan):
         elif o == "note":
             p = os.path.join(dossier("documents") or H, tr("Notes"), (re.sub(r"[^\w \-']", " ", x["titre"]).strip()[:60] or "Note") + ".txt"); A.append((tr("Écrire la note ") + court(p), [x["texte"]], lambda j, p=p, t=x["texte"]: ecrire(p, t, j)))
         elif o == "rappel":
-            q = datetime.datetime.now() + datetime.timedelta(minutes=x["minutes"]); A.append((tr("Te rappeler à {0}").replace("{0}", f"{q:%H:%M}" if q.date() == datetime.date.today() else f"{q:%d/%m %H:%M}") + " : " + x["texte"], [], lambda j, n=x["minutes"], t=x["texte"]: subprocess.run(["systemd-run", "--user", "-q", f"--on-active={n}m", "--timer-property=AccuracySec=10s", "notify-send", "-u", "critical", "-i", "appointment-soon", tr("Rappel"), t], check=True)))
+            q = datetime.datetime.now() + datetime.timedelta(minutes=x["minutes"]); A.append((tr("Te rappeler à {0}").replace("{0}", f"{q:%H:%M}" if q.date() == datetime.date.today() else f"{q:%d/%m %H:%M}") + " : " + x["texte"], [], lambda j, q=q, t=x["texte"]: rappeler(q.timestamp(), t)))
         elif o == "recherche_web":
             import urllib.parse
             A.append((tr("Chercher sur Internet : ") + x["texte"], [], lambda j, u="https://duckduckgo.com/?q=" + urllib.parse.quote(x["texte"]): subprocess.Popen(["xdg-open", u], start_new_session=True)))
@@ -120,7 +125,34 @@ def annuler():
         try: os.rmdir(d)
         except OSError: pass
     os.remove(JOURNAL); return n
-def demander(m, t): return m.plan([{"role": "system", "content": consigne()}, {"role": "user", "content": t[:600]}], SCHEMA)
+RAPPELS = f"{H}/.local/share/djetos/rappels.json"
+def rappels(nouveau=None):
+    try: r = json.load(open(RAPPELS))
+    except (OSError, ValueError): r = []
+    if nouveau is not None: os.makedirs(os.path.dirname(RAPPELS), exist_ok=True); json.dump(nouveau, open(RAPPELS + ".n", "w")); os.replace(RAPPELS + ".n", RAPPELS)
+    return r
+def armer(r): subprocess.run(["systemd-run", "--user", "-q", "--collect", f"--unit=djet-rappel-{r['id']}", f"--on-calendar=@{int(r['quand'])}", "--timer-property=AccuracySec=5s", "djet-double", "--sonner", r["id"]], check=True)
+def rappeler(quand, texte): r = dict(id=os.urandom(4).hex(), quand=quand, texte=texte); rappels(rappels() + [r]); armer(r)
+def montrer(r, t): subprocess.run(["notify-send", "-u", "critical", "-i", "appointment-soon", t, r["texte"]])
+def sonner(i): L = rappels(); rappels([x for x in L if x["id"] != i]); [montrer(x, tr("Rappel")) for x in L if x["id"] == i]
+def reprendre():
+    """à l'ouverture de la session : le PC a pu être éteint entre-temps"""
+    L = rappels(); passes = [x for x in L if x["quand"] <= time.time()]
+    if passes: rappels([x for x in L if x not in passes]); [montrer(x, tr("Rappel manqué, prévu à ") + time.strftime("%H:%M", time.localtime(x["quand"]))) for x in passes]
+    for x in L:
+        if x not in passes and subprocess.run(["systemctl", "--user", "-q", "is-active", f"djet-rappel-{x['id']}.timer"]).returncode: armer(x)
+def duree(t):
+    """durée écrite dans la demande, en minutes : un petit modèle se trompe parfois de chiffre"""
+    t = plat(t).replace("une demi-heure", "30 minutes").replace("une demi heure", "30 minutes").replace("half an hour", "30 minutes").replace("media hora", "30 minutos").replace("نصف ساعة", "30 دقيقة")
+    t = re.sub(r"\b(une|un|an|una)\b(?= (?:heure|jour|hour|hora|day|dia|minute))", "1", t)
+    m = re.findall(r"(?:dans|in|en|dentro de|بعد) (\d+) ?(minute|min|heure|hour|hora|h\b|jour|day|dia|دقيقة|ساعة|يوم)\w*(?: (?:et )?(\d+)\b(?! ?(?:%|pour)))?", t)
+    if len(m) != 1: return None
+    n, u, r = m[0]; k = 1 if u[:1] in "mد" else 1440 if u[0] in "jdي" else 60
+    return int(n) * k + (int(r) if r and k == 60 and int(r) < 60 else 0)
+def demander(m, t):
+    p = m.plan([{"role": "system", "content": consigne()}, {"role": "user", "content": t[:600]}], SCHEMA); r = [x for x in p["etapes"] if x["outil"] == "rappel"]; d = duree(t)
+    if len(r) == 1 and d and 1 <= d <= 10080: r[0]["minutes"] = d
+    return p
 a = sys.argv[1:]
 if a[:1] == ["--plan"]:
     if not modele(): sys.exit("modèle absent")
@@ -131,6 +163,8 @@ if a[:1] == ["--plan"]:
     finally: m.ferme()
     sys.exit()
 if a == ["--annuler"]: print(annuler()); sys.exit()
+if a[:1] == ["--sonner"] and len(a) == 2: sonner(a[1]); sys.exit()
+if a == ["--reprendre"]: reprendre(); sys.exit()
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
