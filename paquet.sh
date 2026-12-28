@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION); P=$(mktemp -d); mkdir "$P/DEBIAN"; chmod 755 "$P"
 cp VERSION "$R/usr/share/djetos/version"
 (cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
-  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
+  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
   usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
 find "$P" -name __pycache__ -prune -exec rm -rf {} +
@@ -29,6 +29,7 @@ V=$(cat /usr/share/djetos/version)
 printf 'DjetOS %s \\n \\l\n' "$V" > /etc/issue
 command -v pam-auth-update >/dev/null && pam-auth-update --package || true
 for u in /etc/systemd/system/djet-*.service /etc/systemd/system/djet-*.timer; do grep -q "^\\[Install\\]" "$u" || continue; systemctl enable "$(basename "$u")" >/dev/null 2>&1 || true; done
+djet-vitesse systeme || true
 for t in /etc/systemd/user/djet-*.timer; do mkdir -p /etc/systemd/user/timers.target.wants; ln -sf "../$(basename "$t")" /etc/systemd/user/timers.target.wants/; done
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload || true
@@ -40,6 +41,7 @@ E=$(cat /usr/share/plymouth/themes/djetos/* 2>/dev/null | md5sum); mkdir -p /var
 if [ -n "$2" ] && [ "$E" != "$(cat /var/lib/djetos/demarrage 2>/dev/null)" ]; then
   command -v update-initramfs >/dev/null && update-initramfs -u || true
   [ -e /boot/grub/grub.cfg ] && update-grub || true
+elif [ -n "$2" ] && dpkg --compare-versions "$2" lt 7.1 && [ -e /boot/grub/grub.cfg ]; then update-grub || true
 fi
 echo "$E" > /var/lib/djetos/demarrage
 O

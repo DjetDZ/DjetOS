@@ -1,0 +1,9 @@
+#!/bin/sh
+# lance un programme de session seulement s'il sert.  djet-si bluetooth|imprimante|telephone COMMANDE
+q=$1; shift
+case $q in
+  bluetooth) [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ] ;;
+  imprimante) lpstat -v >/dev/null 2>&1 ;;
+  telephone) [ -n "$(find "$HOME/.config/kdeconnect" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)" ] ;;
+esac || exit 0
+exec "$@"

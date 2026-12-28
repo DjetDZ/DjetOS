@@ -67,7 +67,7 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si "$R/usr/local/bin/"
 mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
@@ -120,6 +120,31 @@ printf '[Desktop Entry]\nType=Application\nName=Autorisations\nExec=/usr/lib/pol
 printf '[Unit]\nDescription=Session live DjetOS\nConditionKernelCommandLine=boot=casper\nBefore=display-manager.service lightdm.service\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-live\n[Install]\nWantedBy=multi-user.target graphical.target\n' > "$R/etc/systemd/system/djet-live.service"
 chroot "$R" systemctl enable djet-live.service djet-guetteur.timer djet-famille.timer djet-famille-reseau.service
 chroot "$R" pam-auth-update --package
+# 7.1 démarrage : l'écran de connexion n'attend plus le réseau ; le reste part après le bureau
+S="$R/etc/systemd/system"; mkdir -p "$S/gpu-manager.service.d" "$R/etc/xdg/xdg-xfce/autostart" "$R/etc/systemd/user" "$R/etc/udev/rules.d" "$R/etc/default/grub.d"
+cat > "$S/systemd-user-sessions.service" <<'O'
+# copie de l'unité de systemd, sans l'attente du réseau
+[Unit]
+Description=Permit User Sessions
+Documentation=man:systemd-user-sessions.service(8)
+After=remote-fs.target nss-user-lookup.target home.mount
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-user-sessions start
+ExecStop=/usr/lib/systemd/systemd-user-sessions stop
+O
+# ce service ne sert qu'aux cartes NVIDIA avec pilote propriétaire
+printf '[Unit]\nConditionPathExists=|/usr/bin/nvidia-smi\nConditionPathExists=|/etc/X11/xorg.conf\nConditionPathExists=|/usr/share/X11/xorg.conf.d/11-nvidia-prime.conf\n' > "$S/gpu-manager.service.d/djetos.conf"
+printf '[Unit]\nDescription=Services lancés après le bureau\nAfter=graphical.target\n[Service]\nExecStart=/usr/local/bin/djet-vitesse suite\n[Install]\nWantedBy=graphical.target\n' > "$S/djet-suite.service"
+printf '[Unit]\nDescription=Bluetooth dans la barre\nConditionEnvironment=DISPLAY\n[Service]\nExecStart=/usr/bin/blueman-applet\n' > "$R/etc/systemd/user/djet-bluetooth.service"
+printf 'ACTION=="add", SUBSYSTEM=="bluetooth", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="djet-bluetooth.service"\n' > "$R/etc/udev/rules.d/90-djetos-bluetooth.rules"
+for x in "blueman bluetooth blueman-applet" "print-applet imprimante system-config-printer-applet" "org.kde.kdeconnect.daemon telephone $(sed -n 's/^Exec=//p' "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" 2>/dev/null)"; do set -- $x
+  [ -e "$R/etc/xdg/autostart/$1.desktop" ] && printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/usr/local/bin/djet-si %s %s\nNoDisplay=true\n' "$1" "$2" "$3" > "$R/etc/xdg/xdg-xfce/autostart/$1.desktop"
+done; true
+# menu de démarrage : court, sauf si Windows est là
+printf "if lsblk -no FSTYPE 2>/dev/null | grep -qiE 'ntfs|bitlocker'; then GRUB_TIMEOUT=8; else GRUB_TIMEOUT=3; fi\n" > "$R/etc/default/grub.d/50-djetos.cfg"
+chroot "$R" systemctl enable djet-suite.service; chroot "$R" djet-vitesse systeme
 # premier démarrage : Windows doit figurer au menu s'il est présent
 cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
@@ -426,6 +451,10 @@ script:
   - "ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf"
   - "DEBIAN_FRONTEND=noninteractive apt-get purge -y casper calamares"
   - "update-initramfs -u"
+  # profils de sécurité préparés ici : le premier démarrage n'attend plus
+  - "-mount -t securityfs securityfs /sys/kernel/security"
+  - "-apparmor_parser --write-cache --skip-kernel-load /etc/apparmor.d"
+  - "-umount /sys/kernel/security"
 O
 cat > "$C/modules/bootloader.conf" <<'O'
 ---

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Vitesse lumière : démarrage rapide et bureau léger.
+#   djet-vitesse leger on|off|etat|auto     bureau léger, pour les PC anciens
+#   djet-vitesse mesure                     temps du dernier démarrage
+#   djet-vitesse systeme | suite            appelés par DjetOS
+c="${XDG_CONFIG_HOME:-$HOME/.config}"
+# services utiles, mais dont l'écran de connexion n'a pas besoin : lancés après le bureau
+TARD="udisks2 power-profiles-daemon switcheroo-control avahi-daemon cups cups-browsed ModemManager smartmontools grub-common unattended-upgrades"
+regle() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null; }
+case "$1 $2" in
+"systeme "*)
+  for s in $TARD blueman-mechanism; do rm -f /etc/systemd/system/multi-user.target.wants/$s.service /etc/systemd/system/graphical.target.wants/$s.service; done ;;
+"suite "*)
+  sleep 10; for s in $TARD; do systemctl start --no-block $s.service 2>/dev/null; done; exit 0 ;;
+"mesure "*) systemd-analyze | head -1; systemd-analyze blame --no-pager | head -10 ;;
+"leger etat") [ "$(cat "$c/djetos-leger" 2>/dev/null)" = on ] && echo on || echo off ;;
+"leger auto")   # une seule fois : décidé d'après la mémoire du PC
+  [ -e "$c/djetos-leger" ] && exit 0
+  if [ "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" -lt 2600 ]; then exec "$0" leger on; else echo off > "$c/djetos-leger"; fi ;;
+"leger on"|"leger off")
+  if [ "$2" = on ]; then n=false; m=0; else n=true; m=1; fi
+  regle xfwm4 /general/use_compositing bool $n
+  regle xfwm4 /general/box_move bool $([ $n = true ] && echo false || echo true)
+  regle xfwm4 /general/box_resize bool $([ $n = true ] && echo false || echo true)
+  regle xsettings /Gtk/EnableAnimations bool $n; gsettings set org.gnome.desktop.interface enable-animations $n 2>/dev/null
+  regle xfce4-desktop /desktop-icons/show-thumbnails bool $n
+  regle thunar /misc-thumbnail-mode string $([ $m = 0 ] && echo THUNAR_THUMBNAIL_MODE_NEVER || echo THUNAR_THUMBNAIL_MODE_ONLY_LOCAL)
+  echo "$2" > "$c/djetos-leger" ;;
+*) sed -n '2,5s/^# *//p' "$0"; exit 1 ;;
+esac

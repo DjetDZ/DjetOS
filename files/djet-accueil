@@ -98,18 +98,17 @@ class Accueil(Gtk.Window):
             b = Gtk.Button(label=tr(nom)); b.connect("clicked", lambda _b, a=a: subprocess.Popen(["djet-style", *a])); ligne.pack_start(b, False, False, 0)
         page.pack_start(ligne, False, False, 0)
 
-        page.pack_start(self.label("Mode jeu", "section"), False, False, 0)
-        jeu = Gtk.Box(spacing=12)
-        self.jeu = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self.jeu.set_active(self.sortie("djet-jeu") == "on")
-        self.jeu.connect("state-set", lambda s, on: subprocess.Popen(["djet-jeu", "on" if on else "off"]) and False)
-        jeu.pack_start(self.jeu, False, False, 0)
-        jeu.pack_start(self.label("Coupe les effets et les notifications, pousse les performances", "petit"), False, False, 0)
-        page.pack_start(jeu, False, False, 0)
-        page.pack_start(self.label("Mode tablette", "section"), False, False, 0)
-        tab = Gtk.Box(spacing=12); t = Gtk.Switch(valign=Gtk.Align.CENTER); t.set_active(self.sortie("djet-tablette", "etat") == "on")
-        t.connect("state-set", lambda s, on: subprocess.Popen(["djet-tablette", "on" if on else "off"]) and False); tab.pack_start(t, False, False, 0)
-        tab.pack_start(self.label("Grandes touches, clavier à l'écran, rotation automatique", "petit"), False, False, 0); page.pack_start(tab, False, False, 0)
+        grille = Gtk.Grid(column_spacing=12, row_spacing=8, margin_top=6)
+        for y, (nom, texte, outil, etat) in enumerate((
+                ("Mode jeu", "Coupe les effets et les notifications, pousse les performances", ["djet-jeu"], ["djet-jeu"]),
+                ("Bureau léger", "Pour les PC anciens : sans effets, animations ni aperçus", ["djet-vitesse", "leger"], ["djet-vitesse", "leger", "etat"]),
+                ("Mode tablette", "Grandes touches, clavier à l'écran, rotation automatique", ["djet-tablette"], ["djet-tablette", "etat"]))):
+            i = Gtk.Switch(valign=Gtk.Align.CENTER); i.set_active(self.sortie(*etat) == "on")
+            i.connect("state-set", lambda s, on, o=outil: subprocess.Popen([*o, "on" if on else "off"]) and False)
+            if y == 0: self.jeu = i
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); t.add(self.label(nom, "section")); t.add(self.label(texte, "petit"))
+            grille.attach(i, 0, y, 1, 1); grille.attach(t, 1, y, 1, 1)
+        page.pack_start(grille, False, False, 0)
         b = Gtk.Button(label=tr("Grand écran : jouer sur la télé, à la manette"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-console"])); page.pack_start(b, False, False, 0)
 
         page = onglet("entretien", "Entretien")

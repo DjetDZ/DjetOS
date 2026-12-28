@@ -21,7 +21,7 @@ FICHES = [
   "ls /sys/class/bluetooth 2>/dev/null | grep -q . && echo 'Carte Bluetooth présente' || echo 'Aucune carte Bluetooth trouvée'"),
  ("Mon ordinateur est lent", "lent rame lenteur bloque fige memoire saccade chauffe ralenti",
   "Un programme occupe peut-être toute la mémoire ou le processeur. Voici les plus gourmands. Le mode jeu coupe aussi les effets visuels.",
-  [("Couper les effets", "djet-jeu on")],
+  [("Couper les effets", "djet-jeu on"), ("Passer au bureau léger", "djet-vitesse leger on")],
   "free -h --si | awk 'NR==2{print \"Mémoire libre : \"$7\" sur \"$2}'; ps -eo comm,pcpu --sort=-pcpu | awk 'NR>1&&NR<5{print \"  \"$1\" : \"$2\" %\"}'"),
  ("Mon disque est plein", "disque plein place espace stockage nettoyer libere",
   "Je peux vider la corbeille et les fichiers temporaires des mises à jour. Tes documents ne sont pas touchés, mais la corbeille est vidée pour de bon.",

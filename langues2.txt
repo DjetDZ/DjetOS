@@ -174,3 +174,6 @@ Je n'arrive pas à lire ce document.|I cannot read this document.|No consigo lee
 Résume ce document en quelques points.|Summarise this document in a few points.|Resume este documento en unos puntos.|لخّص هذا المستند في بضع نقاط.
 Je n'ai pas pu répondre. Réessaie avec une question plus courte.|I could not answer. Try again with a shorter question.|No he podido responder. Inténtalo con una pregunta más corta.|لم أستطع الإجابة. أعد المحاولة بسؤال أقصر.
 Je n'arrive pas à écouter. Vérifie ton micro.|I cannot listen. Check your microphone.|No puedo escuchar. Revisa tu micrófono.|لا أستطيع الاستماع. تحقق من الميكروفون.
+Bureau léger|Light desktop|Escritorio ligero|سطح مكتب خفيف
+Pour les PC anciens : sans effets, animations ni aperçus|For older PCs: no effects, animations or previews|Para PC antiguos: sin efectos, animaciones ni vistas previas|للحواسيب القديمة: بلا تأثيرات أو حركات أو معاينات
+Passer au bureau léger|Switch to the light desktop|Pasar al escritorio ligero|الانتقال إلى سطح المكتب الخفيف

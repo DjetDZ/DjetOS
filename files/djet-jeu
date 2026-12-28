@@ -8,7 +8,7 @@ case "${1:-etat}" in
     powerprofilesctl set performance 2>/dev/null
     touch "$etat" ;;
   off)
-    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s $([ "$(djet-vitesse leger etat 2>/dev/null)" = on ] && echo false || echo true)
     xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false
     powerprofilesctl set balanced 2>/dev/null
     rm -f "$etat" ;;
