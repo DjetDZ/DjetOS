@@ -290,3 +290,32 @@ Annuler et effacer|Cancel and delete|Cancelar y borrar|إلغاء ومحو
 Un système plus récent sous DjetOS, sans réinstaller : tes documents, tes logiciels et tes réglages restent. D'abord je télécharge et je vérifie tout pendant que tu travailles, rien ne change avant ton accord.|A newer system under DjetOS, without reinstalling: your documents, software and settings stay. First I download and check everything while you work, nothing changes before you agree.|Un sistema más reciente bajo DjetOS, sin reinstalar: tus documentos, programas y ajustes se quedan. Primero descargo y compruebo todo mientras trabajas, nada cambia antes de tu acuerdo.|نظام أحدث تحت DjetOS دون إعادة تثبيت: تبقى مستنداتك وبرامجك وإعداداتك. أولًا أنزّل وأتحقق من كل شيء أثناء عملك، ولا يتغير شيء قبل موافقتك.
 Préparer le passage|Prepare the move|Preparar el paso|تحضير الانتقال
 Répondre quand je dis « Dis DjetOS ». Le micro reste ouvert, mais rien n'est enregistré ni envoyé.|Answer when I say “Hey DjetOS”. The microphone stays open, but nothing is recorded or sent.|Responder cuando digo «Oye DjetOS». El micrófono queda abierto, pero nada se graba ni se envía.|الرد عندما أقول «Dis DjetOS». يبقى الميكروفون مفتوحًا لكن لا يُسجَّل شيء ولا يُرسَل.
+Le copiste|The Scribe|El Copista|الناسخ
+Je n'arrive pas à lire ce fichier.|I cannot read this file.|No consigo leer este archivo.|لا أستطيع قراءة هذا الملف.
+Il manque le lecteur de texte (tesseract).|The text reader (tesseract) is missing.|Falta el lector de texto (tesseract).|قارئ النص (tesseract) غير موجود.
+Dictée|Dictation|Dictado|الإملاء
+Parle, j'écris là où est ton curseur.|Speak, I write where your cursor is.|Habla, escribo donde está tu cursor.|تكلم وسأكتب حيث يوجد المؤشر.
+Arrêter|Stop|Parar|إيقاف
+Donne-moi une photo, un scan ou un PDF, j'en sors le texte. Ou parle, je l'écris.|Give me a photo, a scan or a PDF and I extract the text. Or speak and I write it.|Dame una foto, un escaneo o un PDF y saco el texto. O habla y lo escribo.|أعطني صورة أو مسحًا أو ملف PDF فأستخرج النص. أو تكلم فأكتب.
+Image ou PDF…|Image or PDF…|Imagen o PDF…|صورة أو PDF…
+Zone de l'écran|Area of the screen|Zona de la pantalla|منطقة من الشاشة
+Dicter|Dictate|Dictar|إملاء
+Copier|Copy|Copiar|نسخ
+Enregistrer…|Save…|Guardar…|حفظ…
+Lire à voix haute|Read aloud|Leer en voz alta|القراءة بصوت عالٍ
+Corriger les fautes|Fix the mistakes|Corregir las faltas|تصحيح الأخطاء
+Je lis…|Reading…|Leyendo…|أقرأ…
+Page {0} sur {1}|Page {0} of {1}|Página {0} de {1}|صفحة {0} من {1}
+Je n'ai trouvé aucun texte.|I found no text.|No he encontrado texto.|لم أجد أي نص.
+Voilà. Relis toujours : une photo floue donne des fautes.|There you go. Always read it over: a blurry photo gives mistakes.|Listo. Relee siempre: una foto borrosa da errores.|تم. راجع دائمًا: الصورة الضبابية تعطي أخطاء.
+Image ou PDF|Image or PDF|Imagen o PDF|صورة أو PDF
+Images et PDF|Images and PDF|Imágenes y PDF|صور وPDF
+Ouvre d'abord Le murmure : il télécharge la voix une seule fois.|Open The Whisper first: it downloads the voice only once.|Abre primero El Susurro: descarga la voz una sola vez.|افتح الهمس أولًا: ينزّل الصوت مرة واحدة فقط.
+Parle. Dis « virgule », « point », « à la ligne ».|Speak. Say “comma”, “period”, “new line”.|Habla. Di «coma», «punto», «nueva línea».|تكلم. قل «فاصلة»، «نقطة»، «سطر جديد».
+Copié.|Copied.|Copiado.|تم النسخ.
+Enregistrer|Save|Guardar|حفظ
+Texte|Text|Texto|نص
+Enregistré.|Saved.|Guardado.|تم الحفظ.
+Corrige les fautes et la ponctuation de ce texte sans changer le sens. Réponds seulement avec le texte corrigé :|Fix the mistakes and punctuation of this text without changing the meaning. Answer only with the corrected text:|Corrige las faltas y la puntuación de este texto sin cambiar el sentido. Responde solo con el texto corregido:|صحح أخطاء هذا النص وعلامات ترقيمه دون تغيير المعنى. أجب بالنص المصحح فقط:
+Corrigé par le cerveau. Vérifie : il peut se tromper.|Corrected by The Brain. Check it: it can be wrong.|Corregido por El Cerebro. Revisa: puede equivocarse.|صححه الدماغ. تحقق: قد يخطئ.
+Je crée le point de retour, plusieurs minutes…|Creating the restore point, several minutes…|Creo el punto de retorno, varios minutos…|أنشئ نقطة الرجوع، عدة دقائق…

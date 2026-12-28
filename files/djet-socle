@@ -69,14 +69,15 @@ def preparer(dit):
     if c: raise Erreur(tr("Téléchargement interrompu. Réessaie, il reprendra où il en était : rien n'a été changé."))
     if os.path.isdir("/usr/share/djetos-voix"):   # la voix dépend de la version de Python
         dit(tr("Je télécharge la voix…"), 92)
-        if run("djet-modele", "voix", "--dans", f"{D}/voix", "--python", py).returncode: raise Erreur(tr("Téléchargement interrompu. Réessaie, il reprendra où il en était : rien n'a été changé."))
+        # sans elle, le passage se fait quand même : le murmure proposera de la télécharger après
+        if run("djet-modele", "voix", "--dans", f"{D}/voix", "--python", py).returncode: shutil.rmtree(f"{D}/voix", ignore_errors=True)
     ecrire(pret=True, de=base(), vers=nom, numero=num, retires=part, date=time.time()); dit(tr("Tout est prêt."), 100)
 def armer(oui=True):
     if os.path.islink(LIEN): os.remove(LIEN)
     if oui:
         if not lire().get("pret"): raise Erreur(tr("Rien n'est préparé."))
         if not secteur(): raise Erreur(tr("Branche le chargeur : le passage dure longtemps."))
-        subprocess.run(["/usr/local/bin/djet-point"]); os.symlink(D, LIEN)
+        print("30 " + tr("Je crée le point de retour, plusieurs minutes…"), flush=True); subprocess.run(["/usr/local/bin/djet-point"], stdout=subprocess.DEVNULL); os.symlink(D, LIEN)
 def ecran(texte, x):
     run("plymouth", "display-message", "--text", texte); run("plymouth", "system-update", f"--progress={int(x)}"); print(f"{int(x)} % {texte}", flush=True)
 def passer():
@@ -101,6 +102,7 @@ def finir(e, dit=lambda x: None):
     s = open(SOURCES).read(); open(SOURCES, "w").write(re.sub(rf"\b{e['de']}\b", e["vers"], s))
     if os.path.isdir(f"{D}/voix/djetos-voix"):
         shutil.rmtree("/usr/share/djetos-voix", ignore_errors=True); shutil.move(f"{D}/voix/djetos-voix", "/usr/share/djetos-voix"); run("chmod", "-R", "a+rX", "/usr/share/djetos-voix")
+    elif os.path.isdir("/usr/share/djetos-voix/py"): shutil.rmtree("/usr/share/djetos-voix/py")   # prévu pour l'ancien Python
     dit(94); run("djet-vitesse", "systeme"); apt(["--no-download", "autoremove", "--purge"]); dit(96)
     run("update-initramfs", "-u", "-k", "all"); dit(98)
     if os.path.exists("/boot/grub/grub.cfg"): run("update-grub")
@@ -162,7 +164,7 @@ class Fen(Gtk.Window):
             for l in p.stdout:
                 m = re.match(r"(\d+) (.*)", l)
                 if m: GLib.idle_add(lambda m=m: (self.barre.set_fraction(int(m[1]) / 100), self.barre.set_text(m[2])) and False)
-            e = p.stderr.read().strip(); c = p.wait(); GLib.idle_add(lambda: (apres() if apres and c == 0 else self.page(tr(e) if e and c == 1 else "")) and False)
+            e = p.stderr.read().strip(); c = p.wait(); GLib.idle_add(lambda: (apres() if apres and c == 0 else self.page("" if c == 0 else tr(e) if e and c == 1 else tr("Rien n'a été changé."))) and False)
         threading.Thread(target=t, daemon=True).start()
     def go(self): self.admin("armer", lambda: subprocess.run(["systemctl", "reboot"]))
 p = Gtk.CssProvider(); p.load_from_data(CSS)

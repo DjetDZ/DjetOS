@@ -7,7 +7,7 @@ def oreille(c="fr"): return next((f"{d}/{c}" for d in LIEUX if os.path.exists(f"
 def bouche(c="fr"): return next((f"{d}/{VOIX[c]}" for d in LIEUX if c in VOIX and os.path.exists(f"{d}/{VOIX[c]}") and any(os.path.isdir(x + "/py") for x in LIEUX)), None)
 def manque(c="fr"):
     """les téléchargements qu'il faut encore pour parler et écouter dans cette langue"""
-    return ([] if lieu() and oreille() else ["voix"]) + ([] if c == "fr" or oreille(c) and bouche(c) else ["voix-" + c])
+    return ([] if lieu() and oreille() and bouche() else ["voix"]) + ([] if c == "fr" or oreille(c) and bouche(c) else ["voix-" + c])
 class Oreille:
     """moteur partagé ; ecoute() rend un reconnaisseur, guidé par une liste de phrases s'il y en a une"""
     def __init__(self, langue="fr"):

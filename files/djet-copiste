@@ -1,0 +1,196 @@
+#!/usr/bin/python3
+"""Le copiste : lit le texte d'une image ou d'un PDF, et écrit ce que tu dictes. Tout reste sur ce PC.
+djet-copiste [FICHIER…]          fenêtre
+djet-copiste --texte FICHIER     écrit le texte trouvé
+djet-copiste --zone              choisir une zone de l'écran
+djet-copiste --dicter            dictée là où se trouve le curseur (Super + H, comme sous Windows)"""
+import os, re, shutil, subprocess, sys, tempfile, threading, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens, CODE
+LG = {"fr": "fra", "en": "eng", "es": "spa", "ar": "ara"}; LANGUE = CODE if CODE in LG else "en"
+class Erreur(Exception): pass
+def langues():
+    ici = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.split(); v = [LG[LANGUE], "eng", "fra"]
+    return "+".join(x for i, x in enumerate(v) if x in ici and x not in v[:i]) or "eng"
+def lire_image(f):
+    e = {**os.environ, "OMP_THREAD_LIMIT": "2"}
+    r = subprocess.run(["tesseract", f, "-", "-l", langues(), "--dpi", "150"], capture_output=True, text=True, errors="replace", env=e)
+    if r.returncode: raise Erreur(tr("Je n'arrive pas à lire ce fichier."))
+    return propre(r.stdout)
+def propre(t):
+    t = t.replace("\f", "").replace("|", "I") if LANGUE != "ar" else t.replace("\f", "")
+    t = re.sub(r"(\w)-\n(\w)", r"\1\2", t)   # mots coupés en fin de ligne
+    p = [re.sub(r"\s*\n\s*", " ", x).strip() if len(x.split("\n")) > 1 and max(map(len, x.split("\n"))) > 45 and not re.search(r"(?m)^\s*[-•*\d]", x) else x.strip("\n") for x in re.split(r"\n\s*\n", t)]
+    return "\n\n".join(x for x in p if x.strip()).strip()
+def agrandir(f, d):
+    """les petites images sont illisibles pour le moteur : on les agrandit d'abord"""
+    import gi; gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import GdkPixbuf
+    try: p = GdkPixbuf.Pixbuf.new_from_file(f); p = p.apply_embedded_orientation()
+    except Exception: raise Erreur(tr("Je n'arrive pas à lire ce fichier."))
+    w, h = p.get_width(), p.get_height(); k = 3 if w < 700 else 2 if w < 1500 else 1 if max(w, h) <= 4200 else 4200 / max(w, h)
+    if k != 1: p = p.scale_simple(int(w * k), int(h * k), GdkPixbuf.InterpType.BILINEAR)
+    if p.get_has_alpha(): p = p.composite_color_simple(p.get_width(), p.get_height(), GdkPixbuf.InterpType.NEAREST, 255, 8, 0xffffff, 0xffffff)
+    p = eclaircir(p)
+    o = f"{d}/i.png"; p.savev(o, "png", ["compression"], ["1"]); return o
+def eclaircir(p):
+    """retire les ombres et redresse la page, comme un scanner"""
+    try: import numpy as np
+    except ImportError: return p
+    from gi.repository import GdkPixbuf, GLib
+    w, h, n = p.get_width(), p.get_height(), p.get_n_channels(); a = np.frombuffer(p.get_pixels(), "u1"); r = p.get_rowstride()
+    a = np.pad(a, (0, max(0, r * h - len(a)))).reshape(h, r)[:, :w * n].reshape(h, w, n)[..., :3].astype("f4") @ np.array([.3, .59, .11], "f4")
+    if a.mean() < 90: a = 255 - a   # texte clair sur fond sombre
+    # le papier : le plus clair de chaque petit carré, lissé, puis étiré à la taille de l'image
+    c = max(16, max(w, h) // 60); H, W = -(-h // c), -(-w // c); g = np.pad(a, ((0, H * c - h), (0, W * c - w)), mode="edge").reshape(H, c, W, c).transpose(0, 2, 1, 3).reshape(H, W, -1); f = np.percentile(g, 85, axis=2)
+    for _ in range(2): q = np.pad(f, 1, mode="edge"); f = (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:] + 2 * f) / 6
+    y = np.clip((np.arange(h) + .5) / c - .5, 0, H - 1); x = np.clip((np.arange(w) + .5) / c - .5, 0, W - 1); y0 = y.astype(int); x0 = x.astype(int); y1 = np.minimum(y0 + 1, H - 1); x1 = np.minimum(x0 + 1, W - 1); fy = (y - y0)[:, None]; fx = (x - x0)[None]
+    f = (f[y0][:, x0] * (1 - fx) + f[y0][:, x1] * fx) * (1 - fy) + (f[y1][:, x0] * (1 - fx) + f[y1][:, x1] * fx) * fy
+    b = a / np.maximum(f, 20); b = np.clip((b - .35) / .55, 0, 1)
+    # l'inclinaison : celle qui sépare le mieux les lignes
+    k = max(1, max(w, h) // 900); m = (b[::k, ::k] < .5).astype("f4"); yy, xx = np.nonzero(m)
+    if 200 < len(yy) < m.size * .4:
+        def note(d): v = np.bincount((yy - xx * np.tan(np.radians(d)) + m.shape[1]).astype(int)).astype("f8"); return float((v ** 2).sum())
+        d = max(np.arange(-8, 8.1, .5), key=note); d = max(np.arange(d - .5, d + .51, .1), key=note)
+        if abs(d) >= .3:
+            t = np.tan(np.radians(d)); Y, X = np.mgrid[0:h, 0:w].astype("f4"); s_, c_ = np.sin(np.radians(d)), np.cos(np.radians(d)); u = (X - w / 2) * c_ - (Y - h / 2) * s_ + w / 2; z = (X - w / 2) * s_ + (Y - h / 2) * c_ + h / 2
+            ui = np.clip(u, 0, w - 1.01); zi = np.clip(z, 0, h - 1.01); i, j = zi.astype(int), ui.astype(int); fy, fx = zi - i, ui - j; i2 = np.minimum(i + 1, h - 1); j2 = np.minimum(j + 1, w - 1)
+            b = np.where((u < 0) | (z < 0) | (u >= w) | (z >= h), 1, (b[i, j] * (1 - fx) + b[i, j2] * fx) * (1 - fy) + (b[i2, j] * (1 - fx) + b[i2, j2] * fx) * fy)
+    o = np.repeat((b * 255).astype("u1")[..., None], 3, 2).copy(); return GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(o.tobytes()), GdkPixbuf.Colorspace.RGB, False, 8, w, h, w * 3)
+def lire(f, dit=lambda x: None):
+    if not shutil.which("tesseract"): raise Erreur(tr("Il manque le lecteur de texte (tesseract)."))
+    if not os.path.isfile(f): raise Erreur(tr("Fichier introuvable."))
+    with tempfile.TemporaryDirectory() as d:
+        if open(f, "rb").read(5) != b"%PDF-": return lire_image(agrandir(f, d))
+        t = subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True, text=True, errors="replace").stdout
+        if len(re.sub(r"\W", "", t)) > 40: return t.replace("\f", "\n").strip()   # le texte est déjà dedans
+        subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", "-l", "40", f, f"{d}/p"], capture_output=True); P = sorted(x for x in os.listdir(d) if x.endswith(".png")); r = []
+        if not P: raise Erreur(tr("Je n'arrive pas à lire ce fichier."))
+        for i, x in enumerate(P): dit((i, len(P))); r.append(lire_image(f"{d}/{x}"))
+        return "\n\n".join(r).strip()
+def zone():
+    f = tempfile.mktemp(suffix=".png", dir=os.environ.get("XDG_RUNTIME_DIR")); subprocess.run(["xfce4-screenshooter", "-r", "-s", f], capture_output=True)
+    return f if os.path.exists(f) else None
+# --- dictée ---
+PONCT = {"fr": [(r"\bpoint d ?'?interrogation\b", " ?"), (r"\bpoint d ?'?exclamation\b", " !"), (r"\bpoints? de suspension\b", "…"), (r"\bpoint virgule\b", " ;"), (r"\bdeux points\b", " :"), (r"\b(?:à la|a la|nouvelle) ligne\b", "\n"), (r"\bnouveau paragraphe\b", "\n\n"), (r"\bouvr(?:e|ez|ir) (?:la )?parenthèse\b", " ("), (r"\bferm(?:e|ez|er) (?:la )?parenthèse\b", ")"), (r"\bvirgule\b", ","), (r"\bpoint(?: final)?$", "."), (r"\bpoint(?= (?:à la|a la|nouvelle|nouveau) )", ".")],
+ "en": [(r"\bquestion mark\b", "?"), (r"\bexclamation (?:mark|point)\b", "!"), (r"\bnew line\b", "\n"), (r"\bnew paragraph\b", "\n\n"), (r"\bsemicolon\b", ";"), (r"\bcolon\b", ":"), (r"\bcomma\b", ","), (r"\b(?:full stop|period)\b", ".")],
+ "es": [(r"\b(?:signo de )?interrogación\b", "?"), (r"\b(?:signo de )?exclamación\b", "!"), (r"\b(?:nueva línea|punto y aparte)\b", ".\n"), (r"\bpunto y coma\b", ";"), (r"\bdos puntos\b", ":"), (r"\bcoma\b", ","), (r"\bpunto(?: y seguido| final)?\b", ".")],
+ "ar": [(r"علامة استفهام", "؟"), (r"سطر جديد", "\n"), (r"فاصلة", "،"), (r"نقطة", ".")]}
+def ponctuer(t, debut=True):
+    """« bonjour virgule ça va point d'interrogation » donne « Bonjour, ça va ? »"""
+    for a, b in PONCT[LANGUE]: t = re.sub(a, b.replace("\\", r"\\"), t)
+    t = re.sub(r"[ \t]+([,.;:?!…)،؟])", r"\1", t); t = re.sub(r"[ \t]*\n[ \t]*", "\n", t)
+    if LANGUE == "fr": t = re.sub(r"(?<=\w)([;:?!])", " \\1", t)
+    t = re.sub(r"\( ", "(", t); t = re.sub(r"  +", " ", t).strip(" ")
+    f = lambda m: m[0][:-1] + m[0][-1].upper(); t = re.sub(r"(?:[.?!]\s+|\n)\w", f, t); return t[:1].upper() + t[1:] if debut else t
+class Micro(threading.Thread):
+    """appelle dit(texte, définitif) au fil de la parole"""
+    def __init__(self, dit, rate): super().__init__(daemon=True); self.dit, self.rate, self.p, self.ok = dit, rate, None, True; self.start()
+    def run(self):
+        try:
+            from djet_voix import Oreille
+            r = Oreille(LANGUE).ecoute(); self.p = subprocess.Popen(["parec", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=80", "--client-name=" + tr("Dictée")], stdout=subprocess.PIPE)
+            for z in iter(lambda: self.p.stdout.read(3200), b""):
+                if not self.ok: break
+                self.dit(*((r.texte(), True) if r.donne(z) else (r.partiel(), False)))
+            self.dit(r.fin()["text"], True)
+        except Exception as e: sys.stderr.write(f"{e}\n"); self.rate()
+    def stop(self): self.ok = False; self.p and self.p.terminate()
+a = sys.argv[1:]
+if a[:1] == ["--texte"] and len(a) == 2:
+    try: print(lire(a[1]))
+    except Erreur as e: sys.exit(str(e))
+    sys.exit()
+if a[:1] == ["--ponctuer"]: print(ponctuer(" ".join(a[1:]))); sys.exit()
+if a and a[0].startswith("--") and a[0] not in ("--zone", "--dicter"): sys.exit(__doc__)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+from djet_voix import dire, manque
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet textview text { background: #0a0d22; color: #e6ebff; } .djet textview { font-size: 15px; } .djet .rouge { background: #b91c4a; color: white; }"""
+CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
+def lab(t, c=None):
+    l = Gtk.Label(label=tr(t), xalign=0, wrap=True); c and l.get_style_context().add_class(c); return l
+class Barre(Gtk.Window):
+    """petite barre qui ne prend pas le curseur : le texte s'écrit dans la fenêtre de l'utilisateur"""
+    def __init__(self):
+        super().__init__(title=tr("Dictée"), decorated=False, resizable=False); self.set_accept_focus(False); self.set_keep_above(True); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.get_style_context().add_class("djet")
+        b = Gtk.Box(spacing=14, border_width=12); self.add(b); self.t = lab("Parle, j'écris là où est ton curseur."); self.t.set_max_width_chars(60); self.t.set_size_request(480, -1); b.add(self.t)
+        x = Gtk.Button(label=tr("Arrêter")); x.connect("clicked", lambda *_: self.fin()); b.add(x); self.connect("destroy", Gtk.main_quit); self.show_all()
+        g = Gdk.Display.get_default().get_primary_monitor().get_geometry(); w = self.get_preferred_width()[1]; self.move(g.x + (g.width - w) // 2, g.y + g.height - 130); self.debut = True
+        self.m = Micro(lambda t, d: GLib.idle_add(self.dit, t, d), lambda: GLib.idle_add(self.t.set_text, tr("Je n'arrive pas à écouter. Vérifie ton micro.")))
+    def dit(self, t, d):
+        if not d: t and self.t.set_text(t[-90:]); return
+        if not t: return
+        o = ponctuer(t, self.debut); self.debut = o.rstrip(" ")[-1:] in ".?!…\n"; o = o + ("" if o.endswith("\n") else " "); self.t.set_text(o.strip() or "↵"); subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "8", "--", o])
+    def fin(self): self.m.stop(); GLib.timeout_add(700, self.destroy)
+class Fen(Gtk.Window):
+    def __init__(self, fichiers=(), capture=False):
+        super().__init__(title=tr("Le copiste")); self.set_default_size(700, 520); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None; self.lecture = None
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=20); self.add(b); b.add(lab("Le copiste", "titre")); b.add(lab("Donne-moi une photo, un scan ou un PDF, j'en sors le texte. Ou parle, je l'écris.", "petit"))
+        l = Gtk.Box(spacing=8); b.add(l); self.b(l, "Image ou PDF…", self.choisir); self.b(l, "Zone de l'écran", self.zone); self.micro = self.b(l, "Dicter", self.dicter)
+        self.v = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=12, right_margin=12, top_margin=10, bottom_margin=10); s = Gtk.ScrolledWindow(); s.add(self.v); b.pack_start(s, True, True, 0); self.t = self.v.get_buffer()
+        self.etat = lab("", "petit"); b.add(self.etat); l = Gtk.Box(spacing=8); b.add(l); self.b(l, "Copier", self.copier); self.b(l, "Enregistrer…", self.garder); self.b(l, "Lire à voix haute", self.parler)
+        if CERVEAU: self.b(l, "Corriger les fautes", self.corriger)
+        self.show_all()
+        if fichiers: self.traite(list(fichiers))
+        if capture: GLib.timeout_add(100, self.zone)
+    def b(self, l, t, f): x = Gtk.Button(label=tr(t)); x.connect("clicked", lambda *_: f()); l.add(x); return x
+    def texte(self): return self.t.get_text(*self.t.get_bounds(), False)
+    def ajoute(self, t): self.t.insert(self.t.get_end_iter(), ("\n\n" if self.texte().strip() else "") + t); self.v.scroll_to_iter(self.t.get_end_iter(), 0, False, 0, 0)
+    def traite(self, fs, jeter=False):
+        self.etat.set_text(tr("Je lis…"))
+        def t():
+            m = ""
+            for f in fs:
+                try: r = lire(f, lambda x: GLib.idle_add(self.etat.set_text, tr("Page {0} sur {1}").replace("{0}", str(x[0] + 1)).replace("{1}", str(x[1])))); GLib.idle_add(self.ajoute, r) if r else None; m = m if r else tr("Je n'ai trouvé aucun texte.")
+                except Erreur as e: m = str(e)
+                if jeter: os.remove(f)
+            GLib.idle_add(self.etat.set_text, m or tr("Voilà. Relis toujours : une photo floue donne des fautes."))
+        threading.Thread(target=t, daemon=True).start()
+    def choisir(self):
+        d = Gtk.FileChooserNative(title=tr("Image ou PDF"), transient_for=self, action=Gtk.FileChooserAction.OPEN, select_multiple=True); f = Gtk.FileFilter(); f.set_name(tr("Images et PDF")); f.add_pixbuf_formats(); f.add_mime_type("application/pdf"); d.add_filter(f)
+        r = d.get_filenames() if d.run() == Gtk.ResponseType.ACCEPT else []; d.destroy(); r and self.traite(r)
+    def zone(self):
+        self.iconify(); 
+        def t(): time.sleep(.6); f = zone(); GLib.idle_add(lambda: (self.deiconify(), self.present(), f and self.traite([f], True)) and False)
+        threading.Thread(target=t, daemon=True).start()
+    def dicter(self):
+        if self.m: self.m.stop(); self.m = None; self.micro.set_label(tr("Dicter")); self.micro.get_style_context().remove_class("rouge"); self.etat.set_text(""); return
+        if manque(LANGUE): self.etat.set_text(tr("Ouvre d'abord Le murmure : il télécharge la voix une seule fois.")); return
+        self.micro.set_label(tr("Arrêter")); self.micro.get_style_context().add_class("rouge"); self.etat.set_text(tr("Parle. Dis « virgule », « point », « à la ligne »."))
+        def dit(t, d):
+            if not d: t and self.etat.set_text(t[-90:]); return
+            if t: x = self.texte(); o = ponctuer(t, x.rstrip(" ")[-1:] in ("", ".", "?", "!", "…", "\n")); self.t.insert(self.t.get_end_iter(), ("" if not x or x[-1:] in " \n" or o[:1] in ",.)\n" else " ") + o); self.v.scroll_to_iter(self.t.get_end_iter(), 0, False, 0, 0)
+        self.m = Micro(lambda t, d: GLib.idle_add(dit, t, d), lambda: GLib.idle_add(self.etat.set_text, tr("Je n'arrive pas à écouter. Vérifie ton micro.")))
+    def copier(self): c = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD); c.set_text(self.texte(), -1); c.store(); self.etat.set_text(tr("Copié."))
+    def garder(self):
+        d = Gtk.FileChooserNative(title=tr("Enregistrer"), transient_for=self, action=Gtk.FileChooserAction.SAVE, do_overwrite_confirmation=True); d.set_current_name(tr("Texte") + ".txt"); f = d.get_filename() if d.run() == Gtk.ResponseType.ACCEPT else None; d.destroy()
+        if f:
+            try: open(f, "w").write(self.texte() + "\n"); self.etat.set_text(tr("Enregistré."))
+            except OSError as e: self.etat.set_text(str(e))
+    def parler(self):
+        if self.lecture and self.lecture.poll() is None: self.lecture.terminate(); return
+        t = self.texte().strip(); self.lecture = dire(t[:6000], LANGUE) if t else None
+    def corriger(self):
+        t = self.texte().strip()
+        if not t: return
+        self.etat.set_text(tr("Je réfléchis…"))
+        def f():
+            r = subprocess.run(["djet-cerveau", "--texte", tr("Corrige les fautes et la ponctuation de ce texte sans changer le sens. Réponds seulement avec le texte corrigé :") + "\n" + t[:6000]], capture_output=True, text=True); c = r.stdout.strip()
+            GLib.idle_add(lambda: ((self.t.begin_user_action(), self.t.set_text(c), self.etat.set_text(tr("Corrigé par le cerveau. Vérifie : il peut se tromper."))) if c and not r.returncode else self.etat.set_text(tr("Je n'ai pas pu répondre. Réessaie avec une question plus courte."))) and False)
+        threading.Thread(target=f, daemon=True).start()
+    def quitte(self, *_): self.m and self.m.stop(); self.lecture and self.lecture.poll() is None and self.lecture.terminate(); Gtk.main_quit()
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+if a == ["--dicter"]:
+    if manque(LANGUE): subprocess.Popen(["djet-ecoute"]); sys.exit()
+    V = f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/djet-dictee.pid"   # un second appui arrête
+    try:
+        q = int(open(V).read())
+        if b"djet-copiste" in open(f"/proc/{q}/cmdline", "rb").read(): os.kill(q, 15); sys.exit()
+    except (OSError, ValueError): pass
+    open(V, "w").write(str(os.getpid())); B = Barre(); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, B.fin)
+else: Fen([x for x in a if x != "--zone"], a == ["--zone"])
+Gtk.main()
