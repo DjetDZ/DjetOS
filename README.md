@@ -17,6 +17,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - Français, anglais, espagnol, arabe
 
 **Pour chacun**
+- L'égal : gros texte, lecteur d'écran, sous-titres en direct, clic sans bouton, au clavier ou à la voix
 - Logiciels par profil : bureau, création, jeu, développement, école
 - Logiciels Windows ouverts d'un double clic, avec Wine (tous ne sont pas compatibles)
 - Grand écran : une interface de console pour la télé, à la manette
@@ -93,5 +94,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 DjetOS est construit à partir des paquets d'Ubuntu 24.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
 
 Les noms de villes viennent de [GeoNames](https://www.geonames.org/) et les prévisions météo de [MET Norway](https://api.met.no/) (licences CC BY 4.0).
+
+Lettres : [Atkinson Hyperlegible](https://brailleinstitute.org/freefont) (Braille Institute) et [OpenDyslexic](https://opendyslexic.org), licence OFL 1.1.
 
 Voix et modèles : [Vosk](https://alphacephei.com/vosk/) (Apache 2.0), [Piper](https://pypi.org/project/piper-tts/) (GPL-3.0) avec les voix SIWIS (CC BY 4.0, université d'Édimbourg), kristin (domaine public), davefx (CC0) et [ClArTTS](https://www.clartts.com/) (CC BY 4.0), llama.cpp (MIT), Qwen3.5 (Apache 2.0, téléchargé à la demande).

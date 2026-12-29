@@ -120,6 +120,7 @@ class Accueil(Gtk.Window):
         ligne = Gtk.Box(spacing=8)
         for nom, a in (("Sombre", ["theme", "sombre"]), ("Clair", ["theme", "clair"]), ("Grand texte contrasté", ["acces", "contraste"]), ("Affichage normal", ["acces", "normal"])):
             b = Gtk.Button(label=tr(nom)); b.connect("clicked", lambda _b, a=a: subprocess.Popen(["djet-style", *a])); ligne.pack_start(b, False, False, 0)
+        b = Gtk.Button(label=tr("Voir, entendre, bouger autrement")); b.connect("clicked", lambda *_: subprocess.Popen(["djet-egal"])); ligne.pack_start(b, False, False, 0)
         page.pack_start(ligne, False, False, 0)
 
         grille = Gtk.Grid(column_spacing=12, row_spacing=8, margin_top=6)

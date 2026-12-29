@@ -1,0 +1,241 @@
+#!/usr/bin/python3
+"""L'égal : voir mal, entendre mal, sans souris, DjetOS s'adapte.
+djet-egal                 fenêtre
+djet-egal --lecteur       lecteur d'écran, marche ou arrêt (Super + Alt + S)
+djet-egal --lire          lit à voix haute le texte sélectionné, ou se tait (Super + J)
+djet-egal --loupe + | -   agrandit ou réduit l'écran autour du pointeur (Super + « + » et Super + « - »)
+djet-egal --grille [--voix]   cliquer au clavier ou à la voix, sans souris (Super + G)
+djet-egal --sous-titres   écrit à l'écran ce que dit l'ordinateur (Super + T : marche ou arrêt)
+djet-egal --basculer CLE  change un réglage
+djet-egal --visuel | --sejour | --session   lancés par le système"""
+import os, re, signal, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, CODE
+import djet_egal as E
+RAC = {"<Super><Alt>s": "djet-egal --lecteur", "<Super>j": "djet-egal --lire", "<Super>plus": "djet-egal --loupe +", "<Super>equal": "djet-egal --loupe +", "<Super>KP_Add": "djet-egal --loupe +", "<Super>minus": "djet-egal --loupe -", "<Super>KP_Subtract": "djet-egal --loupe -", "<Super>g": "djet-egal --grille", "<Super>t": "djet-egal --basculer soustitres"}
+def notifie(t, d=""): subprocess.run(["notify-send", "-a", "DjetOS", "-i", "preferences-desktop-accessibility", "-h", "string:x-canonical-private-synchronous:egal", t, d])
+def selection():
+    for s in ("PRIMARY", "CLIPBOARD"):
+        import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk, Gdk
+        t = Gtk.Clipboard.get(getattr(Gdk, "SELECTION_" + s)).wait_for_text()
+        if t and t.strip(): return re.sub(r"\s+", " ", t).strip()
+def lire():
+    p = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-egal-lire"   # deuxième appui : silence
+    try:
+        n = int(open(p).read()); os.remove(p)
+        if b"djet-dire" in open(f"/proc/{n}/cmdline", "rb").read(): return os.kill(n, 15)
+    except (OSError, ValueError): pass
+    t = selection()
+    if not t: return notifie(tr("Rien à lire"), tr("Sélectionne d'abord un texte avec la souris."))
+    from djet_voix import dire
+    open(p, "w").write(str(dire(t[:6000], CODE if CODE in ("fr", "en", "es", "ar") else "fr").pid))
+def loupe(sens):
+    if not E.lire()["zoom"]: E.changer("zoom", True)
+    subprocess.run(["xdotool", "keyup", "Super_L", "keyup", "Super_R", "keydown", "Alt_L", "click", "--repeat", "2", "--delay", "15", "4" if sens == "+" else "5", "keyup", "Alt_L"])
+# ---------- ce qui se dessine par-dessus l'écran
+def dessus():
+    global Gtk, Gdk, GLib, cairo, Voile
+    import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk, Gdk, GLib; import cairo
+    class Voile(Gtk.Window):
+        """fenêtre transparente, au-dessus de tout, que la souris traverse"""
+        def __init__(s, x, y, l, h, traverse=True):
+            super().__init__(type=Gtk.WindowType.POPUP); s.set_app_paintable(True); v = s.get_screen().get_rgba_visual(); s.clair = bool(v) and s.get_screen().is_composited(); v and s.set_visual(v); s.move(int(x), int(y)); s.set_default_size(int(l), int(h)); s.resize(int(l), int(h)); s.set_accept_focus(not traverse)
+            s.connect("draw", s._d)
+            if traverse: s.connect("realize", lambda *_: s.input_shape_combine_region(cairo.Region()))
+        def _d(s, w, c): c.set_operator(cairo.OPERATOR_SOURCE); c.set_source_rgba(0, 0, 0, 0); c.paint(); c.set_operator(cairo.OPERATOR_OVER); s.dessine(c, s.get_allocated_width(), s.get_allocated_height()); return False
+        def dessine(s, c, l, h): pass
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0)); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, Gtk.main_quit)
+def ecran():
+    d = Gdk.Display.get_default(); _, x, y = d.get_default_seat().get_pointer().get_position(); g = d.get_monitor_at_point(x, y).get_geometry(); return g.x, g.y, g.width, g.height
+def grille(voix=False):
+    """trois sur trois : un chiffre choisit la case, qui se divise à son tour ; Entrée clique au milieu"""
+    dessus(); S = E.Souris(); plein = ecran()
+    class Grille(Voile):
+        def __init__(s): super().__init__(*plein, traverse=False); s.r = plein; s.connect("key-press-event", s.touche); s.connect("map-event", s.prend); s.faites = []
+        def prend(s, *_):
+            s.present(); s.essais = 0
+            def essai():   # la touche Super du raccourci peut encore tenir le clavier
+                s.essais += 1
+                if Gdk.Display.get_default().get_default_seat().grab(s.get_window(), Gdk.SeatCapabilities.KEYBOARD, True, None, None, None) == Gdk.GrabStatus.SUCCESS: return False
+                if s.essais > 60 and not voix: Gtk.main_quit()
+                return s.essais <= 60
+            GLib.timeout_add(60, essai)
+        def dessine(s, c, L, H):
+            c.set_source_rgba(.03, .04, .12, .35 if s.clair else 1); c.paint(); x, y, l, h = s.r; x -= plein[0]; y -= plein[1]
+            if s.clair: c.set_operator(cairo.OPERATOR_CLEAR); c.rectangle(x, y, l, h); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
+            for e, k in ((5, (0, 0, 0, .75)), (2, (.13, .83, .93, 1))):
+                c.set_line_width(e); c.set_source_rgba(*k)
+                for i in range(4): c.move_to(x + l * i / 3, y); c.line_to(x + l * i / 3, y + h); c.move_to(x, y + h * i / 3); c.line_to(x + l, y + h * i / 3)
+                c.stroke()
+            t = max(9, min(46, h / 6)); c.select_font_face("Sans", 0, 1); c.set_font_size(t)
+            if h > 45:
+                for n in range(1, 10):
+                    a, b, u, v = E.case((x, y, l, h), n); e = c.text_extents(str(n)); px, py = a + u / 2, b + v / 2; c.new_path(); c.arc(px, py, t * .8, 0, 7); c.set_source_rgba(.04, .05, .16, .6); c.fill(); c.set_source_rgba(.96, .45, .71, 1) if n == 5 else c.set_source_rgba(1, 1, 1, 1); c.move_to(px - e.width / 2 - e.x_bearing, py + e.height / 2); c.show_text(str(n))
+            else: c.new_path(); c.arc(x + l / 2, y + h / 2, 4, 0, 7); c.set_source_rgba(.96, .45, .71, 1); c.fill()
+            if len(s.faites) == 0 and L > 700:
+                m = tr("Un chiffre pour viser, Entrée pour cliquer, D double clic, R clic droit, Retour arrière, Échap"); c.set_font_size(17); e = c.text_extents(m); c.rectangle(L / 2 - e.width / 2 - 14, 10, e.width + 28, 34); c.set_source_rgba(.04, .05, .16, .92); c.fill(); c.set_source_rgba(1, 1, 1, 1); c.move_to(L / 2 - e.width / 2, 33); c.show_text(m)
+        def va(s, n):
+            if s.r[3] > 6: s.faites.append(s.r); s.r = E.case(s.r, n); S.va(s.r[0] + s.r[2] / 2, s.r[1] + s.r[3] / 2)
+            s.queue_draw()
+        def ordre(s, o):
+            if o in "123456789" and o: s.va(int(o))
+            elif o == "retour" and s.faites: s.r = s.faites.pop(); s.queue_draw()
+            elif o in ("clic", "double", "droit"):
+                x, y, l, h = s.r; S.va(x + l / 2, y + h / 2); Gdk.Display.get_default().get_default_seat().ungrab(); s.hide(); Gdk.Display.get_default().sync()
+                while Gtk.events_pending(): Gtk.main_iteration()
+                time.sleep(.12); S.clic(3 if o == "droit" else 1, 2 if o == "double" else 1)
+                if not voix: Gtk.main_quit(); return
+                s.r = plein; s.faites = [plein]; GLib.timeout_add(700, lambda: (s.show_all(), False)[1])
+            elif o == "fin": Gtk.main_quit()
+        def touche(s, w, e):
+            k = Gdk.keyval_name(e.keyval); n = k.replace("KP_", ""); P = {"End": "1", "Down": "2", "Next": "3", "Page_Down": "3", "Left": "4", "Begin": "5", "Right": "6", "Home": "7", "Up": "8", "Prior": "9", "Page_Up": "9"}
+            if 10 <= e.hardware_keycode <= 18: return s.ordre(str(e.hardware_keycode - 9))   # la rangée du haut, même sans Maj sur un clavier français
+            if k.startswith("KP_") and (n in P or n.isdigit()): q = int(P.get(n, n)) if P.get(n, n) != "0" else 0; return q and s.ordre(str([0, 7, 8, 9, 4, 5, 6, 1, 2, 3][q]))   # pavé numérique : 7 est en haut à gauche
+            s.ordre({"Return": "clic", "Enter": "clic", "space": "clic", "d": "double", "D": "double", "r": "droit", "R": "droit", "Menu": "droit", "BackSpace": "retour", "Escape": "fin"}.get(n, ""))
+    g = Grille(); g.show_all()
+    if voix: ecoute_grille(g)
+    Gtk.main()
+MOTS = {"fr": ({"un": "1", "deux": "2", "trois": "3", "quatre": "4", "cinq": "5", "six": "6", "sept": "7", "huit": "8", "neuf": "9"}, {"clique": "clic", "ouvre": "double", "menu": "droit", "retour": "retour", "terminé": "fin"}),
+        "en": ({"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9"}, {"click": "clic", "open": "double", "menu": "droit", "back": "retour", "done": "fin"}),
+        "es": ({"uno": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6", "siete": "7", "ocho": "8", "nueve": "9"}, {"clic": "clic", "abre": "double", "menú": "droit", "atrás": "retour", "terminado": "fin"})}
+def mots(t, langue="fr"): D = {**MOTS[langue][0], **MOTS[langue][1]}; return [D[m] for m in t.split() if m in D]
+def ecoute_grille(g):
+    import threading
+    from djet_voix import Oreille, manque
+    c = CODE if CODE in MOTS else "fr"
+    if manque(c): notifie(tr("La voix n'est pas installée"), tr("Ouvre Le murmure une première fois pour la télécharger.")); return
+    def t():
+        o = Oreille(c); r = o.ecoute([*MOTS[c][0], *MOTS[c][1], "[unk]"]); p = subprocess.Popen(["parec", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=100"], stdout=subprocess.PIPE)
+        for z in iter(lambda: p.stdout.read(3200), b""):
+            if r.donne(z): [GLib.idle_add(lambda x=x: (g.ordre(x), False)[1]) for x in mots(r.texte(), c)]
+    threading.Thread(target=t, daemon=True).start()
+def sejour():
+    """clique tout seul quand le pointeur s'arrête ; une barre choisit le clic suivant"""
+    dessus(); S = E.Souris(); X, Y, L, H = ecran(); J = E.Sejour(E.lire()["delai"]); N = [("clic", "Clic"), ("double", "Double"), ("droit", "Droit"), ("glisser", "Glisser"), ("pause", "Pause")]
+    class Rond(Voile):
+        a = 0
+        def __init__(s): super().__init__(-99, -99, 46, 46)
+        def dessine(s, c, l, h):
+            if s.a <= .15: return
+            for e, k in ((9, (0, 0, 0, .55)), (5, (.13, .83, .93, 1))): c.set_line_width(e); c.set_source_rgba(*k); c.arc(l / 2, h / 2, 16, -1.57, -1.57 + 6.283 * s.a); c.stroke()
+    class Barre(Voile):
+        def __init__(s): s.m = "clic"; s.T = 74; super().__init__(X + L - 78, Y + H / 2 - s.T * 2.5, 74, s.T * 5, traverse=True)
+        def zone(s, x, y): p = s.get_position(); i = (y - p[1]) // s.T; return N[i][0] if p[0] <= x < p[0] + 78 and 0 <= i < 5 else None
+        def dessine(s, c, l, h):
+            for i, (k, n) in enumerate(N):
+                c.rectangle(2, i * s.T + 2, l - 4, s.T - 4); c.set_source_rgba(*((.13, .83, .93, .95) if s.m == k else (.05, .06, .18, .9))); c.fill(); c.set_source_rgba(*((.03, .04, .12, 1) if s.m == k else (1, 1, 1, 1))); c.select_font_face("Sans", 0, 1); c.set_font_size(15); t = tr(n); e = c.text_extents(t); c.move_to(l / 2 - e.width / 2 - e.x_bearing, i * s.T + s.T / 2 + 5); c.show_text(t)
+    r = Rond(); b = Barre(); r.show_all(); b.show_all(); tenu = [False]
+    def pas():
+        x, y, m = S.ou(); z = b.zone(x, y); a = J.pas(x, y, time.monotonic())
+        if m & 0x700 and not tenu[0]: J.arme = False; a = 0   # un vrai bouton est appuyé
+        if a == 2:
+            a = 0
+            if z: b.m = z; b.queue_draw()
+            elif b.m == "glisser": tenu[0] = not tenu[0]; S.bouton(1, 1 if tenu[0] else 0); tenu[0] or (setattr(b, "m", "clic"), b.queue_draw())
+            elif b.m != "pause":
+                S.clic(3 if b.m == "droit" else 1, 2 if b.m == "double" else 1)
+                if b.m != "clic": b.m = "clic"; b.queue_draw()
+        elif b.m == "pause" and not z: a = 0
+        r.a = a; r.move(x - 23, y - 23); r.queue_draw(); return True
+    GLib.timeout_add(40, pas); Gtk.main()
+def visuel():
+    """le bord de l'écran s'allume à chaque message, pour qui n'entend pas le son"""
+    dessus(); from gi.repository import Gio
+    class Bord(Voile):
+        n = 0
+        def dessine(s, c, l, h):
+            if s.n % 2: c.set_source_rgba(.98, .75, .14, .95); c.set_line_width(36); c.rectangle(0, 0, l, h); c.stroke()
+    B = [None]
+    def eclat():
+        if B[0]: return False
+        b = B[0] = Bord(*ecran()); b.n = 1; b.show_all()
+        def suite():
+            b.n += 1; b.queue_draw()
+            if b.n > 6: b.destroy(); B[0] = None; return False
+            return True
+        GLib.timeout_add(500, suite)   ; return False   # une impulsion par seconde : loin du rythme risqué pour les épileptiques
+    c = Gio.DBusConnection.new_for_address_sync(Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION), Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+    def filtre(_c, m, entrant):
+        if entrant and m.get_member() == "Notify" and m.get_interface() == "org.freedesktop.Notifications": GLib.idle_add(eclat)
+        return None if entrant and m.get_member() == "Notify" else m
+    c.add_filter(filtre); c.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.Monitoring", "BecomeMonitor", GLib.Variant("(asu)", (["interface='org.freedesktop.Notifications',member='Notify'"], 0)), None, 0, -1, None); Gtk.main()
+def soustitres():
+    """écrit en bas de l'écran ce que dit l'ordinateur : film, appel, vidéo"""
+    dessus(); import threading; from gi.repository import Pango; gi_pc(); from djet_voix import Oreille, manque
+    c = CODE if CODE in ("fr", "en", "es", "ar") else "fr"
+    if manque(c): notifie(tr("La voix n'est pas installée"), tr("Ouvre Le murmure une première fois pour la télécharger.")); E.ecrire(soustitres=False); return
+    X, Y, L, H = ecran(); l = min(980, L - 80)
+    class Texte(Voile):
+        def __init__(s): super().__init__(X + (L - l) / 2, Y + H - 190, l, 126); s.fait = ""; s.cours = ""; s.vu = 0
+        def dessine(s, k, a, b):
+            t = " ".join((s.fait + " " + s.cours).split())
+            if not t or time.monotonic() - s.vu > 6: return
+            p = PangoCairo.create_layout(k); p.set_font_description(Pango.FontDescription("Sans Bold 20")); p.set_width((a - 40) * Pango.SCALE); p.set_alignment(Pango.Alignment.CENTER); p.set_wrap(Pango.WrapMode.WORD_CHAR); p.set_text(t, -1)
+            while p.get_line_count() > 2 and " " in t: t = t.split(" ", 1)[1]; p.set_text(t, -1)   # on garde les deux dernières lignes
+            h = p.get_pixel_size()[1]; k.rectangle(0, b - h - 24, a, h + 24); k.set_source_rgba(0, 0, 0, .82); k.fill(); k.set_source_rgba(1, 1, 1, 1); k.move_to(20, b - h - 12); PangoCairo.show_layout(k, p)
+        def recu(s, t, fini):
+            if t: s.vu = time.monotonic()
+            if fini: s.fait = " ".join((s.fait + " " + t).split()[-24:]); s.cours = ""
+            else: s.cours = t
+            s.queue_draw(); return False
+    w = Texte(); w.show_all(); GLib.timeout_add(1000, lambda: (w.queue_draw(), time.monotonic() - w.vu > 6 and setattr(w, "fait", ""), True)[2])
+    def t():
+        o = Oreille(c); r = o.ecoute()
+        while True:
+            p = subprocess.Popen(["parec", "-d", "@DEFAULT_MONITOR@", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=150", "--client-name=Sous-titres"], stdout=subprocess.PIPE); d = ""
+            for z in iter(lambda: p.stdout.read(4800), b""):
+                if r.donne(z): x = r.texte(); x and GLib.idle_add(w.recu, x, True); d = ""
+                else:
+                    x = r.partiel()
+                    if x != d: d = x; GLib.idle_add(w.recu, x, False)
+            time.sleep(3)
+    threading.Thread(target=t, daemon=True).start(); Gtk.main()
+def gi_pc():
+    global PangoCairo
+    import gi; gi.require_version("PangoCairo", "1.0"); from gi.repository import PangoCairo
+def session():
+    marque = os.path.expanduser("~/.config/djetos-egal-ok")
+    if not os.path.exists(marque):
+        for k, v in RAC.items():
+            if subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", "-p", "/commands/custom/" + k], capture_output=True).returncode: subprocess.run(["xfconf-query", "-c", "xfce4-keyboard-shortcuts", "-p", "/commands/custom/" + k, "-n", "-t", "string", "-s", v], capture_output=True)
+        open(marque, "w").close()
+    E.session()
+def fenetre():
+    from djet_fen import Fen, Gtk, GLib, V, ouvrir
+    class Egal(Fen):
+        def __init__(self):
+            super().__init__("L'égal", 760, 640); self.c = E.lire(); self.voir(); self.entendre(); self.bouger()
+        def inter(self, b, cle, titre, texte, touche=""):
+            l = Gtk.Box(spacing=14); i = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(self.c[cle])); i.get_accessible().set_name(tr(titre)); i.connect("state-set", lambda s, on: self.fond(lambda: E.changer(cle, on), lambda *_: None) and False); l.pack_start(i, False, False, 0); t = V(2); t.add(self.lab(titre)); t.add(self.lab(texte, "petit")); l.pack_start(t, True, True, 0); touche and l.pack_end(self.lab(touche, "heure"), False, False, 0); b.add(l); return i
+        def choix(self, b, cle, titre, V_):
+            b.add(self.lab(titre, "section")); l = Gtk.Box(spacing=8); b.add(l); g = None
+            for v, n in V_:
+                r = Gtk.RadioButton.new_with_label_from_widget(g, tr(n)); g = g or r; r.set_mode(False); r.set_active(self.c[cle] == v); r.connect("toggled", lambda w, v=v: w.get_active() and self.fond(lambda: E.changer(cle, v), lambda *_: None)); l.add(r)
+        def voir(self):
+            b = self.liste(self.onglet("voir", "Voir"), 12); self.choix(b, "texte", "Taille du texte", [(100, "Normale"), (125, "Grande"), (150, "Très grande"), (200, "Énorme")]); self.choix(b, "curseur", "Taille du pointeur", [(24, "Normale"), (48, "Grande"), (72, "Très grande"), (96, "Énorme")]); self.choix(b, "police", "Lettres", [("", "Habituelles"), ("lisible", "Très lisibles"), ("dyslexie", "Pour la dyslexie")])
+            self.inter(b, "contraste", "Couleurs très contrastées", "Texte noir sur fond blanc, bords bien marqués."); self.inter(b, "lecteur", "Lecteur d'écran", "Lit à voix haute ce qui est sous le curseur du clavier.", "Super + Alt + S")
+            b.add(self.lab("À portée de main", "section")); self.rac(b, "Agrandir ou réduire l'écran", "Super + « + » et « - »"); self.rac(b, "Lire le texte sélectionné", "Super + J")
+        def rac(self, b, t, k): l = Gtk.Box(); l.pack_start(self.lab(t), True, True, 0); l.pack_end(self.lab(k, "heure"), False, False, 0); b.add(l)
+        def entendre(self):
+            b = self.liste(self.onglet("entendre", "Entendre"), 14); self.inter(b, "soustitres", "Sous-titres en direct", "Écrit en bas de l'écran ce que dit l'ordinateur : film, vidéo, appel. Sans Internet. Il se trompe parfois.", "Super + T"); self.inter(b, "visuel", "Alertes visibles", "Le bord de l'écran s'allume à chaque message reçu."); self.inter(b, "mono", "Tout dans chaque oreille", "Mélange la gauche et la droite, utile si tu entends d'un seul côté.")
+            self.bouton("Essayer l'alerte", lambda: notifie(tr("Un message pour essayer")), b)
+        def bouger(self):
+            b = self.liste(self.onglet("bouger", "Bouger"), 12); self.inter(b, "sejour", "Cliquer sans appuyer", "Arrête le pointeur, il clique tout seul. Une barre à droite choisit double clic, clic droit ou glisser."); l = Gtk.Box(spacing=10); l.add(self.lab("Attente avant le clic", "petit")); s = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, .5, 3, .1); s.set_size_request(240, -1); s.set_value(self.c["delai"]); s.set_value_pos(Gtk.PositionType.RIGHT); s.get_accessible().set_name(tr("Attente avant le clic")); s.connect("button-release-event", lambda w, _e: self.delai(w.get_value())); s.connect("key-release-event", lambda w, _e: self.delai(w.get_value())); l.add(s); b.add(l)
+            b.add(self.lab("Sans souris", "section")); self.rac(b, "Viser avec les chiffres du clavier", "Super + G"); self.bouton("Viser à la voix", lambda: E.lance("djet-egal", "--grille", "--voix"), b)
+            self.inter(b, "souris", "Pointeur au pavé numérique", "Les chiffres du pavé déplacent le pointeur, 5 clique."); self.inter(b, "clavier", "Clavier à l'écran", "Pour écrire avec la souris ou le doigt.")
+            b.add(self.lab("Clavier plus tolérant", "section")); self.inter(b, "collantes", "Une touche à la fois", "Appuie sur Ctrl, relâche, puis sur C : c'est compris comme Ctrl + C."); self.inter(b, "lentes", "Ignorer les appuis trop courts", "Une touche effleurée ne compte pas."); self.inter(b, "rebond", "Ignorer les appuis répétés", "Pour les mains qui tremblent.")
+        def delai(self, v): E.ecrire(delai=round(v, 1)); E.lire()["sejour"] and (E.service("sejour", False), GLib.timeout_add(400, lambda: (E.service("sejour", True), False)[1])); return False
+    ouvrir(Egal)
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a: fenetre()
+    elif a[0] == "--lecteur": on = not E.tourne("bin/orca"); E.changer("lecteur", on); on or notifie(tr("Lecteur d'écran arrêté"))
+    elif a[0] == "--lire": lire()
+    elif a[0] == "--loupe" and a[1:] in (["+"], ["-"]): loupe(a[1])
+    elif a[0] == "--grille": grille("--voix" in a)
+    elif a[0] == "--basculer" and a[1:] and isinstance(E.DEFAUT.get(a[1]), bool): E.changer(a[1], not E.lire()[a[1]])
+    elif a == ["--sejour"]: sejour()
+    elif a == ["--visuel"]: visuel()
+    elif a == ["--sous-titres"]: soustitres()
+    elif a == ["--session"]: session()
+    else: sys.exit(__doc__)

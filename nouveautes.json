@@ -1,4 +1,10 @@
 [
+ {"version": "13.1", "titre": "L'égal",
+  "notes": {
+   "fr": ["Texte et pointeur plus gros, lettres très lisibles ou pour la dyslexie, écran agrandi avec Super + « + ».", "Lecteur d'écran (Super + Alt + S) et lecture du texte sélectionné (Super + J).", "Sous-titres en direct de ce que dit l'ordinateur, sans Internet (Super + T).", "Cliquer sans bouton, au clavier (Super + G) ou à la voix."],
+   "en": ["Bigger text and pointer, very readable or dyslexia letters, zoom with Super + “+”.", "Screen reader (Super + Alt + S) and reading of the selected text (Super + J).", "Live subtitles of what the computer says, offline (Super + T).", "Click without a button, with the keyboard (Super + G) or by voice."],
+   "es": ["Texto y puntero más grandes, letras muy legibles o para dislexia, pantalla ampliada con Super + «+».", "Lector de pantalla (Super + Alt + S) y lectura del texto seleccionado (Super + J).", "Subtítulos en directo de lo que dice el ordenador, sin Internet (Super + T).", "Hacer clic sin botón, con el teclado (Super + G) o con la voz."],
+   "ar": ["نص ومؤشر أكبر، وحروف سهلة القراءة أو لعسر القراءة، وتكبير الشاشة بـ Super + «+».", "قارئ شاشة (Super + Alt + S) وقراءة النص المحدد (Super + J).", "ترجمة نصية مباشرة لما يقوله الحاسوب دون إنترنت (Super + T).", "النقر دون زر، بلوحة المفاتيح (Super + G) أو بالصوت."]}},
  {"version": "12.5", "titre": "La légende",
   "notes": {
    "fr": ["DjetOS a son propre dépôt signé : ses nouveautés arrivent avec les autres mises à jour.", "Mises à jour sans risque : elles se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations).", "La capsule : retrouver tout son PC sur un autre.", "Bilan de sécurité clair, et alertes seulement quand il le faut.", "Agenda et comptes, photos, montage vidéo, jeux réunis, révisions et création de petits jeux."],

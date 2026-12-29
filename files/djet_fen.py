@@ -15,7 +15,7 @@ class Fen(Gtk.Window):
         self.b = V(14); self.b.set_border_width(20); self.add(self.b); self.p = None
     def lab(self, t, c=None, brut=False, x=0): l = Gtk.Label(label=t if brut else tr(t), xalign=x, wrap=True); l.set_max_width_chars(80); c and [l.get_style_context().add_class(k) for k in c.split()]; return l
     def bouton(self, t, f, l=None, fort=False): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); l and l.add(x); return x
-    def icone(self, i, t, f): x = Gtk.Button.new_from_icon_name(i, Gtk.IconSize.BUTTON); x.set_relief(Gtk.ReliefStyle.NONE); x.set_valign(Gtk.Align.CENTER); x.set_tooltip_text(tr(t)); x.connect("clicked", lambda *_: f()); return x
+    def icone(self, i, t, f): x = Gtk.Button.new_from_icon_name(i, Gtk.IconSize.BUTTON); x.set_relief(Gtk.ReliefStyle.NONE); x.set_valign(Gtk.Align.CENTER); x.set_tooltip_text(tr(t)); x.get_accessible().set_name(tr(t)); x.connect("clicked", lambda *_: f()); return x
     def onglet(self, cle, titre):
         if not self.p: self.p = Gtk.Stack(); self.b.add(Gtk.StackSwitcher(stack=self.p, halign=Gtk.Align.CENTER)); self.b.pack_start(self.p, True, True, 0)
         b = V(12); self.p.add_titled(b, cle, tr(titre)); return b
