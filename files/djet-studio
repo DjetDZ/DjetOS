@@ -35,10 +35,11 @@ def filmer(zone, fini, **k):
     except S.Erreur:
         try: film = S.Film(z, f, micro=False, son=False); note(tr("Pas de son trouvé : je filme sans."))
         except S.Erreur as x: return fini(None, tr("Impossible de filmer : ") + str(x))
-    open(PID, "w").write(str(os.getpid())); i = Gtk.StatusIcon(icon_name="media-record", tooltip_text=tr("Je filme. Clique pour arrêter.")); fait = []
+    open(PID, "w").write(str(os.getpid())); i = Gtk.StatusIcon(file="/usr/share/djetos/rond.svg", tooltip_text=tr("Je filme. Clique pour arrêter.")); fait = []
     def stop(*_):
         if fait: return False
         fait.append(1); i.set_visible(False)
+        while Gtk.events_pending(): Gtk.main_iteration()
         try: os.remove(PID)
         except OSError: pass
         fini(film.finir(), None); return False

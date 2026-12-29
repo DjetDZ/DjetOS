@@ -1,0 +1,131 @@
+#!/usr/bin/python3
+"""Le phénix : ton PC entier dans une capsule chiffrée, pour le retrouver sur un autre.
+djet-phenix                   fenêtre
+djet-phenix --sauver          met à l'abri maintenant
+djet-phenix --auto            copie quotidienne, si le disque est branché
+djet-phenix --chercher NOM    retrouve un fichier dans les copies"""
+import os, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_phenix as P
+def taille(o): return f"{max(1, round(o / 1e3))} " + tr("Ko") if o < 1e6 else f"{o / 1e9:.1f} " + tr("Go") if o >= 1e9 else f"{max(1, round(o / 1e6))} " + tr("Mo")
+def erreur(e): return tr({"cle": "Ce n'est pas la bonne phrase de secours.", "place": "Il n'y a pas assez de place.", "debranche": "La capsule n'est pas branchée.", "absent": "Rien à cet endroit.", "dossier": "Le dossier « Phenix DjetOS » de ce disque contient déjà autre chose."}.get(str(e), "")) or tr("Ça n'a pas marché : ") + str(e)
+def note(t, s, *k): return subprocess.run(["notify-send", "-a", "DjetOS", "-i", "drive-harddisk", *k, t, s], capture_output=True, text=True).stdout.strip()
+a = sys.argv[1:]
+if a:
+    try:
+        if a[0] == "--sauver": r = P.sauver(); print(tr("{0} fichiers à l'abri.").replace("{0}", str(r.get("total_files_processed", 0))))
+        elif a[0] == "--auto":
+            c = P.conf()
+            if not c.get("capsule") or not c.get("auto", True): sys.exit()
+            j = (time.time() - c.get("date", 0)) / 86400
+            if P.est_capsule(c["capsule"]):
+                if j > .8: P.sauver()
+            elif j > 10 and time.time() - c.get("avis", 0) > 7 * 86400: P.conf(avis=time.time()); note(tr("Branche ton disque de secours"), tr("Dernière copie il y a {0} jours.").replace("{0}", str(int(j))))
+        elif a[0] == "--chercher" and len(a) > 1: [print(x["date"], taille(x["taille"]), x["chemin"], sep=" · ") for x in P.cherche(P.conf().get("capsule", ""), " ".join(a[1:]))]
+        else: sys.exit(__doc__)
+    except P.Erreur as e:
+        if a[0] == "--auto" and str(e) != "debranche": note(tr("La copie de secours a échoué"), erreur(e), "-u", "critical")
+        sys.exit(erreur(e))
+    sys.exit()
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from gi.repository import Pango
+def carte(phrase, c, f):
+    """la carte de secours, à imprimer : tout ce qu'il faut pour revenir, même dans dix ans"""
+    o = Gtk.PrintOperation(n_pages=1, job_name="DjetOS"); T = tr("Carte de secours DjetOS") + "\n\n" + phrase + "\n\n" + tr("Capsule : ") + c + "\n" + time.strftime("%d/%m/%Y") + " · " + os.uname().nodename + "\n\n" + tr("Pour tout retrouver : installe DjetOS sur un PC, branche le disque, ouvre Le phénix, choisis Renaître et tape cette phrase. Sans elle, personne ne peut ouvrir la capsule, même pas toi. Garde cette feuille loin du PC et du disque.")
+    def page(_, x, n):
+        from gi.repository import PangoCairo
+        k = x.get_cairo_context(); l = x.create_pango_layout(); l.set_width(int(x.get_width() * Pango.SCALE)); l.set_text(T, -1); l.set_font_description(Pango.FontDescription("Sans 13")); k.move_to(0, 0); PangoCairo.show_layout(k, l)
+    o.connect("draw-page", page); o.run(Gtk.PrintOperationAction.PRINT_DIALOG, f)
+class Phenix(Fen):
+    def __init__(self): super().__init__("Le phénix", 780, 660); self.occupe = False; self.b1 = self.onglet("capsule", "Ma capsule"); self.b2 = self.onglet("perdu", "Un fichier perdu"); self.b3 = self.onglet("renaitre", "Renaître"); self.etat = self.lab("", "petit"); self.b.add(self.etat); self.pr = Gtk.ProgressBar(); self.pr.set_no_show_all(True); self.b.add(self.pr); self.capsule(); self.perdu(); self.renaitre(); self.show_all(); (not P.conf().get("capsule") and P.trouve()) and self.p.set_visible_child_name("renaitre"); self.connect("delete-event", lambda *_: self.occupe and not self.sur(tr("Le travail n'est pas fini. Fermer quand même ?"), "Fermer"))
+    def va(self, t, f, fini):
+        """un travail long, un seul à la fois"""
+        if self.occupe: return
+        self.occupe = True; self.etat.set_text(tr(t)); self.pr.set_fraction(0); self.pr.show(); [x.set_sensitive(False) for x in (self.b1, self.b2, self.b3)]; s = lambda v: GLib.idle_add(lambda: (self.pr.set_fraction(min(1, v)), False)[1])
+        def ok(r, e): self.occupe = False; self.pr.hide(); [x.set_sensitive(True) for x in (self.b1, self.b2, self.b3)]; self.etat.set_text(erreur(e) if e else ""); fini(r, e)
+        self.fond(lambda: f(s), ok)
+    # --- ma capsule
+    def capsule(self):
+        b = self.b1; self.vide(b); c = P.conf()
+        if not c.get("capsule"):
+            b.add(self.lab("Un disque qui casse, un PC volé : avec une capsule, tu retrouves tes fichiers, tes réglages, tes logiciels et ton Wi-Fi sur n'importe quel PC DjetOS.")); b.add(self.lab("Branche un disque externe, puis choisis-le. Tout y est chiffré : si on te le prend, il est illisible.", "petit")); self.bouton("Créer ma capsule…", self.creer, b, True)
+        else:
+            la = P.est_capsule(c["capsule"]); j = (time.time() - c["date"]) / 86400 if c.get("date") else None; b.add(self.lab("Ton PC est à l'abri" if j is not None and j < 10 else "Ta capsule attend une copie", "grand " + ("bien" if j is not None and j < 10 else "alerte")))
+            g = self.carte(b); v = V(4); g.pack_start(v, True, True, 0)
+            if j is not None: v.add(self.lab(tr("Dernière copie : ") + time.strftime("%d/%m/%Y, %H:%M", time.localtime(c["date"])), None, True)); v.add(self.lab(tr("{0} fichiers, {1}").replace("{0}", f"{c.get('fichiers', 0):,}".replace(",", "\u202f")).replace("{1}", taille(c.get("octets", 0))) + (" · " + tr("ajouté cette fois : ") + taille(c["ajoute"]) if c.get("ajoute") else ""), "petit", True))
+            v.add(self.lab(c["capsule"], "petit", True)); la or v.add(self.lab("La capsule n'est pas branchée.", "alerte"))
+            self.bouton("Mettre à l'abri maintenant", lambda: self.va("Je mets ton PC à l'abri…", P.sauver, lambda r, e: self.capsule()), b, True).set_sensitive(la); x = Gtk.CheckButton(label=tr("Chaque jour, dès que le disque est branché"), active=c.get("auto", True)); x.connect("toggled", lambda *_: P.conf(auto=x.get_active())); b.add(x)
+            b.add(self.lab("Les copies des 7 derniers jours sont gardées, puis une par semaine, puis une par mois. Les jeux Steam et ce qui se retélécharge n'y sont pas.", "petit")); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Revoir ma phrase de secours", self.revoir, l); self.bouton("Changer de disque…", self.creer, l)
+        b.show_all()
+    def creer(self):
+        u = os.environ.get("USER") or os.path.basename(P.H); D = [x for m in (f"/run/media/{u}", f"/media/{u}") if os.path.isdir(m) for x in sorted(os.path.join(m, n) for n in os.listdir(m)) if os.path.ismount(x)]; w, g = self.dialogue("Choisis le disque externe", "Continuer"); r = None; K = []
+        for x in D: s = os.statvfs(x); r = Gtk.RadioButton.new_with_label_from_widget(r, f"{os.path.basename(x)} · " + tr("{0} libres").replace("{0}", taille(s.f_bavail * s.f_frsize))); g.add(r); K.append((r, x))
+        D or g.add(self.lab("Aucun disque externe branché.", "alerte")); w.add_button(tr("Autre dossier…"), 2); w.set_response_sensitive(1, bool(D)); w.show_all(); o = w.run(); d = next((x for r, x in K if r.get_active()), None); w.destroy()
+        if o == 2: d = next(iter(self.fichiers("Choisis le disque externe", dossier=True, plusieurs=False)), None)
+        if o not in (1, 2) or not d: return
+        try: interne = os.stat(d).st_dev == os.stat(P.H).st_dev
+        except OSError: return self.dit(tr("Rien à cet endroit."))
+        if interne and not self.sur(tr("Ce dossier est sur le disque de ce PC : si le PC meurt, la capsule meurt avec lui. Continuer quand même ?"), "Continuer"): return
+        if not os.access(d, os.W_OK): return self.dit(tr("Je ne peux pas écrire sur ce disque."))
+        if P.est_capsule(P.capsule(d)): ph = self.demande(tr("Il y a déjà une capsule ici. Tape sa phrase de secours pour continuer dedans."))
+        else: ph = self.nouvelle(P.capsule(d))
+        if ph: self.va("Je prépare la capsule…", lambda s: P.creer(d, ph), lambda r, e: (self.capsule(), e or (subprocess.run(["systemctl", "--user", "enable", "--now", "-q", "djet-phenix.timer"], stderr=subprocess.DEVNULL), self.va("Première copie : elle peut être longue, les suivantes seront rapides…", P.sauver, lambda r, e: self.capsule()))))
+    def nouvelle(self, c):
+        ph = P.phrase(); w, g = self.dialogue("Ta phrase de secours", "J'ai noté"); w.set_default_size(560, 0); g.add(self.lab("C'est la seule clé de ta capsule. Écris-la sur une feuille et garde-la loin du PC.")); l = self.lab(ph, "grand heure", True, .5); l.set_selectable(True); g.add(l); g.add(self.lab("Si tu la perds, personne ne pourra t'ouvrir la capsule.", "alerte")); self.bouton("Imprimer la carte de secours…", lambda: carte(ph, c, w), g); g.add(self.lab("Pour vérifier, tape les cinq derniers caractères :", "petit")); e = Gtk.Entry(width_chars=10, halign=Gtk.Align.START, activates_default=True); g.add(e); w.set_response_sensitive(1, False); e.connect("changed", lambda *_: w.set_response_sensitive(1, e.get_text().strip().translate(str.maketrans("&é\"'(-è_çà", "1234567890")).upper() == ph[-5:])); w.show_all(); o = w.run(); w.destroy(); return ph if o == 1 else None
+    def demande(self, t): w, g = self.dialogue("Phrase de secours", "Ouvrir"); g.add(self.lab(t, None, True)); e = Gtk.Entry(width_chars=36, activates_default=True); g.add(e); w.show_all(); o = w.run(); x = P.nettoie(e.get_text()); w.destroy(); return x if o == 1 and x else None
+    def revoir(self):
+        # la session peut être restée ouverte : le mot de passe du compte est demandé avant de montrer la clé
+        if subprocess.run(["pkexec", "true"]).returncode: return
+        w, g = self.dialogue("Ta phrase de secours", "Fermer"); l = self.lab(open(P.CLE).read(), "grand heure", True, .5); l.set_selectable(True); g.add(l); self.bouton("Imprimer la carte de secours…", lambda: carte(open(P.CLE).read(), P.conf()["capsule"], w), g); w.show_all(); w.run(); w.destroy()
+    # --- un fichier perdu
+    def perdu(self): b = self.b2; b.add(self.lab("Effacé ou abîmé ? Cherche-le par son nom, même un morceau.")); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(); l.pack_start(self.q, True, True, 0); self.q.connect("activate", lambda *_: self.cherche()); self.bouton("Chercher", self.cherche, l, True); self.zq = self.liste(b)
+    def cherche(self):
+        q = self.q.get_text().strip(); c = P.conf().get("capsule")
+        if len(q) < 2: return
+        if not c or not P.est_capsule(c): return self.etat.set_text(erreur("debranche"))
+        def fini(R, e):
+            self.vide(self.zq)
+            for x in R or []: k = self.carte(self.zq); v = V(0); k.pack_start(v, True, True, 0); v.add(self.lab(os.path.basename(x["chemin"]), None, True)); v.add(self.lab(f"{x['date']} · {taille(x['taille'])} · {os.path.dirname(x['chemin']).replace(P.H, '~')}", "petit", True)); self.bouton("Récupérer", lambda x=x: self.recupere(c, x), k)
+            if not R and not e: self.zq.add(self.lab("Rien trouvé.", "petit"))
+            self.zq.show_all()
+        self.va("Je fouille les copies…", lambda s: P.cherche(c, q), fini)
+    def recupere(self, c, x):
+        d = os.path.dirname(x["chemin"]); d = d if os.path.isdir(d) and os.access(d, os.W_OK) else P.H
+        self.va("Je le récupère…", lambda s: P.reprendre(c, x["copie"], x["chemin"], d), lambda r, e: r and (self.etat.set_text(tr("Le voilà : ") + r.replace(P.H, "~")), subprocess.Popen(["xdg-open", os.path.dirname(r)], start_new_session=True)))
+    # --- renaître
+    def renaitre(self):
+        b = self.b3; self.vide(b); b.add(self.lab("Nouveau PC, ou DjetOS réinstallé ? Branche le disque qui porte ta capsule.")); C = P.trouve()
+        for c in C: k = self.carte(b); k.pack_start(self.lab(c, None, True), True, True, 0); self.bouton("Ouvrir", lambda c=c: self.ouvre(c), k, True)
+        l = Gtk.Box(spacing=8); b.add(l); self.bouton("Chercher encore", self.renaitre, l); self.bouton("Choisir un dossier…", lambda: [self.ouvre(P.capsule(d)) for d in self.fichiers("Où est la capsule ?", dossier=True)], l); C or b.add(self.lab("Aucune capsule en vue pour l'instant.", "petit")); b.show_all()
+    def ouvre(self, c):
+        if P.fermee(c):   # sur un disque Linux, les fichiers gardent leur ancien propriétaire
+            return self.va("J'ouvre la capsule…", lambda s: subprocess.run(["pkexec", "djet-admin", "phenix-ouvrir", c], capture_output=True).returncode, lambda r, e: P.fermee(c) or self.ouvre(c))
+        if not P.est_capsule(c): return self.etat.set_text(tr("Pas de capsule dans ce dossier."))
+        ph = self.demande(tr("Tape la phrase de ta carte de secours."))
+        if not ph: return
+        def fini(r, e):
+            if e or not r[0]: return
+            S, f = r; b = self.b3; self.vide(b); b.add(self.lab("Que veux-tu retrouver ?", "section")); m = Gtk.ComboBoxText(); [m.append(str(i), f"{s['date']} · {s['pc']}") for i, s in enumerate(S)]; m.set_active(0); b.add(m); fi = Gtk.CheckButton(label=tr("Mes fichiers"), active=True); re_ = Gtk.CheckButton(label=tr("Mes réglages, mon agenda, mes mots de passe et mes comptes"), active=True); b.add(fi); b.add(re_); wi = Gtk.CheckButton(label=tr("Mes réseaux Wi-Fi") + f" ({len(f['wifi'])})", active=bool(f["wifi"]), sensitive=bool(f["wifi"])); b.add(wi)
+            L = [("p", x) for x in P.propres(f["paquets"])] + [("f", x) for x in P.propres_flatpak(f["flatpak"])]; K = []
+            if L:
+                b.add(self.lab("Mes logiciels", "section")); s = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); g = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3, homogeneous=True, valign=Gtk.Align.START); s.add(g); b.pack_start(s, True, True, 0)
+                for t, x in L: q = Gtk.CheckButton(label=x, active=True); q.get_child().set_ellipsize(Pango.EllipsizeMode.MIDDLE); g.add(q); K.append((t, x, q))
+            b.add(self.lab("Rien n'est écrasé : un fichier différent arrive à côté, et les réglages actuels sont gardés dans le dossier caché .phenix-avant.", "petit")); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Renaître", lambda: self.go(c, ph, S[int(m.get_active_id())], f, fi.get_active(), re_.get_active(), wi.get_active(), [(t, x) for t, x, q in K if q.get_active()]), l, True); self.bouton("Retour", self.renaitre, l); b.show_all()
+        def lit(s): S = P.copies(c, ph); return S, P.lire_fiche(c, S[0], ph) if S else None
+        self.va("J'ouvre la capsule…", lit, fini)
+    def go(self, c, ph, s, f, fi, re_, wi, L):
+        def travail(p):
+            r = P.renaitre(c, s, ph, fi, re_, p) if fi or re_ else {}; r["wifi"] = P.remettre_wifi(f["wifi"]) if wi else 0; r["rates"] = []
+            A, F = [x for t, x in L if t == "p"], [x for t, x in L if t == "f"]
+            if A: GLib.idle_add(lambda: (self.etat.set_text(tr("J'installe tes logiciels…")), self.pr.set_fraction(0), False)[-1]); subprocess.run(["pkexec", "djet-admin", "phenix", *A], capture_output=True); ici = set(subprocess.run(["dpkg-query", "-W", "-f", "${db:Status-Status} ${Package}\n"], capture_output=True, text=True).stdout.split("\n")); r["rates"] = [x for x in A if "installed " + x not in ici]
+            if F: subprocess.run(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"], capture_output=True)
+            for i, x in enumerate(F): p(i / len(F)); subprocess.run(["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", x], capture_output=True).returncode and r["rates"].append(x)
+            P.garde_cle(ph); P.conf(capsule=c, date=time.time(), auto=True); return r
+        def fini(r, e):
+            if e: return
+            subprocess.run(["systemctl", "--user", "enable", "--now", "-q", "djet-phenix.timer"], stderr=subprocess.DEVNULL); b = self.b3; self.vide(b); b.add(self.lab("Te revoilà !", "grand bien")); b.add(self.lab(tr("{0} fichiers retrouvés, {1} étaient déjà là, {2} posés à côté d'un fichier différent.").replace("{0}", str(r.get("fichiers", 0))).replace("{1}", str(r.get("pareils", 0))).replace("{2}", str(r.get("cote", 0))), None, True)); r["wifi"] and b.add(self.lab(tr("Réseaux Wi-Fi remis : ") + str(r["wifi"]), None, True)); r["rates"] and b.add(self.lab(tr("À réinstaller à la main : ") + ", ".join(r["rates"][:30]), "alerte", True))
+            if re_: b.add(self.lab("Ferme la session et rouvre-la pour retrouver ton bureau.")); self.bouton("Fermer la session", lambda: subprocess.Popen(["xfce4-session-logout", "--logout", "--fast"]), b, True)
+            b.show_all(); self.capsule()
+        self.va("Je remets tout en place. Ne ferme rien…", travail, fini)
+ouvrir(Phenix)

@@ -51,7 +51,7 @@ class Album(Fen):
     # --- photos
     def photos(self):
         b = self.onglet("photos", "Photos"); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(placeholder_text=tr("Rome août 2025, vidéos, Italie…")); l.pack_start(self.q, True, True, 0); self.q.connect("search-changed", lambda *_: self.montre()); self.bouton("Importer d'une carte ou d'une clé…", self.importe, l, True)
-        self.etat = self.lab("", "petit"); b.add(self.etat); self.prog = Gtk.ProgressBar(); b.add(self.prog); self.prog.set_no_show_all(True); self.zp = self.liste(b, 8); self.zp.get_parent().get_parent().connect("edge-reached", lambda s, c: c == Gtk.PositionType.BOTTOM and self.suite())
+        self.etat = self.lab("Je regarde ton dossier Images…", "petit"); b.add(self.etat); self.prog = Gtk.ProgressBar(); b.add(self.prog); self.prog.set_no_show_all(True); self.zp = self.liste(b, 8); self.zp.get_parent().get_parent().connect("edge-reached", lambda s, c: c == Gtk.PositionType.BOTTOM and self.suite())
     def montre(self): self.vide(self.zp); self.n = 0; self.mois = self.grille = None; self.R = A.cherche(self.q.get_text(), langue=L); self.suite(); (not self.R and self.q.get_text()) and self.zp.add(self.lab("Rien trouvé.", "petit")); self.zp.show_all()
     def suite(self):
         for p in self.R[self.n:self.n + self.PAS]:

@@ -171,6 +171,7 @@ class Accueil(Gtk.Window):
         page = onglet("connexion", "Connexion")
         blocs(page, (
             ("Tes appareils", "Copier-coller, fichiers et films entre tes PC, ton téléphone et ta télé.", [("Ouvrir Galaxie", ["djet-galaxie"]), ("Télépathie", ["djet-telepathie"]), ("La nuée", ["djet-nuee"])]),
+            ("Tout ton PC, à l'abri", "Une capsule chiffrée sur un disque externe : si ce PC meurt, tu retrouves tout sur un autre.", [("Ouvrir Le phénix", ["djet-phenix"])]),
             ("Tes fichiers", "Rapporte-les depuis Windows, et copie-les sur un disque externe chaque jour si tu veux.", [("Reprendre depuis Windows", ["djet-passeur"]), ("Sauvegarder mes fichiers", ["djet-sauvegarde"])]),
             ("Tes enfants", "Crée-leur un compte, avec un temps d'écran et des sites filtrés.", [("Comptes enfants", ["djet-famille"])]),
             ("Tes réglages", "Emporte ton bureau (barre, couleurs, raccourcis) sur un autre PC DjetOS.", [("Exporter mes réglages", "exporter"), ("Importer des réglages", "importer")])))

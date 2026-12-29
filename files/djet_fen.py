@@ -27,7 +27,7 @@ class Fen(Gtk.Window):
     def dialogue(self, titre, ok="Enregistrer"):
         w = Gtk.Dialog(title=tr(titre), transient_for=self, modal=True); w.get_style_context().add_class("djet"); w.add_button(tr("Annuler"), 0); w.add_button(tr(ok), 1); w.set_default_response(1); g = w.get_content_area(); g.set_border_width(16); g.set_spacing(8); return w, g
     def fichiers(self, titre, motifs=(), plusieurs=True, dossier=False, ou=None):
-        d = Gtk.FileChooserDialog(title=tr(titre), transient_for=self, action=Gtk.FileChooserAction.SELECT_FOLDER if dossier else Gtk.FileChooserAction.OPEN, select_multiple=plusieurs and not dossier); d.add_button(tr("Annuler"), 0); d.add_button(tr("Choisir"), 1); d.set_default_response(1)
+        d = Gtk.FileChooserDialog(title=tr(titre), transient_for=self, action=Gtk.FileChooserAction.SELECT_FOLDER if dossier else Gtk.FileChooserAction.OPEN, select_multiple=plusieurs and not dossier); d.add_button(tr("Annuler"), 0); d.add_button(tr("Choisir"), 1); d.set_default_response(1); z = Gdk.Display.get_default().get_monitor(0).get_workarea(); GLib.idle_add(lambda: (d.resize(min(820, z.width - 80), min(540, z.height - 80)), False)[1])
         if motifs: f = Gtk.FileFilter(); [f.add_pattern(m) for m in motifs]; d.set_filter(f)
         ou and d.set_current_folder(ou); r = d.run(); f = d.get_filenames(); d.destroy(); return f if r == 1 else []
     def fond(self, travail, fini):

@@ -79,6 +79,7 @@ def comprendre(t, liste=None):
     if re.search(r"\b(?:reviser|revise|revisions?|mes devoirs|apprendre a coder|mes cartes)\b", p) and not re.search(r"\bouvre\b.*\bdossier\b", p): return A("mentor", ["djet-mentor"], "Au travail.")
     m = re.search(r"\b(?:fabrique|cree|fais|invente)(?: moi)? (?:une? )?(?:petite )?(?:application|appli|app)\b ?(?:pour |qui |de )?(.*)", p)
     if m: return A("etincelle", ["djet-etincelle", *([m[1]] if len(m[1]) > 4 else [])], "Je te fabrique ça.")
+    if re.search(r"\b(?:mets?|mettre)\b.*\ba l abri\b|\b(?:sauvegarde|copie)\b.*\b(?:tout|pc|ordinateur|ordi)\b", p): return A("phenix", ["djet-phenix"], "Je l'ouvre.")
     if re.search(r"\bmeteo\b|\bquel temps\b|\bil (?:va|fait) (?:pleuvoir|froid|chaud|beau)\b|\bbesoin d un parapluie\b", p): return A("meteo", ["djet-majordome", "--meteo", "--dire"], "Je regarde le ciel.")
     if re.fullmatch(r"(?:bonjour|bonsoir|salut)(?: dj\w+)?|.*\b(?:prepare|resume|raconte)\b.*\b(?:ma|la) journee\b.*", p): return A("journee", ["djet-majordome", "--dire"], "Bonjour !")
     m = re.search(r"\b(?:montre|affiche|voir|trouve|retrouve|cherche|ouvre)\b.*?\b((?:photos?|videos?)\b.+)", p)

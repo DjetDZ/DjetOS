@@ -946,3 +946,81 @@ Fabriquer|Make|Fabricar|صنع
 Fabriquer une petite application|Make a little app|Fabricar una pequeña aplicación|صنع تطبيق صغير
 Dis « noter mes pleins d'essence et voir ce que je dépense » : elle apparaît, prête à servir, dans ton menu.|Say "log my fuel fill-ups and see what I spend": it appears, ready to use, in your menu.|Di «anotar mis repostajes y ver lo que gasto»: aparece, lista para usar, en tu menú.|قل «سجّل تعبئات الوقود وأرني ما أنفقه»: يظهر جاهزًا في قائمتك.
 Ouvrir L'étincelle|Open The Spark|Abrir La Chispa|فتح الشرارة
+Je regarde ton dossier Images…|Looking at your Pictures folder…|Miro tu carpeta Imágenes…|أنظر في مجلد الصور…
+Ce n'est pas la bonne phrase de secours.|That is not the right rescue phrase.|No es la frase de rescate correcta.|عبارة الإنقاذ غير صحيحة.
+Il n'y a pas assez de place.|There is not enough space.|No hay suficiente espacio.|لا توجد مساحة كافية.
+La capsule n'est pas branchée.|The capsule is not plugged in.|La cápsula no está conectada.|الكبسولة غير موصولة.
+Rien à cet endroit.|Nothing there.|No hay nada ahí.|لا شيء هنا.
+Le dossier « Phenix DjetOS » de ce disque contient déjà autre chose.|The "Phenix DjetOS" folder on this disk already holds something else.|La carpeta «Phenix DjetOS» de este disco ya contiene otra cosa.|مجلد «Phenix DjetOS» على هذا القرص يحتوي شيئًا آخر.
+Pour tout retrouver : installe DjetOS sur un PC, branche le disque, ouvre Le phénix, choisis Renaître et tape cette phrase. Sans elle, personne ne peut ouvrir la capsule, même pas toi. Garde cette feuille loin du PC et du disque.|To get everything back: install DjetOS on a PC, plug in the disk, open The Phoenix, choose Rebirth and type this phrase. Without it nobody can open the capsule, not even you. Keep this sheet away from the PC and the disk.|Para recuperarlo todo: instala DjetOS en un PC, conecta el disco, abre El Fénix, elige Renacer y escribe esta frase. Sin ella nadie puede abrir la cápsula, ni siquiera tú. Guarda esta hoja lejos del PC y del disco.|لاستعادة كل شيء: ثبّت DjetOS على حاسوب وصِل القرص وافتح العنقاء واختر الانبعاث واكتب هذه العبارة. بدونها لا أحد يستطيع فتح الكبسولة، ولا حتى أنت. احفظ هذه الورقة بعيدًا عن الحاسوب والقرص.
+Le phénix|The Phoenix|El Fénix|العنقاء
+Ma capsule|My capsule|Mi cápsula|كبسولتي
+Un fichier perdu|A lost file|Un archivo perdido|ملف مفقود
+Renaître|Rebirth|Renacer|الانبعاث
+Choisis le disque externe|Choose the external disk|Elige el disco externo|اختر القرص الخارجي
+Ta phrase de secours|Your rescue phrase|Tu frase de rescate|عبارة الإنقاذ
+J'ai noté|I wrote it down|La he anotado|دوّنتها
+Imprimer la carte de secours…|Print the rescue card…|Imprimir la tarjeta de rescate…|طباعة بطاقة الإنقاذ…
+Phrase de secours|Rescue phrase|Frase de rescate|عبارة الإنقاذ
+Chercher|Search|Buscar|بحث
+Chercher encore|Look again|Buscar otra vez|البحث مجددًا
+Créer ma capsule…|Create my capsule…|Crear mi cápsula…|إنشاء كبسولتي…
+Revoir ma phrase de secours|See my rescue phrase|Ver mi frase de rescate|عرض عبارة الإنقاذ
+Changer de disque…|Change disk…|Cambiar de disco…|تغيير القرص…
+C'est la seule clé de ta capsule. Écris-la sur une feuille et garde-la loin du PC.|It is the only key to your capsule. Write it on paper and keep it away from the PC.|Es la única llave de tu cápsula. Escríbela en papel y guárdala lejos del PC.|إنها المفتاح الوحيد لكبسولتك. اكتبها على ورقة واحفظها بعيدًا عن الحاسوب.
+Si tu la perds, personne ne pourra t'ouvrir la capsule.|If you lose it, nobody can open the capsule for you.|Si la pierdes, nadie podrá abrirte la cápsula.|إن أضعتها فلن يستطيع أحد فتح الكبسولة لك.
+Pour vérifier, tape les cinq derniers caractères :|To check, type the last five characters:|Para comprobar, escribe los cinco últimos caracteres:|للتحقق اكتب الأحرف الخمسة الأخيرة:
+Effacé ou abîmé ? Cherche-le par son nom, même un morceau.|Deleted or damaged? Search by name, even part of it.|¿Borrado o dañado? Búscalo por su nombre, aunque sea un trozo.|محذوف أو تالف؟ ابحث عنه باسمه ولو جزئيًا.
+Nouveau PC, ou DjetOS réinstallé ? Branche le disque qui porte ta capsule.|New PC, or DjetOS reinstalled? Plug in the disk that holds your capsule.|¿PC nuevo o DjetOS reinstalado? Conecta el disco que lleva tu cápsula.|حاسوب جديد أو DjetOS معاد تثبيته؟ صِل القرص الذي يحمل كبسولتك.
+Tape la phrase de ta carte de secours.|Type the phrase from your rescue card.|Escribe la frase de tu tarjeta de rescate.|اكتب العبارة من بطاقة الإنقاذ.
+Un disque qui casse, un PC volé : avec une capsule, tu retrouves tes fichiers, tes réglages, tes logiciels et ton Wi-Fi sur n'importe quel PC DjetOS.|A broken disk, a stolen PC: with a capsule you get your files, settings, software and Wi-Fi back on any DjetOS PC.|Un disco roto, un PC robado: con una cápsula recuperas tus archivos, ajustes, programas y Wi-Fi en cualquier PC con DjetOS.|قرص تعطل أو حاسوب سُرق: مع الكبسولة تستعيد ملفاتك وإعداداتك وبرامجك وشبكاتك على أي حاسوب DjetOS.
+Branche un disque externe, puis choisis-le. Tout y est chiffré : si on te le prend, il est illisible.|Plug in an external disk, then choose it. Everything on it is encrypted: if it is taken, it cannot be read.|Conecta un disco externo y elígelo. Todo va cifrado: si te lo quitan, es ilegible.|صِل قرصًا خارجيًا ثم اختره. كل شيء عليه مشفر: إن أُخذ منك فلا يمكن قراءته.
+Ton PC est à l'abri|Your PC is safe|Tu PC está a salvo|حاسوبك في أمان
+Ta capsule attend une copie|Your capsule is waiting for a copy|Tu cápsula espera una copia|كبسولتك تنتظر نسخة
+Les copies des 7 derniers jours sont gardées, puis une par semaine, puis une par mois. Les jeux Steam et ce qui se retélécharge n'y sont pas.|Copies of the last 7 days are kept, then one a week, then one a month. Steam games and anything you can download again are left out.|Se guardan las copias de los últimos 7 días, luego una por semana y una por mes. Los juegos de Steam y lo que se puede volver a descargar no van.|تُحفظ نسخ آخر 7 أيام ثم واحدة أسبوعيًا ثم شهريًا. لا تشمل ألعاب Steam وما يمكن تنزيله مجددًا.
+Je ne peux pas écrire sur ce disque.|I cannot write to this disk.|No puedo escribir en este disco.|لا أستطيع الكتابة على هذا القرص.
+Il y a déjà une capsule ici. Tape sa phrase de secours pour continuer dedans.|There is already a capsule here. Type its rescue phrase to carry on with it.|Ya hay una cápsula aquí. Escribe su frase de rescate para seguir con ella.|توجد كبسولة هنا. اكتب عبارة إنقاذها للمتابعة فيها.
+Récupérer|Recover|Recuperar|استرجاع
+Aucune capsule en vue pour l'instant.|No capsule in sight yet.|Aún no hay ninguna cápsula a la vista.|لا كبسولة ظاهرة بعد.
+Pas de capsule dans ce dossier.|No capsule in this folder.|No hay cápsula en esta carpeta.|لا كبسولة في هذا المجلد.
+Que veux-tu retrouver ?|What do you want back?|¿Qué quieres recuperar?|ماذا تريد أن تستعيد؟
+Rien n'est écrasé : un fichier différent arrive à côté, et les réglages actuels sont gardés dans le dossier caché .phenix-avant.|Nothing is overwritten: a different file lands beside yours, and current settings are kept in the hidden folder .phenix-avant.|Nada se sobrescribe: un archivo distinto queda al lado y los ajustes actuales se guardan en la carpeta oculta .phenix-avant.|لا يُستبدل شيء: يوضع الملف المختلف بجانب ملفك وتُحفظ الإعدادات الحالية في المجلد المخفي .phenix-avant.
+Te revoilà !|You're back!|¡Has vuelto!|ها قد عدت!
+La copie de secours a échoué|The backup copy failed|La copia de rescate ha fallado|فشلت نسخة الإنقاذ
+Mettre à l'abri maintenant|Back up now|Poner a salvo ahora|احمِ الآن
+Chaque jour, dès que le disque est branché|Every day, as soon as the disk is plugged in|Cada día, en cuanto el disco esté conectado|كل يوم فور توصيل القرص
+Ce dossier est sur le disque de ce PC : si le PC meurt, la capsule meurt avec lui. Continuer quand même ?|This folder is on this PC's own disk: if the PC dies, so does the capsule. Continue anyway?|Esta carpeta está en el disco de este PC: si el PC muere, la cápsula también. ¿Continuar igualmente?|هذا المجلد على قرص هذا الحاسوب: إن تعطل ضاعت الكبسولة معه. هل تتابع؟
+Mes fichiers|My files|Mis archivos|ملفاتي
+Mes réglages, mon agenda, mes mots de passe et mes comptes|My settings, calendar, passwords and accounts|Mis ajustes, mi agenda, mis contraseñas y mis cuentas|إعداداتي ومفكرتي وكلمات المرور وحساباتي
+Mes logiciels|My software|Mis programas|برامجي
+Ferme la session et rouvre-la pour retrouver ton bureau.|Log out and back in to get your desktop back.|Cierra la sesión y vuelve a abrirla para recuperar tu escritorio.|سجّل الخروج ثم ادخل مجددًا لاستعادة سطح مكتبك.
+{0} fichiers à l'abri.|{0} files backed up.|{0} archivos a salvo.|{0} ملف في أمان.
+Où est la capsule ?|Where is the capsule?|¿Dónde está la cápsula?|أين الكبسولة؟
+Mes réseaux Wi-Fi|My Wi-Fi networks|Mis redes Wi-Fi|شبكات Wi-Fi
+Branche ton disque de secours|Plug in your rescue disk|Conecta tu disco de rescate|صِل قرص الإنقاذ
+Le travail n'est pas fini. Fermer quand même ?|The work is not finished. Close anyway?|El trabajo no ha terminado. ¿Cerrar igualmente?|العمل لم ينته. هل تغلق؟
+Dernière copie : |Last copy: |Última copia: |آخر نسخة: 
+Réseaux Wi-Fi remis : |Wi-Fi networks restored: |Redes Wi-Fi recuperadas: |شبكات Wi-Fi المستعادة: 
+À réinstaller à la main : |To reinstall by hand: |Para reinstalar a mano: |للتثبيت يدويًا: 
+Le voilà : |Here it is: |Aquí está: |ها هو: 
+Dernière copie il y a {0} jours.|Last copy {0} days ago.|Última copia hace {0} días.|آخر نسخة قبل {0} يومًا.
+Capsule : |Capsule: |Cápsula: |الكبسولة: 
+J'installe tes logiciels…|Installing your software…|Instalo tus programas…|أثبّت برامجك…
+ajouté cette fois : |added this time: |añadido esta vez: |أُضيف هذه المرة: 
+{0} fichiers, {1}|{0} files, {1}|{0} archivos, {1}|{0} ملف، {1}
+{0} fichiers retrouvés, {1} étaient déjà là, {2} posés à côté d'un fichier différent.|{0} files recovered, {1} were already here, {2} placed beside a different file.|{0} archivos recuperados, {1} ya estaban, {2} puestos junto a uno distinto.|استُعيد {0} ملف، و{1} موجودة من قبل، و{2} وُضعت بجانب ملف مختلف.
+Carte de secours DjetOS|DjetOS rescue card|Tarjeta de rescate DjetOS|بطاقة إنقاذ DjetOS
+Je mets ton PC à l'abri…|Backing up your PC…|Pongo tu PC a salvo…|أحمي حاسوبك…
+Je prépare la capsule…|Preparing the capsule…|Preparo la cápsula…|أُعد الكبسولة…
+Première copie : elle peut être longue, les suivantes seront rapides…|First copy: it can take a while, the next ones will be quick…|Primera copia: puede tardar, las siguientes serán rápidas…|النسخة الأولى قد تطول، والتالية ستكون سريعة…
+Je fouille les copies…|Searching the copies…|Busco en las copias…|أبحث في النسخ…
+Je le récupère…|Recovering it…|Lo recupero…|أسترجعه…
+J'ouvre la capsule…|Opening the capsule…|Abro la cápsula…|أفتح الكبسولة…
+Je remets tout en place. Ne ferme rien…|Putting everything back. Don't close anything…|Lo pongo todo en su sitio. No cierres nada…|أعيد كل شيء إلى مكانه. لا تغلق شيئًا…
+Tout ton PC, à l'abri|Your whole PC, safe|Todo tu PC, a salvo|كل حاسوبك في أمان
+Une capsule chiffrée sur un disque externe : si ce PC meurt, tu retrouves tout sur un autre.|An encrypted capsule on an external disk: if this PC dies, you get everything back on another.|Una cápsula cifrada en un disco externo: si este PC muere, lo recuperas todo en otro.|كبسولة مشفرة على قرص خارجي: إن تعطل هذا الحاسوب استعدت كل شيء على غيره.
+Ouvrir Le phénix|Open The Phoenix|Abrir El Fénix|فتح العنقاء
+{0} libres|{0} free|{0} libres|{0} متاحة
+Aucun disque externe branché.|No external disk plugged in.|Ningún disco externo conectado.|لا قرص خارجي موصول.
+Autre dossier…|Other folder…|Otra carpeta…|مجلد آخر…
+Ko|KB|KB|ك.ب
