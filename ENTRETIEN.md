@@ -23,7 +23,7 @@ Clé principale perdue ou volée : signer avec celle de secours une version qui 
 
 ## Chaque mois
 
-GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique, relais de La bouée. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
+GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique, relais de La bouée, cartes et données d'itinéraire de L'atlas. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
 
 ## Le relais de La bouée
 
@@ -41,3 +41,7 @@ Pour se trouver, les deux PC passent par les serveurs publics de magic-wormhole 
 | 31 mai 2029 | Fin des corrections de sécurité d'Ubuntu 24.04 |
 
 Le passage à Ubuntu 26.04 est déjà prêt : `BASE=resolute ./build.sh` pour les images, `djet-socle` pour les PC installés. Pour la base d'après, ajouter une ligne à `SUITE` dans `files/djet-socle`.
+
+## Les cartes de L'atlas
+
+Les cartes viennent de mapsforge (miroir d'Esslingen, puis serveur principal) et les données d'itinéraire de brouter.de. `cartes-catalogue.py` refait la liste `files/cartes.json` (tailles et zones), utile une fois par an. Si la veille annonce une nouvelle version des données d'itinéraire, remplacer `brouter.jar`, `lookups.dat` et les trois profils de `files/itineraires/` par ceux de la dernière version de BRouter.

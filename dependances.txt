@@ -20,3 +20,5 @@ xorriso
 squashfs-tools
 poppler-utils
 systemd-resolved
+python3-cairo
+python3-gi-cairo

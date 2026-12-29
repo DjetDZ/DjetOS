@@ -1,5 +1,71 @@
 [
  {
+  "version": "14.1",
+  "titre": "L'atlas",
+  "notes": {
+   "fr": [
+    "Des cartes sur ton PC, région par région, sans Internet et sans que personne sache où tu vas.",
+    "Itinéraires en voiture, à vélo ou à pied, étape par étape, avec les montées.",
+    "Recherche d'adresses, de commerces et de lieux ; un clic sur la carte dit ce qu'il y a là.",
+    "Carte de nuit, lieux favoris, et le trajet envoyé sur ton téléphone."
+   ],
+   "en": [
+    "Maps on your PC, region by region, without Internet and with nobody knowing where you go.",
+    "Routes by car, bike or on foot, step by step, with the climbs.",
+    "Search for addresses, shops and places; click the map to see what is there.",
+    "Night map, favourite places, and the route sent to your phone."
+   ],
+   "es": [
+    "Mapas en tu PC, región a región, sin Internet y sin que nadie sepa adónde vas.",
+    "Rutas en coche, bici o a pie, paso a paso, con las subidas.",
+    "Busca direcciones, tiendas y lugares; un clic en el mapa dice qué hay allí.",
+    "Mapa nocturno, lugares favoritos y la ruta enviada al móvil."
+   ],
+   "ar": [
+    "خرائط على حاسوبك، منطقة بمنطقة، دون إنترنت ودون أن يعرف أحد وجهتك.",
+    "مسارات بالسيارة أو الدراجة أو سيرًا، خطوة بخطوة، مع المرتفعات.",
+    "ابحث عن العناوين والمتاجر والأماكن؛ نقرة على الخريطة تخبرك بما يوجد هناك.",
+    "خريطة ليلية وأماكن مفضلة وإرسال المسار إلى هاتفك."
+   ],
+   "de": [
+    "Karten auf deinem PC, Region für Region, ohne Internet, und niemand weiß, wohin du fährst.",
+    "Routen mit Auto, Rad oder zu Fuß, Schritt für Schritt, mit den Steigungen.",
+    "Adressen, Läden und Orte suchen; ein Klick auf die Karte zeigt, was dort ist.",
+    "Nachtkarte, Lieblingsorte, und die Strecke kommt aufs Handy."
+   ],
+   "it": [
+    "Mappe sul PC, regione per regione, senza Internet e senza che nessuno sappia dove vai.",
+    "Percorsi in auto, in bici o a piedi, passo dopo passo, con le salite.",
+    "Cerca indirizzi, negozi e luoghi; un clic sulla mappa dice cosa c'è.",
+    "Mappa notturna, luoghi preferiti e il percorso inviato al telefono."
+   ],
+   "pt": [
+    "Mapas no teu PC, região a região, sem Internet e sem ninguém saber para onde vais.",
+    "Itinerários de carro, bicicleta ou a pé, passo a passo, com as subidas.",
+    "Procura moradas, lojas e lugares; um clique no mapa diz o que lá há.",
+    "Mapa noturno, lugares favoritos e o trajeto enviado para o telemóvel."
+   ],
+   "nl": [
+    "Kaarten op je pc, regio per regio, zonder internet en zonder dat iemand weet waar je heen gaat.",
+    "Routes per auto, fiets of te voet, stap voor stap, met de klimmen.",
+    "Zoek adressen, winkels en plekken; klik op de kaart om te zien wat daar is.",
+    "Nachtkaart, favoriete plekken, en de route naar je telefoon gestuurd."
+   ],
+   "pl": [
+    "Mapy na komputerze, region po regionie, bez internetu i bez wiedzy innych, dokąd jedziesz.",
+    "Trasy samochodem, rowerem lub pieszo, krok po kroku, z podjazdami.",
+    "Szukaj adresów, sklepów i miejsc; kliknięcie na mapie mówi, co tam jest.",
+    "Mapa nocna, ulubione miejsca i trasa wysłana na telefon."
+   ],
+   "tr": [
+    "Bilgisayarında bölge bölge haritalar; internetsiz ve nereye gittiğini kimse bilmeden.",
+    "Araba, bisiklet veya yürüyüş rotaları, adım adım, tırmanışlarla.",
+    "Adres, dükkân ve yer ara; haritaya tıklayınca orada ne olduğunu gör.",
+    "Gece haritası, sevdiğin yerler ve telefonuna gönderilen rota."
+   ]
+  }
+ },
+ {
   "version": "13.5",
   "titre": "Le refuge",
   "notes": {

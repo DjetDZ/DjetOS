@@ -72,6 +72,8 @@ FICHES = [
   "Branche l'ancien disque, ou démarre à côté de Windows : je copie tes documents, photos et favoris sans toucher à Windows.", [("Reprendre depuis Windows", "djet-passeur")], ""),
  ("Me faire aider par un proche", "aide aider proche distance quelqu famille ami assistance depannage teamviewer anydesk partager ecran bouee",
   "Appelle quelqu'un que tu connais, puis donne-lui le code de La bouée : il verra ton écran et te guidera. Refuse si c'est lui qui t'a appelé sans prévenir.", [("Ouvrir La bouée", "djet-bouee")], ""),
+ ("Trouver mon chemin sans Internet", "carte cartes plan itineraire trajet route chemin gps adresse rue maps voiture velo randonnee",
+  "L'atlas garde la carte de ta région sur le PC : adresses, commerces, et l'itinéraire en voiture, à vélo ou à pied. Ajoute ta région une fois, tout marche ensuite sans Internet.", [("Ouvrir L'atlas", "djet-atlas")], ""),
  ("Vérifier tout mon matériel", "materiel verifier diagnostic composant webcam camera micro batterie portable veille",
   "Je fais le tour des composants et je signale ceux qui demandent un pilote.", [("Faire le bilan", "djet-materiel >/dev/null; mousepad \"$(xdg-user-dir DESKTOP)/bilan-materiel.txt\"")], ""),
 ]

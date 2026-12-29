@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+"""L'atlas : cartes et itinéraires sans Internet.  djet-atlas [LIEU | geo:47.64,6.86 | trajet.gpx]"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+if __name__ == "__main__":      # les processus qui dessinent relisent ce fichier : rien d'autre ne doit se passer chez eux
+    import djet_atlas_fen; djet_atlas_fen.principal(sys.argv[1:])

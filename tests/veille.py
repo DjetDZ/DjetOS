@@ -50,11 +50,20 @@ def bouee(quoi):
         h, port = r.split("//")[1].split("/")[0].split(":"); s = socket.create_connection((h, int(port)), 20); s.sendall(f"GET /v1 HTTP/1.1\r\nHost: {h}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
         l = s.recv(200).split(b"\r\n")[0].decode(); return None if " 101" in l else l
     _, h, port = p.split(":")[:3]; socket.create_connection((h, int(port)), 20).close()
+def atlas_adresses(): sys.path.insert(0, F); import djet_atlas as A; return A.CARTES
+def atlas(quoi):
+    sys.path.insert(0, F); import djet_atlas as A
+    if quoi == "routes":
+        with ouvre(A.ROUTAGE + "segments4/E5_N40.rd5", Range="bytes=0-99") as r: n = int((r.headers.get("Content-Range") or "/0").rsplit("/", 1)[1])
+        v = [t.split(b":")[1].split()[0] for t in (ouvre(A.ROUTAGE + "profiles2/lookups.dat").read(200), open(F + "/itineraires/lookups.dat", "rb").read(200))]; return "taille suspecte" if n < 2e7 else f"données version {v[0]}, moteur prévu pour {v[1]}" if v[0] != v[1] else None
+    with ouvre(quoi + "europe/monaco.map", Range="bytes=0-19") as r: return None if r.read(20) == b"mapsforge binary OSM" else "format changé"
 if __name__ == "__main__":
     for x in modeles(json.load(open(F + "/modeles.json"))): essai("modèle " + x["url"].rsplit("/", 1)[1], fichier(x))
     essai("météo MET Norway", meteo); essai("mots de passe divulgués", fuites); essai("noms chiffrés Quad9", quad9); essai("La bouée, rencontre", lambda: bouee("rencontre")); essai("La bouée, passage", lambda: bouee("passage"))
     for ip in ("1.1.1.3", "1.0.0.3"): essai("filtre famille " + ip, famille(ip))
     essai("recherche filtrée Google", strict("forcesafesearch.google.com", "216.239.38.120")); essai("YouTube modéré", strict("restrictmoderate.youtube.com", "216.239.38.119")); [essai("recherche filtrée " + n, lambda n=n: None if dns("1.1.1.3", n) else "n'existe plus") for n in ("strict.bing.com", "safe.duckduckgo.com", "strict-safe-search.ecosia.org")]
+    for u in atlas_adresses(): essai("L'atlas, cartes " + u.split("/")[2], lambda u=u: atlas(u))
+    essai("L'atlas, itinéraires", lambda: atlas("routes"))
     essai("Flathub", lambda: ouvre("https://dl.flathub.org/repo/flathub.flatpakrepo").read(1) and None)
     for i in sorted(set(re.findall(r'flatpak:([\w.-]+)', lire(F + "/boutique.json")))): essai("boutique " + i, boutique(i))
     if os.path.exists("/etc/apt/sources.list.d/ubuntu.sources"): essai("logiciels Ubuntu", paquets)
