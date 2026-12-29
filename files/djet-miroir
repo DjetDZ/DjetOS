@@ -1,0 +1,280 @@
+#!/usr/bin/python3
+"""Le miroir : la mise à jour se fait dans un jumeau du système. S'il démarre bien, il prend la place ; sinon l'ancien revient tout seul.
+djet-miroir                        fenêtre
+djet-miroir --etat                 où on en est
+djet-miroir --possible             ce PC peut-il avoir un jumeau ?
+djet-miroir --preparer [--auto]    fabrique le jumeau et le met à jour (administrateur)
+djet-miroir --revenir              remet le système d'avant la dernière mise à jour (administrateur)
+djet-miroir --abandonner           jette le jumeau en attente (administrateur)
+djet-miroir --arret | --demarrage  appelés par le système
+djet-miroir --avis                 prévient l'utilisateur, seulement si une mise à jour a été écartée"""
+import fcntl, hashlib, json, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+D = "/boot/djetos-miroir"; ETAT = D + "/etat.json"; HAUT = "/run/djetos/haut"; M = "/run/djetos/miroir"; CUSTOM = "/boot/grub/custom.cfg"; ID = "djetos-miroir"; BASE = "@miroir-base"; MARQUE = "/etc/djetos-jumeau"
+GRUB = "grub-common grub2-common grub-pc grub-pc-bin grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed shim-signed".split()
+SUIVIS = ["etc", "var", "root", "opt", "srv", "usr/local"]   # ce qui a pu changer dans l'ancien système pendant que le jumeau attendait
+SAUF = ["/var/lib/dpkg", "/var/lib/apt", "/var/cache", "/var/log", "/var/tmp", "/var/lib/systemd/coredump", "/var/lib/machines", "/var/lib/portables", "/etc/ld.so.cache", "/usr/local/bin/djet-*", "/etc/mtab"]
+class Erreur(Exception): pass
+def run(*c, ok=True, t=None, **k):
+    r = subprocess.run(c, capture_output=True, text=True, errors="replace", timeout=t, env={**os.environ, "LC_ALL": "C.UTF-8", "DJET_MIROIR": "1", "DEBIAN_FRONTEND": "noninteractive"}, **k)
+    if ok and r.returncode: raise Erreur(f"{' '.join(c[:4])} : {(r.stderr or r.stdout).strip()[-300:]}")
+    return r.stdout
+def lire():
+    try: return json.load(open(ETAT))
+    except (OSError, ValueError): return {}
+def ecrire(**k):
+    e = {**lire(), **k}; os.makedirs(D, exist_ok=True)
+    with open(ETAT + ".n", "w") as f: json.dump(e, f, ensure_ascii=False); f.flush(); os.fsync(f.fileno())
+    os.replace(ETAT + ".n", ETAT); os.chmod(ETAT, 0o644); return e
+def cmdline(): return open("/proc/cmdline").read().split()
+def racine(): s, f = (run("findmnt", "-no", x, "/").strip() for x in ("SOURCE", "FSTYPE")); return re.sub(r"\[.*", "", s), (re.search(r"\[(.*)\]", s) or [0, "/"])[1], f
+def possible():
+    """None si tout est réuni, sinon la raison"""
+    d, s, f = racine()
+    if "boot=casper" in cmdline(): return "live"
+    if f != "btrfs" or s not in ("/@", "/@miroir"): return "format"
+    if run("findmnt", "-no", "FSTYPE", "/boot", ok=False).strip() not in ("ext4", "ext3", "ext2"): return "boot"
+    if not os.path.exists("/etc/grub.d/41_custom"): return "grub"
+    if os.geteuid() == 0 and [x for x in run("btrfs", "subvolume", "list", "-o", "/", ok=False).splitlines() if not re.search(r"var/lib/(?:machines|portables)$", x)]: return "sousvolumes"
+    return None
+class haut:
+    """le disque vu d'en haut, avec tous ses jumeaux côte à côte"""
+    def __enter__(s): os.makedirs(HAUT, mode=0o700, exist_ok=True); os.path.ismount(HAUT) or run("mount", "-o", "subvolid=5", racine()[0], HAUT); return HAUT
+    def __exit__(s, *a): run("umount", HAUT, ok=False)
+def jette(p):
+    if not os.path.exists(p): return
+    for l in sorted((x.split(" path ")[1] for x in run("btrfs", "subvolume", "list", "-o", p, ok=False).splitlines() if " path " in x), key=len, reverse=True): run("btrfs", "subvolume", "delete", os.path.join(HAUT, l), ok=False)
+    run("btrfs", "property", "set", "-ts", p, "ro", "false", ok=False); run("btrfs", "subvolume", "delete", p)
+def paquets(r="/"):
+    o = run("dpkg-query", f"--admindir={r.rstrip('/')}/var/lib/dpkg", "-W", "-f", "${db:Status-Abbrev}\t${Package}:${Architecture}\t${Version}\n"); return {c[1]: c[2] for c in (l.split("\t") for l in o.splitlines()) if c[0].strip() == "ii"}
+def libre(): u = os.statvfs("/"); return u.f_bavail * u.f_frsize
+def noyau(b):
+    """le noyau le plus récent d'un dossier /boot, avec son initrd"""
+    V = [f[8:] for f in os.listdir(b) if f.startswith("vmlinuz-") and os.path.exists(f"{b}/initrd.img-{f[8:]}")]
+    if not V: return None
+    import functools; return max(V, key=functools.cmp_to_key(lambda x, y: 1 if subprocess.run(["dpkg", "--compare-versions", x, "gt", y]).returncode == 0 else -1))
+def cpio(b, i=0):
+    """les noms d'une suite d'archives cpio ; s'arrête au premier octet qui n'en est plus, et dit où"""
+    N = set(); n = len(b)
+    while i < n:
+        while i < n and b[i:i + 4] == b"\0\0\0\0": i += 4
+        if b[i:i + 6] not in (b"070701", b"070702"): break
+        t, l = int(b[i + 54:i + 62], 16), int(b[i + 94:i + 102], 16); x = b[i + 110:i + 109 + l].decode("utf-8", "replace"); N.add(x[2:] if x.startswith("./") else x); d = i + 110 + l; d += -d % 4 if i % 4 == 0 else (i - d) % 4; i = d + t; i += (d - i) % 4
+    return N, i
+def contenu(f):
+    """les fichiers d'une image de démarrage. lsinitramfs fait pareil, mais octet par octet : plusieurs minutes"""
+    b = open(f, "rb").read(); N, i = cpio(b); r = b[i:]
+    if r:
+        z = next((c for m, c in ((b"\x28\xb5\x2f\xfd", "zstd"), (b"\x1f\x8b", "gzip"), (b"\xfd7zXZ", "xz"), (b"\x02\x21\x4c\x18", "lz4")) if r.startswith(m)), None)
+        if not z: raise Erreur("image de démarrage illisible")
+        N |= cpio(subprocess.run([z, "-dc"], input=r, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout)[0]
+    return N
+def attendu():
+    """les mises à jour qui attendent, hors chargeur de démarrage"""
+    o = run("apt-get", "-s", "-o", "Debug::NoLocking=true", "full-upgrade", ok=False); return sorted(f"{m[1]}={m[2]}" for m in re.finditer(r"^Inst (\S+) (?:\[[^\]]*\] )?\((\S+)", o, re.M) if m[1] not in GRUB)
+def monte():
+    d = racine()[0]; os.makedirs(M, mode=0o755, exist_ok=True); run("mount", "-o", "subvol=@miroir", d, M)
+    for x in ("dev", "dev/pts", "proc", "sys"): run("mount", "--bind", "/" + x, f"{M}/{x}")
+    run("mount", "-t", "tmpfs", "-o", "mode=755", "tmpfs", M + "/run"); os.makedirs(M + "/run/systemd/resolve"); os.makedirs(M + "/run/lock", exist_ok=True)
+    for f in ("resolv.conf", "stub-resolv.conf"):
+        if os.path.exists("/run/systemd/resolve/" + f): shutil.copy("/run/systemd/resolve/" + f, M + "/run/systemd/resolve/")
+    if os.path.ismount("/var/cache"): run("mount", "--bind", "/var/cache", M + "/var/cache")
+    for f in ("/usr/sbin/update-grub", "/usr/sbin/grub-install"):   # le chargeur est commun aux deux jumeaux : on n'y touche jamais d'ici
+        if os.path.exists(M + f): run("mount", "--bind", "/usr/bin/true", M + f)
+def demonte(): run("umount", "-R", "-l", M, ok=False)
+def dedans(*c, **k): return run("chroot", M, *c, **k)
+def progres(t): print(t, flush=True)
+def preparer(auto=False):
+    r = possible()
+    if r: raise Erreur("impossible : " + r)
+    e = lire()
+    if e.get("etape") in ("essai", "echange"): raise Erreur("essai en cours")
+    if e.get("etape") == "pret" and not perime(): return "pret"
+    if auto:
+        if any(open(f).read().strip() == "Discharging" for f in __import__("glob").glob("/sys/class/power_supply/BAT*/status")): return "batterie"
+        if re.search(r"metered:\s*yes", run("nmcli", "-f", "GENERAL.METERED", "dev", "show", ok=False), re.I): return "forfait"
+    progres("Recherche des mises à jour…"); run("apt-get", "update", "-q", ok=False); A = attendu()
+    if not A: return "rien"
+    if auto and hashlib.sha256("\n".join(A).encode()).hexdigest() == e.get("refuse"): return "refuse"   # déjà essayé, déjà raté : on attend une nouvelle version
+    if libre() < 5e9: raise Erreur("place")
+    progres("Création du jumeau…")
+    with haut() as h:
+        demonte(); [jette(f"{h}/{x}") for x in ("@miroir", BASE)]; run("btrfs", "subvolume", "snapshot", "-r", "/", f"{h}/{BASE}"); run("btrfs", "subvolume", "snapshot", "/", f"{h}/@miroir"); avant = paquets(); ecrire(etape="chantier", date=time.time())
+        try:
+            monte(); run("rsync", "-aHX", "--delete", "--exclude=/djetos-miroir", "--exclude=/efi/*", "--exclude=/lost+found", "/boot/", M + "/boot/"); open(M + "/usr/sbin/policy-rc.d", "w").write("#!/bin/sh\nexit 101\n"); os.chmod(M + "/usr/sbin/policy-rc.d", 0o755); G = [g for g in GRUB if any(p.startswith(g + ":") for p in avant)]; gel = set(dedans("apt-mark", "showhold").split()); G = [g for g in G if g not in gel]
+            G and dedans("apt-mark", "hold", *G); progres(f"Mise à jour du jumeau : {len(A)} logiciels…"); O = ["-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "-y"]
+            dedans("apt-get", *O, "full-upgrade"); dedans("apt-get", "-y", "check"); G and dedans("apt-mark", "unhold", *G); os.remove(M + "/usr/sbin/policy-rc.d"); progres("Vérification du jumeau…")
+            if dedans("dpkg", "--audit").strip(): raise Erreur("des paquets sont mal installés")
+            k = noyau(M + "/boot")
+            if not k: raise Erreur("aucun noyau")
+            L = contenu(f"{M}/boot/initrd.img-{k}")
+            if "init" not in L or not any("btrfs" in x for x in L): raise Erreur("image de démarrage incomplète")
+            if "crypt" in run("lsblk", "-nso", "TYPE", racine()[0]) and "cryptroot/crypttab" not in L: raise Erreur("image de démarrage sans déchiffrement")
+            dedans("/usr/lib/systemd/systemd", "--version"); dedans("ldconfig"); apres = paquets(M)
+            # pendant l'essai, une panne grave redémarre vers l'ancien système au lieu d'attendre devant un écran noir
+            os.makedirs(M + "/etc/systemd/system/emergency.service.d", exist_ok=True); open(M + "/etc/systemd/system/emergency.service.d/djetos-miroir.conf", "w").write("[Service]\nExecStartPre=\nExecStart=\nExecStart=-/usr/bin/systemctl --force reboot\n"); open(M + MARQUE, "w").write("jumeau\n")
+        except BaseException as x: demonte(); jette(f"{h}/@miroir"); jette(f"{h}/{BASE}"); ecrire(etape="repos", souci=str(x)[:300]); raise
+        demonte(); run("sync"); ecrire(etape="pret", genre="maj", date=time.time(), nombre=sum(apres.get(p) != v for p, v in avant.items()) + len(set(apres) - set(avant)), noyau=k, empreinte=hashlib.sha256("\n".join(A).encode()).hexdigest(), souci="", averti=False)
+    return "pret"
+def perime():
+    """le système actuel a-t-il reçu ou perdu des logiciels depuis la copie ?"""
+    if lire().get("genre") == "retour": return False
+    with haut() as h:
+        if not os.path.isdir(f"{h}/@miroir/etc") or not os.path.isdir(f"{h}/{BASE}/etc"): return True
+        a, b, m = paquets(), paquets(f"{h}/{BASE}"), paquets(f"{h}/@miroir")
+    for p in set(a) | set(b):
+        if a.get(p) == b.get(p): continue
+        if p not in a or p not in m: return True   # retiré ou ajouté entre-temps
+        if a[p] != m[p] and subprocess.run(["dpkg", "--compare-versions", a[p], "gt", m[p]]).returncode == 0: return True
+    return False
+def differences(a, b):
+    """(fichiers changés ou nouveaux, fichiers disparus) entre deux arbres"""
+    o = run("rsync", "-aHAXni", "--delete", "--out-format=%i|%n", *[f"--exclude={x}" for x in SAUF], *[f"{a}/./{s}" for s in SUIVIS if os.path.isdir(f"{a}/{s}")], "--relative", b + "/"); C, S = [], []
+    for l in o.splitlines():
+        i, _, n = l.partition("|")
+        if i.startswith("*deleting"): S.append(n)
+        elif n and not (i.startswith(".d") and not i.strip(".dt")): C.append(n)
+    return C, S
+def rattraper(h):
+    """reporte dans le jumeau ce qui a changé depuis la copie : réglages, comptes, réseaux, services"""
+    m, b = f"{h}/@miroir", f"{h}/{BASE}"; C, S = differences("/", b); MC, MS = differences(m, b); touche = {x.rstrip("/") for x in MC if not x.endswith("/")}; n = 0
+    G = [x for x in C if x.rstrip("/") not in touche]
+    if G: p = subprocess.run(["rsync", "-aHAX", "--no-implied-dirs", "--files-from=-", "--no-recursive", "--dirs", "/", m + "/"], input="\n".join(G), capture_output=True, text=True); n = len(G)
+    for x in sorted(S, key=len, reverse=True):
+        q = os.path.join(m, x.rstrip("/"))
+        if x.rstrip("/") in touche or not os.path.lexists(q): continue
+        try: os.rmdir(q) if os.path.isdir(q) and not os.path.islink(q) else os.remove(q)
+        except OSError: pass
+    return n
+def entree():
+    """l'entrée de démarrage du jumeau : essayée une seule fois"""
+    a = [x for x in cmdline() if not x.startswith(("BOOT_IMAGE=", "rootflags=", "panic=", "djetos.miroir=", "vt.handoff"))]; u = run("findmnt", "-no", "UUID", "/boot").strip()
+    return f"""# fabriqué par djet-miroir
+menuentry 'DjetOS (mise à jour)' --id {ID} {{
+  insmod part_gpt
+  insmod ext2
+  search --no-floppy --fs-uuid --set=root {u}
+  linux /djetos-miroir/vmlinuz {' '.join(a)} rootflags=subvol=@miroir panic=20 djetos.miroir=essai
+  initrd /djetos-miroir/initrd.img
+}}
+"""
+def pannes(): return sorted(x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain", ok=False).splitlines() if x.strip())
+def arret():
+    """à l'extinction : le jumeau rattrape les derniers changements et passe devant, pour un essai"""
+    e = lire()
+    if e.get("etape") != "pret": return
+    if perime(): return ecrire(etape="repos", souci="périmé")
+    with haut() as h:
+        if e.get("genre") != "retour": rattraper(h)
+        k = noyau(f"{h}/@miroir/boot")
+        for s, d in ((f"vmlinuz-{k}", "vmlinuz"), (f"initrd.img-{k}", "initrd.img")): shutil.copyfile(f"{h}/@miroir/boot/{s}", f"{D}/{d}.n"); os.replace(f"{D}/{d}.n", f"{D}/{d}")
+    open(CUSTOM + ".n", "w").write(entree()); os.replace(CUSTOM + ".n", CUSTOM); ecrire(etape="essai", pannes=e.get("pannes", []), depuis=time.time()); run("grub-reboot", ID); run("sync")
+def menage(h, tout=True):
+    for f in (CUSTOM, D + "/vmlinuz", D + "/initrd.img"):
+        if os.path.exists(f): os.remove(f)
+    run("grub-editenv", "/boot/grub/grubenv", "unset", "next_entry", ok=False)
+    if tout: [jette(f"{h}/{x}") for x in ("@miroir", BASE)]
+def echange(a, b):
+    """échange deux noms d'un seul geste : à aucun moment il ne manque un système, même si le courant saute"""
+    import ctypes; l = ctypes.CDLL(None, use_errno=True)
+    if l.renameat2(-100, os.fsencode(a), -100, os.fsencode(b), 2): raise Erreur("échange : " + os.strerror(ctypes.get_errno()))
+def confirmer():
+    """le jumeau a bien démarré : il devient le système, l'ancien est gardé sous le nom @avant"""
+    ecrire(etape="echange")
+    with haut() as h:
+        if not os.path.exists(h + "/@" + MARQUE): echange(f"{h}/@", f"{h}/@miroir"); run("sync")
+        if os.path.isdir(f"{h}/@miroir/etc"): jette(f"{h}/@avant"); os.rename(f"{h}/@miroir", f"{h}/@avant")
+        b = f"{h}/@/boot/"
+        # ses noyaux rejoignent la partition de démarrage : d'abord les nouveaux, puis le menu, enfin les anciens s'en vont
+        F = [f"--exclude={x}" for x in ("/djetos-miroir", "/efi", "/lost+found", "/grub")]; os.path.isdir(f"{h}/@avant/boot") and run("rsync", "-aHX", "--delete", *F, "/boot/", f"{h}/@avant/boot/", ok=False); run("rsync", "-aHX", *F, b, "/boot/"); run("sync"); run("update-grub")
+        g = open("/boot/grub/grub.cfg").read()
+        if "subvol=@miroir" in g: open("/boot/grub/grub.cfg.n", "w").write(g.replace("subvol=@miroir", "subvol=@")); os.replace("/boot/grub/grub.cfg.n", "/boot/grub/grub.cfg")
+        run("rsync", "-aHX", "--delete", *F, b, "/boot/"); menage(h, False); jette(f"{h}/{BASE}")
+    for f in ("/etc/systemd/system/emergency.service.d/djetos-miroir.conf", MARQUE):
+        if os.path.exists(f): os.remove(f)
+    run("systemctl", "daemon-reload", ok=False)
+    run("update-grub"); e = lire(); ecrire(etape="repos", reussi=time.time(), dernier=e.get("genre", "maj"), refuse=e.get("empreinte", "") if e.get("genre") == "retour" else "", souci=""); run("sync")
+def bon(av):
+    """le système est-il debout ? bureau affiché, réseau lancé, aucune panne de plus qu'avant"""
+    a = lambda u: run("systemctl", "is-active", u, ok=False).strip() == "active"
+    if not a("graphical.target") or not a("display-manager.service"): return "bureau"
+    if not subprocess.run(["pgrep", "-x", "Xorg|Xwayland"], capture_output=True).stdout: return "affichage"
+    n = [x for x in pannes() if x not in av]; return "panne : " + ", ".join(n[:3]) if n else None
+def demarrage():
+    e = lire()
+    if e.get("etape") == "echange" and os.path.exists(MARQUE): return confirmer()   # coupure pendant l'échange : on finit le travail
+    if e.get("etape") in ("chantier", "echange") or e.get("etape") == "essai" and "djetos.miroir=essai" not in cmdline():
+        essai = e["etape"] == "essai"   # on est revenu dans l'ancien système : le jumeau n'a pas tenu
+        with haut() as h:
+            menage(h)
+        return ecrire(etape="repos", **(dict(echec=time.time(), refuse=e.get("empreinte", ""), averti=False, souci=e.get("souci") or "le jumeau n'a pas démarré") if essai else {}))
+    if e.get("etape") == "essai":
+        fin = time.time() + 300; r = "délai"; tient = mort = 0
+        while time.time() < fin:
+            r = bon(e.get("pannes", [])); tient = tient + 1 if not r else 0
+            if tient >= 6: return confirmer()
+            mort = mort + 1 if r == "bureau" and run("systemctl", "is-failed", "display-manager.service", ok=False).strip() == "failed" else 0
+            if mort >= 5: break   # le bureau a renoncé : inutile d'attendre plus
+            time.sleep(8)
+        ecrire(souci=r); run("sync"); run("systemctl", "reboot")
+    elif e.get("etape", "repos") != "repos" or not possible():
+        fcntl.flock(verrou, fcntl.LOCK_UN); time.sleep(240); os.path.isdir("/boot/grub") and ecrire(pannes=pannes())   # les pannes d'aujourd'hui servent de référence demain
+def revenir():
+    if possible(): raise Erreur("impossible")
+    with haut() as h:
+        if not os.path.isdir(f"{h}/@avant/etc"): raise Erreur("aucun système d'avant")
+        if not noyau(f"{h}/@avant/boot"): raise Erreur("aucun noyau")
+        [jette(f"{h}/{x}") for x in ("@miroir", BASE)]; run("btrfs", "subvolume", "snapshot", f"{h}/@avant", f"{h}/@miroir"); open(f"{h}/@miroir" + MARQUE, "w").write("retour\n")
+    ecrire(etape="pret", genre="retour", date=time.time(), nombre=0, souci="", averti=False)   # l'empreinte reste : c'est la mise à jour dont on ne veut plus
+def abandonner():
+    with haut() as h: demonte(); menage(h)
+    ecrire(etape="repos")
+def phrase():
+    from djet_langue import tr
+    e = lire(); s = e.get("etape", "repos")
+    if s == "pret": return tr("Une mise à jour est prête ({0} logiciels). Elle prendra place au prochain redémarrage, sans attendre.").replace("{0}", str(e.get("nombre", 0))) if e.get("genre") != "retour" else tr("Le système d'avant reviendra au prochain redémarrage.")
+    if s == "chantier": return tr("Le jumeau est en cours de mise à jour…")
+    if e.get("echec", 0) > e.get("reussi", 0): return tr("La dernière mise à jour ne marchait pas sur ce PC : elle a été écartée. Rien n'a changé pour toi.")
+    if e.get("reussi") and e.get("dernier") == "retour": return tr("Le système d'avant a été remis le {0}.").replace("{0}", time.strftime("%d/%m/%Y", time.localtime(e["reussi"])))
+    if e.get("reussi"): return tr("Dernière mise à jour réussie le {0}.").replace("{0}", time.strftime("%d/%m/%Y", time.localtime(e["reussi"])))
+    return tr("Aucune mise à jour en attente.")
+def avis():
+    e = lire(); f = os.path.expanduser("~/.config/djetos/miroir"); vu = open(f).read() if os.path.exists(f) else ""
+    if e.get("echec", 0) > e.get("reussi", 0) and vu != str(e["echec"]):
+        from djet_langue import tr
+        os.makedirs(os.path.dirname(f), exist_ok=True); open(f, "w").write(str(e["echec"])); subprocess.run(["notify-send", "-a", "DjetOS", "-i", "security-high", tr("Ton PC s'est protégé tout seul"), phrase()])
+def fenetre():
+    from djet_fen import Fen, Gtk, GLib, V, ouvrir
+    from djet_langue import tr
+    class Miroir(Fen):
+        def __init__(self): super().__init__("Le miroir", 640, 460); self.c = V(12); self.b.pack_start(self.c, True, True, 0); self.et = self.lab("", "petit"); self.b.add(self.et); self.montre()
+        def montre(self):
+            c = self.c; self.vide(c); e = lire(); r = possible(); c.add(self.lab("Mises à jour sans risque", "grand")); c.add(self.lab("DjetOS met à jour une copie de lui-même, à côté. Au redémarrage, si la copie marche, elle prend la place. Sinon l'ancien système revient tout seul, et tu ne vois rien.", "petit"))
+            if r: self.carte(c).add(self.lab("Ce PC n'a pas de jumeau : il faut un DjetOS installé avec le format de disque proposé par défaut. Les points de retour classiques restent actifs.", "alerte")); return c.show_all()
+            k = self.carte(c); k.pack_start(self.lab(phrase(), "bien" if e.get("etape") == "pret" else None, True), True, True, 0); l = Gtk.Box(spacing=8); c.add(l)
+            if e.get("etape") == "pret": self.bouton("Redémarrer maintenant", lambda: subprocess.Popen(["systemctl", "reboot"]), l, True); self.bouton("Ne plus le faire", lambda: self.admin("abandonner"), l)
+            else: self.bouton("Chercher et préparer", lambda: self.admin("preparer"), l, True); e.get("reussi") and e.get("dernier") != "retour" and self.bouton("Remettre le système d'avant…", lambda: self.sur(tr("Le système d'avant la dernière mise à jour reviendra au redémarrage. Tes fichiers ne changent pas, mais les logiciels et les réglages du système ajoutés depuis seront à refaire. Continuer ?"), "Continuer") and self.admin("revenir"), l)
+            c.show_all()
+        def admin(self, x):
+            self.c.set_sensitive(False); self.et.set_text(tr("J'y travaille, tu peux continuer à utiliser ton PC…")); p = subprocess.Popen(["pkexec", "djet-admin", "miroir", x], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); o = []
+            def suit():
+                for t in p.stdout: o.append(t.strip()); GLib.idle_add(lambda t=t.strip(): (len(t) > 9 and self.et.set_text(t), False)[1])
+                return p.wait(), p.stderr.read().strip()
+            def fini(r, e): self.c.set_sensitive(True); self.montre(); self.et.set_text(tr("Tout est déjà à jour.") if o[-1:] == ["rien"] else "" if not r[0] or r[0] == 126 or "ot authorized" in r[1] else tr("Il faut 5 Go libres sur le disque.") if "place" in r[1] else tr("Ça n'a pas marché, et rien n'a changé : ") + r[1][-200:])
+            self.fond(suit, fini)
+    ouvrir(Miroir)
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a: fenetre(); sys.exit()
+    try:
+        if a[:1] == ["--etat"]: print(phrase()); r = possible(); r and print("(" + r + ")")
+        elif a[:1] == ["--possible"]: sys.exit(1 if possible() else 0)
+        elif a[:1] == ["--avis"]: avis()
+        elif a and a[0] in ("--preparer", "--revenir", "--abandonner", "--arret", "--demarrage"):
+            if os.geteuid(): sys.exit("à lancer en administrateur")
+            os.umask(0o022); verrou = open("/run/djet-miroir.verrou", "w"); fcntl.flock(verrou, fcntl.LOCK_EX | (0 if a[0] == "--arret" else fcntl.LOCK_NB))
+            if a[0] == "--preparer": print(preparer("--auto" in a))
+            else: {"--revenir": revenir, "--abandonner": abandonner, "--arret": arret, "--demarrage": demarrage}[a[0]]()
+        else: sys.exit(__doc__)
+    except BlockingIOError: sys.exit("déjà en cours")
+    except Erreur as e: print(e, file=sys.stderr); sys.exit(3)

@@ -5,6 +5,15 @@ export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 NOM="DjetOS automatique"; GARDER=3
 S=/timeshift/snapshots
 grep -q boot=casper /proc/cmdline && exit 0
+[ -n "${DJET_MIROIR:-}" ] && exit 0   # dans le jumeau, l'original est déjà à l'abri
+if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then   # instantané : quelques secondes, presque aucune place
+  command -v timeshift >/dev/null || exit 0
+  timeshift --list --btrfs 2>/dev/null | grep -q "> *$(date +%Y-%m-%d)_.*$NOM" && { echo "Point de retour récent déjà présent."; exit 0; }
+  [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -lt 3 ] && exit 0
+  timeshift --create --btrfs --comments "$NOM" --scripted 2>&1 | grep -E "successfully|Error|^E:" || true
+  timeshift --list --btrfs 2>/dev/null | grep "$NOM" | grep -oE "[0-9]{4}-[0-9-]{5}_[0-9-]{8}" | sort | head -n -"$GARDER" | while read -r s; do timeshift --delete --btrfs --snapshot "$s" --scripted >/dev/null 2>&1; done
+  exit 0
+fi
 command -v timeshift >/dev/null || exit 0
 # un seul point automatique par jour
 if [ -d "$S" ] && [ -n "$(find "$S" -mindepth 2 -maxdepth 2 -name info.json -mmin -1440 2>/dev/null)" ]; then

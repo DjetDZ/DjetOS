@@ -7,9 +7,9 @@ fin() { cd /; umount -R "$M" 2>/dev/null; [ -n "${CLAIR:-}" ] && cryptsetup clos
 trap fin EXIT
 mkdir -p "$M"; echo "Recherche d'un DjetOS sur les disques…"
 RACINE=
-teste() { mount -o ro "$1" "$M" 2>/dev/null || return 1; grep -qs '^ID=djetos' "$M/usr/lib/os-release"; r=$?; umount "$M"; return $r; }
+OPT=; teste() { OPT=; mount -o ro "$1" "$M" 2>/dev/null || return 1; if [ -d "$M/@/usr" ]; then umount "$M"; OPT=subvol=@; mount -o "ro,$OPT" "$1" "$M" || return 1; fi; grep -qs '^ID=djetos' "$M/usr/lib/os-release"; r=$?; umount "$M"; return $r; }
 while read -r dev type; do
-  [ "$type" = ext4 ] && teste "$dev" && RACINE=$dev && break
+  [[ $type =~ ^(ext4|btrfs)$ ]] && teste "$dev" && RACINE=$dev && break
 done < <(lsblk -rnpo NAME,FSTYPE)
 if [ -z "$RACINE" ]; then
   for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="crypto_LUKS"{print $1}'); do
@@ -19,14 +19,14 @@ if [ -z "$RACINE" ]; then
 fi
 if [ -n "${CLAIR:-}" ] && [ -n "$RACINE" ]; then
   # le disque doit porter le nom prévu par le système installé, sinon il ne saurait plus se déverrouiller
-  id=$(cryptsetup luksUUID "$dev"); mount -o ro "$RACINE" "$M"
+  id=$(cryptsetup luksUUID "$dev"); mount -o "ro${OPT:+,$OPT}" "$RACINE" "$M"
   prevu=$(awk -v u="$id" '$1 !~ /^#/ && index($2, u) {print $1; exit}' "$M/etc/crypttab"); umount "$M"
   [ -n "$prevu" ] && dmsetup rename djet-reparer "$prevu" && NOM=$prevu && RACINE=/dev/mapper/$prevu
 fi
 [ -n "$RACINE" ] || { echo "Aucun DjetOS trouvé."; exit 1; }
 echo "DjetOS trouvé : $RACINE"
-echo; echo "1/4  Vérification du disque"; e2fsck -fp "$RACINE"; [ $? -ge 4 ] && e2fsck -fy "$RACINE"
-echo "2/4  Montage"; mount "$RACINE" "$M" || exit 1
+echo; echo "1/4  Vérification du disque"; if [ -n "$OPT" ]; then btrfs check --readonly "$RACINE" 2>&1 | tail -3; else e2fsck -fp "$RACINE"; [ $? -ge 4 ] && e2fsck -fy "$RACINE"; fi
+echo "2/4  Montage"; mount ${OPT:+-o "$OPT"} "$RACINE" "$M" || exit 1
 for d in dev dev/pts proc sys run; do mount --bind "/$d" "$M/$d"; done
 chroot "$M" mount -a 2>/dev/null   # /boot d'abord,
 chroot "$M" mount -a               # puis /boot/efi, qui se trouve dedans

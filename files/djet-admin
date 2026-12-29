@@ -17,7 +17,7 @@ case "${1:-}" in
       *) echo "Profil inconnu"; exit 2 ;;
     esac
     point; $APT update && $APT install $P ;;
-  maj) point; $APT update && $APT full-upgrade || exit $?
+  maj) if /usr/local/bin/djet-miroir --possible; then /usr/local/bin/djet-miroir --preparer; exit $?; fi; point; $APT update && $APT full-upgrade || exit $?
     /usr/local/bin/djet-maj --installer; c=$?; [ $c = 4 ] || exit $c ;;   # 4 : pas de réseau vers GitHub, le reste est à jour
   djetos) point; /usr/local/bin/djet-maj --installer ;;
   pilotes) point; $APT update && ubuntu-drivers install ;;
@@ -26,6 +26,7 @@ case "${1:-}" in
   forge) [ $# = 2 ] || exit 2; exec /usr/local/bin/djet-forge --fabriquer "$2" ;;
   nettoyer) apt-get clean; $APT autoremove --purge; journalctl --vacuum-size=100M ;;
   reparer-paquets) dpkg --configure -a; $APT -f install && $APT update ;;
+  miroir) case "${2:-}" in preparer|revenir|abandonner) /usr/local/bin/djet-miroir "--$2" ;; *) exit 2 ;; esac ;;
   parefeu) ufw --force enable ;;
   majauto) printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades; systemctl enable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades ;;
   autologin) sed -i -E 's/^\s*(autologin-user\s*=)/#\1/' /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null; true ;;
@@ -44,6 +45,7 @@ case "${1:-}" in
   sauvegarde)
     live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
     echo "Copie du système en cours, plusieurs minutes…"
+    [ "$(findmnt -no FSTYPE /)" = btrfs ] && { timeshift --create --btrfs --comments "DjetOS : point créé par l'assistant" --scripted; exit $?; }
     timeshift --create --snapshot-device "$(findmnt -no SOURCE /)" --comments "DjetOS : point créé par l'assistant" --scripted | tr "\r" "\n" | grep -v "% complete" ;;
   *) echo "usage : djet-admin profil NOM | maj | djetos | pilotes | sauvegarde | nettoyer | reparer-paquets | impression | heure | enfant …"; exit 2 ;;
 esac

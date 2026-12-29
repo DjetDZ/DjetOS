@@ -149,6 +149,7 @@ class Accueil(Gtk.Window):
         ligne = Gtk.Box(spacing=8)
         for nom, action in (*([("Créer un point de retour", ["sauvegarde"])] if GLib.find_program_in_path("timeshift") else []), ("Mettre à jour", ["maj"]), ("Installer les pilotes", ["pilotes"])):
             ligne.pack_start(self.bouton(nom, lambda _b, a=action, n=nom: self.lancer([a], n)), False, False, 0)
+        ligne.pack_start(self.bouton("Le miroir…", lambda *_: subprocess.Popen(["djet-miroir"])), False, False, 0)
         if GLib.find_program_in_path("timeshift"): ligne.pack_start(self.bouton("Revenir en arrière…", lambda *_: subprocess.Popen(["timeshift-launcher"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
         ligne = Gtk.Box(spacing=8)

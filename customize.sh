@@ -27,7 +27,7 @@ QUOTIDIEN="alsa-utils alsa-topology-conf avahi-daemon libnss-mdns ipp-usb cups-b
 [ "$VARIANTE" != pi ] && QUOTIDIEN="$QUOTIDIEN thermald fwupd bolt fprintd libpam-fprintd"
 if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN ffmpeg restic steam-devices x11-utils gstreamer1.0-gtk3 evolution gir1.2-ecal-2.0 gir1.2-ebook-1.2 gir1.2-ebookcontacts-1.2 gir1.2-edataserver-1.2 syncthing tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-ara xdotool gocryptfs xserver-xephyr matchbox-window-manager printer-driver-gutenprint printer-driver-splix printer-driver-brlaser hplip simple-scan heif-gdk-pixbuf libheif-plugin-libde265 webp-pixbuf-loader tumbler-plugins-extra ffmpegthumbnailer fonts-noto-core fonts-noto-cjk fonts-liberation gparted hunspell-es hunspell-ar libreoffice-l10n-es libreoffice-l10n-ar libreoffice-l10n-en-gb nvidia-prime switcheroo-control python3-numpy"; fi
 [ "$VARIANTE" = pi ] && QUOTIDIEN=${QUOTIDIEN/ nvidia-prime switcheroo-control/}
-PC="plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
+PC="btrfs-progs plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
 TOUT="$LOURD $PC $QUOTIDIEN    vlc vlc-plugin-base atril file-roller xfce4-screenshooter    packagekit appstream ca-certificates    parted dosfstools e2fsprogs rsync squashfs-tools    librsvg2-common xfce4-pulseaudio-plugin pulseaudio-utils vlc-l10n    systemd-resolved iputils-ping network-manager-openvpn-gnome bubblewrap mat2 wpasupplicant bluez blueman policykit-1-gnome pkexec xfce4-power-manager power-profiles-daemon xfce4-screensaver xfce4-notifyd    gvfs gvfs-backends gvfs-fuse udisks2 xdg-user-dirs xdg-user-dirs-gtk xdg-desktop-portal-gtk ntfs-3g exfatprogs    systemd-timesyncd unattended-upgrades cron ufw apparmor zram-tools at-spi2-core dbus-x11 curl fonts-noto-color-emoji    gstreamer1.0-libav gstreamer1.0-plugins-good cups system-config-printer    python3-gi gir1.2-gtk-3.0    alsa-ucm-conf ubuntu-drivers-common zstd    console-setup keyboard-configuration kbd pciutils usbutils zenity rfkill gnome-keyring libpam-gnome-keyring libsecret-1-0 qrencode mesa-utils libnotify-bin xorriso    espeak-ng speech-dispatcher speech-dispatcher-espeak-ng gnome-accessibility-themes gir1.2-gdkpixbuf-2.0 xinput x11-utils x11-xserver-utils    language-pack-en language-pack-es language-pack-ar language-pack-gnome-en language-pack-gnome-es language-pack-gnome-ar"
 # un paquet absent de cette base Ubuntu est signalé, sans tout arrêter
@@ -67,7 +67,7 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible files/djet-socle files/djet-eveil files/djet-copiste files/djet-double files/djet-telepathie files/djet-passeur files/djet-nuee files/djet-galaxie files/djet-plume files/djet-tresor files/djet-album files/djet-majordome files/djet-studio files/djet-arcade files/djet-mentor files/djet-etincelle files/djet-phenix files/djet-sentinelle "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible files/djet-socle files/djet-eveil files/djet-copiste files/djet-double files/djet-telepathie files/djet-passeur files/djet-nuee files/djet-galaxie files/djet-plume files/djet-tresor files/djet-album files/djet-majordome files/djet-studio files/djet-arcade files/djet-mentor files/djet-etincelle files/djet-phenix files/djet-sentinelle files/djet-miroir "$R/usr/local/bin/"
 install -m644 files/djetos-bulle.apparmor "$R/etc/apparmor.d/djetos-bulle"
 mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/djet_ordres.py files/djet_moteur.py files/djet_dates.py files/djet_agenda.py files/djet_fen.py files/djet_tresor.py files/djet_lieux.py files/villes.gz files/djet_album.py files/djet_meteo.py files/djet_studio.py files/djet_jeux.py files/djet_mentor.py files/mentor.json files/djet_etincelle.py files/rond.svg files/djet_phenix.py files/djet_sentinelle.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
@@ -81,6 +81,13 @@ unite() { printf '%b' "$2" > "$R/etc/systemd/$1"; }
 # le guetteur : relevé toutes les heures, avis à l'utilisateur
 unite system/djet-guetteur.service '[Unit]\nDescription=Le guetteur de DjetOS\n[Service]\nType=oneshot\nNice=10\nExecStart=/usr/local/bin/djet-guetteur --releve\n'
 unite system/djet-guetteur.timer '[Unit]\nDescription=Le guetteur de DjetOS\n[Timer]\nOnBootSec=3min\nOnUnitActiveSec=1h\n[Install]\nWantedBy=timers.target\n'
+unite system/djet-miroir-arret.service '[Unit]\nDescription=Le jumeau prend la place du système\nConditionKernelCommandLine=!boot=casper\nRequiresMountsFor=/boot /var/log /var/cache\nAfter=local-fs.target boot.mount\nBefore=NetworkManager.service lightdm.service accounts-daemon.service cron.service cups.service bluetooth.service\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/bin/true\nExecStop=/usr/local/bin/djet-miroir --arret\nTimeoutStopSec=240\n[Install]\nWantedBy=multi-user.target\n'
+unite system/djet-miroir-demarrage.service '[Unit]\nDescription=Le miroir vérifie le démarrage\nConditionKernelCommandLine=!boot=casper\n[Service]\nType=simple\nExecStart=/usr/local/bin/djet-miroir --demarrage\nSuccessExitStatus=3\n[Install]\nWantedBy=multi-user.target\n'
+unite system/djet-miroir.service '[Unit]\nDescription=Mise à jour dans le jumeau\nAfter=network-online.target\n[Service]\nType=oneshot\nNice=15\nIOSchedulingClass=idle\nExecCondition=/usr/local/bin/djet-miroir --possible\nExecStart=/usr/local/bin/djet-miroir --preparer --auto\nTimeoutStartSec=2h\nSuccessExitStatus=3\n'
+unite system/djet-miroir.timer '[Unit]\nDescription=Mise à jour dans le jumeau\n[Timer]\nOnBootSec=25min\nOnUnitActiveSec=1d\n[Install]\nWantedBy=timers.target\n'
+unite user/djet-miroir-avis.service '[Unit]\nDescription=Avis du miroir\nConditionPathExists=/boot/djetos-miroir/etat.json\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-miroir --avis\n'
+unite user/djet-miroir-avis.timer '[Unit]\nDescription=Avis du miroir\n[Timer]\nOnStartupSec=2min\n[Install]\nWantedBy=timers.target\n'
+ln -sf ../djet-miroir-avis.timer "$R/etc/systemd/user/timers.target.wants/djet-miroir-avis.timer"
 unite system/djet-sentinelle.service '[Unit]\nDescription=Bilan de sécurité\n[Service]\nType=oneshot\nNice=15\nIOSchedulingClass=idle\nTimeoutStartSec=45min\nExecStart=/usr/local/bin/djet-sentinelle --releve\n'
 unite system/djet-sentinelle.timer '[Unit]\nDescription=Bilan de sécurité\n[Timer]\nOnBootSec=6min\nOnUnitActiveSec=3h\n[Install]\nWantedBy=timers.target\n'
 unite user/djet-sentinelle-avis.service '[Unit]\nDescription=Avis de la sentinelle\n[Service]\nType=exec\nKillMode=process\nExecStart=/usr/local/bin/djet-sentinelle --auto\n'
@@ -146,7 +153,7 @@ printf '\n%s\n' "DJETOS noms=${n:-echec} pannes=$(systemctl --failed --no-legend
 O
 chmod +x "$R/usr/local/bin/djet-bilan"
 printf '[Unit]\nDescription=Bilan pour les essais automatiques\nAfter=graphical.target\nConditionKernelCommandLine=boot=casper\nConditionVirtualization=vm\nConditionPathExists=/dev/ttyS0\n[Service]\nExecStart=/usr/local/bin/djet-bilan\n[Install]\nWantedBy=graphical.target\n' > "$R/etc/systemd/system/djet-bilan.service"
-chroot "$R" systemctl enable djet-live.service djet-bilan.service djet-guetteur.timer djet-sentinelle.timer djet-famille.timer djet-famille-reseau.service
+chroot "$R" systemctl enable djet-live.service djet-bilan.service djet-guetteur.timer djet-sentinelle.timer djet-miroir.timer djet-miroir-arret.service djet-miroir-demarrage.service djet-famille.timer djet-famille-reseau.service
 chroot "$R" pam-auth-update --package
 # 7.1 démarrage : l'écran de connexion n'attend plus le réseau ; le reste part après le bureau
 S="$R/etc/systemd/system"; mkdir -p "$S/gpu-manager.service.d" "$R/etc/xdg/xdg-xfce/autostart" "$R/etc/systemd/user" "$R/etc/udev/rules.d" "$R/etc/default/grub.d"
@@ -192,6 +199,7 @@ O
 printf '[Desktop Entry]\nType=Application\nName=Le socle\nName[en]=The Foundation\nName[es]=La Base\nName[ar]=الأساس\nComment=Passe à l’Ubuntu suivant sans réinstaller\nExec=/usr/local/bin/djet-socle\nIcon=system-software-update\nCategories=Settings;System;\nKeywords=ubuntu;version;mise à niveau;\n' > "$R/usr/share/applications/djet-socle.desktop"
 printf '[Unit]\nDescription=Dis DjetOS\nAfter=pipewire-pulse.service\nConditionPathExists=%%h/.config/djetos-eveil\n[Service]\nExecStart=/usr/local/bin/djet-eveil --veille\nRestart=on-failure\nRestartSec=20\n' > "$R/etc/systemd/user/djet-eveil.service"
 printf '[Unit]\nDescription=La nuée\nConditionPathExists=%%h/.config/djetos-nuee\n[Service]\nExecStart=/usr/local/bin/djet-nuee --servir\nRestart=on-failure\nRestartSec=15\nNice=10\nIOSchedulingClass=idle\n[Install]\nWantedBy=default.target\n' > "$R/etc/systemd/user/djet-nuee.service"
+printf '[Desktop Entry]\nType=Application\nName=Le miroir\nName[en]=The Mirror\nName[es]=El Espejo\nName[ar]=المرآة\nComment=Mises à jour sans risque et système d’avant\nExec=/usr/local/bin/djet-miroir\nIcon=system-software-update\nCategories=Settings;System;\nKeywords=mise à jour;revenir en arrière;version;\n' > "$R/usr/share/applications/djet-miroir.desktop"
 printf '[Desktop Entry]\nType=Application\nName=La sentinelle\nName[en]=The Sentinel\nName[es]=El Centinela\nName[ar]=الحارس\nComment=Le bilan de sécurité du PC\nExec=/usr/local/bin/djet-sentinelle\nIcon=security-high\nCategories=Settings;System;Security;\nKeywords=sécurité;virus;pare-feu;mot de passe;arnaque;piratage;\n' > "$R/usr/share/applications/djet-sentinelle.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Le phénix\nName[en]=The Phoenix\nName[es]=El Fénix\nName[ar]=العنقاء\nComment=Retrouver tout ton PC sur un autre\nExec=/usr/local/bin/djet-phenix\nIcon=drive-harddisk\nCategories=Utility;System;\nKeywords=sauvegarde;secours;restaurer;disque;perdu;fichier effacé;\n' > "$R/usr/share/applications/djet-phenix.desktop"
 printf '[Desktop Entry]\nType=Application\nName=L’étincelle\nName[en]=The Spark\nName[es]=La Chispa\nName[ar]=الشرارة\nComment=Décris une petite application, DjetOS la fabrique\nExec=/usr/local/bin/djet-etincelle\nIcon=applications-development\nCategories=Utility;\nKeywords=créer;application;carnet;calculatrice;minuteur;compteur;\n' > "$R/usr/share/applications/djet-etincelle.desktop"
@@ -219,7 +227,10 @@ cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
 touch /var/lib/djetos-premier
 # Timeshift choisirait sinon la petite partition /boot
-[ -e /etc/timeshift/timeshift.json ] || sed "s/\"backup_device_uuid\" : \"\"/\"backup_device_uuid\" : \"$(findmnt -no UUID /)\"/" /etc/timeshift/default.json > /etc/timeshift/timeshift.json
+if [ ! -e /etc/timeshift/timeshift.json ]; then
+  sed "s/\"backup_device_uuid\" : \"\"/\"backup_device_uuid\" : \"$(findmnt -no UUID /)\"/" /etc/timeshift/default.json > /etc/timeshift/timeshift.json
+  [ "$(findmnt -no FSTYPE /)" = btrfs ] && sed -i 's/"btrfs_mode" : "false"/"btrfs_mode" : "true"/' /etc/timeshift/timeshift.json
+fi
 [ -e /boot/grub/grub.cfg ] || exit 0
 if [ -n "$(os-prober 2>/dev/null)" ] && ! grep -qi "windows" /boot/grub/grub.cfg; then update-grub; fi
 O
@@ -487,15 +498,16 @@ userSwapChoices: [ none ]
 initialPartitioningChoice: none
 enableLuksAutomatedPartitioning: true
 luksGeneration: luks2
-defaultFileSystemType: "ext4"
+defaultFileSystemType: "btrfs"
+availableFileSystemTypes: [ "btrfs", "ext4" ]
 partitionLayout:
   - name: "boot"          # jamais chiffrée : la phrase secrète se tape en français, pas dans GRUB
     filesystem: "ext4"
     noEncrypt: true
     mountPoint: "/boot"
     size: 1G
-  - name: "root"
-    filesystem: "ext4"
+  - name: "root"          # btrfs : les jumeaux du miroir et les points de retour y sont instantanés
+    filesystem: "btrfs"
     mountPoint: "/"
     size: 100%
 O
@@ -509,6 +521,18 @@ extraMounts:
   - { device: /run/udev, mountPoint: /run/udev, options: [ bind ] }
 extraMountsEfi:
   - { device: efivarfs, fs: efivarfs, mountPoint: /sys/firmware/efi/efivars }
+btrfsSubvolumes:
+  - { mountPoint: /, subvolume: /@ }
+  - { mountPoint: /home, subvolume: /@home }
+  - { mountPoint: /var/cache, subvolume: /@cache }
+  - { mountPoint: /var/log, subvolume: /@log }
+mountOptions:
+  - filesystem: default
+    options: [ defaults ]
+  - filesystem: efi
+    options: [ defaults, umask=0077 ]
+  - filesystem: btrfs
+    options: [ defaults, noatime, "compress=zstd:1" ]
 O
 cat > "$C/modules/unpackfs.conf" <<'O'
 ---

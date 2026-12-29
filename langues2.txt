@@ -1103,3 +1103,25 @@ Suis-je protégé ?|Am I protected?|¿Estoy protegido?|هل أنا محمي؟
 Le bilan de sécurité en clair, avec un bouton pour chaque chose à régler. Et de quoi reconnaître une arnaque.|A plain security check-up, with a button for each thing to fix. And how to spot a scam.|El balance de seguridad en claro, con un botón para cada cosa. Y cómo reconocer una estafa.|حصيلة أمان واضحة مع زر لكل إصلاح، وكيف تكشف الاحتيال.
 Ouvrir La sentinelle|Open The Sentinel|Abrir El Centinela|فتح الحارس
 {0} programmes du système diffèrent de l'original, déjà connus de toi.|{0} system programs differ from the original, already known to you.|{0} programas del sistema difieren del original, ya conocidos por ti.|{0} من برامج النظام تختلف عن الأصل وهي معروفة لديك.
+Le miroir|The Mirror|El Espejo|المرآة
+Le miroir…|The Mirror…|El Espejo…|المرآة…
+Une mise à jour est prête ({0} logiciels). Elle prendra place au prochain redémarrage, sans attendre.|An update is ready ({0} packages). It will take over at the next restart, with no waiting.|Hay una actualización lista ({0} programas). Entrará en el próximo reinicio, sin esperas.|تحديث جاهز ({0} برنامجًا). سيُطبّق عند إعادة التشغيل التالية دون انتظار.
+Le système d'avant reviendra au prochain redémarrage.|The previous system will be back at the next restart.|El sistema anterior volverá en el próximo reinicio.|سيعود النظام السابق عند إعادة التشغيل التالية.
+Le jumeau est en cours de mise à jour…|The twin is being updated…|El gemelo se está actualizando…|يجري تحديث التوأم…
+La dernière mise à jour ne marchait pas sur ce PC : elle a été écartée. Rien n'a changé pour toi.|The last update did not work on this PC: it was set aside. Nothing changed for you.|La última actualización no funcionaba en este PC: se ha descartado. Nada ha cambiado para ti.|لم ينجح آخر تحديث على هذا الحاسوب فاستُبعد. لم يتغير شيء بالنسبة لك.
+Dernière mise à jour réussie le {0}.|Last successful update on {0}.|Última actualización correcta el {0}.|آخر تحديث ناجح في {0}.
+Aucune mise à jour en attente.|No update waiting.|Ninguna actualización pendiente.|لا تحديث في الانتظار.
+Ton PC s'est protégé tout seul|Your PC protected itself|Tu PC se ha protegido solo|حمى حاسوبك نفسه بنفسه
+Mises à jour sans risque|Risk-free updates|Actualizaciones sin riesgo|تحديثات بلا مخاطر
+DjetOS met à jour une copie de lui-même, à côté. Au redémarrage, si la copie marche, elle prend la place. Sinon l'ancien système revient tout seul, et tu ne vois rien.|DjetOS updates a copy of itself, on the side. At restart, if the copy works, it takes over. If not, the old system comes back by itself and you see nothing.|DjetOS actualiza una copia de sí mismo, aparte. Al reiniciar, si la copia funciona, ocupa su lugar. Si no, el sistema anterior vuelve solo y no notas nada.|يحدّث DjetOS نسخة من نفسه جانبًا. عند إعادة التشغيل تحل محله إن نجحت، وإلا عاد النظام القديم وحده دون أن تلاحظ شيئًا.
+Ce PC n'a pas de jumeau : il faut un DjetOS installé avec le format de disque proposé par défaut. Les points de retour classiques restent actifs.|This PC has no twin: it needs DjetOS installed with the default disk format. Classic restore points stay active.|Este PC no tiene gemelo: hace falta un DjetOS instalado con el formato de disco por defecto. Los puntos de retorno clásicos siguen activos.|لا توأم لهذا الحاسوب: يلزم تثبيت DjetOS بتنسيق القرص الافتراضي. تبقى نقاط الاستعادة التقليدية فعالة.
+Redémarrer maintenant|Restart now|Reiniciar ahora|إعادة التشغيل الآن
+Ne plus le faire|Cancel it|No hacerlo|إلغاء ذلك
+Chercher et préparer|Check and prepare|Buscar y preparar|بحث وتحضير
+Remettre le système d'avant…|Bring back the previous system…|Recuperar el sistema anterior…|استعادة النظام السابق…
+Le système d'avant la dernière mise à jour reviendra au redémarrage. Tes fichiers ne changent pas, mais les logiciels et les réglages du système ajoutés depuis seront à refaire. Continuer ?|The system from before the last update will be back at restart. Your files don't change, but software and system settings added since will have to be redone. Continue?|El sistema anterior a la última actualización volverá al reiniciar. Tus archivos no cambian, pero habrá que rehacer los programas y ajustes del sistema añadidos desde entonces. ¿Continuar?|سيعود النظام السابق لآخر تحديث عند إعادة التشغيل. لن تتغير ملفاتك لكن البرامج وإعدادات النظام المضافة منذئذ ستحتاج إعادة. هل تتابع؟
+J'y travaille, tu peux continuer à utiliser ton PC…|Working on it, you can keep using your PC…|En ello, puedes seguir usando tu PC…|أعمل على ذلك، يمكنك متابعة استخدام حاسوبك…
+Tout est déjà à jour.|Everything is already up to date.|Todo está al día.|كل شيء محدّث.
+Il faut 5 Go libres sur le disque.|5 GB of free disk space is needed.|Hacen falta 5 GB libres en el disco.|يلزم 5 غ.ب خالية على القرص.
+Ça n'a pas marché, et rien n'a changé : |It did not work, and nothing changed: |No ha funcionado y nada ha cambiado: |لم ينجح ذلك ولم يتغير شيء: 
+Le système d'avant a été remis le {0}.|The previous system was restored on {0}.|El sistema anterior se restauró el {0}.|تمت استعادة النظام السابق في {0}.
