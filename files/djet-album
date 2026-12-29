@@ -1,0 +1,123 @@
+#!/usr/bin/python3
+"""L'album : tes photos par date et par lieu, sans doublons. Rien n'est envoyé.
+djet-album [MOTS]               fenêtre ; « Rome août 2025 »
+djet-album --chercher MOTS      donne les fichiers
+djet-album --importer DOSSIER   copie les photos d'une carte ou d'une clé
+djet-album --doublons           compte les doublons"""
+import datetime as D, os, subprocess, sys, threading
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, CODE
+import djet_album as A, djet_lieux as LX
+NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
+L = CODE if CODE in NM else "en"; M = NM[L].split()
+a = sys.argv[1:]
+if a and a[0].startswith("--"):
+    if a[0] == "--chercher" and len(a) > 1: A.indexer(); print("\n".join(x["fichier"] for x in A.cherche(" ".join(a[1:]), langue=L)))
+    elif a[0] == "--importer" and len(a) == 2: A.indexer(); n, d = A.importer(a[1], M); A.indexer(); print(tr("{0} photos copiées, {1} étaient déjà là.").replace("{0}", str(n)).replace("{1}", str(d)))
+    elif a[0] == "--doublons": A.indexer(); d = A.doublons(); print(sum(len(x) - 1 for i, x in d if i), sum(len(x) - 1 for i, x in d if not i))
+    else: sys.exit(__doc__)
+    sys.exit()
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from gi.repository import GdkPixbuf, Gdk, Pango
+import queue
+def taille(o): return f"{o / 1e9:.1f} " + tr("Go") if o >= 1e9 else f"{max(1, round(o / 1e6))} " + tr("Mo")
+def lieu(v, p): return LX.nom(v, L, p) + ("" if p == "FR" and L == "fr" else f", {LX.pays(p, L)}")
+class Vignette(Gtk.EventBox):
+    """un carré qui se remplit dès que la miniature est prête"""
+    def __init__(self, fen, p, c, clic, bulle=""): super().__init__(halign=Gtk.Align.CENTER, valign=Gtk.Align.START); self.i = Gtk.Image(); self.i.set_size_request(c, c); self.add(self.i); self.get_style_context().add_class("vignette"); self.connect("button-release-event", lambda w, e: e.button == 1 and clic()); self.set_tooltip_text(bulle or None); self.connect("realize", lambda w: w.get_window().set_cursor(Gdk.Cursor.new_from_name(w.get_display(), "pointer"))); self.vif = True; self.connect("destroy", lambda *_: setattr(self, "vif", False)); fen.file.put((self, p, c))
+    def pose(self, x): self.vif and self.i.set_from_pixbuf(x) if x else self.vif and self.i.set_from_icon_name("image-missing", Gtk.IconSize.DIALOG)
+class Album(Fen):
+    PAS = 160
+    def __init__(self, q):
+        super().__init__("L'album", 960, 700); self.file = queue.Queue(); self.fini_ = False; self.connect("destroy", lambda *_: setattr(self, "fini_", True)); [threading.Thread(target=self.fabrique, daemon=True).start() for _ in range(min(4, max(2, (os.cpu_count() or 2) - 1)))]
+        self.photos(); self.lieux(); self.doubles(); self.rangement(); self.show_all(); self.prog.hide(); self.q.set_text(q); self.montre(); self.scrute()
+    def fabrique(self):
+        while True:
+            w, p, c = self.file.get()
+            if not w.vif: continue
+            m = A.mini(p); x = None
+            if m:
+                try:
+                    x = GdkPixbuf.Pixbuf.new_from_file(m); l, h = x.get_width(), x.get_height(); k = min(l, h); x = x.new_subpixbuf((l - k) // 2, (h - k) // 2, k, k).scale_simple(c, c, GdkPixbuf.InterpType.BILINEAR)
+                    if p["video"]: x = x.copy(); t = Gtk.IconTheme.get_default(); y = t.lookup_icon("media-playback-start-symbolic", 40, 0); y = y and y.load_symbolic(Gdk.RGBA(1, 1, 1, .95), None, None, None)[0]; y and y.composite(x, (c - 40) // 2, (c - 40) // 2, 40, 40, (c - 40) // 2, (c - 40) // 2, 1, 1, GdkPixbuf.InterpType.BILINEAR, 235)
+                except GLib.Error: x = None
+            GLib.idle_add(lambda w=w, x=x: (w.pose(x), False)[1])
+    def scrute(self):
+        """cherche les nouvelles photos sans bloquer la fenêtre"""
+        dit = lambda n, t: GLib.idle_add(lambda: (self.prog.show(), self.prog.set_fraction(n / max(1, t)), self.etat.set_text(tr("Je découvre tes photos : {0} sur {1}").replace("{0}", str(n)).replace("{1}", str(t))), False)[-1])
+        def fini(r, e): self.prog.hide(); self.compte(); (r or not self.zp.get_children()) and (self.montre(), self.ml()); self.mr()
+        self.fond(lambda: A.indexer(dit, lambda: self.fini_), fini)
+    def compte(self): n = A.compte(); self.etat.set_text(tr("{0} photos et vidéos").replace("{0}", f"{n:,}".replace(",", "\u202f")) if n else tr("Aucune photo dans ton dossier Images pour l'instant."))
+    # --- photos
+    def photos(self):
+        b = self.onglet("photos", "Photos"); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(placeholder_text=tr("Rome août 2025, vidéos, Italie…")); l.pack_start(self.q, True, True, 0); self.q.connect("search-changed", lambda *_: self.montre()); self.bouton("Importer d'une carte ou d'une clé…", self.importe, l, True)
+        self.etat = self.lab("", "petit"); b.add(self.etat); self.prog = Gtk.ProgressBar(); b.add(self.prog); self.prog.set_no_show_all(True); self.zp = self.liste(b, 8); self.zp.get_parent().get_parent().connect("edge-reached", lambda s, c: c == Gtk.PositionType.BOTTOM and self.suite())
+    def montre(self): self.vide(self.zp); self.n = 0; self.mois = self.grille = None; self.R = A.cherche(self.q.get_text(), langue=L); self.suite(); (not self.R and self.q.get_text()) and self.zp.add(self.lab("Rien trouvé.", "petit")); self.zp.show_all()
+    def suite(self):
+        for p in self.R[self.n:self.n + self.PAS]:
+            m = p["date"][:7]
+            if m != self.mois:
+                self.mois = m; c = {}
+                for x in self.R:
+                    if x["date"][:7] == m and x["ville"]: k = LX.nom(x["ville"], L, x["pays"]); c[k] = c.get(k, 0) + 1
+                self.zp.add(self.lab(f"{M[int(m[5:]) - 1]} {m[:4]}".capitalize() + ("  ·  " + ", ".join(sorted(c, key=lambda k: -c[k])[:4]) if c else ""), "section", True)); self.grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=3, column_spacing=6, row_spacing=6, homogeneous=True); self.zp.add(self.grille)
+            d = D.datetime.fromisoformat(p["date"]); self.grille.add(Vignette(self, p, 148, lambda p=p: self.ouvre(p), f"{d.day} {M[d.month - 1]} {d:%Y, %H:%M}" + (f"\n{lieu(p['ville'], p['pays'])}" if p["ville"] else "") + f"\n{os.path.basename(p['fichier'])}"))
+        self.n += self.PAS; self.zp.show_all()
+    def ouvre(self, p): subprocess.Popen(["xdg-open", p["fichier"]], start_new_session=True, stderr=subprocess.DEVNULL) if os.path.exists(p["fichier"]) else self.dit(tr("Ce fichier a été déplacé ou effacé."))
+    def importe(self):
+        o = next((d for d in (f"/run/media/{os.environ.get('USER')}", f"/media/{os.environ.get('USER')}", f"/run/user/{os.getuid()}/gvfs") if os.path.isdir(d) and os.listdir(d)), None); f = self.fichiers("Où sont les photos ?", dossier=True, ou=o)
+        if not f: return
+        dit = lambda n, t: GLib.idle_add(lambda: (self.prog.show(), self.prog.set_fraction(n / max(1, t)), self.etat.set_text(tr("Je copie : {0} sur {1}").replace("{0}", str(n)).replace("{1}", str(t))), False)[-1])
+        def fini(r, e): self.scrute(); self.dit(tr("{0} photos copiées, {1} étaient déjà là.").replace("{0}", str(r[0])).replace("{1}", str(r[1])) if r else tr("La copie n'a pas marché."))
+        self.fond(lambda: A.importer(f[0], M, dit, lambda: self.fini_), fini)
+    # --- lieux
+    def lieux(self): b = self.onglet("lieux", "Lieux"); self.zl = self.liste(b); self.ml()
+    def ml(self):
+        self.vide(self.zl); G = A.lieux()
+        if not G: self.zl.add(self.lab("Les photos prises avec un téléphone gardent souvent leur lieu. Elles apparaîtront ici, ville par ville.", "petit"))
+        else:
+            g = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=6, min_children_per_line=2, column_spacing=10, row_spacing=10, homogeneous=True); self.zl.add(g)
+            for x in G[:300]:
+                va = lambda x=x: (self.p.set_visible_child_name("photos"), self.q.set_text(f"\"{LX.nom(x['ville'], L, x['pays'])}\"")); v = V(4); v.get_style_context().add_class("carte"); p = dict(fichier=x["f"], modif=os.path.getmtime(x["f"]) if x["f"] and os.path.exists(x["f"]) else 0, video=0) if x["f"] else None
+                if p: v.add(Vignette(self, p, 150, va))
+                v.add(self.lab(lieu(x["ville"], x["pays"]), None, True)); y = {x["premier"][:4], x["dernier"][:4]}; v.add(self.lab(f"{x['n']} · " + "-".join(sorted(y)), "petit", True)); g.add(v)
+        self.zl.show_all()
+    # --- doublons
+    def doubles(self):
+        b = self.onglet("doubles", "Doublons"); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Chercher les doublons", self.cherche_d, l, True); self.bj = self.bouton("Mettre à la corbeille", self.jette, l); self.bj.set_sensitive(False); self.ed = self.lab("Rien n'est effacé pour de bon : tout passe par la corbeille.", "petit"); b.add(self.ed); self.zd = self.liste(b, 10); self.coche = {}
+    def cherche_d(self):
+        self.ed.set_text(tr("Je compare tes photos…")); dit = lambda n, t: GLib.idle_add(lambda: (self.ed.set_text(tr("Je compare tes photos…") + f" {n * 100 // max(1, t)} %"), False)[1])
+        self.fond(lambda: A.doublons(dit, lambda: self.fini_), self.montre_d)
+    def montre_d(self, r, e):
+        self.vide(self.zd); self.coche = {}
+        if not r: self.ed.set_text(tr("Aucun doublon. Beau travail.") if not e else str(e)); self.total(); return self.zd.show_all()
+        for vrai in (True, False):
+            G = [x for i, x in r if i == vrai]
+            if not G: continue
+            self.zd.add(self.lab("Identiques : une seule suffit" if vrai else "Presque pareilles : à toi de voir", "section"))
+            for x in G[:200]:
+                h = Gtk.Box(spacing=10); h.get_style_context().add_class("carte"); s = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.NEVER); s.add(h); self.zd.add(s)
+                for i, p in enumerate(x[:12]): v = V(4); v.add(Vignette(self, p, 130, lambda p=p: self.ouvre(p), p["fichier"])); v.add(self.lab(f"{p['l']} × {p['h']} · {taille(p['taille'])}", "petit", True)); c = Gtk.CheckButton(label=tr("Jeter"), active=vrai and i > 0); c.connect("toggled", lambda *_: self.total()); v.add(c); self.coche[p["fichier"]] = (c, p["taille"], tuple(y["fichier"] for y in x)); h.add(v)
+        self.total(); self.zd.show_all()
+    def total(self): F = [(f, t) for f, (c, t, _) in self.coche.items() if c.get_active()]; self.bj.set_sensitive(bool(F)); F and self.ed.set_text(tr("{0} photos cochées, {1} à récupérer. Rien n'est effacé pour de bon : tout passe par la corbeille.").replace("{0}", str(len(F))).replace("{1}", taille(sum(t for _, t in F))))
+    def jette(self):
+        F = [f for f, (c, _, _) in self.coche.items() if c.get_active()]; seuls = {g for f in F for g in [self.coche[f][2]] if all(y in F for y in g)}   # jamais toutes les copies d'un coup sans le dire
+        if seuls and not self.sur(tr("Pour {0} photos, tu as coché toutes les copies : il n'en restera aucune. Continuer ?").replace("{0}", str(len(seuls))), "Continuer"): return
+        n = A.corbeille(F); self.dit(tr("{0} photos à la corbeille.").replace("{0}", str(n)) + ("" if n == len(F) else " " + tr("Les autres n'ont pas pu être déplacées."))); self.cherche_d(); self.montre(); self.compte()
+    # --- rangement
+    def rangement(self): b = self.onglet("ranger", "Ranger"); self.zr = V(10); b.add(self.zr); self.mr()
+    def mr(self):
+        self.vide(self.zr); P = A.plan(M); self.zr.add(self.lab("L'album trie déjà tout à l'écran sans rien déplacer. Tu peux aussi ranger les fichiers eux-mêmes dans des dossiers par année et par mois.")); x = A.annulable()
+        if P:
+            E = {}; [E.setdefault(os.path.relpath(d, A.dossier()), []).append(f) for f, d in P]; self.zr.add(self.lab(tr("{0} photos en vrac iraient dans {1} dossiers :").replace("{0}", str(len(P))).replace("{1}", str(len(E))), "section", True))
+            for d in list(E)[-8:][::-1]: c = self.carte(self.zr); c.pack_start(self.lab(d, None, True), True, True, 0); c.add(self.lab(str(len(E[d])), "heure", True))
+            if len(E) > 8: self.zr.add(self.lab("…", "petit"))
+            self.bouton("Ranger", lambda: self.fait(lambda: A.ranger(P), "{0} photos rangées."), self.zr, True)
+        elif A.compte(): self.zr.add(self.lab("Tout est déjà rangé.", "bien"))
+        self.zr.add(self.lab("Les dossiers que tu as nommés toi-même ne sont jamais touchés.", "petit"))
+        if x: self.bouton("Annuler le dernier rangement", lambda: self.fait(A.annuler, "{0} photos remises à leur place."), self.zr)
+        self.zr.show_all()
+    def fait(self, f, t):
+        def fini(n, e): self.dit(tr(t).replace("{0}", str(n)) if not e else str(e)); self.mr(); self.montre(); self.ml()
+        self.fond(f, fini)
+ouvrir(lambda: Album(" ".join(a)), b".vignette { background: rgba(255,255,255,.05); border-radius: 6px; } ")

@@ -623,3 +623,43 @@ Tes papiers et ton budget|Your papers and budget|Tus papeles y tu presupuesto|أ
 Une photo de facture, et elle est classée avec sa date et son montant. Tu es prévenu avant chaque échéance.|One photo of a bill and it is filed with its date and amount. You are warned before each due date.|Una foto de la factura y queda guardada con su fecha y su importe. Te avisa antes de cada vencimiento.|صورة واحدة للفاتورة فتُحفظ بتاريخها ومبلغها، ويصلك تنبيه قبل كل موعد دفع.
 Ouvrir Le trésor|Open The Treasure|Abrir El Tesoro|فتح الكنز
 Chaque mois|Every month|Cada mes|كل شهر
+L'album|The Album|El Álbum|الألبوم
+Photos|Photos|Fotos|الصور
+Importer d'une carte ou d'une clé…|Import from a card or USB stick…|Importar de una tarjeta o un USB…|استيراد من بطاقة أو مفتاح…
+Où sont les photos ?|Where are the photos?|¿Dónde están las fotos?|أين الصور؟
+Lieux|Places|Lugares|الأماكن
+Doublons|Duplicates|Duplicados|المكررات
+Chercher les doublons|Find duplicates|Buscar duplicados|البحث عن المكررات
+Mettre à la corbeille|Move to trash|Mover a la papelera|نقل إلى المهملات
+Rien n'est effacé pour de bon : tout passe par la corbeille.|Nothing is deleted for good: everything goes through the trash.|Nada se borra del todo: todo pasa por la papelera.|لا يُحذف شيء نهائيًا: كل شيء يمر بسلة المهملات.
+Go|GB|GB|غ.ب
+Mo|MB|MB|م.ب
+Je compare tes photos…|Comparing your photos…|Comparo tus fotos…|أقارن صورك…
+L'album trie déjà tout à l'écran sans rien déplacer. Tu peux aussi ranger les fichiers eux-mêmes dans des dossiers par année et par mois.|The Album already sorts everything on screen without moving anything. You can also file the photos themselves into folders by year and month.|El Álbum ya lo ordena todo en pantalla sin mover nada. También puedes guardar los archivos en carpetas por año y mes.|يرتب الألبوم كل شيء على الشاشة دون نقل أي ملف. يمكنك أيضًا وضع الملفات نفسها في مجلدات حسب السنة والشهر.
+Les dossiers que tu as nommés toi-même ne sont jamais touchés.|Folders you named yourself are never touched.|Las carpetas que has nombrado tú nunca se tocan.|المجلدات التي سميتها بنفسك لا تُمس أبدًا.
+Annuler le dernier rangement|Undo the last tidy-up|Deshacer el último orden|التراجع عن آخر ترتيب
+Aucune photo dans ton dossier Images pour l'instant.|No photos in your Pictures folder yet.|Aún no hay fotos en tu carpeta Imágenes.|لا صور في مجلد الصور بعد.
+Rome août 2025, vidéos, Italie…|Rome August 2025, videos, Italy…|Roma agosto 2025, vídeos, Italia…|روما أغسطس 2025، فيديو، إيطاليا…
+Rien trouvé.|Nothing found.|No se encontró nada.|لم يُعثر على شيء.
+Les photos prises avec un téléphone gardent souvent leur lieu. Elles apparaîtront ici, ville par ville.|Photos taken with a phone often keep their location. They will show up here, city by city.|Las fotos hechas con el móvil suelen guardar su lugar. Aparecerán aquí, ciudad por ciudad.|غالبًا ما تحتفظ صور الهاتف بمكانها. ستظهر هنا مدينة تلو أخرى.
+Identiques : une seule suffit|Identical: one is enough|Idénticas: basta una|متطابقة: تكفي واحدة
+Presque pareilles : à toi de voir|Almost the same: up to you|Casi iguales: tú decides|متشابهة تقريبًا: القرار لك
+Continuer|Continue|Continuar|متابعة
+La copie n'a pas marché.|The copy did not work.|La copia no ha funcionado.|لم ينجح النسخ.
+Aucun doublon. Beau travail.|No duplicates. Nice work.|Sin duplicados. Buen trabajo.|لا مكررات. عمل جيد.
+Tout est déjà rangé.|Everything is already tidy.|Todo está ordenado.|كل شيء مرتب.
+{0} photos et vidéos|{0} photos and videos|{0} fotos y vídeos|{0} صورة وفيديو
+{0} photos à la corbeille.|{0} photos moved to the trash.|{0} fotos en la papelera.|{0} صورة في المهملات.
+Les autres n'ont pas pu être déplacées.|The others could not be moved.|Las demás no se pudieron mover.|تعذر نقل البقية.
+Jeter|Discard|Tirar|رمي
+Pour {0} photos, tu as coché toutes les copies : il n'en restera aucune. Continuer ?|For {0} photos you ticked every copy: none will be left. Continue?|En {0} fotos has marcado todas las copias: no quedará ninguna. ¿Continuar?|حددت كل نسخ {0} صورة: لن يبقى منها شيء. هل أتابع؟
+{0} photos copiées, {1} étaient déjà là.|{0} photos copied, {1} were already here.|{0} fotos copiadas, {1} ya estaban.|نُسخت {0} صورة، و{1} موجودة من قبل.
+{0} photos cochées, {1} à récupérer. Rien n'est effacé pour de bon : tout passe par la corbeille.|{0} photos ticked, {1} to win back. Nothing is deleted for good: everything goes through the trash.|{0} fotos marcadas, {1} por recuperar. Nada se borra del todo: todo pasa por la papelera.|{0} صورة محددة، {1} للاسترجاع. لا يُحذف شيء نهائيًا: كل شيء يمر بسلة المهملات.
+{0} photos en vrac iraient dans {1} dossiers :|{0} loose photos would go into {1} folders:|{0} fotos sueltas irían a {1} carpetas:|{0} صورة متناثرة ستوضع في {1} مجلدات:
+Je découvre tes photos : {0} sur {1}|Discovering your photos: {0} of {1}|Descubro tus fotos: {0} de {1}|أستكشف صورك: {0} من {1}
+Je copie : {0} sur {1}|Copying: {0} of {1}|Copiando: {0} de {1}|أنسخ: {0} من {1}
+{0} photos rangées.|{0} photos filed.|{0} fotos ordenadas.|رُتبت {0} صورة.
+{0} photos remises à leur place.|{0} photos put back.|{0} fotos devueltas a su sitio.|أعيدت {0} صورة إلى مكانها.
+Tes photos|Your photos|Tus fotos|صورك
+Classées par date et par lieu, sans rien envoyer sur Internet. Les doublons se repèrent tout seuls.|Sorted by date and place, with nothing sent to the Internet. Duplicates are spotted for you.|Ordenadas por fecha y lugar, sin enviar nada a Internet. Los duplicados se detectan solos.|مرتبة حسب التاريخ والمكان دون إرسال أي شيء إلى الإنترنت، مع كشف المكررات تلقائيًا.
+Ouvrir L'album|Open The Album|Abrir El Álbum|فتح الألبوم

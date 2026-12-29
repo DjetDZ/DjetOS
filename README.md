@@ -77,4 +77,6 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 
 DjetOS est construit à partir des paquets d'Ubuntu 24.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
 
+Les noms de villes de L’album viennent de [GeoNames](https://www.geonames.org/) (licence CC BY 4.0).
+
 Voix et modèles : [Vosk](https://alphacephei.com/vosk/) (Apache 2.0), [Piper](https://pypi.org/project/piper-tts/) (GPL-3.0) avec les voix SIWIS (CC BY 4.0, université d'Édimbourg), kristin (domaine public), davefx (CC0) et [ClArTTS](https://www.clartts.com/) (CC BY 4.0), llama.cpp (MIT), Qwen3.5 (Apache 2.0, téléchargé à la demande).
