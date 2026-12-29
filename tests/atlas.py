@@ -1,6 +1,6 @@
 """L'atlas : carte du monde, dessin, recherche, trajets, GPX, catalogue (sans réseau)"""
 import json, os, sqlite3, sys, tempfile; os.environ["HOME"] = T = tempfile.mkdtemp(); sys.path.insert(0, "files")
-import djet_atlas as A, djet_carte as K; A.P = "files"
+import djet_atlas as A, djet_carte as K, djet_lieux as X; A.P = "files"; X.F = "files/villes.gz"
 for la, lo in ((47.64, 6.86), (-33.9, 151.2), (0, 0), (64.1, -21.9)): x, y = K.tuile(la, lo, 15); a, o = K.coin(x, y, 15); assert abs(a - la) < 1e-6 and abs(o - lo) < 1e-6
 C = A.catalogue(); N = {c[0]: c for c in C}; assert len(C) > 380 and all(c[2] < c[4] and c[3] < c[5] and c[1] > 0 for c in C) and N["europe/france/franche-comte"][1] < 200 and N["europe/germany"][6] == "DE"
 P = [c[0] for c in A.proches(47.64, 6.86)]; assert P[0] == "europe/france/franche-comte" and "europe/france" in P and "asia/japan" not in P, P
