@@ -1,5 +1,71 @@
 [
  {
+  "version": "13.5",
+  "titre": "Le refuge",
+  "notes": {
+   "fr": [
+    "Se concentrer d'un raccourci, Super + C : notifications coupées, distractions tenues à l'écart.",
+    "Des pauses au bon moment, jamais pendant un film, un jeu en plein écran ou un appel.",
+    "Le soir, un écran plus chaud, moins de messages et un rappel avant l'heure de dormir.",
+    "Ton temps par logiciel, si tu veux, gardé seulement sur ce PC."
+   ],
+   "en": [
+    "Focus with a shortcut, Super + C: notifications muted, distractions kept away.",
+    "Breaks at the right time, never during a full-screen film or game, or a call.",
+    "In the evening, a warmer screen, fewer messages and a bedtime reminder.",
+    "Your time per app, if you want, kept only on this PC."
+   ],
+   "es": [
+    "Concentrarse con un atajo, Super + C: notificaciones silenciadas, distracciones a raya.",
+    "Pausas en su momento, nunca durante una película, un juego a pantalla completa o una llamada.",
+    "Por la noche, pantalla más cálida, menos mensajes y un aviso antes de dormir.",
+    "Tu tiempo por programa, si quieres, guardado solo en este PC."
+   ],
+   "ar": [
+    "ركّز باختصار Super + C: إشعارات مكتومة ومشتتات بعيدة.",
+    "استراحات في وقتها، وليس أثناء فيلم أو لعبة بملء الشاشة أو مكالمة.",
+    "في المساء شاشة أدفأ ورسائل أقل وتذكير قبل النوم.",
+    "وقتك في كل برنامج، إن أردت، محفوظ على هذا الحاسوب فقط."
+   ],
+   "de": [
+    "Konzentrieren per Kürzel, Super + C: Benachrichtigungen stumm, Ablenkungen auf Abstand.",
+    "Pausen zur rechten Zeit, nie bei Film, Vollbildspiel oder Anruf.",
+    "Abends ein wärmerer Bildschirm, weniger Meldungen und eine Erinnerung ans Schlafen.",
+    "Deine Zeit pro Programm, wenn du willst, nur auf diesem PC gespeichert."
+   ],
+   "it": [
+    "Concentrarsi con una scorciatoia, Super + C: notifiche silenziate, distrazioni lontane.",
+    "Pause al momento giusto, mai durante un film, un gioco a schermo intero o una chiamata.",
+    "La sera, schermo più caldo, meno messaggi e un promemoria prima di dormire.",
+    "Il tuo tempo per programma, se vuoi, salvato solo su questo PC."
+   ],
+   "pt": [
+    "Concentrar-se com um atalho, Super + C: notificações silenciadas, distrações à distância.",
+    "Pausas na altura certa, nunca durante um filme, um jogo em ecrã inteiro ou uma chamada.",
+    "À noite, um ecrã mais quente, menos mensagens e um lembrete antes de dormir.",
+    "O teu tempo por programa, se quiseres, guardado só neste PC."
+   ],
+   "nl": [
+    "Focussen met een sneltoets, Super + C: meldingen gedempt, afleiding op afstand.",
+    "Pauzes op tijd, nooit tijdens een film, spel op volledig scherm of gesprek.",
+    "'s Avonds een warmer scherm, minder berichten en een herinnering voor bedtijd.",
+    "Je tijd per programma, als je wilt, alleen op deze pc bewaard."
+   ],
+   "pl": [
+    "Skupienie jednym skrótem, Super + C: wyciszone powiadomienia, rozpraszacze z dala.",
+    "Przerwy w porę, nigdy podczas filmu, gry na pełnym ekranie ani rozmowy.",
+    "Wieczorem cieplejszy ekran, mniej wiadomości i przypomnienie przed snem.",
+    "Twój czas w programach, jeśli chcesz, zapisany tylko na tym komputerze."
+   ],
+   "tr": [
+    "Tek kısayolla odaklan, Super + C: bildirimler susar, dikkat dağıtanlar uzak kalır.",
+    "Molalar zamanında; film, tam ekran oyun veya görüşme sırasında asla.",
+    "Akşamları daha sıcak ekran, daha az mesaj ve uyku öncesi hatırlatma.",
+    "İstersen yazılım başına süren, yalnızca bu bilgisayarda."
+   ]
+  }
+ },
+ {
   "version": "13.3",
   "titre": "La bouée",
   "notes": {

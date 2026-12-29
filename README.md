@@ -26,6 +26,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 
 **Au quotidien**
 - Le majordome : ta journée préparée chaque matin, météo, rendez-vous et échéances
+- Le refuge : se concentrer (Super + C), faire des pauses au bon moment, finir la soirée au calme
 - La plume : ton agenda et tes courriers, avec des rappels
 - Le trésor : tes comptes et tes factures, rangés sur ton PC
 - L'album : tes photos triées par date et par lieu, sans Internet
