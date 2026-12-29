@@ -28,7 +28,7 @@ jobs:
         run: sudo apt-get install -y -qq --no-install-recommends python3-libzim >/dev/null && /usr/bin/python3 tests/biblio_reel.py
       - name: La scène avec de vraies radios
         if: always()
-        run: sudo apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav python3-mutagen >/dev/null && /usr/bin/python3 tests/scene_reel.py && /usr/bin/python3 tests/scene.py
+        run: sudo apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav python3-mutagen >/dev/null && /usr/bin/python3 tests/scene_reel.py && /usr/bin/python3 tests/scene.py
   image:
     strategy:
       fail-fast: false

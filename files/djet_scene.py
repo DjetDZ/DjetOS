@@ -171,7 +171,11 @@ def radios(q="", pays="", genre="", n=60):
     r = []; vus = set()
     for x in L:
         u = x.get("url_resolved") or x.get("url") or ""; nom = " ".join((x.get("name") or "").split())[:80]
-        if not u.startswith(("http://", "https://")) or not nom or plat(nom) in vus: continue
+        if not u.startswith(("http://", "https://")) or not nom: continue
+        if plat(nom) in vus:      # la même radio deux fois : on garde l'adresse la plus simple à lire
+            d = next(y for y in r if plat(y["nom"]) == plat(nom))
+            if ".m3u8" in d["url"] and ".m3u8" not in u: d["url"] = u
+            continue
         vus.add(plat(nom)); l = x.get("favicon") or ""; r.append({"nom": nom, "url": u, "logo": l if l.startswith(("http://", "https://")) else "", "pays": x.get("countrycode") or "", "genres": ", ".join(t for t in (x.get("tags") or "").split(",")[:3] if t), "id": x.get("stationuuid") or u})
     return r
 def flux(u):

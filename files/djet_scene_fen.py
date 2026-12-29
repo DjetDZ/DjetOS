@@ -16,7 +16,7 @@ def minutes(s): m = max(1, round(s / 60)); return f"{m} min" if m < 60 else f"{m
 class Lecteur:
     """le son : une seule chose à la fois, sans blanc entre deux morceaux d'un album"""
     def __init__(self, f):
-        self.f = f; self.file = S.File(); self.genre = None; self.quoi = None; self.enchaine = None; self.vitesse = 1; self.p = Gst.ElementFactory.make("playbin", None); c = S.conf()
+        self.f = f; self.file = S.File(); self.genre = None; self.quoi = None; self.enchaine = None; self.vitesse = 1; self.p = Gst.ElementFactory.make("playbin3", None) or Gst.ElementFactory.make("playbin", None); c = S.conf()
         if os.environ.get("DJET_SON"): self.p.set_property("audio-sink", Gst.parse_bin_from_description(os.environ["DJET_SON"], True))
         self.p.set_property("video-sink", Gst.ElementFactory.make("fakesink", None)); self.p.set_property("flags", 0x2 | 0x10 | 0x100)      # le son seul, volume logiciel, réserve pour les coupures de réseau
         try: b = Gst.parse_bin_from_description("scaletempo ! audioconvert ! rgvolume name=rg album-mode=true pre-amp=0 fallback-gain=-3 ! rglimiter ! equalizer-3bands name=eq ! audioconvert", True); self.rg, self.eq = b.get_by_name("rg"), b.get_by_name("eq"); self.p.set_property("audio-filter", b); self.regle(c.get("son", "normal"))
