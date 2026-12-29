@@ -1,5 +1,71 @@
 [
  {
+  "version": "14.2",
+  "titre": "La bibliothèque",
+  "notes": {
+   "fr": [
+    "Lis tes EPUB, PDF et bandes dessinées, page par page, à ta taille et de nuit.",
+    "Des milliers de livres gratuits à prendre, et une voix qui te les lit.",
+    "Garde un article sans ses publicités, pour le lire plus tard sans Internet.",
+    "Une encyclopédie entière sur ton PC, qui marche hors ligne."
+   ],
+   "en": [
+    "Read your EPUBs, PDFs and comics page by page, at your size and at night.",
+    "Thousands of free books to take, and a voice that reads them to you.",
+    "Keep an article without its ads, to read later offline.",
+    "A whole encyclopedia on your PC that works offline."
+   ],
+   "es": [
+    "Lee tus EPUB, PDF y cómics página a página, a tu tamaño y de noche.",
+    "Miles de libros gratis, y una voz que te los lee.",
+    "Guarda un artículo sin publicidad, para leerlo después sin Internet.",
+    "Una enciclopedia entera en tu PC, que funciona sin conexión."
+   ],
+   "ar": [
+    "اقرأ كتب EPUB وPDF والقصص المصورة صفحة صفحة، بالحجم الذي يناسبك وفي الليل.",
+    "آلاف الكتب المجانية، وصوت يقرؤها لك.",
+    "احفظ مقالًا دون إعلاناته لتقرأه لاحقًا دون إنترنت.",
+    "موسوعة كاملة على حاسوبك تعمل دون اتصال."
+   ],
+   "de": [
+    "Lies EPUB, PDF und Comics Seite für Seite, in deiner Größe und bei Nacht.",
+    "Tausende kostenlose Bücher, und eine Stimme, die sie dir vorliest.",
+    "Heb einen Artikel ohne Werbung auf und lies ihn später ohne Internet.",
+    "Ein ganzes Lexikon auf deinem PC, das offline funktioniert."
+   ],
+   "it": [
+    "Leggi EPUB, PDF e fumetti pagina per pagina, alla tua misura e di notte.",
+    "Migliaia di libri gratis, e una voce che te li legge.",
+    "Conserva un articolo senza pubblicità, da leggere dopo senza Internet.",
+    "Un'intera enciclopedia sul PC, che funziona offline."
+   ],
+   "pt": [
+    "Lê os teus EPUB, PDF e banda desenhada página a página, ao teu tamanho e de noite.",
+    "Milhares de livros grátis, e uma voz que tos lê.",
+    "Guarda um artigo sem publicidade, para leres depois sem Internet.",
+    "Uma enciclopédia inteira no teu PC, que funciona sem ligação."
+   ],
+   "nl": [
+    "Lees je EPUB's, pdf's en strips bladzijde voor bladzijde, in jouw grootte en 's nachts.",
+    "Duizenden gratis boeken, en een stem die ze voorleest.",
+    "Bewaar een artikel zonder reclame, om later zonder internet te lezen.",
+    "Een hele encyclopedie op je pc die offline werkt."
+   ],
+   "pl": [
+    "Czytaj EPUB, PDF i komiksy strona po stronie, w swoim rozmiarze i nocą.",
+    "Tysiące darmowych książek i głos, który je czyta.",
+    "Zachowaj artykuł bez reklam, by przeczytać go później bez internetu.",
+    "Cała encyklopedia na komputerze, działająca offline."
+   ],
+   "tr": [
+    "EPUB, PDF ve çizgi romanlarını sayfa sayfa, istediğin boyutta ve gece oku.",
+    "Binlerce ücretsiz kitap ve onları okuyan bir ses.",
+    "Bir makaleyi reklamsız sakla, sonra internetsiz oku.",
+    "Bilgisayarında çevrimdışı çalışan koca bir ansiklopedi."
+   ]
+  }
+ },
+ {
   "version": "14.1",
   "titre": "L'atlas",
   "notes": {

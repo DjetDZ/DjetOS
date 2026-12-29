@@ -23,6 +23,9 @@ jobs:
       - name: L'atlas avec de vraies cartes
         if: always()
         run: sudo apt-get install -y -qq --no-install-recommends default-jre-headless python3-cairo >/dev/null && /usr/bin/python3 tests/atlas_reel.py
+      - name: La bibliothèque avec de vrais livres
+        if: always()
+        run: sudo apt-get install -y -qq --no-install-recommends python3-libzim >/dev/null && /usr/bin/python3 tests/biblio_reel.py
   image:
     strategy:
       fail-fast: false
@@ -39,7 +42,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants

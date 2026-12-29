@@ -1,0 +1,5 @@
+#!/usr/bin/python3
+"""La bibliothèque : livres, articles et encyclopédie, même sans Internet.  djet-bibliotheque [LIVRE | https://… | --chercher MOT]"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+import djet_biblio_fen; djet_biblio_fen.principal(sys.argv[1:])

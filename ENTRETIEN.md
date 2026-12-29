@@ -23,7 +23,7 @@ Clé principale perdue ou volée : signer avec celle de secours une version qui 
 
 ## Chaque mois
 
-GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique, relais de La bouée, cartes et données d'itinéraire de L'atlas. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
+GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique, relais de La bouée, cartes et données d'itinéraire de L'atlas, livres et encyclopédies de La bibliothèque. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
 
 ## Le relais de La bouée
 
