@@ -820,3 +820,76 @@ Tous tes jeux|All your games|Todos tus juegos|كل ألعابك
 Steam, Epic, GOG, consoles rétro et jeux du PC réunis. Branche une manette, teste-la, joue.|Steam, Epic, GOG, retro consoles and PC games together. Plug in a controller, test it, play.|Steam, Epic, GOG, consolas retro y juegos del PC juntos. Conecta un mando, pruébalo, juega.|Steam وEpic وGOG والأجهزة القديمة وألعاب الحاسوب معًا. صِل ذراعًا وجرّبها والعب.
 Ouvrir L'arcade|Open The Arcade|Abrir El Salón Arcade|فتح صالة الألعاب
 Je n'ai pas ce jeu : |I don't have this game: |No tengo ese juego: |ليست لدي هذه اللعبة: 
+Le mentor|The Mentor|El Mentor|المرشد
+Réviser|Revise|Repasar|مراجعة
+Nouveau paquet…|New deck…|Nuevo mazo…|مجموعة جديدة…
+À partir d'un cours…|From a lesson…|A partir de un curso…|من درس…
+Paquets tout prêts…|Ready-made decks…|Mazos preparados…|مجموعات جاهزة…
+Tes cartes|Your cards|Tus tarjetas|بطاقاتك
+Paquets tout prêts|Ready-made decks|Mazos preparados|مجموعات جاهزة
+Voir la réponse|Show the answer|Ver la respuesta|عرض الجواب
+Coder|Code|Programar|البرمجة
+Essayer|Try it|Probar|جرّب
+Un indice|A hint|Una pista|تلميح
+Recommencer|Start over|Empezar de nuevo|البدء من جديد
+Leçon suivante|Next lesson|Lección siguiente|الدرس التالي
+Devoirs|Homework|Deberes|الواجبات
+Photo de l'exercice…|Photo of the exercise…|Foto del ejercicio…|صورة التمرين…
+Nom du paquet|Deck name|Nombre del mazo|اسم المجموعة
+Une carte par ligne :  question ; réponse|One card per line:  question ; answer|Una tarjeta por línea:  pregunta ; respuesta|بطاقة في كل سطر:  سؤال ; جواب
+Mes cartes|My cards|Mis tarjetas|بطاقاتي
+Suivante|Next|Siguiente|التالية
+Je ne savais pas|I didn't know|No lo sabía|لم أكن أعرف
+Je savais|I knew it|Lo sabía|كنت أعرف
+Je lis ton cours…|Reading your lesson…|Leo tu curso…|أقرأ درسك…
+Il t'aide à trouver, étape par étape, sans donner la réponse. Il peut se tromper : vérifie avec ton cours ou ton professeur.|It helps you find the answer step by step, without giving it. It can be wrong: check with your lesson or your teacher.|Te ayuda a encontrarla paso a paso, sin darte la respuesta. Puede equivocarse: comprueba con tu curso o tu profesor.|يساعدك على إيجاد الحل خطوة خطوة دون إعطائه. قد يخطئ: تحقق من درسك أو معلمك.
+Je lis ton exercice…|Reading your exercise…|Leo tu ejercicio…|أقرأ تمرينك…
+Rien à revoir aujourd'hui.|Nothing to revise today.|Nada que repasar hoy.|لا شيء للمراجعة اليوم.
+Il faut d'abord installer le cerveau de DjetOS.|First install the DjetOS brain.|Primero instala el cerebro de DjetOS.|ثبّت أولًا دماغ DjetOS.
+Une carte sue revient demain, puis dans 3 jours, 7, 16… Une carte ratée repart du début.|A card you know comes back tomorrow, then in 3 days, 7, 16… A missed card starts over.|Una tarjeta sabida vuelve mañana, luego en 3 días, 7, 16… Una fallada empieza de nuevo.|البطاقة المحفوظة تعود غدًا ثم بعد 3 أيام و7 و16… والخاطئة تبدأ من جديد.
+Modifier|Edit|Modificar|تعديل
+Commence par un paquet tout prêt : tables de multiplication, capitales du monde ou verbes irréguliers anglais.|Start with a ready-made deck: times tables, world capitals or English irregular verbs.|Empieza con un mazo preparado: tablas de multiplicar, capitales del mundo o verbos irregulares ingleses.|ابدأ بمجموعة جاهزة: جداول الضرب أو عواصم العالم أو الأفعال الإنجليزية الشاذة.
+Séance finie !|Session done!|¡Sesión terminada!|انتهت الجلسة!
+Ta réponse, puis Entrée (ou laisse vide pour voir)|Your answer, then Enter (or leave empty to see)|Tu respuesta y luego Intro (o déjalo vacío para verla)|جوابك ثم Enter (أو اتركه فارغًا لرؤيته)
+Juste !|Correct!|¡Correcto!|صحيح!
+Pas tout à fait.|Not quite.|No del todo.|ليس تمامًا.
+Si, c'était bon|Yes, it was right|Sí, estaba bien|بلى، كان صحيحًا
+Tes cartes sont prêtes|Your cards are ready|Tus tarjetas están listas|بطاقاتك جاهزة
+Écris ton exercice ou ta réponse|Write your exercise or your answer|Escribe tu ejercicio o tu respuesta|اكتب تمرينك أو جوابك
+Il réfléchit…|Thinking…|Está pensando…|يفكر…
+Le cerveau n'a pas démarré.|The brain did not start.|El cerebro no ha arrancado.|لم يبدأ الدماغ.
+Rien aujourd'hui|Nothing today|Nada hoy|لا شيء اليوم
+Je n'arrive pas à lire ce cours.|I cannot read this lesson.|No puedo leer este curso.|لا أستطيع قراءة هذا الدرس.
+Je prépare tes cartes, une à deux minutes…|Preparing your cards, a minute or two…|Preparo tus tarjetas, uno o dos minutos…|أُعد بطاقاتك، دقيقة أو دقيقتان…
+Relis-les : corrige ou efface ce qui ne va pas avant d'enregistrer.|Read them over: fix or delete what is wrong before saving.|Repásalas: corrige o borra lo que esté mal antes de guardar.|راجعها: صحح أو احذف الخاطئ قبل الحفظ.
+{0} cartes à revoir aujourd'hui.|{0} cards to revise today.|{0} tarjetas para repasar hoy.|{0} بطاقة للمراجعة اليوم.
+Une photo, un PDF ou un texte de ton cours|A photo, PDF or text of your lesson|Una foto, un PDF o un texto de tu curso|صورة أو PDF أو نص من درسك
+Ton programme tourne, mais le résultat n'est pas encore celui demandé. Relis la consigne ou demande un indice.|Your program runs, but the result is not the one asked for yet. Read the task again or ask for a hint.|Tu programa funciona, pero el resultado aún no es el pedido. Relee la consigna o pide una pista.|برنامجك يعمل لكن النتيجة ليست المطلوبة بعد. أعد قراءة المطلوب أو اطلب تلميحًا.
+Une photo ou un PDF de l'exercice|A photo or PDF of the exercise|Una foto o un PDF del ejercicio|صورة أو PDF للتمرين
+Je n'arrive pas à lire cette image.|I cannot read this picture.|No puedo leer esta imagen.|لا أستطيع قراءة هذه الصورة.
+{0} jours d'affilée. |{0} days in a row. |{0} días seguidos. |{0} أيام متتالية. 
+Je n'ai pas réussi à faire des cartes avec ce cours.|I could not make cards from this lesson.|No he podido hacer tarjetas con este curso.|لم أتمكن من صنع بطاقات من هذا الدرس.
+Quelque chose ne va pas : |Something is wrong: |Algo va mal: |هناك خطأ: 
+Bravo, c'est exactement ça !|Well done, that's exactly it!|¡Bravo, es exactamente eso!|أحسنت، هذا هو بالضبط!
+{0} cartes, {1} bien sues|{0} cards, {1} well known|{0} tarjetas, {1} bien sabidas|{0} بطاقة، {1} محفوظة جيدًا
+{0} bonnes réponses sur {1}.|{0} right answers out of {1}.|{0} aciertos de {1}.|{0} إجابة صحيحة من {1}.
+Tu as fini toutes les leçons : tu sais lire et écrire de vrais petits programmes.|You finished every lesson: you can read and write real small programs.|Has terminado todas las lecciones: ya sabes leer y escribir pequeños programas de verdad.|أنهيت كل الدروس: صرت تقرأ وتكتب برامج صغيرة حقيقية.
+Ligne {0} : |Line {0}: |Línea {0}: |السطر {0}: 
+Je prépare tes cartes…|Preparing your cards…|Preparo tus tarjetas…|أُعد بطاقاتك…
+Tables de multiplication|Times tables|Tablas de multiplicar|جداول الضرب
+Capitales du monde|World capitals|Capitales del mundo|عواصم العالم
+Verbes irréguliers anglais|English irregular verbs|Verbos irregulares ingleses|الأفعال الإنجليزية الشاذة
+Python ne comprend pas cette ligne : il manque peut-être un guillemet, une parenthèse ou les deux-points.|Python does not understand this line: a quote, a bracket or the colon may be missing.|Python no entiende esta línea: quizá falta una comilla, un paréntesis o los dos puntos.|لا يفهم Python هذا السطر: ربما تنقص علامة اقتباس أو قوس أو النقطتان.
+Le décalage n'est pas bon : après les deux-points, commence la ligne par 4 espaces.|The indentation is wrong: after the colon, start the line with 4 spaces.|La sangría no es correcta: tras los dos puntos, empieza la línea con 4 espacios.|الإزاحة غير صحيحة: بعد النقطتين ابدأ السطر بأربع مسافات.
+Ce nom n'existe pas encore : vérifie l'orthographe, ou ajoute des guillemets si c'est un texte.|This name does not exist yet: check the spelling, or add quotes if it is text.|Ese nombre aún no existe: revisa la ortografía o añade comillas si es texto.|هذا الاسم غير موجود بعد: تحقق من كتابته أو أضف علامتي اقتباس إن كان نصًا.
+Tu mélanges deux choses qui ne vont pas ensemble, comme un texte et un nombre.|You are mixing two things that don't go together, like text and a number.|Mezclas dos cosas que no van juntas, como un texto y un número.|تخلط شيئين لا يجتمعان، كنص وعدد.
+Tu divises par zéro.|You are dividing by zero.|Divides por cero.|أنت تقسم على صفر.
+Cette place n'existe pas dans la liste : la première est la numéro 0.|That place does not exist in the list: the first one is number 0.|Esa posición no existe en la lista: la primera es la número 0.|هذا الموضع غير موجود في القائمة: الأول رقمه 0.
+Ce nom n'est pas dans le dictionnaire.|This name is not in the dictionary.|Ese nombre no está en el diccionario.|هذا الاسم غير موجود في القاموس.
+Ton programme ne s'arrête jamais : regarde la condition de ta boucle.|Your program never stops: look at your loop's condition.|Tu programa no se detiene nunca: mira la condición del bucle.|برنامجك لا يتوقف أبدًا: راجع شرط الحلقة.
+Ton programme prend trop de mémoire : regarde ta boucle.|Your program uses too much memory: look at your loop.|Tu programa usa demasiada memoria: mira el bucle.|برنامجك يستهلك ذاكرة كبيرة: راجع الحلقة.
+Cette valeur ne peut pas être transformée comme ça.|This value cannot be converted like that.|Ese valor no se puede convertir así.|لا يمكن تحويل هذه القيمة هكذا.
+Cette action n'existe pas pour cet objet : vérifie son nom.|This action does not exist for this object: check its name.|Esa acción no existe para este objeto: revisa su nombre.|هذا الإجراء غير موجود لهذا الكائن: تحقق من اسمه.
+Apprendre et réviser|Learn and revise|Aprender y repasar|التعلم والمراجعة
+Des cartes de révision, douze leçons pour apprendre à coder, et une aide aux devoirs qui explique sans donner la réponse.|Revision cards, twelve lessons to learn to code, and homework help that explains without giving the answer.|Tarjetas de repaso, doce lecciones para programar y una ayuda para los deberes que explica sin dar la respuesta.|بطاقات مراجعة واثنا عشر درسًا للبرمجة ومساعدة في الواجبات تشرح دون إعطاء الجواب.
+Ouvrir Le mentor|Open The Mentor|Abrir El Mentor|فتح المرشد

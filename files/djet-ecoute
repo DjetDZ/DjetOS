@@ -76,6 +76,7 @@ def comprendre(t, liste=None):
     if re.search(r"\b(?:arrete|stop|fini[rst]?)\b.*\b(?:film|filmer|enregistrement)\b", p): return A("filmer-stop", ["djet-studio", "--arreter"], "C'est dans la boîte.")
     m = re.search(r"\b(?:je (?:veux|voudrais) )?(?:jouer|joue|jouons|partie) (?:a|au|aux|avec|de) (?:la |l |les )?(.+)", p)
     if m: return A("jouer", ["djet-arcade", "--jouer", m[1]], "Bonne partie.")
+    if re.search(r"\b(?:reviser|revise|revisions?|mes devoirs|apprendre a coder|mes cartes)\b", p) and not re.search(r"\bouvre\b.*\bdossier\b", p): return A("mentor", ["djet-mentor"], "Au travail.")
     if re.search(r"\bmeteo\b|\bquel temps\b|\bil (?:va|fait) (?:pleuvoir|froid|chaud|beau)\b|\bbesoin d un parapluie\b", p): return A("meteo", ["djet-majordome", "--meteo", "--dire"], "Je regarde le ciel.")
     if re.fullmatch(r"(?:bonjour|bonsoir|salut)(?: dj\w+)?|.*\b(?:prepare|resume|raconte)\b.*\b(?:ma|la) journee\b.*", p): return A("journee", ["djet-majordome", "--dire"], "Bonjour !")
     m = re.search(r"\b(?:montre|affiche|voir|trouve|retrouve|cherche|ouvre)\b.*?\b((?:photos?|videos?)\b.+)", p)

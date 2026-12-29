@@ -1,0 +1,125 @@
+#!/usr/bin/python3
+"""Le mentor : réviser, apprendre à coder, se faire aider pour les devoirs.
+djet-mentor [COURS]     fenêtre ; propose des cartes tirées du cours donné
+djet-mentor --etat      cartes à revoir aujourd'hui"""
+import os, random, re, subprocess, sys, threading
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, CODE
+import djet_mentor as M
+L = CODE if CODE in ("fr", "en", "es", "ar") else "en"; a = sys.argv[1:]
+if a and a[0].startswith("--"):
+    if a[0] == "--etat": n = sum(p["du"] for p in M.paquets()); print(tr("{0} cartes à revoir aujourd'hui.").replace("{0}", str(n)) if n else tr("Rien à revoir aujourd'hui.")); sys.exit()
+    sys.exit(__doc__)
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from gi.repository import Pango, Gdk
+import djet_moteur as IA
+def lire(f):
+    if f.lower().endswith((".docx", ".odt", ".txt", ".md")): return IA.document(f)[0]
+    r = subprocess.run(["djet-copiste", "--texte", f], capture_output=True, text=True, errors="replace"); return r.stdout.strip() if r.returncode == 0 else ""
+class Mentor(Fen):
+    def __init__(self, f):
+        super().__init__("Le mentor", 880, 700); self.ia = None; self.connect("destroy", lambda *_: self.ia and self.ia.ferme()); self.connect("key-press-event", self.touche); self.reviser(); self.coder(); self.devoirs(); self.show_all(); self.mp()
+        if f: self.cours(f)
+    def texte(self, mono=False, modif=True):
+        t = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, monospace=mono, editable=modif, left_margin=10, right_margin=10, top_margin=8, bottom_margin=8); t.set_accepts_tab(mono); s = Gtk.ScrolledWindow(vexpand=True); s.add(t); s.get_style_context().add_class("champ"); return t, s
+    def lu(self, t): b = t.get_buffer(); return b.get_text(b.get_start_iter(), b.get_end_iter(), False)
+    def moteur(self, suite, dit):
+        """réveille le cerveau une seule fois, sans bloquer la fenêtre"""
+        if not os.path.exists(IA.MOTEUR) or not IA.modele(): dit(tr("Il faut d'abord installer le cerveau de DjetOS.")); subprocess.Popen(["djet-cerveau"], start_new_session=True); return
+        if self.ia: return suite()
+        dit(tr("Réveil du cerveau…")); m = IA.Moteur()
+        def fini(ok, e):
+            if ok: self.ia = m; suite()
+            else: m.ferme(); dit(tr("Le cerveau n'a pas démarré."))
+        self.fond(m.pret, fini)
+    # --- réviser
+    def reviser(self): b = self.onglet("reviser", "Réviser"); self.sr = Gtk.Stack(); b.pack_start(self.sr, True, True, 0); v = V(12); self.sr.add_named(v, "liste"); l = Gtk.Box(spacing=8); v.add(l); self.bouton("Nouveau paquet…", self.nouveau, l, True); self.bouton("À partir d'un cours…", lambda: [self.cours(f) for f in self.fichiers("Une photo, un PDF ou un texte de ton cours", plusieurs=False)], l); self.bouton("Paquets tout prêts…", self.prets, l); self.em = self.lab("", "petit"); v.add(self.em); self.zp = self.liste(v); self.vc = V(16); self.sr.add_named(self.vc, "carte")
+    def mp(self):
+        self.vide(self.zp); P = M.paquets(); n = M.serie(); self.em.set_text((tr("{0} jours d'affilée. ").replace("{0}", str(n)) if n > 1 else "") + tr("Une carte sue revient demain, puis dans 3 jours, 7, 16… Une carte ratée repart du début."))
+        for p in P: c = self.carte(self.zp); v = V(2); v.add(self.lab(p["nom"], "section", True)); v.add(self.lab(tr("{0} cartes, {1} bien sues").replace("{0}", str(p["n"])).replace("{1}", str(p["sues"])), "petit", True)); c.pack_start(v, True, True, 0); self.bouton(tr("Réviser") + f" ({min(20, p['du'])})" if p["du"] else "Rien aujourd'hui", lambda p=p: self.seance(p), c, bool(p["du"])).set_sensitive(bool(p["du"])); c.add(self.icone("document-edit-symbolic", "Modifier", lambda p=p: self.nouveau(p))); c.add(self.icone("user-trash-symbolic", "Effacer", lambda p=p: self.sur(tr("Effacer « {0} » ?").replace("{0}", p["nom"])) and (M.retirer(p["id"]), self.mp())))
+        if not P: self.zp.add(self.lab("Commence par un paquet tout prêt : tables de multiplication, capitales du monde ou verbes irréguliers anglais.", "petit"))
+        self.zp.show_all(); self.sr.set_visible_child_name("liste")
+    def nouveau(self, p=None):
+        w, g = self.dialogue("Tes cartes"); w.set_default_size(560, 460); g.add(self.lab("Nom du paquet")); n = Gtk.Entry(text=p["nom"] if p else ""); n.set_sensitive(not p); g.add(n); g.add(self.lab("Une carte par ligne :  question ; réponse")); t, s = self.texte(); g.pack_start(s, True, True, 0); av = [dict(x) for x in M.db().execute("select * from cartes where paquet=? order by id", (p["id"],))] if p else []; t.get_buffer().set_text("\n".join(f"{c['q']} ; {c['r']}" for c in av)); w.show_all(); o = w.run(); nom = n.get_text().strip() or tr("Mes cartes"); C = M.lire_cartes(self.lu(t)); w.destroy()
+        if o != 1 or not (C or p): return
+        if p: b = M.db(); [b.execute("delete from cartes where id=?", (c["id"],)) for c in av if c["q"] not in [q for q, _ in C]]; b.commit()
+        M.ajouter(nom, C); self.mp()
+    def prets(self):
+        w, g = self.dialogue("Paquets tout prêts", "Ajouter"); X = []
+        for t, f in (("Tables de multiplication", M.tables), ("Capitales du monde", lambda: M.capitales(L)), ("Verbes irréguliers anglais", M.verbes)): c = Gtk.CheckButton(label=tr(t)); g.add(c); X.append((c, t, f))
+        w.show_all(); o = w.run(); K = [(t, f) for c, t, f in X if c.get_active()]; w.destroy()
+        if o == 1:
+            for t, f in K: C = f(); random.shuffle(C); M.ajouter(tr(t), C)
+            self.mp()
+    def seance(self, p): self.C = M.a_revoir(p["id"]); random.shuffle(self.C); self.total = len(self.C); self.bons = 0; self.pq = p; self.carte_()
+    def carte_(self):
+        v = self.vc; self.vide(v); self.vue = False
+        if not self.C: v.add(self.lab("Séance finie !", "grand", False, .5)); v.add(self.lab(tr("{0} bonnes réponses sur {1}.").replace("{0}", str(self.bons)).replace("{1}", str(self.total)), None, True, .5)); self.bouton("Retour", self.mp, v, True).set_halign(Gtk.Align.CENTER); v.show_all(); return self.sr.set_visible_child_name("carte")
+        c = self.c = self.C[0]; pr = Gtk.ProgressBar(fraction=1 - len(self.C) / self.total); v.add(pr); q = V(18); q.get_style_context().add_class("carte"); q.set_vexpand(True); q.set_valign(Gtk.Align.FILL); v.pack_start(q, True, True, 0); q.pack_start(self.lab(c["q"], "enorme", True, .5), True, True, 0); self.rep = self.lab("", "enorme bien", True, .5); q.pack_start(self.rep, True, True, 0)
+        v.add(self.lab("Ta réponse, puis Entrée (ou laisse vide pour voir)", "petit", False, .5)); self.e = Gtk.Entry(halign=Gtk.Align.CENTER, width_chars=44); v.add(self.e); self.e.connect("activate", lambda *_: self.montre()); self.lj = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER); v.add(self.lj); self.bouton("Voir la réponse", self.montre, self.lj, True); self.bouton("Arrêter", self.mp, self.lj); v.show_all(); self.sr.set_visible_child_name("carte"); self.e.grab_focus()
+    def montre(self):
+        if self.vue: return
+        self.vue = True; d = self.e.get_text(); self.rep.set_text(self.c["r"]); self.vide(self.lj); self.e.set_sensitive(False)
+        if d.strip():
+            ok = M.juste(d, self.c["r"]); self.lj.add(self.lab("Juste !" if ok else "Pas tout à fait.", "section" if ok else "alerte")); b = self.bouton("Suivante", lambda: self.note(ok), self.lj, True)
+            if not ok: self.bouton("Si, c'était bon", lambda: self.note(True), self.lj)
+        else: self.bouton("Je ne savais pas", lambda: self.note(False), self.lj); b = self.bouton("Je savais", lambda: self.note(True), self.lj, True)
+        self.lj.show_all(); b.grab_focus()
+    def note(self, su): M.note(self.c["id"], su); self.bons += su; self.C.pop(0); self.carte_()
+    def touche(self, _, e): return False
+    def cours(self, f):
+        self.p.set_visible_child_name("reviser"); dit = self.em.set_text; dit(tr("Je lis ton cours…"))
+        def lu(t, e):
+            if not t or len(t) < 80: return dit(tr("Je n'arrive pas à lire ce cours."))
+            def suite():
+                dit(tr("Je prépare tes cartes, une à deux minutes…")); self.fond(lambda: M.fabriquer(self.ia, t, L, lambda i, n: GLib.idle_add(lambda: (dit(tr("Je prépare tes cartes…") + f" {i * 100 // n} %"), False)[1])), fini)
+            def fini(C, e):
+                if not C: return dit(tr("Je n'ai pas réussi à faire des cartes avec ce cours.") if not e else str(e))
+                w, g = self.dialogue("Tes cartes sont prêtes"); w.set_default_size(600, 460); g.add(self.lab("Relis-les : corrige ou efface ce qui ne va pas avant d'enregistrer.", "alerte")); g.add(self.lab("Nom du paquet")); n = Gtk.Entry(text=os.path.splitext(os.path.basename(f))[0]); g.add(n); x, s = self.texte(); g.pack_start(s, True, True, 0); x.get_buffer().set_text("\n".join(f"{q.replace(';', ',')} ; {r}" for q, r in C)); w.show_all(); o = w.run(); nom = n.get_text().strip(); K = M.lire_cartes(self.lu(x)); w.destroy(); o == 1 and K and M.ajouter(nom or tr("Mes cartes"), K); self.mp()
+            self.moteur(suite, dit)
+        self.fond(lambda: lire(f), lu)
+    # --- coder
+    def coder(self):
+        b = self.onglet("coder", "Coder"); h = Gtk.Box(spacing=16); b.pack_start(h, True, True, 0); self.LE = M.donnees()["lecons"]; self.ll = V(4); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.add(self.ll); s.set_size_request(210, -1); h.add(s); v = V(10); h.pack_start(v, True, True, 0); self.tl = self.lab("", "section", True); v.add(self.tl); self.xl = self.lab("", None, True); v.add(self.xl); self.ed, s = self.texte(True); s.set_size_request(-1, 150); v.pack_start(s, True, True, 0)
+        l = Gtk.Box(spacing=8); v.add(l); self.bouton("Essayer", self.essaie, l, True); self.bouton("Un indice", lambda: self.res(self.le["indice"][L], "alerte"), l); self.bouton("Recommencer", lambda: self.ed.get_buffer().set_text(self.le["depart"]), l); self.bs = self.bouton("Leçon suivante", self.suivante, l); self.so = self.lab("", "sortie", True); v.add(self.so); self.rs = self.lab("", None, True); v.add(self.rs); self.ed.connect("key-press-event", self.indente); f = M.faites(); self.choisit(next((x for x in self.LE if x["id"] not in f), self.LE[0]))
+    def indente(self, w, e):
+        b = w.get_buffer()
+        if e.keyval == Gdk.KEY_Tab: b.insert_at_cursor("    "); return True
+        if e.keyval == Gdk.KEY_Return and e.state & Gdk.ModifierType.CONTROL_MASK: self.essaie(); return True
+        if e.keyval == Gdk.KEY_Return: i = b.get_iter_at_mark(b.get_insert()); d = i.copy(); d.set_line_offset(0); l = b.get_text(d, i, False); b.insert_at_cursor("\n" + re.match(r" *", l)[0] + ("    " if l.rstrip().endswith(":") else "")); w.scroll_mark_onscreen(b.get_insert()); return True
+        return False
+    def choisit(self, x):
+        self.le = x; f = M.faites(); self.vide(self.ll)
+        for i, y in enumerate(self.LE): z = Gtk.Button(label=("✓ " if y["id"] in f else f"{i + 1}. ") + y["titre"][L], relief=Gtk.ReliefStyle.NONE if y is not x else Gtk.ReliefStyle.NORMAL); z.get_child().set_xalign(0); z.get_child().set_ellipsize(Pango.EllipsizeMode.END); z.connect("clicked", lambda _, y=y: self.choisit(y)); self.ll.add(z)
+        self.ll.show_all(); self.tl.set_text(x["titre"][L]); self.xl.set_text(x["texte"][L]); self.ed.get_buffer().set_text(f.get(x["id"], x["depart"])); self.so.set_text(""); self.res("", None); self.bs.set_sensitive(x["id"] in f and x is not self.LE[-1])
+    def res(self, t, c): s = self.rs.get_style_context(); [s.remove_class(k) for k in ("alerte", "bien")]; c and s.add_class(c); self.rs.set_text(t)
+    def essaie(self):
+        x, code = self.le, self.lu(self.ed); self.res(tr("Un instant…"), None)
+        def fini(r, e):
+            if e: return self.res(str(e), "alerte")
+            self.so.set_text(r["sortie"].rstrip()[:600])
+            if r["erreur"]: self.res((tr("Ligne {0} : ").replace("{0}", str(r["ligne"])) if r["ligne"] else "") + tr(M.ERREURS.get(r["erreur"], "Quelque chose ne va pas : ")) + (r.get("message", "") if r["erreur"] not in M.ERREURS else ""), "alerte")
+            elif r["reussi"]: M.reussie(x["id"], code); self.choisit(x); self.so.set_text(r["sortie"].rstrip()[:600]); self.res(tr("Bravo, c'est exactement ça !") + (" " + tr("Tu as fini toutes les leçons : tu sais lire et écrire de vrais petits programmes.") if x is self.LE[-1] else ""), "bien")
+            else: self.res(tr("Ton programme tourne, mais le résultat n'est pas encore celui demandé. Relis la consigne ou demande un indice."), "alerte")
+        self.fond(lambda: M.essayer(code, x["verifs"], L), fini)
+    def suivante(self): i = self.LE.index(self.le); i + 1 < len(self.LE) and self.choisit(self.LE[i + 1])
+    # --- devoirs
+    def devoirs(self):
+        b = self.onglet("devoirs", "Devoirs"); b.add(self.lab("Il t'aide à trouver, étape par étape, sans donner la réponse. Il peut se tromper : vérifie avec ton cours ou ton professeur.", "petit")); s = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.zd = V(10); s.add(self.zd); b.pack_start(s, True, True, 0); self.sd = s; l = Gtk.Box(spacing=8); b.add(l); self.bouton("Photo de l'exercice…", lambda: [self.photo(f) for f in self.fichiers("Une photo ou un PDF de l'exercice", plusieurs=False)], l); self.qd = Gtk.Entry(placeholder_text=tr("Écris ton exercice ou ta réponse")); l.pack_start(self.qd, True, True, 0); self.qd.connect("activate", lambda *_: self.demande()); self.bd = self.bouton("Envoyer", self.demande, l, True); self.msg = [{"role": "system", "content": M.consigne_devoirs(L)}]; self.ed_ = self.lab("", "petit"); b.add(self.ed_)
+    def bulle(self, t, moi): x = self.lab(t, "moi" if moi else "lui", True); x.set_selectable(True); x.set_halign(Gtk.Align.END if moi else Gtk.Align.START); x.set_max_width_chars(70); self.zd.add(x); self.zd.show_all(); GLib.timeout_add(60, lambda: (self.sd.get_vadjustment().set_value(1e9), False)[1]); return x
+    def photo(self, f):
+        self.ed_.set_text(tr("Je lis ton exercice…")); self.fond(lambda: lire(f), lambda t, e: (self.ed_.set_text(""), self.demande(t[:3500])) if t else self.ed_.set_text(tr("Je n'arrive pas à lire cette image.")))
+    def demande(self, t=None):
+        t = t or self.qd.get_text().strip()
+        if not t or not self.bd.get_sensitive(): return
+        self.qd.set_text(""); self.bulle(t, True); self.msg.append({"role": "user", "content": t}); self.bd.set_sensitive(False)
+        def suite():
+            self.ed_.set_text(tr("Il réfléchit…")); x = self.bulle("…", False); o = []
+            def w():
+                for k in self.ia.demande(IA.raccourci(self.msg)): o.append(k); GLib.idle_add(lambda s="".join(o): (x.set_text(s), False)[1])
+                return "".join(o)
+            def fini(r, e): self.bd.set_sensitive(True); self.ed_.set_text(str(e) if e else ""); r and (x.set_text(re.sub(r"[*#`]{1,3}", "", r)), self.msg.append({"role": "assistant", "content": r})); self.qd.grab_focus(); GLib.timeout_add(80, lambda: (self.sd.get_vadjustment().set_value(1e9), False)[1])
+            self.fond(w, fini)
+        def dit(m): self.ed_.set_text(m); (m != tr("Réveil du cerveau…")) and (self.bd.set_sensitive(True), self.msg.pop())
+        self.moteur(suite, dit)
+ouvrir(lambda: Mentor(os.path.abspath(a[0]) if a and os.path.isfile(a[0]) else None), b".djet .enorme { font-size: 30px; font-weight: bold; } .djet .bien { color: #4ade80; } .djet .sortie { font-family: monospace; color: #c4f5ff; } .champ, .champ textview, .champ text { background: rgba(6,9,30,.75); color: #e6ebff; border-radius: 8px; } .djet label.moi { background: rgba(34,211,238,.2); border-radius: 14px; padding: 10px 14px; } .djet label.lui { background: rgba(255,255,255,.07); border-radius: 14px; padding: 10px 14px; }")

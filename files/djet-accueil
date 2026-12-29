@@ -104,6 +104,7 @@ class Accueil(Gtk.Window):
         blocs(page, (
             ("Filmer et monter une vidéo", "Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Super + Maj + R pour filmer tout de suite.", [("Ouvrir Le studio", ["djet-studio"])]),
             ("Tous tes jeux", "Steam, Epic, GOG, consoles rétro et jeux du PC réunis. Branche une manette, teste-la, joue.", [("Ouvrir L'arcade", ["djet-arcade"])]),
+            ("Apprendre et réviser", "Des cartes de révision, douze leçons pour apprendre à coder, et une aide aux devoirs qui explique sans donner la réponse.", [("Ouvrir Le mentor", ["djet-mentor"])]),
         ))
         page = onglet("apparence", "Apparence")
         page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
