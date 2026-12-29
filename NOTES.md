@@ -14,6 +14,7 @@
 - Le refuge : concentration, pauses, écran plus chaud le soir
 - L'atlas : cartes et itinéraires sans Internet, en voiture, à vélo ou à pied
 - La bibliothèque : livres, bandes dessinées, articles gardés et encyclopédie entière, même sans Internet
+- La scène : ta musique, les radios du monde entier et tes podcasts
 - Le miroir : les mises à jour se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations, avec le format de disque proposé)
 - La légende : DjetOS a son propre dépôt signé, ses nouveautés arrivent avec les autres mises à jour
 - Le phénix : retrouver tout son PC sur un autre, avec une capsule chiffrée

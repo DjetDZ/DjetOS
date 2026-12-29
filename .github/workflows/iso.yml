@@ -26,6 +26,9 @@ jobs:
       - name: La bibliothèque avec de vrais livres
         if: always()
         run: sudo apt-get install -y -qq --no-install-recommends python3-libzim >/dev/null && /usr/bin/python3 tests/biblio_reel.py
+      - name: La scène avec de vraies radios
+        if: always()
+        run: sudo apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav python3-mutagen >/dev/null && /usr/bin/python3 tests/scene_reel.py && /usr/bin/python3 tests/scene.py
   image:
     strategy:
       fail-fast: false
@@ -42,7 +45,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants

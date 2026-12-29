@@ -1,5 +1,71 @@
 [
  {
+  "version": "14.3",
+  "titre": "La scène",
+  "notes": {
+   "fr": [
+    "Ta musique rangée par album, avec les pochettes et sans blanc entre les morceaux.",
+    "Des milliers de radios du monde entier, et le titre de ce qui passe.",
+    "Tes podcasts : reprise où tu t'étais arrêté, vitesse réglable, écoute sans Internet.",
+    "Minuterie pour s'endormir, et les touches du clavier commandent tout."
+   ],
+   "en": [
+    "Your music by album, with covers and no gap between songs.",
+    "Thousands of stations from around the world, with the title of what is on.",
+    "Your podcasts: carry on where you stopped, change the speed, listen offline.",
+    "A sleep timer, and the keyboard's media keys control everything."
+   ],
+   "es": [
+    "Tu música por álbum, con portadas y sin silencios entre canciones.",
+    "Miles de radios de todo el mundo, con el título de lo que suena.",
+    "Tus pódcast: sigue donde lo dejaste, cambia la velocidad, escucha sin Internet.",
+    "Temporizador para dormir, y las teclas multimedia lo controlan todo."
+   ],
+   "ar": [
+    "موسيقاك مرتبة حسب الألبوم مع الأغلفة ودون فراغ بين الأغاني.",
+    "آلاف الإذاعات من العالم كله مع عنوان ما يُبث.",
+    "بودكاستاتك: تابع من حيث توقفت، غيّر السرعة، واستمع دون إنترنت.",
+    "مؤقت للنوم، ومفاتيح الوسائط تتحكم بكل شيء."
+   ],
+   "de": [
+    "Deine Musik nach Alben, mit Covern und ohne Pause zwischen den Titeln.",
+    "Tausende Sender aus aller Welt, mit dem Titel, der gerade läuft.",
+    "Deine Podcasts: dort weiterhören, wo du warst, Tempo ändern, offline hören.",
+    "Einschlaftimer, und die Medientasten steuern alles."
+   ],
+   "it": [
+    "La tua musica per album, con le copertine e senza pause tra i brani.",
+    "Migliaia di radio da tutto il mondo, con il titolo di ciò che passa.",
+    "I tuoi podcast: riprendi da dove eri, cambia velocità, ascolta offline.",
+    "Timer per addormentarsi, e i tasti multimediali comandano tutto."
+   ],
+   "pt": [
+    "A tua música por álbum, com capas e sem silêncio entre músicas.",
+    "Milhares de rádios do mundo inteiro, com o título do que está a dar.",
+    "Os teus podcasts: continua onde paraste, muda a velocidade, ouve sem ligação.",
+    "Temporizador para adormecer, e as teclas multimédia controlam tudo."
+   ],
+   "nl": [
+    "Je muziek per album, met hoezen en zonder stilte tussen de nummers.",
+    "Duizenden zenders van over de hele wereld, met de titel die speelt.",
+    "Je podcasts: ga verder waar je was, pas de snelheid aan, luister offline.",
+    "Een slaaptimer, en de mediatoetsen bedienen alles."
+   ],
+   "pl": [
+    "Twoja muzyka według albumów, z okładkami i bez przerw między utworami.",
+    "Tysiące stacji z całego świata, z tytułem tego, co leci.",
+    "Twoje podcasty: słuchaj dalej od miejsca przerwania, zmieniaj szybkość, także offline.",
+    "Wyłącznik czasowy na noc, a klawisze multimedialne sterują wszystkim."
+   ],
+   "tr": [
+    "Albümlere göre müziğin; kapaklarla ve parçalar arasında boşluk olmadan.",
+    "Dünyanın her yerinden binlerce radyo ve çalanın adı.",
+    "Podcast'lerin: kaldığın yerden sürdür, hızı değiştir, çevrimdışı dinle.",
+    "Uyku zamanlayıcısı; medya tuşları her şeyi yönetir."
+   ]
+  }
+ },
+ {
   "version": "14.2",
   "titre": "La bibliothèque",
   "notes": {

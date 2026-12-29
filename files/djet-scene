@@ -1,0 +1,5 @@
+#!/usr/bin/python3
+"""La scène : ta musique, les radios et les podcasts.  djet-scene [MORCEAU… | LISTE.m3u | DOSSIER | --radio NOM]"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+import djet_scene_fen; djet_scene_fen.principal(sys.argv[1:])

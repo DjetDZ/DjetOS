@@ -31,6 +31,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - Le trésor : tes comptes et tes factures, rangés sur ton PC
 - L'atlas : cartes et itinéraires sans Internet, en voiture, à vélo ou à pied
 - La bibliothèque : livres, bandes dessinées, articles gardés et encyclopédie entière, même sans Internet
+- La scène : ta musique, les radios du monde entier et tes podcasts
 - L'album : tes photos triées par date et par lieu, sans Internet
 
 **Créer et apprendre**
@@ -102,6 +103,8 @@ Les noms de villes viennent de [GeoNames](https://www.geonames.org/) et les pré
 Lettres : [Atkinson Hyperlegible](https://brailleinstitute.org/freefont) (Braille Institute) et [OpenDyslexic](https://opendyslexic.org), licence OFL 1.1.
 
 Cartes : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), préparées par [mapsforge](https://github.com/mapsforge/mapsforge) ; itinéraires calculés par [BRouter](https://github.com/abrensch/brouter) (MIT).
+
+Radios : annuaire libre [radio-browser.info](https://www.radio-browser.info/). Podcasts : annuaires d'Apple, de [gpodder.net](https://gpodder.net/) et de [fyyd](https://fyyd.de/).
 
 Livres gratuits : [Projet Gutenberg](https://www.gutenberg.org/) ; encyclopédies : [Kiwix](https://kiwix.org/), textes de Wikipédia sous licence CC BY-SA ; articles extraits avec [Readability](https://github.com/mozilla/readability) (Mozilla, Apache 2.0).
 
