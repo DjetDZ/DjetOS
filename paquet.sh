@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION); P=$(mktemp -d); mkdir "$P/DEBIAN"; chmod 755 "$P"
 cp VERSION "$R/usr/share/djetos/version"
-(cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
+(cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/keyrings/djetos-archive-keyring.gpg usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
   etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
   usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
@@ -31,6 +31,10 @@ printf 'DjetOS %s \\n \\l\n' "$V" > /etc/issue
 command -v pam-auth-update >/dev/null && pam-auth-update --package || true
 for u in /etc/systemd/system/djet-*.service /etc/systemd/system/djet-*.timer; do grep -q "^\\[Install\\]" "$u" || continue; systemctl enable "$(basename "$u")" >/dev/null 2>&1 || true; done
 djet-vitesse systeme || true
+/usr/local/bin/djet-maj --depot || true
+mkdir -p /var/lib/djetos; H=/var/lib/djetos/histoire
+[ -e $H ] || [ -z "$2" ] || printf '%s\t%s\n' "$(stat -c %Y /var/lib/djetos-premier 2>/dev/null || date +%s)" "$2" > $H
+[ "$(tail -n1 $H 2>/dev/null | cut -f2)" = "$V" ] || printf '%s\t%s\n' "$(date +%s)" "$V" >> $H
 [ -e /sys/kernel/security/apparmor ] && apparmor_parser -r /etc/apparmor.d/djetos-bulle 2>/dev/null || true
 mkdir -p /etc/systemd/user/default.target.wants; ln -sf ../djet-nuee.service /etc/systemd/user/default.target.wants/
 for t in /etc/systemd/user/djet-*.timer; do mkdir -p /etc/systemd/user/timers.target.wants; ln -sf "../$(basename "$t")" /etc/systemd/user/timers.target.wants/; done

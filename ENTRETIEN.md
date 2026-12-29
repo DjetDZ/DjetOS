@@ -1,0 +1,35 @@
+# Faire durer DjetOS
+
+## Sortir une version
+
+1. Changer `VERSION` et ajouter la version en tête de `nouveautes.json` (titre et nouveautés, dans les quatre langues).
+2. Pousser sur `main`, lancer « Construire DjetOS » dans l'onglet Actions, attendre que tout soit vert.
+3. Créer l'étiquette `v` + version. Les images et le paquet sont alors publiés, et le dépôt est mis à jour si la clé est en place.
+
+Une version avec un tiret, comme `13.0-beta1`, ne va qu'aux PC qui ont coché « Recevoir les versions d'essai ».
+
+Une version publiée ne change jamais : pour corriger, on sort la suivante.
+
+## Le dépôt et ses clés
+
+Les PC installés prennent leurs mises à jour dans la branche `depot`. `publier-depot.sh` la fabrique, et ne garde que les trois dernières versions de chaque suite.
+
+DjetOS n'accepte que ce qui est signé par l'une de ces deux clés :
+
+- `743A558C162592DA303645AD5432399ED0632FB0`, la principale. Sa partie privée va dans Settings, Secrets and variables, Actions, sous le nom `DEPOT_CLE`.
+- `F889F29D9AC82845FFA11F2C7F2C17FAE80C371A`, celle de secours, à garder hors ligne.
+
+Clé principale perdue ou volée : signer avec celle de secours une version qui contient un nouveau trousseau (`files/djetos-archive-keyring.gpg`) sans l'ancienne clé. Les deux clés perdues : les PC installés ne reçoivent plus les nouveautés de DjetOS. Ubuntu continue, lui, de les protéger.
+
+## Chaque mois
+
+GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
+
+## Dates à retenir
+
+| Quand | Quoi |
+|---|---|
+| Mai 2028 | `veille.py` commence à prévenir : un an avant la fin de la base |
+| 31 mai 2029 | Fin des corrections de sécurité d'Ubuntu 24.04 |
+
+Le passage à Ubuntu 26.04 est déjà prêt : `BASE=resolute ./build.sh` pour les images, `djet-socle` pour les PC installés. Pour la base d'après, ajouter une ligne à `SUITE` dans `files/djet-socle`.

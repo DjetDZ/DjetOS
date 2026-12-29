@@ -22,6 +22,18 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - Grand écran : une interface de console pour la télé, à la manette
 - Comptes enfants : temps d'écran et sites filtrés
 
+**Au quotidien**
+- Le majordome : ta journée préparée chaque matin, météo, rendez-vous et échéances
+- La plume : ton agenda et tes courriers, avec des rappels
+- Le trésor : tes comptes et tes factures, rangés sur ton PC
+- L'album : tes photos triées par date et par lieu, sans Internet
+
+**Créer et apprendre**
+- Le studio : filme ton écran, coupe, ajoute un titre et ta voix
+- L'arcade : tous tes jeux au même endroit
+- Le mentor : cartes à réviser et leçons de Python
+- L'étincelle : décris un petit jeu, il le fabrique
+
 **Tes appareils ensemble**
 - Galaxie : PC, téléphone et télé dans une seule fenêtre, un film sur la télé d'un clic droit
 - Télépathie : copie sur un appareil, colle sur l'autre
@@ -31,11 +43,14 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 **Protégé**
 - Coffre-fort chiffré, qui se referme tout seul
 - La bulle : ouvre un fichier louche sans qu'il touche aux tiens
+- La sentinelle : un bilan de sécurité clair, et des alertes seulement quand il le faut
+- Le phénix : une capsule chiffrée pour retrouver tout ton PC sur un autre
 - VPN WireGuard et OpenVPN, noms de sites chiffrés, photos sans lieu caché
 
 **Solide**
+- Le miroir : les mises à jour se font dans une copie du système. Si elle ne démarre pas, l'ancien revient tout seul (nouvelles installations, avec le format de disque proposé)
 - Point de retour avant chaque mise à jour, mises à jour de sécurité automatiques
-- DjetOS reçoit ses nouveautés sans réinstaller, et passe à Ubuntu 26.04 de la même façon
+- Son propre dépôt signé : DjetOS reçoit ses nouveautés sans réinstaller, et passe à Ubuntu 26.04 de la même façon
 - Démarrage rapide, et bureau léger pour les PC anciens
 - Le guetteur prévient avant la panne : disque, batterie, chaleur
 - Installation à côté de Windows, disque chiffré, réparation depuis la clé USB

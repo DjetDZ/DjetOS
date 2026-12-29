@@ -1,11 +1,22 @@
 name: Construire DjetOS
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 4 3 * *"   # chaque mois : tout est refabriqué, essayé, et les services extérieurs sont vérifiés
   push:
     tags: ["v*"]
 permissions:
   contents: write
 jobs:
+  veille:
+    name: services extérieurs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gpgv distro-info-data && sudo add-apt-repository -y universe && sudo add-apt-repository -y multiverse
+      - name: Vérifier les services dont DjetOS dépend
+        run: python3 tests/veille.py
   image:
     strategy:
       fail-fast: false
@@ -22,9 +33,12 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
+      - name: Essayer le filtre des enfants
+        if: matrix.variante != 'pi'
+        run: sudo mkdir -p rootfs/tmp && sudo cp tests/famille.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/famille.py; sudo rm -f rootfs/tmp/famille.py
       - name: Essayer l'image (ancien PC, puis UEFI avec Secure Boot)
         if: matrix.variante != 'pi'
         run: |
@@ -67,3 +81,10 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" $(ls DjetOS-*.iso* DjetOS-*.img.xz* 2>/dev/null) --clobber
           # le paquet des mises à jour, une seule fois
           if [ "${{ matrix.variante }}" = complete ]; then gh release upload "$GITHUB_REF_NAME" djetos_*_all.deb --clobber; fi
+      - name: Publier dans le dépôt des mises à jour
+        if: startsWith(github.ref, 'refs/tags/') && matrix.variante == 'complete'
+        env:
+          DEPOT_CLE: ${{ secrets.DEPOT_CLE }}
+        run: |
+          [ -n "$DEPOT_CLE" ] || { echo "Clé absente : le dépôt n'est pas touché."; exit 0; }
+          ./publier-depot.sh

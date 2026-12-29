@@ -1,13 +1,20 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-9.5.iso` : la plupart des PC
-- `DjetOS-9.5-legere.iso` : vieux PC 64 bits
-- `DjetOS-9.5-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-12.5.iso` : la plupart des PC
+- `DjetOS-12.5-legere.iso` : vieux PC 64 bits
+- `DjetOS-12.5-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- Le miroir : les mises à jour se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations, avec le format de disque proposé)
+- La légende : DjetOS a son propre dépôt signé, ses nouveautés arrivent avec les autres mises à jour
+- Le phénix : retrouver tout son PC sur un autre, avec une capsule chiffrée
+- La sentinelle : bilan de sécurité et alertes utiles
+- Le majordome, La plume, Le trésor, L'album : la journée, l'agenda, les comptes et les photos
+- Le studio, L'arcade, Le mentor, L'étincelle : filmer, jouer, apprendre et créer
+- Filtre des enfants : YouTube et Google restent filtrés aussi en IPv6 ; DuckDuckGo et Ecosia sont filtrés à leur tour
 - Galaxie : PC, téléphone et télé réunis ; copier-coller et fichiers d'un appareil à l'autre
 - La nuée : un dossier commun à tous tes appareils, sans compte
 - Le passeur : reprends tes fichiers et favoris depuis Windows

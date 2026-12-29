@@ -17,9 +17,9 @@ case "${1:-}" in
       *) echo "Profil inconnu"; exit 2 ;;
     esac
     point; $APT update && $APT install $P ;;
-  maj) if /usr/local/bin/djet-miroir --possible; then /usr/local/bin/djet-miroir --preparer; exit $?; fi; point; $APT update && $APT full-upgrade || exit $?
-    /usr/local/bin/djet-maj --installer; c=$?; [ $c = 4 ] || exit $c ;;   # 4 : pas de réseau vers GitHub, le reste est à jour
-  djetos) point; /usr/local/bin/djet-maj --installer ;;
+  maj) if /usr/local/bin/djet-miroir --possible; then /usr/local/bin/djet-miroir --preparer; exit $?; fi; point; $APT update && $APT full-upgrade ;;   # DjetOS a son dépôt : ses nouveautés suivent
+  djetos) /usr/local/bin/djet-miroir --possible || point; exec /usr/local/bin/djet-maj --installer ;;
+  canal) case "${2:-}" in stable|essai) exec /usr/local/bin/djet-maj --canal "$2" ;; *) exit 2 ;; esac ;;
   pilotes) point; $APT update && ubuntu-drivers install ;;
   enfant) shift; [ $# -gt 0 ] || exit 2; case $1 in --creer|--regler|--supprimer) exec /usr/local/bin/djet-famille "$@" ;; *) exit 2 ;; esac ;;
   boutique) [ $# = 3 ] || exit 2; [ "$3" = installer ] && point; exec /usr/local/bin/djet-boutique --cible "$2" "$3" ;;

@@ -1125,3 +1125,20 @@ Tout est déjà à jour.|Everything is already up to date.|Todo está al día.|�
 Il faut 5 Go libres sur le disque.|5 GB of free disk space is needed.|Hacen falta 5 GB libres en el disco.|يلزم 5 غ.ب خالية على القرص.
 Ça n'a pas marché, et rien n'a changé : |It did not work, and nothing changed: |No ha funcionado y nada ha cambiado: |لم ينجح ذلك ولم يتغير شيء: 
 Le système d'avant a été remis le {0}.|The previous system was restored on {0}.|El sistema anterior se restauró el {0}.|تمت استعادة النظام السابق في {0}.
+DjetOS {0} est là|DjetOS {0} is here|Ya está aquí DjetOS {0}|صدر DjetOS {0}
+L'histoire de ce PC|This PC's story|La historia de este PC|قصة هذا الحاسوب
+Avec DjetOS depuis le {0} ({1}).|With DjetOS since {0} ({1}).|Con DjetOS desde el {0} ({1}).|مع DjetOS منذ {0} ({1}).
+L'histoire commence avec l'installation.|The story begins with the installation.|La historia empieza con la instalación.|تبدأ القصة مع التثبيت.
+Suivi dans le temps|Long-term support|Soporte a largo plazo|الدعم على المدى الطويل
+Base Ubuntu {0} : corrections de sécurité jusqu'au {1}.|Ubuntu {0} base: security fixes until {1}.|Base Ubuntu {0}: correcciones de seguridad hasta el {1}.|أساس Ubuntu {0}: إصلاحات أمنية حتى {1}.
+Ensuite, DjetOS passe à la base suivante sans réinstaller.|After that, DjetOS moves to the next base without reinstalling.|Después, DjetOS pasa a la base siguiente sin reinstalar.|بعد ذلك ينتقل DjetOS إلى الأساس التالي دون إعادة تثبيت.
+Passer à la base suivante…|Move to the next base…|Pasar a la base siguiente…|الانتقال إلى الأساس التالي…
+Recevoir les versions d'essai avant tout le monde|Get test versions before everyone else|Recibir las versiones de prueba antes que nadie|استلام الإصدارات التجريبية قبل الجميع
+Elles arrivent plus tôt, avec parfois des défauts.|They come earlier, sometimes with bugs.|Llegan antes, a veces con fallos.|تصل مبكرًا، وقد تحوي أحيانًا أخطاء.
+C'est prêt. DjetOS sera à jour au prochain redémarrage.|Ready. DjetOS will be up to date after the next restart.|Listo. DjetOS estará al día en el próximo reinicio.|جاهز. سيصبح DjetOS محدّثًا عند إعادة التشغيل القادمة.
+1 an|1 year|1 año|سنة واحدة
+{0} ans|{0} years|{0} años|{0} سنوات
+1 mois|1 month|1 mes|شهر واحد
+{0} mois|{0} months|{0} meses|{0} أشهر
+1 jour|1 day|1 día|يوم واحد
+{0} jours|{0} days|{0} días|{0} أيام

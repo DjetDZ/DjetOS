@@ -37,16 +37,44 @@ def garde(maintenant=None):
             if actif and reste in (15, 5, 1):
                 u = pwd.getpwnam(n).pw_uid
                 run("runuser", "-u", n, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{u}/bus", "notify-send", "-u", "critical", "-i", "appointment-soon", tr("Bientôt fini"), tr("Il te reste {0} min. Enregistre ton travail.").format(reste))
+# les moteurs de recherche et leur version filtrée ; l'adresse est celle connue à la sortie, puis retrouvée tous les jours car elle change parfois
+FILTRES = {"forcesafesearch.google.com": ("216.239.38.120", ["www.google.com", "www.google.fr", "www.google.be", "www.google.ch", "www.google.es", "www.google.dz", "www.google.co.uk"]), "restrictmoderate.youtube.com": ("216.239.38.119", ["youtube.com"]), "strict.bing.com": ("150.171.27.16", ["www.bing.com", "edgeservices.bing.com"]),
+           "safe.duckduckgo.com": ("40.89.244.237", ["duckduckgo.com"]), "strict-safe-search.ecosia.org": ("77.73.113.2", ["www.ecosia.org"])}
+ADRESSES = "/var/lib/djetos/filtres.json"
+def amont(): return lire("/etc/djetos/dns-amont.json", ["1.1.1.3", "1.0.0.3"])   # serveurs « famille » de Cloudflare
+def adresse(nom, serveur):
+    """demande une adresse à un serveur de noms, sans passer par ceux du PC"""
+    import random, socket, struct
+    n = random.randrange(65536); q = struct.pack(">6H", n, 256, 1, 0, 0, 0) + b"".join(bytes([len(p)]) + p.encode() for p in nom.split(".")) + b"\0\0\1\0\1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s: s.settimeout(3); s.connect((serveur, 53)); s.send(q); d = s.recv(2048)
+    if d[:2] != q[:2] or d[3] & 15: raise ValueError(nom)
+    i = len(q)
+    for _ in range(struct.unpack(">H", d[6:8])[0]):
+        while d[i] and d[i] < 192: i += d[i] + 1
+        i += 2 if d[i] else 1; t, _, _, l = struct.unpack(">HHIH", d[i:i + 10]); i += 10 + l
+        if t == 1 and l == 4: return ".".join(map(str, d[i - 4:i]))
+    raise ValueError(nom)
+def rafraichir():
+    """retrouve les adresses filtrées une fois par jour ; vrai si l'une d'elles a changé"""
+    import time
+    c = lire(ADRESSES, {}); t = time.time()
+    if 0 <= t - c.get("essai", 0) < (86400 if c.get("bon") else 600): return False
+    v = dict(c.get("adresses", {})); a = amont(); bon = True
+    for n in FILTRES:
+        try: v[n] = adresse(n, a[0])
+        except (OSError, ValueError, IndexError): bon = False
+        if not bon: break   # pas d'Internet : on garde ce qu'on a
+    os.makedirs(os.path.dirname(ADRESSES), exist_ok=True); ecrire(ADRESSES, {"essai": t, "bon": bon, "adresses": v}); return v != c.get("adresses", {})
 def reseau():
     """les demandes de noms des enfants filtrés passent par un serveur familial"""
     u = [str(pwd.getpwnam(n).pw_uid) for n, e in enfants().items() if e["filtre"]]
     run("nft", "delete", "table", "ip", "djetos_famille"); run("nft", "delete", "table", "inet", "djetos_famille_x")
     if not u: run("systemctl", "stop", "djet-famille-dns.service"); return
-    amont = lire("/etc/djetos/dns-amont.json", ["1.1.1.3", "1.0.0.3"])   # serveurs « famille » de Cloudflare
-    g = ["google.com", "google.fr", "google.be", "google.ch", "google.es", "google.dz", "google.co.uk"]
-    open(DNS, "w").write("\n".join([f"port={PORT}", "listen-address=127.0.0.1", "bind-interfaces", "no-resolv", "no-hosts", "cache-size=1000", *(f"server={a}" for a in amont),
+    connues = lire(ADRESSES, {}).get("adresses", {})
+    open(DNS, "w").write("\n".join([f"port={PORT}", "listen-address=127.0.0.1", "bind-interfaces", "no-resolv", "no-hosts", "cache-size=1000", *(f"server={a}" for a in amont()),
         # recherche sans contenu adulte, et pas de contournement par le navigateur
-        *(f"host-record=www.{x},216.239.38.120" for x in g), "address=/youtube.com/216.239.38.119", "address=/www.bing.com/204.79.197.220", "address=/use-application-dns.net/",
+        *(f"address=/{x}/{connues.get(n, ip)}" for n, (ip, X) in FILTRES.items() for x in X), *(f"local=/{x}/" for _, X in FILTRES.values() for x in X),   # sans « local », les demandes IPv6 passeraient à côté du filtre
+        "address=/use-application-dns.net/",
         *(f"address=/{x}/" for x in ("dns.google", "cloudflare-dns.com", "mozilla.cloudflare-dns.com", "dns.quad9.net", "doh.opendns.com", "dns.adguard-dns.com", "dns.nextdns.io"))]) + "\n")
     run("systemctl", "restart", "djet-famille-dns.service"); s = ", ".join(u)
     regles = f"""table ip djetos_famille {{ chain sortie {{ type nat hook output priority -100; policy accept;
@@ -65,7 +93,7 @@ table inet djetos_famille_x {{ chain sortie {{ type filter hook output priority 
 a = sys.argv[1:]
 if a:
     if os.geteuid(): sys.exit("à lancer en administrateur")
-    if a[0] == "--garde": garde()
+    if a[0] == "--garde": garde(); any(e["filtre"] for e in enfants().values()) and rafraichir() and reseau()
     elif a[0] == "--reseau": reseau()
     elif a[0] == "--creer" and len(a) == 3:
         n = a[1]; mdp = sys.stdin.readline().rstrip("\n")

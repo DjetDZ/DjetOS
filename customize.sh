@@ -19,6 +19,7 @@ for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/
 chroot "$R" env VARIANTE="$VARIANTE" BASE="$BASE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
+rm -f /etc/apt/sources.list.d/djetos.sources   # remis à la fin, avec le paquet
 apt-get update
 LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr gnome-software gnome-software-plugin-flatpak flatpak kdeconnect orca onboard mangohud gamemode mesa-vulkan-drivers"
 [ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
@@ -226,6 +227,7 @@ chroot "$R" systemctl enable djet-suite.service djet-socle.service; chroot "$R" 
 cat > "$R/usr/local/bin/djet-premier" <<'O'
 #!/bin/sh
 touch /var/lib/djetos-premier
+mkdir -p /var/lib/djetos; [ -e /var/lib/djetos/histoire ] || printf '%s\t%s\n' "$(date +%s)" "$(dpkg-query -W -f '${Version}' djetos)" > /var/lib/djetos/histoire
 # Timeshift choisirait sinon la petite partition /boot
 if [ ! -e /etc/timeshift/timeshift.json ]; then
   sed "s/\"backup_device_uuid\" : \"\"/\"backup_device_uuid\" : \"$(findmnt -no UUID /)\"/" /etc/timeshift/default.json > /etc/timeshift/timeshift.json
@@ -617,6 +619,7 @@ C
 sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
 chroot "$R" dpkg-query -W -f '${Package}\n' | sort -u > "$R/usr/share/djetos/paquets-base.txt"
 # les outils appartiennent à un paquet : ils se mettent à jour sans réinstaller
-./paquet.sh; cp djetos_*_all.deb "$R/tmp/djetos.deb"; chroot "$R" dpkg -i /tmp/djetos.deb
+install -Dm644 files/djetos-archive-keyring.gpg "$R/usr/share/keyrings/djetos-archive-keyring.gpg"
+./paquet.sh; cp djetos_*_all.deb "$R/tmp/djetos.deb"; chroot "$R" dpkg -i /tmp/djetos.deb; rm -f "$R/var/lib/djetos/histoire"
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
