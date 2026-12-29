@@ -546,3 +546,80 @@ Ouvrir le courrier|Open mail|Abrir el correo|فتح البريد
 Relier ma boîte mail|Link my mailbox|Vincular mi buzón|ربط بريدي
 Relier un agenda en ligne|Link an online calendar|Vincular una agenda en línea|ربط مفكرة على الإنترنت
 C'est bientôt.|Coming up soon.|Es dentro de poco.|قريبًا.
+aujourd'hui|today|hoy|اليوم
+demain|tomorrow|mañana|غدًا
+Rien à payer.|Nothing to pay.|Nada que pagar.|لا شيء للدفع.
+Ajoute d'abord un relevé de ta banque dans Le trésor.|First add a bank statement in The Treasure.|Añade primero un extracto de tu banco en El Tesoro.|أضف أولًا كشف حساب مصرفيًا في الكنز.
+Le trésor|The Treasure|El Tesoro|الكنز
+Papiers|Papers|Papeles|الأوراق
+Ajouter des papiers…|Add papers…|Añadir papeles…|إضافة أوراق…
+Trouver dans mes téléchargements|Look in my downloads|Buscar en mis descargas|البحث في تنزيلاتي
+Une photo suffit : le montant, la date et l'échéance sont lus tout seuls. Tes fichiers d'origine ne bougent pas.|A photo is enough: the amount, date and due date are read for you. Your original files stay where they are.|Basta una foto: el importe, la fecha y el vencimiento se leen solos. Tus archivos originales no se mueven.|تكفي صورة: يُقرأ المبلغ والتاريخ وموعد الدفع تلقائيًا. تبقى ملفاتك الأصلية في مكانها.
+Corriger|Correct|Corregir|تصحيح
+Budget|Budget|Presupuesto|الميزانية
+Ajouter un relevé…|Add a statement…|Añadir un extracto…|إضافة كشف حساب…
+Sur le site de ta banque, télécharge tes opérations au format CSV, OFX ou QIF, puis ajoute le fichier ici. DjetOS ne se connecte jamais à ta banque.|On your bank's website, download your transactions as CSV, OFX or QIF, then add the file here. DjetOS never connects to your bank.|En la web de tu banco, descarga tus movimientos en CSV, OFX o QIF y añade el archivo aquí. DjetOS nunca se conecta a tu banco.|نزّل عملياتك من موقع مصرفك بصيغة CSV أو OFX أو QIF ثم أضف الملف هنا. لا يتصل DjetOS بمصرفك أبدًا.
+Relevés de banque|Bank statements|Extractos bancarios|كشوف الحساب
+Abonnements|Subscriptions|Suscripciones|الاشتراكات
+Catégorie|Category|Categoría|الفئة
+Retirer de la liste|Remove from the list|Quitar de la lista|إزالة من القائمة
+Je les range ?|Shall I file them?|¿Los guardo?|هل أحفظها؟
+Ranger|File|Guardar|حفظ
+Le détail|Details|El detalle|التفاصيل
+Aucun papier trouvé.|No paper found.|No se encontró ningún papel.|لم يُعثر على أي ورقة.
+Garantie, EDF, garage 2025…|Warranty, electricity, garage 2025…|Garantía, luz, taller 2025…|ضمان، كهرباء، ورشة 2025…
+À payer|To pay|Por pagar|للدفع
+C'est payé|Paid|Pagado|تم الدفع
+Rien ici pour l'instant.|Nothing here yet.|Aún no hay nada aquí.|لا شيء هنا بعد.
+Par rapport au mois d'avant|Compared with the month before|Respecto al mes anterior|مقارنة بالشهر السابق
+Retenu pour ce marchand.|Remembered for this shop.|Recordado para este comercio.|تم حفظ ذلك لهذا المتجر.
+Après trois mois de relevés, ce qui revient tous les mois s'affiche ici, avec les hausses de prix.|After three months of statements, what comes back every month shows up here, along with price rises.|Tras tres meses de extractos, aquí aparece lo que se repite cada mes, con las subidas de precio.|بعد ثلاثة أشهر من الكشوف يظهر هنا ما يتكرر كل شهر مع زيادات الأسعار.
+en retard d'un jour|one day late|un día de retraso|متأخر يومًا
+en retard de {0} jours|{0} days late|{0} días de retraso|متأخر {0} يومًا
+dans {0} jours|in {0} days|en {0} días|خلال {0} أيام
+Le plus gros : |Biggest: |Lo mayor: |الأكبر: 
+Un abonnement a augmenté|A subscription went up|Ha subido una suscripción|ارتفع سعر اشتراك
+Factures, courriers, bulletins de paie|Bills, letters, payslips|Facturas, cartas, nóminas|فواتير ورسائل وكشوف رواتب
+C'est bien ça ?|Is this right?|¿Es correcto?|هل هذا صحيح؟
+Je regarde {0} fichiers…|Looking at {0} files…|Miro {0} archivos…|أفحص {0} ملفًا…
+Aucune nouvelle facture dans tes téléchargements.|No new bill in your downloads.|Ninguna factura nueva en tus descargas.|لا فواتير جديدة في تنزيلاتك.
+À payer : |To pay: |Por pagar: |للدفع: 
+Je lis {0}…|Reading {0}…|Leo {0}…|أقرأ {0}…
+Rangés dans Documents/Papiers : {0}|Filed in Documents/Papiers: {0}|Guardados en Documentos/Papiers: {0}|حُفظ {0} في Papiers داخل المستندات.
+{0} y étaient déjà.|{0} already there.|{0} ya estaban.|{0} موجودة من قبل.
+par an|a year|al año|سنويًا
+par mois|a month|al mes|شهريًا
+{0} dépensés, {1} reçus|{0} spent, {1} received|{0} gastados, {1} recibidos|أُنفق {0} ووصل {1}
+Ce fichier a été déplacé ou effacé.|This file was moved or deleted.|Este archivo se movió o se borró.|نُقل هذا الملف أو حُذف.
+{0} opérations ajoutées.|{0} transactions added.|{0} movimientos añadidos.|أُضيفت {0} عملية.
+le prochain vers le|next around|el próximo hacia el|التالي نحو
+avant : |before: |antes: |سابقًا: 
+Je n'ai pas compris : |I could not read: |No he entendido: |لم أفهم: 
+Choisir|Choose|Elegir|اختيار
+De qui|From|De quién|من
+Montant|Amount|Importe|المبلغ
+Date|Date|Fecha|التاريخ
+À payer avant le (vide si déjà payé)|Pay before (empty if already paid)|Pagar antes del (vacío si ya está pagado)|للدفع قبل (اتركه فارغًا إن دُفع)
+Reçu|Received|Recibido|الوارد
+Dépensé|Spent|Gastado|المصروف
+Reste|Left|Queda|المتبقي
+Salaire|Salary|Salario|الراتب
+Impôts|Taxes|Impuestos|الضرائب
+Santé|Health|Salud|الصحة
+Énergie|Energy|Energía|الطاقة
+Téléphone et Internet|Phone and Internet|Teléfono e Internet|الهاتف والإنترنت
+Logement|Housing|Vivienda|السكن
+Assurances|Insurance|Seguros|التأمين
+Voiture et transports|Car and transport|Coche y transporte|السيارة والنقل
+Courses|Groceries|Supermercado|البقالة
+Restaurants|Restaurants|Restaurantes|المطاعم
+Achats|Shopping|Compras|المشتريات
+Retraits|Cash withdrawals|Retiradas|السحوبات
+Virements|Transfers|Transferencias|التحويلات
+Loisirs|Leisure|Ocio|الترفيه
+Revenus|Income|Ingresos|الدخل
+Autres|Other|Otros|أخرى
+Tes papiers et ton budget|Your papers and budget|Tus papeles y tu presupuesto|أوراقك وميزانيتك
+Une photo de facture, et elle est classée avec sa date et son montant. Tu es prévenu avant chaque échéance.|One photo of a bill and it is filed with its date and amount. You are warned before each due date.|Una foto de la factura y queda guardada con su fecha y su importe. Te avisa antes de cada vencimiento.|صورة واحدة للفاتورة فتُحفظ بتاريخها ومبلغها، ويصلك تنبيه قبل كل موعد دفع.
+Ouvrir Le trésor|Open The Treasure|Abrir El Tesoro|فتح الكنز
+Chaque mois|Every month|Cada mes|كل شهر

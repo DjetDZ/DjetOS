@@ -1,0 +1,40 @@
+"""La fenêtre commune des outils DjetOS : mêmes couleurs, mêmes cartes, mêmes boutons."""
+import sys, threading
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+from djet_langue import tr, sens
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.06); border-radius: 8px; padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
+def couleurs(plus=b""):
+    p = Gtk.CssProvider(); p.load_from_data(CSS + plus); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+def V(e=6): return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=e)
+class Fen(Gtk.Window):
+    def __init__(self, titre, w=760, h=640):
+        super().__init__(title=tr(titre)); self.set_default_size(w, h); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = V(14); self.b.set_border_width(20); self.add(self.b); self.p = None
+    def lab(self, t, c=None, brut=False, x=0): l = Gtk.Label(label=t if brut else tr(t), xalign=x, wrap=True); l.set_max_width_chars(80); c and [l.get_style_context().add_class(k) for k in c.split()]; return l
+    def bouton(self, t, f, l=None, fort=False): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); l and l.add(x); return x
+    def icone(self, i, t, f): x = Gtk.Button.new_from_icon_name(i, Gtk.IconSize.BUTTON); x.set_relief(Gtk.ReliefStyle.NONE); x.set_valign(Gtk.Align.CENTER); x.set_tooltip_text(tr(t)); x.connect("clicked", lambda *_: f()); return x
+    def onglet(self, cle, titre):
+        if not self.p: self.p = Gtk.Stack(); self.b.add(Gtk.StackSwitcher(stack=self.p, halign=Gtk.Align.CENTER)); self.b.pack_start(self.p, True, True, 0)
+        b = V(12); self.p.add_titled(b, cle, tr(titre)); return b
+    def liste(self, b, e=6): z = V(e); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.add(z); b.pack_start(s, True, True, 0); return z
+    def vide(self, z): [z.remove(w) for w in z.get_children()]
+    def carte(self, z=None, e=12): c = Gtk.Box(spacing=e); c.get_style_context().add_class("carte"); z and z.add(c); return c
+    def sur(self, question, oui="Effacer"): d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION, text=question); d.add_button(tr("Non"), 0); d.add_button(tr(oui), 1); r = d.run(); d.destroy(); return r == 1
+    def dit(self, t): d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO, text=t); d.add_button(tr("Fermer"), 0); d.run(); d.destroy()
+    def dialogue(self, titre, ok="Enregistrer"):
+        w = Gtk.Dialog(title=tr(titre), transient_for=self, modal=True); w.get_style_context().add_class("djet"); w.add_button(tr("Annuler"), 0); w.add_button(tr(ok), 1); w.set_default_response(1); g = w.get_content_area(); g.set_border_width(16); g.set_spacing(8); return w, g
+    def fichiers(self, titre, motifs=(), plusieurs=True, dossier=False, ou=None):
+        d = Gtk.FileChooserDialog(title=tr(titre), transient_for=self, action=Gtk.FileChooserAction.SELECT_FOLDER if dossier else Gtk.FileChooserAction.OPEN, select_multiple=plusieurs and not dossier); d.add_button(tr("Annuler"), 0); d.add_button(tr("Choisir"), 1); d.set_default_response(1)
+        if motifs: f = Gtk.FileFilter(); [f.add_pattern(m) for m in motifs]; d.set_filter(f)
+        ou and d.set_current_folder(ou); r = d.run(); f = d.get_filenames(); d.destroy(); return f if r == 1 else []
+    def fond(self, travail, fini):
+        """fait le travail à côté pour que la fenêtre réponde toujours ; fini(résultat, erreur)"""
+        def t():
+            try: r, e = travail(), None
+            except Exception as x: r, e = None, x
+            GLib.idle_add(lambda: (fini(r, e), False)[1])
+        threading.Thread(target=t, daemon=True).start()
+def ouvrir(f, plus=b""): couleurs(plus); w = f(); w.show_all(); Gtk.main()

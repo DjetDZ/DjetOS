@@ -1,0 +1,160 @@
+#!/usr/bin/python3
+"""Le trésor : tes factures classées et ton budget. Rien ne quitte ce PC.
+djet-tresor [FICHIER…]           fenêtre ; range les fichiers donnés
+djet-tresor --chercher MOTS      retrouve un papier
+djet-tresor --a-payer [--dire]   ce qui reste à payer
+djet-tresor --mois [--dire]      le bilan du mois
+djet-tresor --rappels            prévient de ce qui arrive à échéance"""
+import datetime as D, os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, CODE
+import djet_tresor as T
+NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
+L = CODE if CODE in NM else "en"; M = NM[L].split()
+def euros(x): s = f"{abs(x):,.2f}"; return ("−" if x < 0 else "") + (s if L == "en" else s.replace(",", "\u202f").replace(".", ",")) + " €"
+def jour(s): d = D.date.fromisoformat(s) if isinstance(s, str) else s; return (f"{M[d.month - 1]} {d.day}" if L == "en" else f"{d.day} {M[d.month - 1]}") + ("" if d.year == D.date.today().year else f" {d.year}")
+def nom_mois(m): return f"{M[int(m[5:]) - 1]} {m[:4]}".capitalize()
+def quand(s):
+    k = (D.date.fromisoformat(s) - D.date.today()).days
+    return tr("aujourd'hui") if k == 0 else tr("demain") if k == 1 else tr("en retard de {0} jours").replace("{0}", str(-k)) if k < -1 else tr("en retard d'un jour") if k == -1 else tr("dans {0} jours").replace("{0}", str(k)) if k < 15 else jour(s)
+def lire(f):
+    """le texte d'un papier : celui du PDF, sinon lu sur l'image"""
+    r = subprocess.run(["djet-copiste", "--texte", f], capture_output=True, text=True, errors="replace"); return r.stdout if r.returncode == 0 else ""
+def comprendre(f): t = lire(f); return t, T.lire_papier(t, os.path.basename(f))
+def phrase_payer(): P = T.a_payer(); return ". ".join(f"{p['emetteur']}, {euros(p['montant'])}, {quand(p['echeance'])}" for p in P[:6]) or tr("Rien à payer.")
+def phrase_mois():
+    m = f"{D.date.today():%Y-%m}"; K = T.mois_connus()
+    if not K: return tr("Ajoute d'abord un relevé de ta banque dans Le trésor.")
+    m = m if m in K else K[0]; b = T.bilan(m); c = b["categories"][:3]
+    return f"{nom_mois(m)} : " + tr("{0} dépensés, {1} reçus").replace("{0}", euros(b["sorties"])).replace("{1}", euros(b["entrees"])) + (". " + tr("Le plus gros : ") + ", ".join(f"{tr(n)} {euros(x)}" for n, x in c) if c else "")
+def surveiller(): subprocess.run(["systemctl", "--user", "enable", "--now", "-q", "djet-tresor.timer"], stderr=subprocess.DEVNULL)
+def rappels():
+    h = D.date.today()
+    for p in T.a_payer(4):
+        k = (D.date.fromisoformat(p["echeance"]) - h).days
+        if k in (4, 1, 0) or k < 0 and k % 7 == 0 and k > -40: subprocess.run(["notify-send", "-u", "critical" if k <= 1 else "normal", "-i", "wallet-open", tr("À payer : ") + p["emetteur"], f"{euros(p['montant'])}, {quand(p['echeance'])}"])
+    for a in T.abonnements():
+        b = T.db(); c = f"hausse:{a['nom']}:{a['montant']}"
+        if a["avant"] and not b.execute("select 1 from regles where motif=?", (c,)).fetchone(): b.execute("insert into regles values(?,'')", (c,)); b.commit(); subprocess.run(["notify-send", "-i", "wallet-open", tr("Un abonnement a augmenté"), f"{a['nom']} : {euros(a['avant'])} → {euros(a['montant'])}"])
+a = sys.argv[1:]
+if a and a[0].startswith("--"):
+    if a[0] == "--chercher" and len(a) > 1: [print(p["date"], p["emetteur"], euros(p["montant"]) if p["montant"] else "—", p["fichier"], sep=" · ") for p in T.cherche_papiers(" ".join(a[1:]))] or print(tr("Aucun papier trouvé."))
+    elif a[0] in ("--a-payer", "--mois"):
+        m = phrase_payer() if a[0] == "--a-payer" else phrase_mois(); print(m)
+        if "--dire" in a:
+            from djet_voix import dire
+            dire(m.replace("\u202f", ""), L)
+    elif a[0] == "--rappels": rappels()
+    else: sys.exit(__doc__)
+    sys.exit()
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+CATS = [n for n, _ in T.CATEGORIES[:-1]]; CATS = CATS + ["Loisirs", "Virements", "Revenus", "Autres"]
+SORTES = (".pdf", ".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic")
+class Tresor(Fen):
+    def __init__(self, F):
+        super().__init__("Le trésor", 780, 660); self.papiers(); self.budget(); self.abos(); self.show_all(); F and self.ajoute(F)
+    # --- papiers
+    def papiers(self):
+        b = self.onglet("papiers", "Papiers"); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(placeholder_text=tr("Garantie, EDF, garage 2025…")); l.pack_start(self.q, True, True, 0); self.q.connect("search-changed", lambda *_: self.mp())
+        self.bouton("Ajouter des papiers…", lambda: self.ajoute(self.fichiers("Factures, courriers, bulletins de paie", ["*" + x for s in SORTES for x in (s, s.upper())])), l, True); self.bouton("Trouver dans mes téléchargements", self.fouille, l)
+        self.etat = self.lab("Une photo suffit : le montant, la date et l'échéance sont lus tout seuls. Tes fichiers d'origine ne bougent pas.", "petit"); b.add(self.etat); self.zp = self.liste(b); self.mp()
+    def mp(self):
+        self.vide(self.zp); q = self.q.get_text().strip(); D_ = T.a_payer() if not q else []
+        if D_:
+            self.zp.add(self.lab("À payer", "section"))
+            for p in D_: c = self.ligne(p, quand(p["echeance"]), "alerte" if D.date.fromisoformat(p["echeance"]) <= D.date.today() + D.timedelta(4) else "petit"); self.bouton("C'est payé", lambda p=p: (T.payer(p["id"]), self.mp()), c)
+        P = T.cherche_papiers(q); an = None
+        for p in P[:400]:
+            if p["date"][:4] != an: an = p["date"][:4]; self.zp.add(self.lab(an, "section", True))
+            self.ligne(p, f"{tr(p['categorie'])} · {jour(p['date'])}", "petit")
+        if not P: self.zp.add(self.lab("Aucun papier trouvé." if q else "Rien ici pour l'instant.", "petit"))
+        self.zp.show_all()
+    def ligne(self, p, detail, cl):
+        c = self.carte(self.zp); v = V(0); v.add(self.lab(p["emetteur"], None, True)); v.add(self.lab(detail, cl, True)); c.pack_start(v, True, True, 0)
+        if p["montant"]: c.add(self.lab(euros(p["montant"]), "heure", True))
+        c.add(self.icone("document-open-symbolic", "Ouvrir", lambda: subprocess.Popen(["xdg-open", p["fichier"]], start_new_session=True) if os.path.exists(p["fichier"]) else self.dit(tr("Ce fichier a été déplacé ou effacé.")))); c.add(self.icone("document-edit-symbolic", "Corriger", lambda: self.corrige(p))); return c
+    def champs(self, g, i):
+        E = {}
+        for k, t, v in (("emetteur", "De qui", i["emetteur"]), ("montant", "Montant", f"{i['montant']:.2f}".replace(".", ",") if i["montant"] else ""), ("date", "Date", i["date"]), ("echeance", "À payer avant le (vide si déjà payé)", i["echeance"])):
+            if k in ("date", "echeance") and v: v = (D.date.fromisoformat(v) if isinstance(v, str) else v).strftime("%d/%m/%Y")
+            g.add(self.lab(t)); e = Gtk.Entry(text=v or "", activates_default=True, width_chars=38); g.add(e); E[k] = e
+        g.add(self.lab("Catégorie")); c = Gtk.ComboBoxText(); K = CATS if i["categorie"] in CATS else CATS + [i["categorie"]]; [c.append(x, tr(x)) for x in K]; c.set_active_id(i["categorie"]); g.add(c)
+        def rendre():
+            d = lambda k: T.une_date(E[k].get_text()) if E[k].get_text().strip() else None
+            return dict(emetteur=E["emetteur"].get_text().strip() or "?", montant=T.montant(E["montant"].get_text()), date=d("date"), echeance=d("echeance"), categorie=c.get_active_id())
+        return rendre
+    def corrige(self, p):
+        w, g = self.dialogue("Corriger"); r = self.champs(g, p); w.add_button(tr("Retirer de la liste"), 2); w.show_all(); k = w.run(); i = r(); w.destroy()
+        if k == 1: b = T.db(); b.execute("update papiers set emetteur=?, montant=?, date=?, echeance=?, categorie=? where id=?", (i["emetteur"], i["montant"], (i["date"] or D.date.fromisoformat(p["date"])).isoformat(), i["echeance"] and i["echeance"].isoformat(), i["categorie"], p["id"])); b.commit()
+        elif k == 2: T.oublier(p["id"])
+        self.mp()
+    def ajoute(self, F):
+        F = [f for f in F if f.lower().endswith(SORTES) and os.path.isfile(f)]
+        if not F: return
+        n = [0, 0]
+        def suite(k=0):
+            if k >= len(F): self.etat.set_text(tr("Rangés dans Documents/Papiers : {0}").replace("{0}", str(n[0])) + (" " + tr("{0} y étaient déjà.").replace("{0}", str(n[1])) if n[1] else "")); n[0] and surveiller(); self.mp(); return
+            self.etat.set_text(tr("Je lis {0}…").replace("{0}", os.path.basename(F[k])))
+            def fini(r, e):
+                t, i = r if r else ("", T.lire_papier("", os.path.basename(F[k])))
+                if len(F) == 1 or not i["montant"]:   # un doute, ou un seul papier : on montre ce qui a été lu
+                    w, g = self.dialogue("C'est bien ça ?", "Ranger"); g.add(self.lab(os.path.basename(F[k]), "petit", True)); g.reorder_child(g.get_children()[-1], 0); v = self.champs(g, i); w.show_all(); o = w.run(); i = v(); w.destroy()
+                    if o != 1: return suite(k + 1)
+                n[0 if T.ranger(F[k], i, t) else 1] += 1; suite(k + 1)
+            self.fond(lambda: comprendre(F[k]), fini)
+        suite()
+    def fouille(self):
+        """cherche les factures parmi les PDF téléchargés et les propose, sans rien ranger d'office"""
+        d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip()
+        F = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.lower().endswith(".pdf")][:300] if os.path.isdir(d) else []; self.etat.set_text(tr("Je regarde {0} fichiers…").replace("{0}", str(len(F))))
+        def cherche():
+            import hashlib; ici = {x["empreinte"] for x in T.cherche_papiers()}; r = []
+            for f in F:
+                if hashlib.sha256(open(f, "rb").read()).hexdigest() in ici: continue
+                t = subprocess.run(["pdftotext", "-layout", "-l", "4", f, "-"], capture_output=True, text=True, errors="replace").stdout; i = T.lire_papier(t, os.path.basename(f))
+                if i["montant"] and T.re.search(r"facture|invoice|factura|bulletin de|quittance|avis d'|echeance|فاتورة", T.plat(t)): r.append((f, t, i))
+            return r
+        def fini(r, e):
+            if not r: return self.etat.set_text(tr("Aucune nouvelle facture dans tes téléchargements."))
+            w, g = self.dialogue("Je les range ?", "Ranger"); w.set_default_size(560, 420); z = self.liste(g); C = []
+            for f, t, i in r: c = Gtk.CheckButton(label=f"{i['emetteur']} · {euros(i['montant'])}" + (f" · {jour(i['date'])}" if i["date"] else ""), active=True); c.set_tooltip_text(f); z.add(c); C.append(c)
+            w.show_all(); o = w.run(); k = [x for x, c in zip(r, C) if c.get_active()]; w.destroy(); n = sum(bool(T.ranger(f, i, t)) for f, t, i in k) if o == 1 else 0; n and surveiller(); self.etat.set_text(tr("Rangés dans Documents/Papiers : {0}").replace("{0}", str(n))); self.mp()
+        self.fond(cherche, fini)
+    # --- budget
+    def budget(self):
+        b = self.onglet("budget", "Budget"); l = Gtk.Box(spacing=8); b.add(l); self.m = Gtk.ComboBoxText(); l.add(self.m); self.m.connect("changed", lambda *_: self.mb()); self.bouton("Ajouter un relevé…", self.releve, l, True)
+        self.eb = self.lab("Sur le site de ta banque, télécharge tes opérations au format CSV, OFX ou QIF, puis ajoute le fichier ici. DjetOS ne se connecte jamais à ta banque.", "petit"); b.add(self.eb); self.zb = self.liste(b); self.mois()
+    def mois(self, choix=None): self.m.remove_all(); K = T.mois_connus(); [self.m.append(k, nom_mois(k)) for k in K]; self.m.set_visible(bool(K)); self.m.set_no_show_all(not K); K and self.m.set_active_id(choix if choix in K else K[0]); K or self.mb()
+    def mb(self):
+        self.vide(self.zb); k = self.m.get_active_id()
+        if not k: return
+        b = T.bilan(k); c = Gtk.Box(spacing=10, homogeneous=True); self.zb.add(c); r = b["entrees"] - b["sorties"]
+        for t, x, cl in (("Reçu", b["entrees"], "bien"), ("Dépensé", b["sorties"], "heure"), ("Reste", r, "bien" if r >= 0 else "alerte")): v = V(0); v.get_style_context().add_class("carte"); v.add(self.lab(t, "petit")); v.add(self.lab(euros(x), "grand " + cl, True)); c.add(v)
+        K = T.mois_connus(); i = K.index(k); av = dict(T.bilan(K[i + 1])["categories"]) if i + 1 < len(K) else {}; mx = max((x for _, x in b["categories"]), default=1)
+        for n, x in b["categories"]:
+            g = Gtk.Grid(column_spacing=12, margin_top=4); t = self.lab(n); t.set_size_request(190, -1); g.attach(t, 0, 0, 1, 1); p = Gtk.ProgressBar(fraction=x / mx, hexpand=True, valign=Gtk.Align.CENTER); g.attach(p, 1, 0, 1, 1); s = self.lab(euros(x), None, True, 1); s.set_size_request(90, -1); g.attach(s, 2, 0, 1, 1); e = x - av.get(n, 0) if av else 0
+            u = self.lab(("+" if e > 0 else "") + euros(e) if av and abs(e) >= 1 else "", "alerte" if e > 0 else "bien", True, 1); u.set_size_request(90, -1); u.set_tooltip_text(tr("Par rapport au mois d'avant")); g.attach(u, 3, 0, 1, 1); self.zb.add(g)
+        self.zb.add(self.lab("Le détail", "section"))
+        for o in b["operations"][:400]:
+            c = self.carte(self.zb); v = V(0); v.add(self.lab(o["libelle"], None, True)); v.add(self.lab(jour(o["date"]), "petit", True)); c.pack_start(v, True, True, 0); z = Gtk.ComboBoxText(valign=Gtk.Align.CENTER); [z.append(x, tr(x)) for x in (CATS if o["categorie"] in CATS else CATS + [o["categorie"]])]; z.set_active_id(o["categorie"]); z.connect("changed", lambda z, o=o: self.classe(o["id"], z.get_active_id())); z.connect("scroll-event", lambda z, e: z.stop_emission_by_name("scroll-event")); c.add(z); s = self.lab(euros(o["montant"]), "bien" if o["montant"] > 0 else None, True, 1); s.set_size_request(90, -1); c.add(s)
+        self.zb.show_all()
+    def classe(self, i, c): n = T.classer(i, c); self.eb.set_text(tr("Retenu pour ce marchand.") + (f" ({n})" if n > 1 else "")); GLib.idle_add(lambda: (self.mb(), self.ma(), False)[-1])
+    def releve(self):
+        n = 0; ko = []
+        for f in self.fichiers("Relevés de banque", ["*.csv", "*.CSV", "*.ofx", "*.OFX", "*.qif", "*.QIF", "*.txt", "*.tsv", "*.qfx"]):
+            try: n += T.importer(T.lire_releve(open(f, "rb").read()))
+            except (T.Illisible, OSError): ko.append(os.path.basename(f))
+        if n: surveiller()
+        if n or ko: self.eb.set_text((tr("{0} opérations ajoutées.").replace("{0}", str(n))) + (" " + tr("Je n'ai pas compris : ") + ", ".join(ko) if ko else "")); self.mois(self.m.get_active_id()); self.ma()
+    # --- abonnements
+    def abos(self): b = self.onglet("abos", "Chaque mois"); self.za = self.liste(b); self.ma()
+    def ma(self):
+        self.vide(self.za); A = T.abonnements(); s = sum(x["montant"] for x in A)
+        if not A: self.za.add(self.lab("Après trois mois de relevés, ce qui revient tous les mois s'affiche ici, avec les hausses de prix.", "petit"))
+        else: self.za.add(self.lab(euros(s) + " " + tr("par mois") + "  ·  " + euros(s * 12) + " " + tr("par an"), "section", True))
+        for x in A:
+            c = self.carte(self.za); v = V(0); v.add(self.lab(x["nom"], None, True)); v.add(self.lab(f"{tr(x['categorie'])} · {tr('le prochain vers le')} {jour(x['prochain'])}", "petit", True)); c.pack_start(v, True, True, 0)
+            if x["avant"]: c.add(self.lab(tr("avant : ") + euros(x["avant"]), "alerte", True))
+            c.add(self.lab(euros(x["montant"]), "heure", True))
+        self.za.show_all()
+ouvrir(lambda: Tresor([os.path.abspath(f) for f in a]))
