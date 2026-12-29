@@ -893,3 +893,56 @@ Cette action n'existe pas pour cet objet : vérifie son nom.|This action does no
 Apprendre et réviser|Learn and revise|Aprender y repasar|التعلم والمراجعة
 Des cartes de révision, douze leçons pour apprendre à coder, et une aide aux devoirs qui explique sans donner la réponse.|Revision cards, twelve lessons to learn to code, and homework help that explains without giving the answer.|Tarjetas de repaso, doce lecciones para programar y una ayuda para los deberes que explica sin dar la respuesta.|بطاقات مراجعة واثنا عشر درسًا للبرمجة ومساعدة في الواجبات تشرح دون إعطاء الجواب.
 Ouvrir Le mentor|Open The Mentor|Abrir El Mentor|فتح المرشد
+Ajouter…|Add…|Añadir…|إضافة…
+Tout remettre à zéro|Reset everything|Poner todo a cero|تصفير الكل
+Démarrer|Start|Empezar|ابدأ
+Former les équipes|Make the teams|Formar los equipos|تشكيل الفرق
+Tirer au sort|Draw|Sortear|إجراء القرعة
+Tout décocher|Untick all|Desmarcar todo|إلغاء تحديد الكل
+L'étincelle|The Spark|La Chispa|الشرارة
+Carnets, calculatrices, compteurs, minuteurs, tirages et listes à cocher. Tout reste sur ce PC.|Logbooks, calculators, counters, timers, draws and checklists. Everything stays on this PC.|Cuadernos, calculadoras, contadores, temporizadores, sorteos y listas. Todo se queda en este PC.|دفاتر وآلات حاسبة وعدادات ومؤقتات وقرعات وقوائم. كل شيء يبقى على هذا الحاسوب.
+Garder|Keep|Guardar|احتفاظ
+Garder ce changement|Keep this change|Guardar este cambio|الاحتفاظ بهذا التغيير
+Changer|Change|Cambiar|تغيير
+Cette application n'existe plus.|This app no longer exists.|Esta aplicación ya no existe.|هذا التطبيق لم يعد موجودًا.
+Exporter en tableau|Export as a table|Exportar como tabla|تصدير كجدول
+fini|done|fin|انتهى
+Un choix par ligne|One choice per line|Una opción por línea|خيار في كل سطر
+Quelle petite application veux-tu ?|What little app do you want?|¿Qué pequeña aplicación quieres?|أي تطبيق صغير تريد؟
+Mes applications|My apps|Mis aplicaciones|تطبيقاتي
+Ou pars d'un modèle :|Or start from a template:|O parte de un modelo:|أو ابدأ من نموذج:
+Essaie-la ici. Si elle te plaît, garde-la : elle ira dans le menu. Vérifie les calculs avant de t'y fier.|Try it here. If you like it, keep it: it goes in the menu. Check the sums before relying on them.|Pruébala aquí. Si te gusta, guárdala: irá al menú. Comprueba los cálculos antes de fiarte.|جرّبه هنا. إن أعجبك فاحتفظ به ليظهر في القائمة. تحقق من الحسابات قبل الاعتماد عليها.
+Rien pour l'instant : appuie sur Ajouter.|Nothing yet: press Add.|Nada por ahora: pulsa Añadir.|لا شيء بعد: اضغط إضافة.
+Reprendre|Resume|Reanudar|استئناف
+Ajouter à la liste|Add to the list|Añadir a la lista|إضافة إلى القائمة
+Noter mes pleins d'essence et voir ce que je dépense|Log my fuel fill-ups and see what I spend|Anotar mis repostajes y ver lo que gasto|تسجيل تعبئات الوقود ورؤية ما أنفقه
+Il faut d'abord installer le cerveau de DjetOS. En attendant, pars d'un modèle.|First install the DjetOS brain. Meanwhile, start from a template.|Primero instala el cerebro de DjetOS. Mientras tanto, parte de un modelo.|ثبّت أولًا دماغ DjetOS. وفي الانتظار ابدأ من نموذج.
+J'imagine ton application, une petite minute…|Imagining your app, about a minute…|Imagino tu aplicación, un minuto…|أتخيل تطبيقك، دقيقة تقريبًا…
+Un autre genre ?|Another kind?|¿Otro tipo?|نوع آخر؟
+Changer quelque chose : ajoute une colonne kilomètres|Change something: add a mileage column|Cambiar algo: añade una columna de kilómetros|تغيير شيء: أضف عمود الكيلومترات
+Elle est dans ton menu : |It is in your menu: |Está en tu menú: |إنه في قائمتك: 
+Tes applications apparaîtront ici et dans le menu.|Your apps will show up here and in the menu.|Tus aplicaciones aparecerán aquí y en el menú.|ستظهر تطبيقاتك هنا وفي القائمة.
+Ensuite : |Next: |Después: |التالي: 
+C'est fini, bravo !|All done, well done!|¡Terminado, bravo!|انتهى، أحسنت!
+Je n'ai pas réussi. Dis-le autrement, avec ce que tu veux noter ou calculer.|That did not work. Say it another way, with what you want to log or work out.|No lo he conseguido. Dilo de otra forma, con lo que quieres anotar o calcular.|لم أنجح. قلها بطريقة أخرى مع ما تريد تسجيله أو حسابه.
+Tout remettre à zéro ?|Reset everything?|¿Poner todo a cero?|تصفير الكل؟
+Ligne {0}|Line {0}|Línea {0}|السطر {0}
+Effacer cette ligne ?|Delete this line?|¿Borrar esta línea?|حذف هذا السطر؟
+Équipe {0} : |Team {0}: |Equipo {0}: |الفريق {0}: 
+Effacer « {0} » et tout ce qu'elle contient ?|Delete "{0}" and everything in it?|¿Borrar «{0}» y todo lo que contiene?|حذف «{0}» وكل ما فيه؟
+Tour {0} sur {1}|Round {0} of {1}|Vuelta {0} de {1}|الجولة {0} من {1}
+Carnet|Logbook|Cuaderno|دفتر
+Calculatrice|Calculator|Calculadora|آلة حاسبة
+Compteur|Counter|Contador|عداد
+Minuteur|Timer|Temporizador|مؤقت
+Tirage au sort|Draw|Sorteo|قرعة
+Liste à cocher|Checklist|Lista de tareas|قائمة مهام
+Mes dépenses|My spending|Mis gastos|مصاريفي
+Partage de l'addition|Split the bill|Repartir la cuenta|تقسيم الفاتورة
+Travail et pauses|Work and breaks|Trabajo y pausas|عمل واستراحات
+Scores|Scores|Marcador|النقاط
+Ma valise|My suitcase|Mi maleta|حقيبتي
+Fabriquer|Make|Fabricar|صنع
+Fabriquer une petite application|Make a little app|Fabricar una pequeña aplicación|صنع تطبيق صغير
+Dis « noter mes pleins d'essence et voir ce que je dépense » : elle apparaît, prête à servir, dans ton menu.|Say "log my fuel fill-ups and see what I spend": it appears, ready to use, in your menu.|Di «anotar mis repostajes y ver lo que gasto»: aparece, lista para usar, en tu menú.|قل «سجّل تعبئات الوقود وأرني ما أنفقه»: يظهر جاهزًا في قائمتك.
+Ouvrir L'étincelle|Open The Spark|Abrir La Chispa|فتح الشرارة

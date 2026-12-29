@@ -1,0 +1,17 @@
+import datetime as D, os, sys, tempfile; os.environ["HOME"] = tempfile.mkdtemp(); sys.path.insert(0, "files"); import djet_etincelle as E
+for f, v in {"a + 2 * b": 8, "round(a / 3, 1)": .7, "a if a > b else b": 3, "max(a, b) ** 2": 9, "a / 0": None, "sqrt(a * 8)": 4, "-a": -2, "1,5 * a": 3}.items(): assert E.calcule(f, dict(a=2, b=3)) == v, (f, E.calcule(f, dict(a=2, b=3)))
+for f in ("__import__('os').system('ls')", "a.__class__", "open('x')", "[1 for x in y]", "c + 1", "'a' * 9", "9 ** 9 ** 9", "lambda: 1", "a = 3", "(" * 400, "True", "print(a)", "f'{a}'", "abs(a, key=b)"):
+    try: E.calcule(f, dict(a=2, b=3)); assert 0, f
+    except E.Erreur: pass
+for m in E.MODELES: E.verifie(m)
+s = E.verifie(dict(genre="suivi", titre="  Mes   pleins ", champs=[dict(id="date", nom="date", type="date", options=[], unite=""), dict(id="litres", nom="Litres", type="nombre", unite="L"), dict(id="litres", nom="Prix au litre", type="nombre", unite="€"), dict(id="lieu", nom="Lieu", type="choix", options=["x"])], calculs=[dict(nom="Coût", formule="cout = litres * prix_au_litre", unite="€"), dict(nom="Faux", formule="vol('x')")], bilans=[dict(nom="Dépensé", operation="somme", champ="cout"), dict(nom="Rien", operation="somme", champ="inconnu"), dict(nom="Pleins", operation="nombre", champ="")]))
+ids = [c["id"] for c in s["champs"]]; assert s["titre"] == "Mes pleins" and len(set(ids)) == 4 and s["champs"][3]["type"] == "texte" and [c["nom"] for c in s["calculs"]] == ["Coût"] and [b["nom"] for b in s["bilans"]] == ["Dépensé", "Pleins"], s
+L = [{ids[1]: "40", ids[2]: "1,80"}, {ids[1]: "10 L", ids[2]: "2"}]; assert E.bilans(s, L) == [("Dépensé", 92.0, "€"), ("Pleins", 2, "")], E.bilans(s, L)
+i = E.creer(s, "x"); j = E.creer(s); assert i == "mes_pleins" and j == "mes_pleins-2" and len(E.toutes()) == 2 and os.path.exists(E.BUREAU + "/djet-etincelle-mes_pleins.desktop"); f = os.environ["HOME"] + "/e.csv"; E.exporter(s, L, f); assert open(f, encoding="utf-8-sig").read().split("\n")[1].strip() == ";40;1,80;;72"; E.effacer(j); assert len(E.toutes()) == 1 and os.path.dirname(E.chemin("../../etc/passwd")) == E.D_
+s = E.verifie(dict(genre="calcul", titre="Conso", champs=[dict(id="km", nom="Distance", depart=500), dict(id="litres", nom="Litres", depart=30), dict(id="prix", nom="Prix", depart=1.8)], resultats=[dict(nom="Conso aux 100", formule="litres / km * 100", unite="L"), dict(nom="Coût", formule="litres × prix"), dict(nom="Coût au km", formule="cout / km")])); assert [round(v, 3) for _, v, _ in E.resultats(s, dict(km=500, litres=30, prix=1.8))] == [6, 54, .108], E.resultats(s, dict(km=500, litres=30, prix=1.8)); assert E.resultats(s, dict(km=0, litres=1, prix=1))[0][1] is None
+d = D.date(2026, 12, 28); assert E.a_vider("chaque_jour", "2026-12-27", d) and not E.a_vider("chaque_jour", "2026-12-28", d) and E.a_vider("chaque_semaine", "2026-12-27", d) and not E.a_vider("chaque_semaine", "2026-12-28", d + D.timedelta(6)) and not E.a_vider("jamais", "2020-01-01", d)
+for x in (dict(genre="virus"), dict(genre="calcul", champs=[dict(id="a", nom="a")], resultats=[dict(nom="r", formule="42")]), dict(genre="tirage", elements=[])):
+    try: E.verifie(x); assert 0, x
+    except E.Erreur: pass
+v = E.verifie(dict(genre="cases", titre="V", cases=["a", "b"])); i = E.creer(v); x = E.lire(i); x["donnees"] = {"cases": ["a", "perso"], "faites": ["a"]}; E.ecrire(i, x); E.modifier(i, {**v, "cases": ["a", "c"]}); assert E.lire(i)["donnees"]["cases"] == ["a", "c", "perso"]
+print("étincelle : fiches vérifiées, formules sûres")
