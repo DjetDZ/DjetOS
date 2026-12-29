@@ -95,6 +95,7 @@ class Accueil(Gtk.Window):
                 page.pack_start(ligne, False, False, 0)
         page = onglet("quotidien", "Quotidien")
         blocs(page, (
+            ("Ta journée, préparée", "La météo de ta ville, ton programme, ce qu'il faut payer et là où tu t'étais arrêté, chaque matin.", [("Ouvrir Le majordome", ["djet-majordome"])]),
             ("Ton agenda et ton courrier", "Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.", [("Ouvrir La plume", ["djet-plume"])]),
             ("Tes papiers et ton budget", "Une photo de facture, et elle est classée avec sa date et son montant. Tu es prévenu avant chaque échéance.", [("Ouvrir Le trésor", ["djet-tresor"])]),
             ("Tes photos", "Classées par date et par lieu, sans rien envoyer sur Internet. Les doublons se repèrent tout seuls.", [("Ouvrir L'album", ["djet-album"])]),

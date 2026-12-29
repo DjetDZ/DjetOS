@@ -1,0 +1,169 @@
+#!/usr/bin/python3
+"""Le majordome : ta journée préparée. Tout vient de ce PC, sauf la météo de la ville que tu choisis.
+djet-majordome             fenêtre
+djet-majordome --texte     l'écrit
+djet-majordome --dire      le dit à voix haute
+djet-majordome --meteo [--dire]
+djet-majordome --matin     le message du matin (lancé tout seul à l'heure choisie)"""
+import datetime as D, json, os, re, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, CODE
+import djet_meteo as W
+H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-majordome.json"
+JJ = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد"}
+NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
+L = CODE if CODE in NM else "en"; J, M = JJ[L].split(), NM[L].split()
+def conf(**k):
+    try: c = json.load(open(CONF))
+    except (OSError, ValueError): c = {}
+    c = {"heure": "05:00", "voix": False, "matin": True, "ville": None, **c}
+    if k: c.update(k); os.makedirs(os.path.dirname(CONF), exist_ok=True); json.dump(c, open(CONF + ".n", "w"), ensure_ascii=False); os.replace(CONF + ".n", CONF)
+    return c
+def programmer():
+    """règle le réveil du majordome sur l'heure choisie ; Persistent : si le PC était éteint, le message attend l'ouverture"""
+    c = conf(); d = f"{H}/.config/systemd/user/djet-majordome.timer.d"; os.makedirs(d, exist_ok=True); open(d + "/heure.conf", "w").write(f"[Timer]\nOnCalendar=\nOnCalendar=*-*-* {c['heure']}\n")
+    for x in (["daemon-reload"], ["enable" if c["matin"] else "disable", "--now", "-q", "djet-majordome.timer"], *([["restart", "djet-majordome.timer"]] if c["matin"] else [])): subprocess.run(["systemctl", "--user", *x], stderr=subprocess.DEVNULL)
+def prenom():
+    import pwd; n = pwd.getpwuid(os.getuid()); g = n.pw_gecos.split(",")[0].strip() or n.pw_name; return g.split()[0].capitalize() if g and not re.fullmatch(r"user|utilisateur|test|djet(?:os)?|live.*", g.lower()) else ""
+def salut(n): x = tr("Bonjour") if 4 <= n.hour < 18 else tr("Bonsoir"); p = prenom(); return f"{x} {p}" if p else x
+def date(d): return (f"{J[d.weekday()]}, {M[d.month - 1]} {d.day}" if L == "en" else f"{J[d.weekday()]} {d.day} {'de ' if L == 'es' else ''}{M[d.month - 1]}").capitalize()
+def meteo(n=16):
+    v = conf()["ville"]
+    if not v: return None
+    d, le = W.charger(v[2], v[3])
+    if not d: return dict(erreur=tr("La météo n'est pas joignable."))
+    from zoneinfo import ZoneInfo
+    try: h = W.heures(d, v[4], D.datetime.now(ZoneInfo(v[4])), n); r = W.resume(h)
+    except (KeyError, ValueError, TypeError): r = None
+    if not r: return dict(erreur=tr("La météo n'est pas joignable."))
+    import djet_lieux as X
+    r.update(ville=X.nom(v[0], L, v[1]), heures=h, conseils=[tr(t).replace("{0}", f"{q:%H} h" if q and L == "fr" else f"{q:%H:00}" if q else "") for t, q in r["conseils"]], temps=tr(W.temps(r["code"])[0]), vieux=time.time() - le > 6 * 3600); return r
+def phrase_meteo(m):
+    if not m: return tr("Choisis d'abord ta ville dans Le majordome.")
+    if "erreur" in m: return m["erreur"]
+    return f"{m['ville']} : {m['temps']}, {m['maintenant']} °C, " + tr("entre {0} et {1}").replace("{0}", str(m["mini"])).replace("{1}", str(m["maxi"])) + ". " + " ".join(m["conseils"])
+def journee(n=None):
+    """[(rubrique, icône, phrases, commande)] ; une rubrique vide ne s'affiche pas. Toute la journée, et au moins les 18 prochaines heures : la journée de celui qui travaille la nuit compte aussi"""
+    n = n or D.datetime.now(); fin = max(n + D.timedelta(hours=18), n.replace(hour=23, minute=59)); R = []
+    try:
+        import djet_agenda as A
+        if os.path.exists(A.MARQUE) or A.comptes():
+            E = [e for e in A.evenements(n.date(), 2) if (e["journee"] and e["debut"] <= (fin.date() if fin.hour > 8 else n.date()) and e["fin"] >= n.date()) or (not e["journee"] and e["fin"] > n and e["debut"] < fin)]; E.sort(key=lambda e: (not e["journee"], str(e["debut"])))
+            p = [(e["titre"] if e["journee"] else ("" if e["debut"].date() <= n.date() else tr("Demain") + " ") + f"{e['debut']:%H:%M} · {e['titre']}") + (f" ({e['lieu']})" if e["lieu"] else "") for e in E]; R.append(("Ton programme", "x-office-calendar", p or [tr("Rien de prévu. Profite.")], ["djet-plume"]))
+            F = [c["nom"] for c in A.contacts() if c["naissance"] and (c["naissance"].month, c["naissance"].day) == (n.month, n.day)]
+            if F: R.append(("Anniversaire", "face-smile-big", F, ["djet-plume"]))
+    except Exception: pass   # version légère sans agenda, ou agenda en panne : le reste de la journée s'affiche
+    try: q = [x for x in json.load(open(f"{H}/.local/share/djetos/rappels.json")) if n.timestamp() < x["quand"] < fin.timestamp()]; q and R.append(("Rappels", "appointment-soon", [time.strftime("%H:%M", time.localtime(x["quand"])) + " · " + x["texte"] for x in sorted(q, key=lambda x: x["quand"])], None))
+    except (OSError, ValueError, KeyError): pass
+    try:
+        import djet_tresor as T
+        if os.path.exists(T.BASE):
+            q = T.a_payer(3); k = lambda s: (D.date.fromisoformat(s) - n.date()).days
+            if q: R.append(("À payer", "wallet-open", [f"{p['emetteur']} · {p['montant']:.2f} €".replace(".", "," if L != "en" else ".") + " · " + (tr("aujourd'hui") if k(p["echeance"]) == 0 else tr("demain") if k(p["echeance"]) == 1 else tr("en retard") if k(p["echeance"]) < 0 else tr("dans {0} jours").replace("{0}", str(k(p["echeance"])))) for p in q[:4]], ["djet-tresor"]))
+    except Exception: pass
+    p = []; q = []
+    try:
+        for x in json.load(open("/var/lib/djetos/sante.json"))["releves"]:
+            if x["niveau"]: q.append(1)
+    except (OSError, ValueError, KeyError): pass
+    if q: p.append(tr("Le guetteur a remarqué quelque chose."))
+    s = os.statvfs(H)
+    if s.f_bavail / max(1, s.f_blocks) < .07: p.append(tr("Le disque est presque plein."))
+    try:
+        z = json.load(open(f"{H}/.config/djetos-sauvegarde.json")); t = z.get("date")
+        if t and n.timestamp() - t > 10 * 86400: p.append(tr("Dernière sauvegarde il y a {0} jours.").replace("{0}", str(int((n.timestamp() - t) / 86400))))
+    except (OSError, ValueError, TypeError, AttributeError): pass
+    if os.path.exists("/run/reboot-required"): p.append(tr("Un redémarrage terminera les mises à jour."))
+    if p: R.append(("Ton PC", "computer", p, ["djet-guetteur"] if q else None))
+    return R
+def reprendre():
+    """les derniers documents ouverts, pour reprendre où l'on s'est arrêté"""
+    from gi.repository import Gtk
+    r = []
+    for x in sorted(Gtk.RecentManager.get_default().get_items(), key=lambda x: -(x.get_modified().timestamp() if hasattr(x.get_modified(), "timestamp") else x.get_modified())):
+        f = x.get_uri_display() or ""
+        if x.is_local() and x.exists() and os.path.isfile(f) and re.search(r"\.(?:od[tspg]|docx?|xlsx?|pptx?|pdf|txt|md|xcf|kra|svg|blend|kdenlive|py|html)$", f, re.I) and not f.startswith("/tmp"): r.append(f)
+        if len(r) == 3: break
+    return r
+def souvenir():
+    try:
+        import djet_album as A
+        if os.path.exists(A.BASE): S = [p for p in A.souvenirs() if os.path.exists(p["fichier"]) and not p["video"]]; return S[0] if S else None
+    except Exception: pass
+def texte(n=None):
+    n = n or D.datetime.now(); m = meteo(); o = [f"{salut(n)}. {date(n)}."]
+    if m: o.append(phrase_meteo(m))
+    for t, _, p, _c in journee(n): o.append(f"{tr(t)} : " + ", ".join(x.replace(" · ", " ").rstrip(".") for x in p) + ".")
+    return o
+def dire(t):
+    from djet_voix import dire as d
+    return d(t.replace(" °C", " " + tr("degrés")).replace("€", "euros"), L)
+a = sys.argv[1:]
+if a:
+    if "--meteo" in a: t = [phrase_meteo(meteo())]
+    elif a[0] in ("--texte", "--dire"): t = texte()
+    elif a[0] == "--matin":
+        c = conf()
+        if not c["matin"] or "boot=casper" in open("/proc/cmdline").read(): sys.exit()
+        subprocess.run(["gdbus", "wait", "--session", "--timeout", "120", "org.freedesktop.Notifications"], stderr=subprocess.DEVNULL); time.sleep(5); t = texte(); m = [x for x in t[1:]]
+        c["voix"] and dire(" ".join(t))
+        p = subprocess.run(["notify-send", "-a", "DjetOS", "-i", "weather-clear", "-u", "critical", "--action=voir=" + tr("Voir"), t[0], "\n".join(x.replace("&", "&amp;").replace("<", "&lt;") for x in m[:4])], capture_output=True, text=True)
+        if p.stdout.strip() == "voir": subprocess.Popen(["djet-majordome"], start_new_session=True)
+        sys.exit()
+    else: sys.exit(__doc__)
+    print("\n".join(t))
+    if "--dire" in a: dire(" ".join(t))
+    sys.exit()
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from gi.repository import GdkPixbuf
+class Majordome(Fen):
+    def __init__(self):
+        super().__init__("Le majordome", 720, 700); neuf = not os.path.exists(CONF)
+        if neuf: conf(matin=True); programmer()
+        b = self.onglet("jour", "Ta journée"); self.zj = self.liste(b, 10); self.reglages(self.onglet("reglages", "Réglages")); self.zj.add(self.lab("Un instant…", "petit")); self.jour(); neuf and GLib.idle_add(self.lequel)
+    def lequel(self): self.p.set_visible_child_name("reglages" if not conf()["ville"] else "jour")
+    def jour(self): self.fond(lambda: (meteo(), journee(), souvenir()), self.pose)
+    def pose(self, r, e):
+        self.vide(self.zj); n = D.datetime.now(); z = self.zj
+        if e: z.add(self.lab(str(e), "alerte", True)); return z.show_all()
+        m, R, s = r; h = Gtk.Box(spacing=12); z.add(h); v = V(2); v.add(self.lab(salut(n), "grand", True)); v.add(self.lab(date(n), "petit", True)); h.pack_start(v, True, True, 0); self.bouton("Lis-la-moi", lambda: subprocess.Popen(["djet-majordome", "--dire"], start_new_session=True, stdout=subprocess.DEVNULL), h)
+        if not m: c = self.carte(z); c.pack_start(self.lab("Choisis ta ville pour avoir la météo ici."), True, True, 0); self.bouton("Choisir", lambda: self.p.set_visible_child_name("reglages"), c)
+        elif "erreur" in m: self.carte(z).add(self.lab(m["erreur"], "petit", True))
+        else:
+            c = self.carte(z); v = V(8); c.pack_start(v, True, True, 0); t = Gtk.Box(spacing=14); v.add(t); t.add(Gtk.Image(icon_name=W.temps(m["code"])[1], pixel_size=56)); q = V(0); t.pack_start(q, True, True, 0); q.add(self.lab(f"{m['maintenant']} °C · {m['temps']}", "grand", True)); q.add(self.lab(f"{m['ville']} · " + tr("entre {0} et {1}").replace("{0}", str(m["mini"])).replace("{1}", str(m["maxi"])) + " °C", "petit", True))
+            for x in m["conseils"]: v.add(self.lab(x, "alerte", True))
+            g = Gtk.Box(homogeneous=True); v.add(g)
+            for x in m["heures"][::max(1, len(m["heures"]) // 7)][:8]: k = V(2); k.add(self.lab(f"{x[0]:%H} h" if L == "fr" else f"{x[0]:%H:00}", "petit", True, .5)); k.add(Gtk.Image(icon_name=W.temps(x[3], x[0].hour < 7 or x[0].hour > 20)[1], pixel_size=28)); k.add(self.lab(f"{round(x[1])}°", None, True, .5)); g.add(k)
+            if m["vieux"]: v.add(self.lab("Pas d'Internet : ce sont les dernières prévisions reçues.", "petit"))
+        for t, i, p, cmd in R:
+            c = self.carte(z); c.add(Gtk.Image(icon_name=i, pixel_size=32, valign=Gtk.Align.START)); v = V(3); c.pack_start(v, True, True, 0); v.add(self.lab(t, "section")); [v.add(self.lab(x, None, True)) for x in p[:8]]
+            if cmd: self.bouton("Ouvrir", lambda cmd=cmd: subprocess.Popen(cmd, start_new_session=True), c)
+        F = reprendre()
+        if F:
+            c = self.carte(z); c.add(Gtk.Image(icon_name="document-open-recent", pixel_size=32, valign=Gtk.Align.START)); v = V(3); c.pack_start(v, True, True, 0); v.add(self.lab("Reprendre où tu en étais", "section"))
+            for f in F: x = Gtk.Button(label=os.path.basename(f), halign=Gtk.Align.START, relief=Gtk.ReliefStyle.NONE); x.connect("clicked", lambda _, f=f: subprocess.Popen(["xdg-open", f], start_new_session=True)); v.add(x)
+        if s:
+            import djet_album as A
+            o = A.mini(s)
+            if o:
+                c = self.carte(z); y = n.year - int(s["date"][:4]); c.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(o, 180, 130, True))); v = V(3); v.set_valign(Gtk.Align.CENTER); c.pack_start(v, True, True, 0); v.add(self.lab("Ce jour-là", "section")); v.add(self.lab(tr("Il y a un an") if y == 1 else tr("Il y a {0} ans").replace("{0}", str(y)), None, True)); self.bouton("Ouvrir", lambda: subprocess.Popen(["xdg-open", s["fichier"]], start_new_session=True), c)
+        z.show_all()
+    def reglages(self, b):
+        c = conf(); b.add(self.lab("Ta ville", "section")); l = Gtk.Box(spacing=8); b.add(l); self.v = Gtk.Entry(text=self.nom(c["ville"]), placeholder_text=tr("Belfort, Alger, Genève…"), width_chars=30); l.add(self.v); self.v.connect("activate", lambda *_: self.ville()); self.bouton("Choisir", self.ville, l, True)
+        self.ev = self.lab("Pour la météo, seule la position de cette ville est envoyée, à l'institut météorologique norvégien (MET Norway, CC BY 4.0). Laisse vide pour ne rien envoyer.", "petit"); b.add(self.ev)
+        b.add(self.lab("Chaque matin", "section")); k = Gtk.CheckButton(label=tr("Me préparer ma journée"), active=c["matin"]); b.add(k); l = Gtk.Box(spacing=8); b.add(l); l.add(self.lab("Ma journée commence à")); q = Gtk.ComboBoxText(); [q.append(f"{x:02}:00", f"{x:02}:00") for x in range(24)]; q.set_active_id(c["heure"]); l.add(q); s = Gtk.CheckButton(label=tr("Et me la dire à voix haute"), active=c["voix"]); b.add(s)
+        b.add(self.lab("Si le PC est éteint à cette heure-là, le message t'attend à l'ouverture. Tu travailles la nuit ? Mets l'heure à laquelle tu te lèves.", "petit"))
+        maj = lambda *_: (conf(matin=k.get_active(), voix=s.get_active(), heure=q.get_active_id()), programmer()); k.connect("toggled", maj); s.connect("toggled", maj); q.connect("changed", maj)
+    def nom(self, v):
+        if not v: return ""
+        import djet_lieux as X
+        return X.nom(v[0], L, v[1]) + ", " + X.pays(v[1], L)
+    def ville(self):
+        t = self.v.get_text().strip()
+        if not t: conf(ville=None); self.ev.set_text(tr("C'est noté : aucune météo, rien n'est envoyé.")); return self.jour()
+        import djet_lieux as X
+        def fini(v, e):
+            if not v: return self.ev.set_text(tr("Je ne connais pas cette ville. Ajoute le pays si besoin : « Paris, Canada »."))
+            conf(ville=v); self.v.set_text(self.nom(v)); self.ev.set_text(tr("C'est noté.")); self.jour(); self.p.set_visible_child_name("jour")
+        self.fond(lambda: X.cherche(t), fini)
+if __name__ == "__main__": ouvrir(Majordome)

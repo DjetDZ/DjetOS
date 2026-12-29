@@ -663,3 +663,61 @@ Je copie : {0} sur {1}|Copying: {0} of {1}|Copiando: {0} de {1}|أنسخ: {0} م
 Tes photos|Your photos|Tus fotos|صورك
 Classées par date et par lieu, sans rien envoyer sur Internet. Les doublons se repèrent tout seuls.|Sorted by date and place, with nothing sent to the Internet. Duplicates are spotted for you.|Ordenadas por fecha y lugar, sin enviar nada a Internet. Los duplicados se detectan solos.|مرتبة حسب التاريخ والمكان دون إرسال أي شيء إلى الإنترنت، مع كشف المكررات تلقائيًا.
 Ouvrir L'album|Open The Album|Abrir El Álbum|فتح الألبوم
+Bonjour|Good morning|Buenos días|صباح الخير
+Bonsoir|Good evening|Buenas tardes|مساء الخير
+Choisis d'abord ta ville dans Le majordome.|First choose your city in The Butler.|Elige primero tu ciudad en El Mayordomo.|اختر مدينتك أولًا في كبير الخدم.
+Le majordome|The Butler|El Mayordomo|كبير الخدم
+Ta journée|Your day|Tu día|يومك
+Lis-la-moi|Read it to me|Léemelo|اقرأه لي
+Pour la météo, seule la position de cette ville est envoyée, à l'institut météorologique norvégien (MET Norway, CC BY 4.0). Laisse vide pour ne rien envoyer.|For the weather, only this city's position is sent, to the Norwegian Meteorological Institute (MET Norway, CC BY 4.0). Leave it empty to send nothing.|Para el tiempo solo se envía la posición de esta ciudad al instituto meteorológico noruego (MET Norway, CC BY 4.0). Déjalo vacío para no enviar nada.|لمعرفة الطقس يُرسل موقع هذه المدينة فقط إلى معهد الأرصاد النرويجي (MET Norway، CC BY 4.0). اتركه فارغًا كي لا يُرسل شيء.
+Le guetteur a remarqué quelque chose.|The lookout has noticed something.|El vigía ha notado algo.|لاحظ المراقب شيئًا.
+Le disque est presque plein.|The disk is almost full.|El disco está casi lleno.|القرص شبه ممتلئ.
+Un redémarrage terminera les mises à jour.|A restart will finish the updates.|Un reinicio terminará las actualizaciones.|إعادة التشغيل ستكمل التحديثات.
+Réglages|Settings|Ajustes|الإعدادات
+Ta ville|Your city|Tu ciudad|مدينتك
+Chaque matin|Every morning|Cada mañana|كل صباح
+Ma journée commence à|My day starts at|Mi día empieza a las|يبدأ يومي في
+Si le PC est éteint à cette heure-là, le message t'attend à l'ouverture. Tu travailles la nuit ? Mets l'heure à laquelle tu te lèves.|If the PC is off at that time, the message waits for you. Working nights? Set the time you get up.|Si el PC está apagado a esa hora, el mensaje te espera al encenderlo. ¿Trabajas de noche? Pon la hora a la que te levantas.|إن كان الحاسوب مطفأ في ذلك الوقت فستنتظرك الرسالة عند فتحه. تعمل ليلًا؟ ضع ساعة استيقاظك.
+La météo n'est pas joignable.|The weather service cannot be reached.|No se puede consultar el tiempo.|تعذر الوصول إلى خدمة الطقس.
+Choisis ta ville pour avoir la météo ici.|Choose your city to see the weather here.|Elige tu ciudad para ver el tiempo aquí.|اختر مدينتك لعرض الطقس هنا.
+Reprendre où tu en étais|Pick up where you left off|Seguir donde lo dejaste|تابع من حيث توقفت
+Belfort, Alger, Genève…|London, New York, Dublin…|Madrid, Bogotá, Sevilla…|الجزائر، الرباط، القاهرة…
+Me préparer ma journée|Prepare my day|Prepararme el día|جهّز لي يومي
+Et me la dire à voix haute|And say it out loud|Y decírmelo en voz alta|واقرأه لي بصوت عالٍ
+C'est noté : aucune météo, rien n'est envoyé.|Noted: no weather, nothing is sent.|Anotado: sin tiempo, no se envía nada.|حسنًا: لا طقس ولا يُرسل شيء.
+C'est noté.|Noted.|Anotado.|تم.
+Ce jour-là|On this day|Tal día como hoy|في مثل هذا اليوم
+Je ne connais pas cette ville. Ajoute le pays si besoin : « Paris, Canada ».|I do not know that city. Add the country if needed: "Paris, Canada".|No conozco esa ciudad. Añade el país si hace falta: «París, Canadá».|لا أعرف هذه المدينة. أضف البلد عند الحاجة: «باريس، كندا».
+Dernière sauvegarde il y a {0} jours.|Last backup {0} days ago.|Última copia hace {0} días.|آخر نسخة احتياطية قبل {0} يومًا.
+degrés|degrees|grados|درجة
+Pas d'Internet : ce sont les dernières prévisions reçues.|No Internet: these are the last forecasts received.|Sin Internet: son las últimas previsiones recibidas.|لا إنترنت: هذه آخر التوقعات المستلمة.
+Il y a un an|One year ago|Hace un año|قبل سنة
+Il y a {0} ans|{0} years ago|Hace {0} años|قبل {0} سنوات
+entre {0} et {1}|between {0} and {1}|entre {0} y {1}|بين {0} و{1}
+en retard|overdue|con retraso|متأخر
+Ton programme|Your schedule|Tu programa|برنامجك
+Anniversaire|Birthday|Cumpleaños|عيد ميلاد
+Rappels|Reminders|Recordatorios|تذكيرات
+Ton PC|Your PC|Tu PC|حاسوبك
+Orage|Thunderstorm|Tormenta|عاصفة رعدية
+Neige fondue|Sleet|Aguanieve|مطر ثلجي
+Neige|Snow|Nieve|ثلج
+Forte pluie|Heavy rain|Lluvia fuerte|مطر غزير
+Pluie fine|Light rain|Lluvia ligera|مطر خفيف
+Pluie|Rain|Lluvia|مطر
+Brouillard|Fog|Niebla|ضباب
+Éclaircies|Partly cloudy|Claros|غيوم متفرقة
+Nuageux|Cloudy|Nublado|غائم
+Beau temps|Fair|Buen tiempo|طقس جميل
+Grand soleil|Sunny|Soleado|مشمس
+Ciel dégagé|Clear sky|Cielo despejado|سماء صافية
+Orage vers {0}.|Thunderstorm around {0}.|Tormenta hacia las {0}.|عاصفة رعدية نحو {0}.
+Neige vers {0}.|Snow around {0}.|Nieve hacia las {0}.|ثلج نحو {0}.
+Il pleut : prends un parapluie.|It is raining: take an umbrella.|Llueve: coge un paraguas.|إنها تمطر: خذ مظلة.
+Pluie vers {0} : prends un parapluie.|Rain around {0}: take an umbrella.|Lluvia hacia las {0}: coge un paraguas.|مطر نحو {0}: خذ مظلة.
+Ça peut geler sur la route.|Roads may be icy.|Puede haber hielo en la carretera.|قد يتجمد الطريق.
+Grosse chaleur : pense à boire.|Very hot: remember to drink.|Mucho calor: acuérdate de beber.|حر شديد: تذكر شرب الماء.
+Vent fort vers {0}.|Strong wind around {0}.|Viento fuerte hacia las {0}.|رياح قوية نحو {0}.
+Ta journée, préparée|Your day, prepared|Tu día, preparado|يومك جاهز
+La météo de ta ville, ton programme, ce qu'il faut payer et là où tu t'étais arrêté, chaque matin.|Your city's weather, your schedule, what needs paying and where you left off, every morning.|El tiempo de tu ciudad, tu programa, lo que hay que pagar y dónde lo dejaste, cada mañana.|طقس مدينتك وبرنامجك وما يجب دفعه وأين توقفت، كل صباح.
+Ouvrir Le majordome|Open The Butler|Abrir El Mayordomo|فتح كبير الخدم
