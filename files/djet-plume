@@ -1,0 +1,152 @@
+#!/usr/bin/python3
+"""La plume : ton agenda, tes contacts et ton courrier au même endroit.
+djet-plume                       fenêtre
+djet-plume --ajouter PHRASE      « dentiste demain à 14h30 »
+djet-plume --voir [JOURS]        ce qui arrive (7 jours)
+djet-plume --dire [JOURS]        le dit à voix haute"""
+import datetime as D, os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, sens, CODE
+import djet_agenda as A
+from djet_dates import Incompris, lire
+NJ = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد"}
+NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
+L = CODE if CODE in NJ else "en"; J, M = NJ[L].split(), NM[L].split()
+def jour(d, court=False):
+    k = (d - D.date.today()).days
+    if k in (0, 1): return tr("Aujourd'hui") if k == 0 else tr("Demain")
+    if 1 < k < 7 and court: return J[d.weekday()].capitalize()
+    a = "" if d.year == D.date.today().year or abs(k) < 180 else f" {d.year}"
+    return (f"{J[d.weekday()]}, {M[d.month - 1]} {d.day}{a}" if L == "en" else f"{J[d.weekday()]} {d.day} {'de ' if L == 'es' else ''}{M[d.month - 1]}{a}").capitalize()
+def heure(e): return tr("Toute la journée") if e["journee"] else f"{e['debut']:%H:%M}"
+def phrase(e): return f"{e['titre']}, " + jour(e["debut"] if e["journee"] else e["debut"].date()) + ("" if e["journee"] else f" {e['debut']:%H:%M}") + (tr(", chaque semaine") if "WEEKLY" in e.get("repete", "") else tr(", chaque jour") if "DAILY" in e.get("repete", "") else tr(", chaque mois") if "MONTHLY" in e.get("repete", "") else tr(", chaque année") if "YEARLY" in e.get("repete", "") else "")
+def d0(e): return e["debut"] if e["journee"] else e["debut"].date()
+def alertes(avant=15):
+    """prépare les alertes des 100 prochaines minutes ; relancé chaque heure, il ne reste rien en mémoire entre-temps"""
+    import hashlib
+    n = D.datetime.now()
+    for e in A.evenements(n.date(), 2):
+        if e["journee"] or not n < e["debut"] <= n + D.timedelta(minutes=100 + avant): continue
+        q = max(e["debut"] - D.timedelta(minutes=avant), n + D.timedelta(seconds=3)); u = "djet-alerte-" + hashlib.md5(f"{e['uid']}{e['debut']}{e['titre']}".encode()).hexdigest()[:12]
+        if os.path.exists(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/{u}"): continue
+        open(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/{u}", "w").close()
+        subprocess.run(["systemd-run", "--user", "-q", "--collect", f"--unit={u}", f"--on-calendar=@{int(q.timestamp())}", "--timer-property=AccuracySec=5s", "notify-send", "-u", "critical", "-i", "x-office-calendar", f"{e['debut']:%H:%M} · {e['titre']}", e["lieu"] or tr("C'est bientôt.")], stderr=subprocess.DEVNULL)
+def surveiller():
+    subprocess.run(["systemctl", "--user", "enable", "--now", "-q", "djet-plume.timer"], stderr=subprocess.DEVNULL); alertes()
+a = sys.argv[1:]
+if a:
+    try:
+        n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 7
+        if a == ["--alertes"]: alertes()
+        elif a[0] == "--ajouter" and len(a) > 1:
+            v = "--dire" in a; m = ""
+            try: e = lire(" ".join(x for x in a[1:] if x != "--dire")); A.ajouter(e); surveiller(); m = tr("C'est noté : ") + phrase(e)
+            except Incompris:
+                if not v: raise
+                m = tr("Je n'ai pas trouvé la date.")
+            print(m)
+            if v:
+                from djet_voix import dire
+                dire(m, L); subprocess.run(["notify-send", "-i", "x-office-calendar", tr("La plume"), m])
+        elif a[0] in ("--voir", "--dire"):
+            E = A.evenements(D.date.today(), n); E = [e for e in E if e["journee"] or e["fin"] > D.datetime.now()]
+            if a[0] == "--voir": [print(jour(d0(e)), heure(e), e["titre"], sep=" · ") for e in E] or print(tr("Rien de prévu."))
+            else:
+                from djet_voix import dire
+                dire(". ".join(phrase(e) for e in E[:6]) or tr("Rien de prévu."), L)
+        else: sys.exit(__doc__)
+    except Incompris: sys.exit(tr("Je n'ai pas trouvé la date. Essaie « dentiste demain à 14h30 »."))
+    except A.Erreur as e: sys.exit(str(e))
+    sys.exit()
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+sens(Gtk)
+CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 8px; padding: 8px 12px; } .djet .heure { color: #f472b6; font-weight: bold; } .djet viewport, .djet scrolledwindow { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; }"""
+class Fen(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=tr("La plume")); self.set_default_size(700, 620); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=20); self.add(b); self.p = Gtk.Stack(); s = Gtk.StackSwitcher(stack=self.p, halign=Gtk.Align.CENTER); b.add(s); b.pack_start(self.p, True, True, 0)
+        self.agenda(); self.contacts(); self.courrier(); self.show_all(); self.e.grab_focus(); GLib.timeout_add_seconds(60, self.maj)
+    def lab(self, t, c=None, brut=False):
+        l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(70); c and l.get_style_context().add_class(c); return l
+    def bouton(self, t, f, l, fort=False): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); l.add(x); return x
+    def corbeille(self, f): x = Gtk.Button.new_from_icon_name("user-trash-symbolic", Gtk.IconSize.BUTTON); x.set_relief(Gtk.ReliefStyle.NONE); x.set_valign(Gtk.Align.CENTER); x.set_tooltip_text(tr("Effacer")); x.connect("clicked", lambda *_: f()); return x
+    def onglet(self, cle, titre): b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); self.p.add_titled(b, cle, tr(titre)); return b
+    def liste(self, b): z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.add(z); b.pack_start(s, True, True, 0); return z
+    def sur(self, question, f):
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION, text=question); d.add_button(tr("Non"), 0); d.add_button(tr("Effacer"), 1); r = d.run(); d.destroy(); r == 1 and f()
+    # --- agenda
+    def agenda(self):
+        b = self.onglet("agenda", "Agenda"); self.e = Gtk.Entry(placeholder_text=tr("Écris-le comme tu le dis : dentiste demain à 14h30")); self.e.get_style_context().add_class("grand"); b.add(self.e); self.vu = self.lab("", "petit"); b.add(self.vu); self.z = self.liste(b); self.jours = 31
+        self.e.connect("changed", self.apercu); self.e.connect("activate", self.ajoute); self.maj()
+    def apercu(self, *_):
+        t = self.e.get_text().strip()
+        try: self.vu.set_text(tr("Entrée pour noter : ") + phrase(lire(t)) if t else "")
+        except Incompris: self.vu.set_text(tr("Il manque la date ou l'heure.") if len(t) > 3 else "")
+    def ajoute(self, *_):
+        try: e = lire(self.e.get_text()); A.ajouter(e); surveiller(); self.e.set_text(""); self.vu.set_text(tr("C'est noté : ") + phrase(e)); self.maj()
+        except Incompris: self.vu.set_text(tr("Il manque la date ou l'heure."))
+        except A.Erreur as x: self.vu.set_text(str(x))
+    def maj(self, *_):
+        [self.z.remove(w) for w in self.z.get_children()]
+        try: E = A.evenements(D.date.today(), self.jours)
+        except A.Erreur as x: E = []; self.vu.set_text(str(x))
+        try: A_ = [(prochain(c["naissance"]), c) for c in A.contacts() if c["naissance"]]
+        except A.Erreur: A_ = []
+        E = [e for e in E if e["journee"] or e["fin"] > D.datetime.now()] + [dict(titre=tr("Anniversaire de ") + c["nom"] + f" ({d.year - c['naissance'].year})", debut=d, fin=d, journee=True, lieu="", uid=None, couleur="#fbbf24") for d, c in A_ if (d - D.date.today()).days < self.jours]
+        vu = None
+        for e in sorted(E, key=lambda e: (max(d0(e), D.date.today()), not e["journee"], e["debut"] if not e["journee"] else D.datetime.min)):
+            d = max(d0(e), D.date.today())
+            if d != vu: vu = d; self.z.add(self.lab(jour(d), "section", True))
+            c = Gtk.Box(spacing=12); c.get_style_context().add_class("carte"); t = self.lab("" if e["journee"] else heure(e), "heure", True); t.set_size_request(52, -1); not e["journee"] and c.add(t); x = self.lab(e["titre"] + (tr(" jusqu'au ") + jour(e["fin"]).lower() if e["journee"] and e["fin"] > e["debut"] else ""), None, True); c.pack_start(x, True, True, 0)
+            if e["lieu"]: c.add(self.lab(e["lieu"], "petit", True))
+            if e["uid"]: c.add(self.corbeille(lambda e=e: self.sur(tr("Effacer « {0} » ? S'il se répète, toutes les dates partent.").replace("{0}", e["titre"]), lambda: self.essai(lambda: A.effacer(e["source"], e["uid"])))))
+            self.z.add(c)
+        if not E: self.z.add(self.lab("Rien de prévu. Profite.", "petit"))
+        if self.jours < 365: self.bouton("Voir plus loin", self.loin, self.z)
+        self.z.show_all(); return True
+    def loin(self): self.jours = 365; self.maj()
+    def essai(self, f):
+        try: f()
+        except A.Erreur as x: self.vu.set_text(str(x))
+        self.maj(); self.mc()
+    # --- contacts
+    def contacts(self):
+        b = self.onglet("contacts", "Contacts"); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(placeholder_text=tr("Chercher un nom, un numéro…")); l.pack_start(self.q, True, True, 0); self.q.connect("search-changed", lambda *_: self.mc()); self.bouton("Nouveau contact…", self.nouveau, l, True); self.zc = self.liste(b); self.mc()
+    def mc(self):
+        [self.zc.remove(w) for w in self.zc.get_children()]
+        try: C = A.contacts(self.q.get_text())
+        except A.Erreur: C = []
+        for x in C[:300]:
+            c = Gtk.Box(spacing=12); c.get_style_context().add_class("carte"); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); v.add(self.lab(x["nom"], "section", True)); y = self.lab(" · ".join(x["tel"] + x["mail"]) or "—", "petit", True); y.set_selectable(True); v.add(y); c.pack_start(v, True, True, 0)
+            if x["mail"]: self.bouton("Écrire", lambda m=x["mail"][0]: subprocess.Popen(["evolution", "mailto:" + m], start_new_session=True), c)
+            c.add(self.corbeille(lambda x=x: self.sur(tr("Effacer « {0} » ?").replace("{0}", x["nom"]), lambda: self.essai(lambda: A.effacer_contact(x["source"], x["uid"]))))); self.zc.add(c)
+        if not C: self.zc.add(self.lab("Aucun contact trouvé.", "petit"))
+        self.zc.show_all()
+    def nouveau(self):
+        w = Gtk.Dialog(title=tr("Nouveau contact"), transient_for=self, modal=True); w.get_style_context().add_class("djet"); w.add_button(tr("Annuler"), 0); w.add_button(tr("Enregistrer"), 1); w.set_default_response(1); g = w.get_content_area(); g.set_border_width(16); g.set_spacing(8); E = []
+        for t in ("Nom", "Téléphone", "Adresse e-mail", "Date de naissance (12/03/2001)"): g.add(self.lab(t)); e = Gtk.Entry(activates_default=True, width_chars=36); g.add(e); E.append(e)
+        w.show_all(); r = w.run(); n, t, m, d = [e.get_text().strip() for e in E]; w.destroy()
+        if r != 1 or not n: return
+        try: d = D.datetime.strptime(d, "%d/%m/%Y").date() if d else None
+        except ValueError: d = None
+        self.essai(lambda: A.ajouter_contact(n, m, t, d))
+    # --- courrier
+    def courrier(self):
+        b = self.onglet("courrier", "Courrier")
+        try: C = A.comptes()
+        except A.Erreur: C = []
+        b.add(self.lab("Ton courrier s'ouvre dans Evolution. Les agendas et les contacts en ligne que tu y relies apparaissent aussi ici.", "petit"))
+        for m in C: c = Gtk.Box(spacing=12); c.get_style_context().add_class("carte"); c.add(Gtk.Image.new_from_icon_name("mail-unread", Gtk.IconSize.DND)); c.add(self.lab(m, "section", True)); b.add(c)
+        if not C: b.add(self.lab("Pour relier ta boîte, il te faut ton adresse et ton mot de passe. Gmail et Outlook ouvrent leur propre page de connexion ; chez d'autres fournisseurs, il faut parfois autoriser d'abord l'accès IMAP dans les réglages de la boîte."))
+        l = Gtk.Box(spacing=8); b.add(l); self.bouton("Ouvrir le courrier" if C else "Relier ma boîte mail", lambda: subprocess.Popen(["evolution", "--component=mail"], start_new_session=True), l, True); self.bouton("Relier un agenda en ligne", lambda: subprocess.Popen(["evolution", "--component=calendar"], start_new_session=True), l)
+def prochain(n):
+    t = D.date.today()
+    for a in (t.year, t.year + 1):
+        try: d = n.replace(year=a)
+        except ValueError: d = D.date(a, 3, 1)
+        if d >= t: return d
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+Fen(); Gtk.main()

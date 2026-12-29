@@ -83,6 +83,20 @@ class Accueil(Gtk.Window):
             page.pack_start(self.label("Double-clique sur un fichier .exe ou .msi : DjetOS s'occupe du reste. Tous ne sont pas compatibles.", "petit"), False, False, 0)
             b = Gtk.Button(label=tr("Ouvrir un logiciel Windows"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-windows"])); page.pack_start(b, False, False, 0)
 
+        def blocs(page, liste):
+            for titre, texte, boutons in liste:
+                page.pack_start(self.label(titre, "section"), False, False, 0)
+                page.pack_start(self.label(texte, "petit"), False, False, 0)
+                ligne = Gtk.Box(spacing=8)
+                for nom, a in boutons:
+                    if isinstance(a, list) and not GLib.find_program_in_path(a[0]): continue   # version légère
+                    b = Gtk.Button(label=tr(nom)); b.connect("clicked", (lambda _b, a=a: subprocess.Popen(a)) if isinstance(a, list) else (lambda _b, n=nom, a=a: self.reglages(n, a)))
+                    ligne.pack_start(b, False, False, 0)
+                page.pack_start(ligne, False, False, 0)
+        page = onglet("quotidien", "Quotidien")
+        blocs(page, (
+            ("Ton agenda et ton courrier", "Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.", [("Ouvrir La plume", ["djet-plume"])]),
+        ))
         page = onglet("apparence", "Apparence")
         page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
         choix = Gtk.Box(spacing=8, homogeneous=True)
@@ -138,16 +152,6 @@ class Accueil(Gtk.Window):
                 ["xfce4-terminal", "--title=Réparer DjetOS", "--hold", "-x", "sudo", "djet-reparer"])), False, False, 0)
         page.pack_start(ligne, False, False, 0)
 
-        def blocs(page, liste):
-            for titre, texte, boutons in liste:
-                page.pack_start(self.label(titre, "section"), False, False, 0)
-                page.pack_start(self.label(texte, "petit"), False, False, 0)
-                ligne = Gtk.Box(spacing=8)
-                for nom, a in boutons:
-                    if isinstance(a, list) and not GLib.find_program_in_path(a[0]): continue   # version légère
-                    b = Gtk.Button(label=tr(nom)); b.connect("clicked", (lambda _b, a=a: subprocess.Popen(a)) if isinstance(a, list) else (lambda _b, n=nom, a=a: self.reglages(n, a)))
-                    ligne.pack_start(b, False, False, 0)
-                page.pack_start(ligne, False, False, 0)
         page = onglet("protection", "Protection")
         blocs(page, (
             ("Tes papiers", "Un dossier chiffré, qui s'ouvre avec un mot de passe et se referme tout seul.", [("Ouvrir le coffre-fort", ["djet-coffre"])]),

@@ -502,3 +502,47 @@ Galaxie réunit tes appareils du même réseau : fichiers, copier-coller et film
 Retrouver mes fichiers de Windows|Get my files back from Windows|Recuperar mis archivos de Windows|استعادة ملفاتي من ويندوز
 Branche l'ancien disque, ou démarre à côté de Windows : je copie tes documents, photos et favoris sans toucher à Windows.|Plug in the old disk, or run alongside Windows: I copy your documents, photos and bookmarks without touching Windows.|Conecta el disco antiguo o arranca junto a Windows: copio tus documentos, fotos y favoritos sin tocar Windows.|وصّل القرص القديم أو شغّل بجانب ويندوز: أنسخ مستنداتك وصورك ومفضلاتك دون المساس بويندوز.
 Rappel manqué, prévu à |Missed reminder, due at |Recordatorio perdido, previsto a las |تذكير فائت، كان مقررًا عند 
+Quotidien|Daily life|Día a día|اليومي
+Ton agenda et ton courrier|Your calendar and mail|Tu agenda y tu correo|مفكرتك وبريدك
+Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.|Write “dentist tomorrow at 2:30 pm” and it is noted. Contacts and mailbox in one place.|Escribe «dentista mañana a las 14:30» y queda apuntado. Contactos y correo en el mismo sitio.|اكتب موعدك كما تقوله فيُسجَّل. جهات الاتصال والبريد في مكان واحد.
+Ouvrir La plume|Open The Quill|Abrir La Pluma|فتح الريشة
+La plume|The Quill|La Pluma|الريشة
+Aujourd'hui|Today|Hoy|اليوم
+Demain|Tomorrow|Mañana|غدًا
+Toute la journée|All day|Todo el día|طوال اليوم
+, chaque semaine|, every week|, cada semana|، كل أسبوع
+, chaque jour|, every day|, cada día|، كل يوم
+, chaque mois|, every month|, cada mes|، كل شهر
+, chaque année|, every year|, cada año|، كل سنة
+C'est noté : |Noted: |Apuntado: |تم التدوين: 
+Rien de prévu.|Nothing planned.|Nada previsto.|لا شيء مخطط.
+Je n'ai pas trouvé la date.|I did not find the date.|No he encontrado la fecha.|لم أجد التاريخ.
+Je n'ai pas trouvé la date. Essaie « dentiste demain à 14h30 ».|I did not find the date. Try “dentist tomorrow at 2:30 pm”.|No he encontrado la fecha. Prueba «dentista mañana a las 14:30».|لم أجد التاريخ. جرّب بالإنجليزية: «dentist tomorrow at 2:30 pm».
+Agenda|Calendar|Agenda|المفكرة
+Contacts|Contacts|Contactos|جهات الاتصال
+Courrier|Mail|Correo|البريد
+Effacer|Delete|Borrar|حذف
+Écris-le comme tu le dis : dentiste demain à 14h30|Write it as you say it: dentist tomorrow at 2:30 pm|Escríbelo como lo dices: dentista mañana a las 14:30|اكتبه كما تقوله: dentist tomorrow at 2:30 pm
+Entrée pour noter : |Enter to save: |Intro para apuntar: |اضغط Enter للتدوين: 
+Il manque la date ou l'heure.|The date or time is missing.|Falta la fecha o la hora.|ينقص التاريخ أو الوقت.
+Anniversaire de |Birthday of |Cumpleaños de |عيد ميلاد 
+ jusqu'au | until | hasta el | حتى 
+Effacer « {0} » ? S'il se répète, toutes les dates partent.|Delete “{0}”? If it repeats, all its dates go.|¿Borrar «{0}»? Si se repite, se van todas las fechas.|حذف «{0}»؟ إن كان متكررًا تُحذف كل مواعيده.
+Rien de prévu. Profite.|Nothing planned. Enjoy.|Nada previsto. Disfruta.|لا شيء مخطط. استمتع.
+Voir plus loin|See further ahead|Ver más adelante|عرض المزيد
+Chercher un nom, un numéro…|Search a name, a number…|Buscar un nombre, un número…|ابحث عن اسم أو رقم…
+Nouveau contact…|New contact…|Nuevo contacto…|جهة اتصال جديدة…
+Écrire|Write|Escribir|كتابة
+Effacer « {0} » ?|Delete “{0}”?|¿Borrar «{0}»?|حذف «{0}»؟
+Aucun contact trouvé.|No contact found.|Ningún contacto encontrado.|لم يُعثر على جهة اتصال.
+Nouveau contact|New contact|Nuevo contacto|جهة اتصال جديدة
+Nom|Name|Nombre|الاسم
+Téléphone|Phone|Teléfono|الهاتف
+Adresse e-mail|Email address|Correo electrónico|البريد الإلكتروني
+Date de naissance (12/03/2001)|Date of birth (12/03/2001, day first)|Fecha de nacimiento (12/03/2001)|تاريخ الميلاد (12/03/2001)
+Ton courrier s'ouvre dans Evolution. Les agendas et les contacts en ligne que tu y relies apparaissent aussi ici.|Your mail opens in Evolution. Online calendars and contacts you link there also appear here.|Tu correo se abre en Evolution. Las agendas y contactos en línea que vincules allí también aparecen aquí.|يُفتح بريدك في Evolution. المفكرات وجهات الاتصال التي تربطها هناك تظهر هنا أيضًا.
+Pour relier ta boîte, il te faut ton adresse et ton mot de passe. Gmail et Outlook ouvrent leur propre page de connexion ; chez d'autres fournisseurs, il faut parfois autoriser d'abord l'accès IMAP dans les réglages de la boîte.|To link your mailbox you need your address and password. Gmail and Outlook open their own sign-in page; some other providers first ask you to allow IMAP access in their settings.|Para vincular tu buzón necesitas tu dirección y tu contraseña. Gmail y Outlook abren su propia página; otros proveedores piden antes permitir el acceso IMAP en sus ajustes.|لربط بريدك تحتاج إلى عنوانك وكلمة مرورك. يفتح Gmail وOutlook صفحتهما الخاصة، ويطلب مزودون آخرون السماح أولًا بالوصول عبر IMAP في إعداداتهم.
+Ouvrir le courrier|Open mail|Abrir el correo|فتح البريد
+Relier ma boîte mail|Link my mailbox|Vincular mi buzón|ربط بريدي
+Relier un agenda en ligne|Link an online calendar|Vincular una agenda en línea|ربط مفكرة على الإنترنت
+C'est bientôt.|Coming up soon.|Es dentro de poco.|قريبًا.
