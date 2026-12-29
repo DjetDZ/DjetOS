@@ -1,0 +1,139 @@
+#!/usr/bin/python3
+"""La bouée : un proche voit ton écran pour t'aider, avec un code à usage unique et ton accord.
+djet-bouee [--aider [CODE]|--stop]"""
+import datetime as D, json, os, pwd, signal, socket, subprocess, sys, threading, time
+PID = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-bouee.pid"; a = sys.argv[1:]
+# avant tout le reste : l'arrêt doit être immédiat
+if a[:1] == ["--stop"]:
+    try:
+        p = int(open(PID).read())
+        if b"djet-bouee" in open(f"/proc/{p}/cmdline", "rb").read(): os.kill(p, signal.SIGUSR1)
+    except (OSError, ValueError): pass
+    sys.exit()
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr, date_dite
+from djet_fen import Fen, Gtk, GLib, Gdk, V, ouvrir
+import djet_bouee as B
+H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-bouee.json"; JOURNAL = f"{H}/.local/share/djetos/bouee.json"
+FINS = {"code": "Le code ne correspond pas. Il en faut un nouveau.", "refus": "La demande a été refusée.", "expire": "Personne n'est venu. Le code n'est plus valable.", "role": "Vous êtes tous les deux du même côté : l'un doit choisir « On m'aide », l'autre « J'aide quelqu'un ».", "reseau": "Impossible de joindre le service de mise en relation. Vérifie ta connexion à Internet.", "perdue": "La connexion s'est coupée.", "autre": "C'est terminé.", "ici": "C'est terminé."}
+def lire(f, d):
+    try: return json.load(open(f))
+    except (OSError, ValueError): return d
+def ecrire(f, v): os.makedirs(os.path.dirname(f), exist_ok=True); json.dump(v, open(f + "~", "w"), ensure_ascii=False); os.replace(f + "~", f)
+def nom(): return lire(CONF, {}).get("nom") or pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip() or pwd.getpwuid(os.getuid()).pw_name.capitalize()
+def dire_date(s): d = D.datetime.fromtimestamp(s); return f"{date_dite(d, False)}, {d:%H:%M}"
+class Moteur:
+    def __init__(self, role, code, quoi, fd=None):
+        self.p = subprocess.Popen(["python3", "-W", "ignore", "/usr/share/djetos/djet_bouee.py", role, nom(), code] + ([str(fd)] if fd is not None else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, pass_fds=[fd] if fd is not None else [])
+        def t():
+            vu = False
+            for l in self.p.stdout:
+                try: o = json.loads(l)
+                except ValueError: continue
+                vu = vu or "fin" in o; GLib.idle_add(lambda o=o: (quoi(o), False)[1])
+            vu or GLib.idle_add(lambda: (quoi({"fin": "perdue"}), False)[1])
+        threading.Thread(target=t, daemon=True).start()
+    def dis(self, **k):
+        try: self.p.stdin.write(json.dumps(k) + "\n"); self.p.stdin.flush()
+        except (OSError, ValueError): pass
+    def ferme(self):
+        self.dis(fin=True)
+        try: self.p.stdin.close()
+        except OSError: pass
+class Discussion(Gtk.Box):
+    """quelques lignes échangées pendant l'aide"""
+    def __init__(self, envoie):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6); self.l = V(4); s = self.s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, min_content_height=110); s.add(self.l); self.pack_start(s, True, True, 0); e = self.e = Gtk.Entry(placeholder_text=tr("Écris un message, puis Entrée"), max_length=500); self.add(e)
+        def va(*_): t = e.get_text().strip(); e.set_text(""); t and (envoie(t), self.ajoute(tr("Moi"), t))
+        e.connect("activate", va)
+    def ajoute(self, qui, t): x = Gtk.Label(label=f"{qui} : {t}", xalign=0, wrap=True, selectable=True); x.set_max_width_chars(50); self.l.add(x); x.show(); GLib.timeout_add(80, lambda: (self.s.get_vadjustment().set_value(1e6), False)[1])
+class Barre(Gtk.Window):
+    """toujours visible pendant qu'on regarde l'écran : qui regarde, et comment l'arrêter"""
+    def __init__(self, qui, m, arrete):
+        super().__init__(title=tr("La bouée"), decorated=False, skip_taskbar_hint=True, resizable=False); self.qui, self.m, self.main = qui, m, False; self.set_keep_above(True); self.stick(); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.set_accept_focus(True); v = self.get_screen().get_rgba_visual(); v and self.get_screen().is_composited() and self.set_visual(v); self.get_style_context().add_class("djet"); self.get_style_context().add_class("bouee")
+        b = V(8); b.set_border_width(10); self.add(b); l = Gtk.Box(spacing=12); b.add(l); self.t = Gtk.Label(xalign=0); l.pack_start(self.t, True, True, 0); self.bs = Gtk.Button(); self.bs.connect("clicked", lambda *_: self.souris(not self.main)); l.add(self.bs)
+        x = Gtk.Button(label=tr("Écrire")); l.add(x); s = Gtk.Button(label=tr("Arrêter")); s.get_style_context().add_class("destructive-action"); s.connect("clicked", lambda *_: arrete()); s.set_tooltip_text("Super + Échap"); l.add(s)
+        self.d = Discussion(lambda t: m.dis(message=t)); self.d.set_no_show_all(True); b.add(self.d); x.connect("clicked", lambda *_: self.montre(not self.d.get_visible())); self.etat(); self.show_all(); self.place(); self.connect("size-allocate", lambda *_: self.place()); self.connect("delete-event", lambda *_: (arrete(), True)[1])
+    def place(self): g = Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0); g = g.get_workarea(); self.move(g.x + (g.width - self.get_size()[0]) // 2, g.y)
+    def etat(self): self.t.set_markup("<b>● " + GLib.markup_escape_text((tr("{0} voit ton écran et tient la souris") if self.main else tr("{0} voit ton écran")).replace("{0}", self.qui)) + "</b>"); self.bs.set_label(tr("Reprendre la souris") if self.main else tr("Laisser la souris"))
+    def souris(self, oui): self.m.dis(controle=oui)
+    def montre(self, oui, ici=True): self.d.set_no_show_all(False); self.d.show_all() if oui else self.d.hide(); oui and ici and self.d.e.grab_focus(); self.resize(1, 1)
+class Vue(Gtk.Window):
+    """l'écran de la personne aidée"""
+    def __init__(self, qui, m, fd, ferme):
+        import gi; gi.require_version("GtkVnc", "2.0"); from gi.repository import GtkVnc
+        super().__init__(title=tr("Écran de {0}").replace("{0}", qui)); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.m = m; z = Gdk.Display.get_default().get_monitor(0).get_workarea(); self.set_default_size(min(1280, z.width - 60), min(820, z.height - 60)); self.set_position(Gtk.WindowPosition.CENTER)
+        b = V(0); self.add(b); l = Gtk.Box(spacing=10); l.set_border_width(8); b.add(l); self.t = Gtk.Label(xalign=0, ellipsize=3); l.pack_start(self.t, True, True, 0)
+        self.bs = Gtk.Button(label=tr("Demander la souris")); self.bs.connect("clicked", lambda *_: (m.dis(demande=True), self.t.set_text(tr("Demande envoyée, attends la réponse.")))); l.add(self.bs); x = Gtk.Button(label=tr("Écrire")); l.add(x); f = Gtk.Button(label=tr("Plein écran")); l.add(f); s = Gtk.Button(label=tr("Arrêter")); s.get_style_context().add_class("destructive-action"); s.connect("clicked", lambda *_: self.destroy()); l.add(s)
+        h = Gtk.Box(spacing=0); b.pack_start(h, True, True, 0); e = self.e = GtkVnc.Display(); e.set_scaling(True); hasattr(e, "set_keep_aspect_ratio") and e.set_keep_aspect_ratio(True); e.set_lossy_encoding(True); e.set_read_only(True); e.set_pointer_local(True); e.set_keyboard_grab(False); e.set_size_request(320, 200); h.pack_start(e, True, True, 0)
+        self.d = Discussion(lambda t: m.dis(message=t)); self.d.set_border_width(8); self.d.set_size_request(250, -1); self.d.set_no_show_all(True); h.pack_end(self.d, False, False, 0); x.connect("clicked", lambda *_: self.montre(not self.d.get_visible()))
+        self.plein = False; f.connect("clicked", lambda *_: self.bascule()); self.connect("key-press-event", lambda _, k: k.keyval == Gdk.KEY_F11 and (self.bascule(), True)[1]); self.connect("destroy", lambda *_: ferme()); self.etat(False); self.show_all(); e.open_fd(fd)
+    def bascule(self): self.plein = not self.plein; self.fullscreen() if self.plein else self.unfullscreen()
+    def montre(self, oui, ici=True): self.d.set_no_show_all(False); self.d.show_all() if oui else self.d.hide(); oui and ici and self.d.e.grab_focus()
+    def etat(self, main): self.e.set_read_only(not main); self.bs.set_visible(not main); self.bs.set_no_show_all(main); self.t.set_text(tr("Tu tiens la souris et le clavier.") if main else tr("Tu regardes. La personne garde la souris."))
+class Bouee(Fen):
+    def __init__(self, a):
+        super().__init__("La bouée", 660, 480); self.m = self.barre = self.vue = self.dlg = None; self.debut = None; self.connect("destroy", lambda *_: self.m and self.m.ferme()); self.za = self.onglet("aide", "On m'aide"); self.zb = self.onglet("aidant", "J'aide quelqu'un"); self.repos(); self.repos_b(a[1] if len(a) > 1 else "")
+        open(PID, "w").write(str(os.getpid())); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, lambda: (self.arrete(), True)[1]); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: (self.destroy(), False)[1])
+        if a and a[0] == "--aider": self.show_all(); self.p.set_visible_child_name("aidant")
+    # --- la personne aidée
+    def repos(self, mot=None):
+        z = self.za; self.vide(z); mot and z.add(self.lab(mot, "alerte")); z.add(self.lab("Un proche peut voir ton écran et te guider, depuis chez lui.", "section")); k = V(4); z.add(k); [k.add(self.lab(x)) for x in ("1. Appelle-le au téléphone.", "2. Demande un code ici et dicte-le-lui.", "3. Il le tape dans La bouée, sur son PC DjetOS. Tu acceptes, et il voit ton écran.")]
+        self.bouton("Obtenir un code", self.demarre, z, True); c = self.carte(z); k = V(4); c.pack_start(k, True, True, 0); k.add(self.lab("Attention aux arnaques", "section")); k.add(self.lab("Ne donne un code qu'à quelqu'un que tu connais et que tu as appelé toi-même. Ni ta banque, ni Microsoft, ni la police, ni DjetOS ne t'en demanderont jamais un."))
+        J = lire(JOURNAL, [])[:3]
+        if J: z.add(self.lab("Dernières aides", "section")); [z.add(self.lab(f"{dire_date(x['le'])}  ·  \u2068{x['qui']}\u2069  ·  " + tr("{0} min").replace("{0}", str(max(1, round(x["duree"] / 60)))) + ("  ·  " + tr("a tenu la souris") if x.get("souris") else ""), "petit", True)) for x in J]
+        z.show_all()
+    def demarre(self):
+        self.code = B.nouveau(); z = self.za; self.vide(z); z.add(self.lab("Dicte ce code à ton proche", "section")); self.gros = self.lab("…", "enorme", True, .5); z.add(self.gros); self.st = self.lab("Je prépare le code…", "petit"); z.add(self.st); l = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER); z.add(l); self.bouton("Copier", lambda: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(B.joli(self.code), -1), l); self.bouton("Annuler", self.arrete, l); z.show_all(); self.m = Moteur("aide", self.code, self.nouvelle)
+    def nouvelle(self, o):
+        if o.get("etat") == "attente": self.gros.set_text(B.joli(self.code)); self.st.set_text(tr("Il sert une seule fois, pendant 15 minutes. J'attends ton proche…"))
+        elif "demande" in o: self.accord(o["demande"])
+        elif "connecte" in o: self.debut = time.time(); self.qui = o["connecte"]; self.tenu = False; self.barre = Barre(self.qui, self.m, self.arrete); self.hide(); self.rappel = GLib.timeout_add_seconds(3600, self.encore)
+        elif "message" in o and self.barre: self.barre.d.ajoute(self.qui, o["message"]); self.barre.montre(True, False)
+        elif "demande_controle" in o and self.barre: self.prete()
+        elif "controle" in o and self.barre: self.barre.main = o["controle"]; self.tenu = self.tenu or o["controle"]; self.barre.etat(); self.barre.resize(1, 1)
+        elif "fin" in o: self.termine(o["fin"])
+    def question(self, titre, texte, oui, non, suite, sur=0, secondes=0):
+        """sans bloquer le reste : « Arrêter » doit toujours répondre"""
+        d = Gtk.MessageDialog(transient_for=self if self.get_visible() else self.barre, modal=False, title=tr("La bouée"), message_type=Gtk.MessageType.WARNING, text=titre, secondary_text=texte); d.set_keep_above(True); d.set_position(Gtk.WindowPosition.CENTER); d.set_icon_from_file("/usr/share/djetos/logo.png"); d.add_button(non, 0); b = d.add_button(oui, 1); d.set_default_response(0); self.dlg, m = d, self.m
+        if sur: b.set_sensitive(False); GLib.timeout_add(sur * 1000, lambda: (self.dlg is d and b.set_sensitive(True), False)[1])   # le temps de lire avant de pouvoir dire oui
+        if secondes: GLib.timeout_add_seconds(secondes, lambda: (self.dlg is d and d.response(0), False)[1])
+        def fini(_, r):
+            if self.dlg is d: self.dlg = None; d.destroy(); self.m is m and m and suite(r == 1)
+        d.connect("response", fini); d.present()
+    def accord(self, qui):
+        self.present(); self.question(tr("{0} veut voir ton écran").replace("{0}", qui), tr("Est-ce bien la personne que tu as appelée ? Ferme d'abord ce que tu ne veux pas montrer. Elle ne pourra rien toucher sans ton accord."), tr("Oui, montrer mon écran"), tr("Non"), lambda ok: self.m.dis(accepte=ok), 3)
+    def prete(self):
+        if self.dlg or self.barre.main: return
+        self.question(tr("{0} demande la souris et le clavier").replace("{0}", self.qui), tr("Cette personne pourra agir à ta place. Tu peux reprendre la main à tout moment, en haut de l'écran."), tr("Laisser la souris"), tr("Non"), lambda ok: self.m.dis(controle=ok), 2, 60)
+    def encore(self):
+        if self.barre and not self.dlg: self.question(tr("Tu as encore besoin d'aide ?"), tr("{0} voit ton écran depuis une heure.").replace("{0}", self.qui), tr("Oui, continuer"), tr("Arrêter"), lambda ok: ok or self.arrete(), 0, 120)
+        return bool(self.barre)
+    def arrete(self): self.m and self.m.ferme()
+    def termine(self, raison):
+        self.m = None
+        if self.dlg: d, self.dlg = self.dlg, None; d.destroy()
+        if self.barre: self.barre.destroy(); self.barre = None
+        if self.debut: ecrire(JOURNAL, ([dict(le=self.debut, qui=self.qui, duree=time.time() - self.debut, souris=self.tenu)] + lire(JOURNAL, []))[:50]); GLib.source_remove(self.rappel); self.debut = None
+        self.show(); self.repos(None if raison == "ici" else FINS.get(raison, FINS["perdue"])); self.present()
+    # --- la personne qui aide
+    def repos_b(self, code="", mot=None):
+        z = self.zb; self.vide(z); mot and z.add(self.lab(mot, "alerte")); z.add(self.lab("Ton proche te dicte un code de dix chiffres.", "section")); g = Gtk.Grid(row_spacing=10, column_spacing=12); z.add(g); self.ec = Gtk.Entry(text=code, placeholder_text="48 29 13 07 75", hexpand=True, max_length=20); self.en = Gtk.Entry(text=nom(), max_length=40)
+        for i, (t, e) in enumerate((("Le code", self.ec), ("Ton nom, qu'il verra", self.en))): g.attach(self.lab(t), 0, i, 1, 1); g.attach(e, 1, i, 1, 1); e.connect("activate", lambda *_: self.va())
+        self.bv = self.bouton("Se connecter", self.va, z, True); self.sb = self.lab("Tu verras son écran quand il aura accepté. Pour utiliser sa souris, il faudra le lui demander.", "petit"); z.add(self.sb); z.show_all()
+    def va(self):
+        if self.m: return
+        c = B.lire_code(self.ec.get_text())
+        if not c: self.sb.set_text(tr("Il faut les dix chiffres du code.")); return
+        ecrire(CONF, lire(CONF, {}) | {"nom": self.en.get_text().strip()}); a, b = socket.socketpair(); b.set_inheritable(True); self.fd = a.detach(); self.bv.set_sensitive(False); self.sb.set_text(tr("Je cherche ton proche…")); self.m = Moteur("aidant", c, self.nouvelle_b, b.fileno()); b.close()
+    def nouvelle_b(self, o):
+        if o.get("etat") == "accord": self.qui = o["nom"]; self.sb.set_text(tr("{0} doit accepter sur son écran.").replace("{0}", o["nom"]))
+        elif "connecte" in o: self.vue = Vue(o["connecte"], self.m, self.fd, self.arrete); self.fd = None; self.hide()
+        elif "message" in o and self.vue: self.vue.d.ajoute(self.qui, o["message"]); self.vue.montre(True, False)
+        elif "controle" in o and self.vue: self.vue.etat(o["controle"])
+        elif "fin" in o:
+            self.m = None; v, self.vue = self.vue, None; v and v.destroy()
+            if self.fd: os.close(self.fd); self.fd = None
+            self.show(); self.repos_b("", None if o["fin"] == "ici" else FINS.get(o["fin"], FINS["perdue"])); self.present()
+if a and a[0] != "--aider": sys.exit(__doc__)
+ouvrir(lambda: Bouee(a), b".bouee { border: 2px solid #f472b6; border-top-width: 0; border-radius: 0 0 14px 14px; } .bouee label { font-size: 14px; } .alerte { color: #f9a8d4; font-weight: bold; } .enorme { font-size: 44px; font-weight: bold; }")

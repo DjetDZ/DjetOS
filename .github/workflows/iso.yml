@@ -17,6 +17,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y gpgv distro-info-data && sudo add-apt-repository -y universe && sudo add-apt-repository -y multiverse
       - name: Vérifier les services dont DjetOS dépend
         run: python3 tests/veille.py
+      - name: La bouée sur le vrai Internet
+        if: always()
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth x11vnc magic-wormhole >/dev/null && xvfb-run -a /usr/bin/python3 tests/bouee_reelle.py
   image:
     strategy:
       fail-fast: false
@@ -33,7 +36,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants

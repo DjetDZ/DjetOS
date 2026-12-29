@@ -1,5 +1,71 @@
 [
  {
+  "version": "13.3",
+  "titre": "La bouée",
+  "notes": {
+   "fr": [
+    "Un proche peut voir ton écran et te guider depuis chez lui, avec un code à usage unique.",
+    "Il ne touche à la souris que si tu acceptes, et tu la reprends d'un clic.",
+    "Tout est chiffré entre vos deux PC, et rien ne reste ouvert après.",
+    "Un bandeau montre toujours qui regarde. Super + Échap arrête tout."
+   ],
+   "en": [
+    "Someone you know can see your screen and guide you from home, with a one-time code.",
+    "They only get the mouse if you agree, and you take it back in one click.",
+    "Everything is encrypted between your two PCs, and nothing stays open afterwards.",
+    "A banner always shows who is watching. Super + Esc stops everything."
+   ],
+   "es": [
+    "Alguien cercano puede ver tu pantalla y guiarte desde su casa, con un código de un solo uso.",
+    "Solo toca el ratón si aceptas, y lo recuperas con un clic.",
+    "Todo va cifrado entre vuestros dos PC, y nada queda abierto después.",
+    "Una barra muestra siempre quién mira. Super + Esc lo detiene todo."
+   ],
+   "ar": [
+    "يمكن لشخص تعرفه أن يرى شاشتك ويرشدك من بيته، برمز يُستعمل مرة واحدة.",
+    "لا يمسك الفأرة إلا إذا وافقت، وتستعيدها بنقرة.",
+    "كل شيء مشفر بين الحاسوبين، ولا يبقى شيء مفتوحًا بعد ذلك.",
+    "يظهر شريط دائمًا من يشاهد. Super + Esc يوقف كل شيء."
+   ],
+   "de": [
+    "Jemand Vertrautes kann deinen Bildschirm sehen und dir von zu Hause helfen, mit einem Einmalcode.",
+    "Die Maus gibt es nur mit deiner Zustimmung, ein Klick holt sie zurück.",
+    "Alles ist zwischen euren PCs verschlüsselt, danach bleibt nichts offen.",
+    "Eine Leiste zeigt immer, wer zuschaut. Super + Esc stoppt alles."
+   ],
+   "it": [
+    "Una persona cara può vedere il tuo schermo e guidarti da casa, con un codice usa e getta.",
+    "Usa il mouse solo se accetti, e te lo riprendi con un clic.",
+    "Tutto è cifrato tra i vostri due PC e dopo non resta nulla di aperto.",
+    "Una barra mostra sempre chi guarda. Super + Esc ferma tutto."
+   ],
+   "pt": [
+    "Alguém próximo pode ver o teu ecrã e guiar-te a partir de casa, com um código de uso único.",
+    "Só usa o rato se aceitares, e retomas o controlo com um clique.",
+    "Tudo é cifrado entre os dois PC, e nada fica aberto depois.",
+    "Uma barra mostra sempre quem está a ver. Super + Esc para tudo."
+   ],
+   "nl": [
+    "Een bekende kan je scherm zien en je vanaf thuis helpen, met een eenmalige code.",
+    "De muis krijgt die alleen als jij akkoord gaat, en je neemt hem met één klik terug.",
+    "Alles is versleuteld tussen jullie pc's, en daarna blijft niets open.",
+    "Een balk toont altijd wie meekijkt. Super + Esc stopt alles."
+   ],
+   "pl": [
+    "Ktoś bliski może zobaczyć twój ekran i pomóc ci z domu, za jednorazowym kodem.",
+    "Mysz dostaje tylko za twoją zgodą, a odbierasz ją jednym kliknięciem.",
+    "Wszystko jest szyfrowane między komputerami, a potem nic nie zostaje otwarte.",
+    "Pasek zawsze pokazuje, kto patrzy. Super + Esc zatrzymuje wszystko."
+   ],
+   "tr": [
+    "Bir yakının tek kullanımlık kodla evinden ekranını görüp sana yol gösterebilir.",
+    "Fareyi yalnızca kabul edersen kullanır, tek tıkla geri alırsın.",
+    "İki bilgisayar arasında her şey şifrelidir, sonrasında hiçbir şey açık kalmaz.",
+    "Bir çubuk kimin izlediğini hep gösterir. Super + Esc her şeyi durdurur."
+   ]
+  }
+ },
+ {
   "version": "13.2",
   "titre": "Babel",
   "notes": {

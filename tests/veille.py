@@ -44,9 +44,15 @@ def base():
 def depot():
     j = json.load(ouvre("https://raw.githubusercontent.com/DjetDZ/DjetOS/depot/nouveautes.json")); t = ouvre("https://raw.githubusercontent.com/DjetDZ/DjetOS/depot/dists/stable/InRelease").read(); r = subprocess.run(["gpgv", "--keyring", F + "/djetos-archive-keyring.gpg"], input=t, capture_output=True); return None if j and r.returncode == 0 else "signature refusée"
 def boutique(i): return lambda: ouvre(f"https://flathub.org/api/v2/appstream/{i}").read(1) and None
+def bouee(quoi):
+    import socket; sys.path.insert(0, F); import djet_bouee as B; r, p = B.relais()
+    if quoi == "rencontre":
+        h, port = r.split("//")[1].split("/")[0].split(":"); s = socket.create_connection((h, int(port)), 20); s.sendall(f"GET /v1 HTTP/1.1\r\nHost: {h}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+        l = s.recv(200).split(b"\r\n")[0].decode(); return None if " 101" in l else l
+    _, h, port = p.split(":")[:3]; socket.create_connection((h, int(port)), 20).close()
 if __name__ == "__main__":
     for x in modeles(json.load(open(F + "/modeles.json"))): essai("modèle " + x["url"].rsplit("/", 1)[1], fichier(x))
-    essai("météo MET Norway", meteo); essai("mots de passe divulgués", fuites); essai("noms chiffrés Quad9", quad9)
+    essai("météo MET Norway", meteo); essai("mots de passe divulgués", fuites); essai("noms chiffrés Quad9", quad9); essai("La bouée, rencontre", lambda: bouee("rencontre")); essai("La bouée, passage", lambda: bouee("passage"))
     for ip in ("1.1.1.3", "1.0.0.3"): essai("filtre famille " + ip, famille(ip))
     essai("recherche filtrée Google", strict("forcesafesearch.google.com", "216.239.38.120")); essai("YouTube modéré", strict("restrictmoderate.youtube.com", "216.239.38.119")); [essai("recherche filtrée " + n, lambda n=n: None if dns("1.1.1.3", n) else "n'existe plus") for n in ("strict.bing.com", "safe.duckduckgo.com", "strict-safe-search.ecosia.org")]
     essai("Flathub", lambda: ouvre("https://dl.flathub.org/repo/flathub.flatpakrepo").read(1) and None)

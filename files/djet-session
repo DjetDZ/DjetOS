@@ -24,6 +24,7 @@ djet-vitesse leger auto
 [ -e "$c/djetos-eveil" ] && { systemctl --user import-environment DISPLAY XAUTHORITY LANG; systemctl --user start djet-eveil.service; }
 [ -x /usr/bin/xdotool ] && [ ! -e "$c/djetos-dictee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>h' -n -t string -s 'djet-copiste --dicter'; touch "$c/djetos-dictee-ok"; }
 [ -x /usr/bin/ffmpeg ] && [ ! -e "$c/djetos-studio-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super><Shift>r' -n -t string -s 'djet-studio --filmer'; touch "$c/djetos-studio-ok"; }
+[ -x /usr/bin/x11vnc ] && [ ! -e "$c/djetos-bouee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>Escape' -n -t string -s 'djet-bouee --stop'; touch "$c/djetos-bouee-ok"; }
 [ -s "$HOME/.local/share/djetos/rappels.json" ] && djet-double --reprendre
 djet-egal --session
 djet-accueil --auto &

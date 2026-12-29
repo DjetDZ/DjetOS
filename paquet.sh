@@ -16,7 +16,7 @@ Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
 Section: misc
 Priority: optional
 Depends: $(tr '\n' ' ' < dependances.txt | sed 's/ *$//; s/ /, /g')
-Recommends: restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, xdotool, gocryptfs, xserver-xephyr, matchbox-window-manager
+Recommends: x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, xdotool, gocryptfs, xserver-xephyr, matchbox-window-manager
 Homepage: https://github.com/DjetDZ/DjetOS
 Description: Outils et identité de DjetOS
  Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.

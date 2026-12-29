@@ -245,12 +245,15 @@ Clavier à l'écran|On-screen keyboard|Teclado en pantalla|لوحة مفاتيح
 Ouvrir l'assistant|Open the assistant|Abrir el asistente|فتح المساعد
 Faire le bilan|Run the report|Hacer el informe|إعداد التقرير
 """
+# les phrases ajoutées depuis la 13.3 : dix colonnes, une langue chacune (fr en es ar de it pt nl pl tr)
+N = [l.split("|") for l in open("babel/phrases.txt").read().split("\n") if l.strip()]; assert all(len(x) == 10 for x in N), [x[0] for x in N if len(x) != 10]
 for i, code in enumerate(("en", "es", "ar"), 1):
     d = {}
     for l in (L + BOUTONS + open("langues2.txt").read()).split("\n"):
         if l.count("|") == 3:
             c = l.split("|"); d[c[0].replace("\\n", "\n")] = c[i].replace("\\n", "\n")
         elif l.strip(): raise SystemExit("ligne mal formée : " + l)
+    d.update({x[0]: x[i] for x in N})
     for k, v in MOTS.items(): d["mots:" + k] = v[i - 1]
     for k, v in EXPL.items(): d["expl:" + k] = v[i - 1]
     json.dump(d, open(f"files/langues/{code}.json", "w"), ensure_ascii=False, indent=1)
@@ -259,8 +262,8 @@ for i, code in enumerate(("en", "es", "ar"), 1):
 # les six autres langues ont chacune leur fichier, babel/XX.json ; une phrase qui n'y est pas encore sort en anglais
 import re
 E = json.load(open("files/langues/en.json"))
-for code in ("de", "it", "pt", "nl", "pl", "tr"):
-    B = json.load(open(f"babel/{code}.json")); f = lambda s: sorted(re.findall(r"\{\d\}", s))
+for i, code in enumerate(("de", "it", "pt", "nl", "pl", "tr"), 4):
+    B = json.load(open(f"babel/{code}.json")) | {x[0]: x[i] for x in N}; f = lambda s: sorted(re.findall(r"\{\d\}", s))
     for k, v in B.items():
         if k in E and f(k) != f(v): raise SystemExit(f"{code} : {k}")
     json.dump({k: B.get(k, v) for k, v in E.items()}, open(f"files/langues/{code}.json", "w"), ensure_ascii=False, indent=1)

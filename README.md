@@ -10,6 +10,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La voix : écris ton problème en français simple, elle propose la réparation
 - Le murmure : parle à ton PC (Super + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet
 - Le cerveau : un assistant pour expliquer, corriger et résumer, qui tourne sur ton PC
+- La bouée : un proche voit ton écran et te guide depuis chez lui, avec un code à usage unique et ton accord
 - Le double : demande « range mes téléchargements », il te montre ce qu'il va faire et attend ton accord
 - Le copiste : sort le texte d'une photo ou d'un scan, écrit ce que tu dictes (Super + H)
 - Boutique DjetOS : une sélection de logiciels, un clic pour installer

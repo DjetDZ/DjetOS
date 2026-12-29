@@ -23,7 +23,15 @@ Clé principale perdue ou volée : signer avec celle de secours une version qui 
 
 ## Chaque mois
 
-GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
+GitHub refabrique les images, les essaie, et vérifie les services extérieurs (`tests/veille.py`) : modèles de voix, météo, filtres pour enfants, logiciels de la boutique, relais de La bouée. Un échec arrive par courriel. GitHub suspend ces essais après 60 jours sans changement dans le projet : il suffit de les réactiver dans l'onglet Actions.
+
+## Le relais de La bouée
+
+Pour se trouver, les deux PC passent par les serveurs publics de magic-wormhole (rencontre) et de Debian (passage, seulement si les pare-feu empêchent la liaison directe). Ils sont tenus par des bénévoles et ne voient que des données chiffrées. S'ils ferment, ou si DjetOS grandit beaucoup, il faut un relais à soi : `pip install magic-wormhole-mailbox-server magic-wormhole-transit-relay`, puis changer les deux adresses dans `files/djet_bouee.py`. Une école ou une association peut donner les siennes sans toucher au code, dans `/etc/djetos/bouee.json` :
+
+```json
+{"rencontre": "ws://relais.exemple.org:4000/v1", "passage": "tcp:relais.exemple.org:4001"}
+```
 
 ## Dates à retenir
 
