@@ -1024,3 +1024,82 @@ Ouvrir Le phénix|Open The Phoenix|Abrir El Fénix|فتح العنقاء
 Aucun disque externe branché.|No external disk plugged in.|Ningún disco externo conectado.|لا قرص خارجي موصول.
 Autre dossier…|Other folder…|Otra carpeta…|مجلد آخر…
 Ko|KB|KB|ك.ب
+La sentinelle|The Sentinel|El Centinela|الحارس
+Bilan|Check-up|Balance|الحصيلة
+Mots de passe|Passwords|Contraseñas|كلمات المرور
+Reconnaître une arnaque|Spot a scam|Reconocer una estafa|كشف الاحتيال
+Vérifier maintenant|Check now|Comprobar ahora|تحقق الآن
+Vérifier|Check|Comprobar|تحقق
+Un autre|Another|Otra|أخرى
+Ce mot de passe a-t-il fuité ?|Has this password leaked?|¿Se ha filtrado esta contraseña?|هل تسربت كلمة المرور هذه؟
+Des milliards de mots de passe volés circulent. Tape le tien : seuls cinq caractères d'une empreinte partent vers Have I Been Pwned, jamais le mot de passe.|Billions of stolen passwords are in circulation. Type yours: only five characters of a fingerprint go to Have I Been Pwned, never the password.|Circulan miles de millones de contraseñas robadas. Escribe la tuya: solo cinco caracteres de una huella van a Have I Been Pwned, nunca la contraseña.|مليارات كلمات المرور المسروقة متداولة. اكتب كلمتك: تُرسل خمسة أحرف فقط من بصمتها إلى Have I Been Pwned، وليس الكلمة نفسها أبدًا.
+En fabriquer un solide|Make a strong one|Crear una fuerte|إنشاء كلمة قوية
+Un mot de passe différent par site. Firefox les retient pour toi : pas besoin de les apprendre.|A different password for each site. Firefox remembers them for you: no need to learn them.|Una contraseña distinta por sitio. Firefox las recuerda por ti: no hace falta aprenderlas.|كلمة مرور مختلفة لكل موقع. يحفظها Firefox عنك فلا حاجة لتعلمها.
+Tu as déjà payé ou donné un code ? Appelle ta banque tout de suite, puis va sur 17cyber.gouv.fr en France.|Already paid or given a code? Call your bank right away, then go to 17cyber.gouv.fr in France.|¿Ya has pagado o dado un código? Llama a tu banco enseguida y, en Francia, ve a 17cyber.gouv.fr.|هل دفعت أو أعطيت رمزًا؟ اتصل بمصرفك فورًا ثم زر 17cyber.gouv.fr في فرنسا.
+Premier bilan dans quelques minutes.|First check-up in a few minutes.|Primer balance en unos minutos.|أول حصيلة بعد دقائق.
+Dernier bilan : |Last check-up: |Último balance: |آخر حصيلة: 
+Une chose à régler|One thing to fix|Una cosa por arreglar|أمر واحد للإصلاح
+{0} choses à régler|{0} things to fix|{0} cosas por arreglar|{0} أمور للإصلاح
+Le service ne répond pas. Vérifie Internet.|The service is not answering. Check the Internet.|El servicio no responde. Revisa Internet.|الخدمة لا تجيب. تحقق من الإنترنت.
+Bien protégé, avec un conseil|Well protected, with one tip|Bien protegido, con un consejo|محمي جيدًا مع نصيحة
+Bien protégé, avec {0} conseils|Well protected, with {0} tips|Bien protegido, con {0} consejos|محمي جيدًا مع {0} نصائح
+Ton PC est bien protégé|Your PC is well protected|Tu PC está bien protegido|حاسوبك محمي جيدًا
+Il n'apparaît dans aucune fuite connue.|It does not appear in any known leak.|No aparece en ninguna filtración conocida.|لا تظهر في أي تسريب معروف.
+C'est moi|It was me|Fui yo|أنا من فعل ذلك
+Tu confirmes que c'est bien toi ?|Do you confirm it was you?|¿Confirmas que fuiste tú?|هل تؤكد أنك أنت؟
+Vu {0} fois dans des fuites : change-le partout où tu l'utilises.|Seen {0} times in leaks: change it everywhere you use it.|Visto {0} veces en filtraciones: cámbiala en todas partes.|ظهرت {0} مرة في التسريبات: غيّرها أينما استعملتها.
+Pour le compte {0}|For the account {0}|Para la cuenta {0}|للحساب {0}
+Nouveau mot de passe|New password|Nueva contraseña|كلمة مرور جديدة
+Les deux mots de passe sont différents.|The two passwords are different.|Las dos contraseñas son distintas.|كلمتا المرور مختلفتان.
+Copier|Copy|Copiar|نسخ
+Voir|See|Ver|عرض
+Le faux support|Fake tech support|El falso soporte|الدعم الفني المزيف
+Une page dit que ton PC est bloqué et donne un numéro à appeler ? C'est faux. Ferme la page. Personne ne détecte un virus depuis un site.|A page says your PC is locked and gives a number to call? It's fake. Close the page. Nobody can detect a virus from a website.|¿Una página dice que tu PC está bloqueado y da un número? Es falso. Ciérrala. Nadie detecta un virus desde una web.|صفحة تقول إن حاسوبك مقفل وتعطي رقمًا؟ هذا كذب. أغلقها. لا أحد يكتشف فيروسًا من موقع.
+Le colis ou l'amende|The parcel or the fine|El paquete o la multa|الطرد أو الغرامة
+Un message réclame une petite somme pour un colis, une amende ou ta carte Vitale ? N'ouvre pas le lien. Va toi-même sur le site officiel.|A message asks for a small sum for a parcel, a fine or a health card? Don't open the link. Go to the official site yourself.|¿Un mensaje pide una pequeña suma por un paquete, una multa o tu tarjeta sanitaria? No abras el enlace. Ve tú al sitio oficial.|رسالة تطلب مبلغًا صغيرًا لطرد أو غرامة أو بطاقة صحية؟ لا تفتح الرابط. اذهب بنفسك إلى الموقع الرسمي.
+Le faux conseiller|The fake bank adviser|El falso asesor|المستشار المزيف
+Ta banque ne demande jamais un code reçu par SMS, ni de valider un paiement pour l'annuler. Raccroche et rappelle le numéro au dos de ta carte.|Your bank never asks for a code sent by text, nor to approve a payment in order to cancel it. Hang up and call the number on the back of your card.|Tu banco nunca pide un código recibido por SMS ni validar un pago para anularlo. Cuelga y llama al número del dorso de tu tarjeta.|لا يطلب مصرفك أبدًا رمزًا وصلك برسالة ولا الموافقة على دفعة لإلغائها. أغلق الخط واتصل بالرقم خلف بطاقتك.
+Le proche en urgence|The relative in trouble|El familiar en apuros|القريب في ورطة
+« J'ai changé de numéro, j'ai besoin d'argent » : appelle l'ancien numéro avant tout.|"I changed my number, I need money": call the old number first.|«He cambiado de número, necesito dinero»: llama primero al número antiguo.|«غيّرت رقمي وأحتاج مالًا»: اتصل بالرقم القديم أولًا.
+Le fichier surprise|The surprise file|El archivo sorpresa|الملف المفاجئ
+Une pièce jointe que tu n'attendais pas ? Clic droit, Ouvrir dans la bulle : elle ne pourra rien voir de ton PC.|An attachment you weren't expecting? Right-click, open it in the bubble: it won't see anything on your PC.|¿Un adjunto que no esperabas? Clic derecho, abrir en la burbuja: no verá nada de tu PC.|مرفق لم تكن تنتظره؟ انقر يمينًا وافتحه في الفقاعة: لن يرى شيئًا من حاسوبك.
+Un nouveau programme démarre avec ta session : {0}.|A new program starts with your session: {0}.|Un nuevo programa arranca con tu sesión: {0}.|برنامج جديد يبدأ مع جلستك: {0}.
+Le pare-feu bloque les connexions venues de l'extérieur.|The firewall blocks connections from outside.|El cortafuegos bloquea las conexiones del exterior.|يحجب جدار الحماية الاتصالات القادمة من الخارج.
+Le pare-feu est éteint : les autres appareils du réseau peuvent atteindre ce PC.|The firewall is off: other devices on the network can reach this PC.|El cortafuegos está apagado: otros aparatos de la red pueden llegar a este PC.|جدار الحماية مطفأ: يمكن لأجهزة الشبكة الوصول إلى هذا الحاسوب.
+Le rallumer|Turn it on|Encenderlo|تشغيله
+Les mises à jour de sécurité automatiques sont coupées.|Automatic security updates are off.|Las actualizaciones de seguridad automáticas están desactivadas.|تحديثات الأمان التلقائية متوقفة.
+Les remettre|Turn them on|Activarlas|تفعيلها
+Une correction importante attend un redémarrage.|An important fix is waiting for a restart.|Una corrección importante espera un reinicio.|إصلاح مهم ينتظر إعادة التشغيل.
+Le compte {0} n'a pas de mot de passe : n'importe qui peut l'ouvrir.|The account {0} has no password: anyone can open it.|La cuenta {0} no tiene contraseña: cualquiera puede abrirla.|الحساب {0} بلا كلمة مرور: يمكن لأي شخص فتحه.
+Lui en donner un|Give it one|Ponerle una|تعيين كلمة
+Le PC s'ouvre sans demander de mot de passe (compte {0}).|The PC opens without asking for a password (account {0}).|El PC se abre sin pedir contraseña (cuenta {0}).|يفتح الحاسوب دون طلب كلمة مرور (الحساب {0}).
+Le demander|Ask for it|Pedirla|طلبها
+Nouveau compte avec tous les droits : {0}. Si ce n'est pas toi, supprime-le.|New account with full rights: {0}. If it wasn't you, delete it.|Nueva cuenta con todos los permisos: {0}. Si no fuiste tú, bórrala.|حساب جديد بكل الصلاحيات: {0}. إن لم تكن أنت فاحذفه.
+On peut se connecter à ce PC à distance avec un simple mot de passe (SSH).|This PC can be reached remotely with just a password (SSH).|Se puede entrar a este PC a distancia con una simple contraseña (SSH).|يمكن الدخول إلى هذا الحاسوب عن بعد بكلمة مرور فقط (SSH).
+Exiger une clé|Require a key|Exigir una clave|طلب مفتاح
+Couper l'accès|Cut access|Cortar el acceso|قطع الوصول
+{0} essais de mot de passe ratés depuis le réseau en un jour. Quelqu'un essaie d'entrer.|{0} failed password attempts from the network in a day. Someone is trying to get in.|{0} intentos de contraseña fallidos desde la red en un día. Alguien intenta entrar.|{0} محاولة كلمة مرور فاشلة من الشبكة في يوم. أحدهم يحاول الدخول.
+{0} mots de passe ratés sur ce PC en un jour. Si ce n'est pas toi, change le tien.|{0} wrong passwords on this PC in a day. If it wasn't you, change yours.|{0} contraseñas erróneas en este PC en un día. Si no fuiste tú, cambia la tuya.|{0} كلمة مرور خاطئة على هذا الحاسوب في يوم. إن لم تكن أنت فغيّر كلمتك.
+Des programmes du système ont été modifiés : {0}.|System programs have been modified: {0}.|Se han modificado programas del sistema: {0}.|عُدّلت برامج من النظام: {0}.
+Un programme inconnu a tous les droits : {0}.|An unknown program has full rights: {0}.|Un programa desconocido tiene todos los permisos: {0}.|برنامج مجهول يملك كل الصلاحيات: {0}.
+Les programmes du système sont intacts.|System programs are intact.|Los programas del sistema están intactos.|برامج النظام سليمة.
+Nouvelle source de logiciels : {0}. Elle peut installer des programmes sur ce PC.|New software source: {0}. It can install programs on this PC.|Nueva fuente de programas: {0}. Puede instalar programas en este PC.|مصدر برامج جديد: {0}. يمكنه تثبيت برامج على هذا الحاسوب.
+Les autres comptes de ce PC peuvent lire tes fichiers.|Other accounts on this PC can read your files.|Las otras cuentas de este PC pueden leer tus archivos.|يمكن لحسابات أخرى قراءة ملفاتك.
+Les fermer|Close them|Cerrarlos|إغلاقها
+Aucune copie de tes fichiers : un virus ou un disque cassé peut tout emporter.|No copy of your files: a virus or a broken disk could take everything.|Ninguna copia de tus archivos: un virus o un disco roto puede llevárselo todo.|لا نسخة من ملفاتك: قد يضيع كل شيء بفيروس أو قرص معطل.
+La protection des programmes (AppArmor) est éteinte.|Program protection (AppArmor) is off.|La protección de los programas (AppArmor) está apagada.|حماية البرامج (AppArmor) مطفأة.
+Le démarrage est vérifié (Secure Boot).|Startup is verified (Secure Boot).|El arranque está verificado (Secure Boot).|الإقلاع موثّق (Secure Boot).
+Le démarrage n'est pas vérifié : Secure Boot s'active dans le BIOS du PC.|Startup is not verified: Secure Boot is turned on in the PC's BIOS.|El arranque no está verificado: Secure Boot se activa en la BIOS del PC.|الإقلاع غير موثّق: يُفعّل Secure Boot من BIOS الحاسوب.
+Le disque est chiffré : illisible en cas de vol.|The disk is encrypted: unreadable if stolen.|El disco está cifrado: ilegible en caso de robo.|القرص مشفر: غير مقروء عند السرقة.
+Le disque n'est pas chiffré. Pour tes papiers importants, utilise le coffre-fort.|The disk is not encrypted. For important papers, use the vault.|El disco no está cifrado. Para tus papeles importantes, usa la caja fuerte.|القرص غير مشفر. استعمل الخزنة لأوراقك المهمة.
+{0} corrections de sécurité attendent d'être installées.|{0} security fixes are waiting to be installed.|{0} correcciones de seguridad esperan ser instaladas.|{0} إصلاح أمني ينتظر التثبيت.
+Les installer|Install them|Instalarlas|تثبيتها
+Dernière copie de tes fichiers il y a {0} jours.|Last copy of your files {0} days ago.|Última copia de tus archivos hace {0} días.|آخر نسخة من ملفاتك قبل {0} يومًا.
+Tes fichiers ont une copie récente.|Your files have a recent copy.|Tus archivos tienen una copia reciente.|لملفاتك نسخة حديثة.
+{0} corrections de sécurité arrivent toutes seules cette nuit.|{0} security fixes will arrive on their own tonight.|{0} correcciones de seguridad llegarán solas esta noche.|{0} إصلاح أمني سيصل تلقائيًا الليلة.
+Les installer maintenant|Install them now|Instalarlas ahora|تثبيتها الآن
+Les corrections de sécurité sont à jour.|Security fixes are up to date.|Las correcciones de seguridad están al día.|إصلاحات الأمان محدّثة.
+Suis-je protégé ?|Am I protected?|¿Estoy protegido?|هل أنا محمي؟
+Le bilan de sécurité en clair, avec un bouton pour chaque chose à régler. Et de quoi reconnaître une arnaque.|A plain security check-up, with a button for each thing to fix. And how to spot a scam.|El balance de seguridad en claro, con un botón para cada cosa. Y cómo reconocer una estafa.|حصيلة أمان واضحة مع زر لكل إصلاح، وكيف تكشف الاحتيال.
+Ouvrir La sentinelle|Open The Sentinel|Abrir El Centinela|فتح الحارس
+{0} programmes du système diffèrent de l'original, déjà connus de toi.|{0} system programs differ from the original, already known to you.|{0} programas del sistema difieren del original, ya conocidos por ti.|{0} من برامج النظام تختلف عن الأصل وهي معروفة لديك.

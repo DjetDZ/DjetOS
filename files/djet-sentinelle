@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""La sentinelle : le bilan de sécurité du PC, et des avis seulement quand il y a quelque chose à faire.
+djet-sentinelle            fenêtre
+djet-sentinelle --texte    le bilan en clair
+djet-sentinelle --releve   relevé (service système)
+djet-sentinelle --auto     prévient si besoin"""
+import json, os, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_sentinelle as S
+a = sys.argv[1:]
+def bilan():
+    try: c = json.load(open(S.ETAT))
+    except (OSError, ValueError): return None, 0
+    return S.juger(c["faits"], c["repere"], S.personnel()), c["faits"]["date"]
+def dit(t, v): return tr(t).format(*v)
+if a:
+    if a[0] == "--releve": S.releve()
+    elif a[0] == "--texte":
+        R, _ = bilan(); [print({0: "✔", 1: "!", 2: "✘", None: "·"}[k], dit(t, v)) for _, k, t, v, _ in R or []] or print(tr("Premier bilan dans quelques minutes."))
+    elif a[0] == "--auto":
+        if "boot=casper" in open("/proc/cmdline").read(): sys.exit()
+        f = os.path.expanduser("~/.config/djetos/sentinelle.json"); R, _ = bilan()
+        if R is None: sys.exit()
+        try: vus = json.load(open(f))
+        except (OSError, ValueError): vus = {}
+        o, m = S.avis(R, vus, S.personnel()["demarrage"]); os.makedirs(os.path.dirname(f), exist_ok=True); json.dump(m, open(f, "w")); voir = False
+        if o:   # un seul message, même s'il y a plusieurs choses
+            k = max(x[0] for x in o); voir = subprocess.run(["notify-send", "-a", "DjetOS", "-i", "security-medium" if k == 1 else "security-low", "-u", "critical" if k == 2 else "normal", "-t", "20000", "--action=voir=" + tr("Voir"), tr("La sentinelle"), "\n".join(dit(t, v) for _, t, v in o[:4]).replace("&", "&amp;").replace("<", "&lt;")], capture_output=True, text=True).stdout.strip() == "voir"
+        voir and subprocess.Popen(["djet-sentinelle"], start_new_session=True)
+    else: sys.exit(__doc__)
+    sys.exit()
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+class Sentinelle(Fen):
+    def __init__(self): super().__init__("La sentinelle", 760, 680); self.b1 = self.onglet("bilan", "Bilan"); self.b2 = self.onglet("mdp", "Mots de passe"); self.b3 = self.onglet("savoir", "Reconnaître une arnaque"); self.t = self.lab("", "grand"); self.b1.add(self.t); self.z = self.liste(self.b1); l = Gtk.Box(spacing=8); self.b1.add(l); self.bv = self.bouton("Vérifier maintenant", self.verifie, l); self.q = self.lab("", "petit"); l.add(self.q); self.motdepasse(); self.arnaques(); self.montre()
+    def montre(self):
+        R, d = bilan(); self.vide(self.z); c = self.t.get_style_context(); [c.remove_class(k) for k in ("bien", "alerte")]
+        if R is None: self.t.set_text(tr("Premier bilan dans quelques minutes.")); return
+        n = sum(1 for x in R if x[1] == 2); m = sum(1 for x in R if x[1] == 1); c.add_class("alerte" if n or m else "bien"); self.t.set_text(tr("{0} choses à régler").replace("{0}", str(n)) if n > 1 else tr("Une chose à régler") if n else tr("Bien protégé, avec {0} conseils").replace("{0}", str(m)) if m > 1 else tr("Bien protégé, avec un conseil") if m else tr("Ton PC est bien protégé"))
+        for _, k, t, v, b in R:
+            c = self.carte(self.z); c.add(Gtk.Image(icon_name={0: "security-high", 1: "security-medium", 2: "security-low", None: "dialog-information"}[k], pixel_size=26)); c.pack_start(self.lab(dit(t, v), {2: "alerte"}.get(k), True), True, True, 0)
+            if b: self.bouton(b[0], lambda b=b: self.regle(b[1]), c, k == 2)
+        self.q.set_text(tr("Dernier bilan : ") + time.strftime("%d/%m %H:%M", time.localtime(d))); self.z.show_all()
+    def admin(self, *c, entree=None):
+        self.q.set_text(tr("Un instant…")); self.bv.set_sensitive(False)
+        def f(): r = subprocess.run(["pkexec", "djet-admin", *c], input=entree, capture_output=True, text=True).returncode; r == 0 and c[0] != "sentinelle" and subprocess.run(["pkexec", "djet-admin", "sentinelle"], capture_output=True); return r
+        def fini(r, e): self.bv.set_sensitive(True); self.montre(); r and r not in (126, 127) and self.dit(tr("Ça n'a pas marché : ") + str(r))
+        self.fond(f, fini)
+    def verifie(self): self.admin("sentinelle")
+    def regle(self, b):
+        if b == "phenix": subprocess.Popen(["djet-phenix"], start_new_session=True)
+        elif b == "coffre": subprocess.Popen(["djet-coffre"], start_new_session=True)
+        elif b == "dossier": os.chmod(os.path.expanduser("~"), 0o750); self.montre()
+        elif b == "comptes":
+            u = next((x[3][0] for x in bilan()[0] if x[0].startswith("vide-")), None); w, g = self.dialogue("Nouveau mot de passe"); g.add(self.lab(tr("Pour le compte {0}").replace("{0}", u), None, True)); E = [Gtk.Entry(visibility=False, activates_default=True, width_chars=30) for _ in "ab"]; [g.add(e) for e in E]; w.show_all(); o = w.run(); x, y = (e.get_text() for e in E); w.destroy()
+            if o == 1: self.admin("mdp", u, entree=x + "\n") if x and x == y else self.dit(tr("Les deux mots de passe sont différents."))
+        elif b.startswith("ok:"): self.sur(tr("Tu confirmes que c'est bien toi ?"), "C'est moi") and self.admin("sentinelle-ok", b[3:])
+        else: self.admin(b)
+    def motdepasse(self):
+        b = self.b2; b.add(self.lab("Ce mot de passe a-t-il fuité ?", "section")); b.add(self.lab("Des milliards de mots de passe volés circulent. Tape le tien : seuls cinq caractères d'une empreinte partent vers Have I Been Pwned, jamais le mot de passe.", "petit")); l = Gtk.Box(spacing=8); b.add(l); e = Gtk.Entry(visibility=False, width_chars=34); l.add(e); r = self.lab("", None, True)
+        def va(*_):
+            m = e.get_text()
+            if not m: return
+            r.set_text(tr("Un instant…")); c = r.get_style_context(); [c.remove_class(k) for k in ("bien", "alerte")]
+            def fini(n, x): e.set_text(""); c.add_class("alerte" if n or x else "bien"); r.set_text(tr("Le service ne répond pas. Vérifie Internet.") if x else tr("Vu {0} fois dans des fuites : change-le partout où tu l'utilises.").replace("{0}", f"{n:,}".replace(",", "\u202f")) if n else tr("Il n'apparaît dans aucune fuite connue."))
+            self.fond(lambda: S.fuite(m), fini)
+        e.connect("activate", va); self.bouton("Vérifier", va, l, True); b.add(r); b.add(self.lab("En fabriquer un solide", "section")); l = Gtk.Box(spacing=8); b.add(l); s = Gtk.Entry(editable=False, width_chars=34); l.add(s)
+        def neuf():
+            import secrets; A = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; s.set_text("-".join("".join(secrets.choice(A) for _ in range(5)) for _ in range(4)))
+        self.bouton("Un autre", neuf, l); self.bouton("Copier", lambda: Gtk.Clipboard.get_default(self.get_display()).set_text(s.get_text(), -1), l); neuf(); b.add(self.lab("Un mot de passe différent par site. Firefox les retient pour toi : pas besoin de les apprendre.", "petit"))
+    def arnaques(self):
+        z = self.liste(self.b3, 10)
+        for t, d in (("Le faux support", "Une page dit que ton PC est bloqué et donne un numéro à appeler ? C'est faux. Ferme la page. Personne ne détecte un virus depuis un site."), ("Le colis ou l'amende", "Un message réclame une petite somme pour un colis, une amende ou ta carte Vitale ? N'ouvre pas le lien. Va toi-même sur le site officiel."), ("Le faux conseiller", "Ta banque ne demande jamais un code reçu par SMS, ni de valider un paiement pour l'annuler. Raccroche et rappelle le numéro au dos de ta carte."), ("Le proche en urgence", "« J'ai changé de numéro, j'ai besoin d'argent » : appelle l'ancien numéro avant tout."), ("Le fichier surprise", "Une pièce jointe que tu n'attendais pas ? Clic droit, Ouvrir dans la bulle : elle ne pourra rien voir de ton PC.")): c = self.carte(z); v = V(2); c.pack_start(v, True, True, 0); v.add(self.lab(t, "section")); v.add(self.lab(d))
+        self.b3.add(self.lab("Tu as déjà payé ou donné un code ? Appelle ta banque tout de suite, puis va sur 17cyber.gouv.fr en France.", "alerte"))
+ouvrir(Sentinelle)
