@@ -100,6 +100,10 @@ class Accueil(Gtk.Window):
             ("Tes papiers et ton budget", "Une photo de facture, et elle est classée avec sa date et son montant. Tu es prévenu avant chaque échéance.", [("Ouvrir Le trésor", ["djet-tresor"])]),
             ("Tes photos", "Classées par date et par lieu, sans rien envoyer sur Internet. Les doublons se repèrent tout seuls.", [("Ouvrir L'album", ["djet-album"])]),
         ))
+        page = onglet("atelier", "Atelier")
+        blocs(page, (
+            ("Filmer et monter une vidéo", "Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Super + Maj + R pour filmer tout de suite.", [("Ouvrir Le studio", ["djet-studio"])]),
+        ))
         page = onglet("apparence", "Apparence")
         page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
         choix = Gtk.Box(spacing=8, homogeneous=True)

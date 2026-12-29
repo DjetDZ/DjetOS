@@ -1,0 +1,201 @@
+#!/usr/bin/python3
+"""Le studio : filme l'écran, coupe une vidéo, ajoute ta voix.
+djet-studio [VIDÉO…]     fenêtre ; ouvre les vidéos données
+djet-studio --filmer     filme tout l'écran tout de suite (Super + Maj + R)
+djet-studio --arreter    arrête et garde le film"""
+import datetime as D, glob, os, signal, subprocess, sys, tempfile, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_studio as S
+PID = f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/djet-studio.pid"
+def videos():
+    d = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True).stdout.strip(); H = os.path.expanduser("~"); d = d if d and os.path.realpath(d) != os.path.realpath(H) else f"{H}/" + tr("Vidéos"); os.makedirs(d, exist_ok=True); return d
+def en_cours():
+    try: p = int(open(PID).read()); return p if b"djet-studio" in open(f"/proc/{p}/cmdline", "rb").read() else None
+    except (OSError, ValueError): return None
+def note(t, s="", *k): return subprocess.run(["notify-send", "-a", "DjetOS", "-i", "camera-video", *k, t, s], capture_output=True, text=True).stdout.strip()
+a = sys.argv[1:]
+if a[:1] == ["--arreter"] or a[:1] == ["--filmer"] and en_cours():
+    p = en_cours()
+    if p: os.kill(p, signal.SIGUSR1)
+    else: print(tr("Aucun film en cours."))
+    sys.exit()
+if a and a[0].startswith("--") and a[0] != "--filmer": sys.exit(__doc__)
+from djet_fen import Fen, Gtk, GLib, V, ouvrir, couleurs
+from gi.repository import Gdk, GdkPixbuf
+import gi
+try: gi.require_version("Gst", "1.0"); from gi.repository import Gst; Gst.init(None)
+except (ValueError, ImportError): Gst = None
+def mn(t): t = max(0, t); return f"{int(t) // 60}:{t % 60:04.1f}".replace(".", ",")
+def filmer(zone, fini, **k):
+    """filme sans rien ajouter à l'image : un point rouge près de l'horloge pour arrêter, ou Super + Maj + R"""
+    f = os.path.join(videos(), tr("Écran") + D.datetime.now().strftime(" %Y-%m-%d %H.%M.%S.mkv")); e = S.ecran(); z = S.dans(zone or e, e)
+    if not z: return fini(None, tr("Cette zone est trop petite."))
+    try: film = S.Film(z, f, **k)
+    except S.Erreur:
+        try: film = S.Film(z, f, micro=False, son=False); note(tr("Pas de son trouvé : je filme sans."))
+        except S.Erreur as x: return fini(None, tr("Impossible de filmer : ") + str(x))
+    open(PID, "w").write(str(os.getpid())); i = Gtk.StatusIcon(icon_name="media-record", tooltip_text=tr("Je filme. Clique pour arrêter.")); fait = []
+    def stop(*_):
+        if fait: return False
+        fait.append(1); i.set_visible(False)
+        try: os.remove(PID)
+        except OSError: pass
+        fini(film.finir(), None); return False
+    i.connect("activate", stop); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR1, stop); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, stop)
+    def veille():
+        if fait: return False
+        i.set_tooltip_text(tr("Je filme. Clique pour arrêter.") + " " + mn(time.time() - film.debut)[:-2])
+        if film.p.poll() is not None: stop(); return False
+        s = os.statvfs(os.path.dirname(f))
+        if s.f_bavail * s.f_frsize < 5e8: note(tr("Le disque est presque plein : j'arrête de filmer.")); stop(); return False
+        return True
+    GLib.timeout_add(1000, veille)
+class Cadre(Gtk.Window):
+    """dessine un rectangle à la souris sur une photo de l'écran ; rend (x, y, l, h) ou None"""
+    def __init__(self, fini):
+        super().__init__(type=Gtk.WindowType.POPUP); r = Gdk.get_default_root_window(); self.k = r.get_scale_factor(); self.w, self.h = r.get_width(), r.get_height(); self.im = Gdk.pixbuf_get_from_window(r, 0, 0, self.w, self.h); self.fini = fini; self.a = self.b = None; self.move(0, 0); self.set_default_size(self.w, self.h); d = Gtk.DrawingArea(); self.add(d); self.d = d; d.connect("draw", self.peint)
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.KEY_PRESS_MASK); self.connect("button-press-event", lambda _, e: self.debut(e)); self.connect("motion-notify-event", lambda _, e: self.a and (setattr(self, "b", (e.x, e.y)), d.queue_draw())); self.connect("button-release-event", lambda *_: self.fin(True)); self.connect("key-press-event", lambda _, e: e.keyval == Gdk.KEY_Escape and self.fin(False)); self.show_all(); s = self.get_display().get_default_seat(); s.grab(self.get_window(), Gdk.SeatCapabilities.ALL, True, Gdk.Cursor.new_from_name(self.get_display(), "crosshair"), None, None)
+    def debut(self, e): self.a = self.b = (e.x, e.y) if e.button == 1 else self.fin(False)
+    def rect(self): (x, y), (u, v) = self.a, self.b; return min(x, u), min(y, v), abs(u - x), abs(v - y)
+    def peint(self, _, c):
+        Gdk.cairo_set_source_pixbuf(c, self.im, 0, 0); c.paint(); c.set_source_rgba(0, 0, .05, .5); c.paint()
+        if self.a and self.b: x, y, l, h = self.rect(); c.rectangle(x, y, l, h); c.save(); c.clip_preserve(); Gdk.cairo_set_source_pixbuf(c, self.im, 0, 0); c.paint(); c.restore(); c.rectangle(x, y, l, h); c.set_source_rgb(.13, .83, .93); c.set_line_width(2); c.stroke()
+    def fin(self, ok): r = self.rect() if ok and self.a and self.b else None; self.get_display().get_default_seat().ungrab(); self.destroy(); Gdk.flush(); GLib.timeout_add(250, lambda: (self.fini(tuple(int(v * self.k) for v in r) if r and r[2] > 20 and r[3] > 20 else None), False)[1])
+class Studio(Fen):
+    def __init__(self, F):
+        super().__init__("Le studio", 860, 720); self.S = []; self.voix = []; self.hist = []; self.pos = 0; self.A = self.B = None; self.lect = False; self.rec = None; self.occupe = False; self.tmp = tempfile.TemporaryDirectory(prefix="djet-studio-"); self.connect("destroy", lambda *_: self.pause())
+        self.page_film(); self.page_montage(); self.show_all(); self.bv.hide(); self.maj()
+        if F: self.p.set_visible_child_name("monter"); [self.charge(f) for f in F]
+    # --- filmer
+    def page_film(self):
+        b = self.onglet("filmer", "Filmer l'écran"); b.add(self.lab("Que veux-tu filmer ?", "section")); g = None; self.quoi = {}
+        for k, t in (("ecran", "Tout l'écran"), ("fenetre", "Une fenêtre, que tu cliqueras"), ("zone", "Une zone, que tu dessineras")): g = Gtk.RadioButton.new_with_label_from_widget(g, tr(t)); b.add(g); self.quoi[k] = g
+        b.add(self.lab("Avec", "section")); self.mic = Gtk.CheckButton(label=tr("Ta voix (micro)"), active=True); self.sons = Gtk.CheckButton(label=tr("Le son du PC"), active=True); C = sorted(glob.glob("/dev/video[0-9]")); self.cam = Gtk.CheckButton(label=tr("Ton visage dans un coin (caméra)"), sensitive=bool(C)); self.dev = C[0] if C else None; [b.add(x) for x in (self.mic, self.sons, self.cam)]
+        self.bf = self.bouton("Filmer dans 3 secondes", self.lance, b, True); self.ef = self.lab("La fenêtre se cache. Pour arrêter : le point rouge près de l'horloge, ou Super + Maj + R. Le film arrive dans ton dossier Vidéos.", "petit"); b.add(self.ef)
+    def lance(self):
+        q = next(k for k, r in self.quoi.items() if r.get_active()); self.hide(); GLib.timeout_add(300, lambda: (self.choisit(q), False)[1])
+    def choisit(self, q):
+        if q == "zone": return Cadre(lambda z: self.compte(z) if z else self.show())
+        z = None
+        if q == "fenetre":
+            z = S.fenetre_active()
+            if not z: return self.show()
+        self.compte(z)
+    def compte(self, z):
+        n = [3]; w = Gtk.Window(type=Gtk.WindowType.POPUP, window_position=Gtk.WindowPosition.CENTER); w.get_style_context().add_class("djet"); l = self.lab("3", "compte", True, .5); w.add(l); w.show_all()
+        def t():
+            n[0] -= 1
+            if n[0]: l.set_text(str(n[0])); return True
+            w.destroy(); GLib.timeout_add(250, lambda: (filmer(z, self.filme, micro=self.mic.get_active(), son=self.sons.get_active(), camera=self.dev if self.cam.get_active() else None), False)[1]); return False
+        GLib.timeout_add(1000, t)
+    def filme(self, f, e):
+        self.show(); self.present()
+        if e: return self.ef.set_text(e)
+        self.ef.set_text(tr("C'est dans la boîte : ") + os.path.basename(f)); self.S = []; self.voix = []; self.hist = []; self.charge(f); self.p.set_visible_child_name("monter")
+    # --- monter
+    def page_montage(self):
+        b = self.onglet("monter", "Couper et assembler"); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Ajouter une vidéo…", lambda: [self.charge(f) for f in self.fichiers("Vidéos", ["*" + e for x in ("mp4", "mkv", "mov", "webm", "avi", "m4v", "3gp", "mts") for e in ("." + x, "." + x.upper())], ou=videos())], l, True); self.bz = self.bouton("Annuler", self.defaire, l); self.titre = Gtk.Entry(placeholder_text=tr("Titre au début (facultatif)"), hexpand=True); l.pack_start(self.titre, True, True, 0)
+        self.vue = Gtk.Stack(); self.vue.set_size_request(-1, 300); b.pack_start(self.vue, True, True, 0); self.im = Gtk.Image(); self.vue.add_named(self.im, "image"); self.lecteur = None
+        if Gst and Gst.ElementFactory.find("gtksink"): k = Gst.ElementFactory.make("gtksink"); self.lecteur = Gst.ElementFactory.make("playbin"); self.lecteur.set_property("video-sink", k); self.vue.add_named(k.get_property("widget"), "film")
+        self.r = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, .1); self.r.set_draw_value(False); b.add(self.r); self.r.connect("value-changed", self.glisse)
+        l = Gtk.Box(spacing=8); b.add(l); self.bl = self.bouton("Lire", self.lit, l); self.t = self.lab("", None, True); l.add(self.t); self.b1 = self.bouton("La coupe commence ici", lambda: self.marque("A"), l); self.b2 = self.bouton("Et finit ici", lambda: self.marque("B"), l); self.bc = self.bouton("Couper", self.coupe, l, True); self.ec = self.lab("", "alerte", True); b.add(self.ec)
+        l = Gtk.Box(spacing=8); b.add(l); self.bm = self.bouton("Ajouter ma voix ici", self.parle, l); self.zv = Gtk.Box(spacing=6); l.add(self.zv)
+        l = Gtk.Box(spacing=8); b.add(l); self.be = self.bouton("Enregistrer la vidéo…", self.exporte, l, True); self.bv = self.bouton("Ouvrir le dossier", lambda: subprocess.Popen(["xdg-open", videos()], start_new_session=True), l); self.bv.set_no_show_all(True); self.em = self.lab("Ta vidéo d'origine n'est jamais modifiée.", "petit"); l.add(self.em); self.pr = Gtk.ProgressBar(); self.pr.set_no_show_all(True); b.add(self.pr)
+    def charge(self, f):
+        try: i = S.sonde(f)
+        except S.Erreur: return self.dit(tr("Je n'arrive pas à lire cette vidéo : ") + os.path.basename(f))
+        self.garde(); self.S = self.S + [(f, 0.0, i["duree"])]; self.maj()
+    def garde(self): self.hist.append((list(self.S), list(self.voix)))
+    def defaire(self):
+        if self.hist: self.S, self.voix = self.hist.pop(); self.A = self.B = None; self.maj()
+    def maj(self):
+        self.pause(); T = S.duree(self.S); ok = T > 0; self.pos = min(self.pos, max(0, T - .05)); self._auto = True; self.r.set_range(0, max(.1, T)); self.r.set_value(self.pos); self._auto = False; [x.set_sensitive(ok) for x in (self.r, self.bl, self.b1, self.b2, self.bm, self.be, self.titre)]; self.bz.set_sensitive(bool(self.hist)); self.marques(); [self.zv.remove(w) for w in self.zv.get_children()]
+        for i, (f, t) in enumerate(self.voix): c = self.carte(self.zv, 4); c.add(self.lab(tr("Voix à ") + mn(t), None, True)); c.add(self.icone("user-trash-symbolic", "Effacer", lambda i=i: (self.garde(), self.voix.pop(i), self.maj())))
+        self.zv.show_all(); self.montre()
+        if not ok: self.vue.set_visible_child_name("image"); self.im.set_from_icon_name("camera-video", Gtk.IconSize.DIALOG)
+    def montre(self):
+        """l'image à l'endroit du curseur, fabriquée à côté ; seule la dernière demande compte"""
+        self.t.set_text(f"{mn(self.pos)} / {mn(S.duree(self.S))}")
+        if not self.S or self.lect: return
+        self.voulu = self.pos
+        if self.occupe: return
+        self.occupe = True; f, t = S.ou(self.S, self.pos); p = self.pos
+        def fini(o, e):
+            self.occupe = False
+            if o and not self.lect:
+                l = GdkPixbuf.PixbufLoader(); l.write(o); l.close(); x = l.get_pixbuf(); k = min(self.vue.get_allocated_width() / x.get_width(), max(200, self.vue.get_allocated_height()) / x.get_height(), 1.5); self.im.set_from_pixbuf(x.scale_simple(max(1, int(x.get_width() * k)), max(1, int(x.get_height() * k)), GdkPixbuf.InterpType.BILINEAR)); self.vue.set_visible_child_name("image")
+            if self.voulu != p: self.montre()
+        self.fond(lambda: S.image(f, t, 900), fini)
+    def glisse(self, *_):
+        if self.auto(): return
+        self.pos = self.r.get_value(); self.lect and self.saute(); self.montre()
+    def auto(self): return getattr(self, "_auto", False)
+    def marque(self, k): setattr(self, k, self.pos); self.marques()
+    def marques(self):
+        self.r.clear_marks(); self.r.add_mark(0, Gtk.PositionType.TOP, " "); [self.r.add_mark(x, Gtk.PositionType.TOP, "▼") for x in (self.A, self.B) if x is not None]; ok = self.A is not None and self.B is not None and abs(self.A - self.B) > .05; self.bc.set_sensitive(ok)
+        self.ec.set_text(tr("Ce passage de {0} s'en va : de {1} à {2}.").replace("{0}", mn(abs(self.A - self.B))).replace("{1}", mn(min(self.A, self.B))).replace("{2}", mn(max(self.A, self.B))) if ok else tr("Place le curseur où la coupe finit.") if self.A is not None else "")
+    def coupe(self):
+        a, b = sorted((self.A, self.B)); n = S.decoupe(self.S, a, b)
+        if not n: return self.dit(tr("Il ne resterait rien."))
+        self.garde(); self.S = n; self.voix = [(f, t if t < a else max(a, t - (b - a))) for f, t in self.voix]; self.A = self.B = None; self.pos = a; self.maj()
+    # --- lecture
+    def lit(self):
+        if self.lect: return self.pause()
+        if not self.lecteur: return subprocess.Popen(["xdg-open", S.ou(self.S, self.pos)[0]], start_new_session=True)
+        if self.pos >= S.duree(self.S) - .1: self.pos = 0
+        self.lect = True; self.bl.set_label(tr("Pause")); self.vue.set_visible_child_name("film"); self.cur = None; self.saute(); GLib.timeout_add(40, self.avance)
+    def saute(self):
+        t = 0
+        for i, (f, d, e) in enumerate(self.S):
+            if self.pos < t + e - d: break
+            t += e - d
+        self.seg = (i, t)
+        if self.cur != f: self.cur = f; self.lecteur.set_state(Gst.State.NULL); self.lecteur.set_property("uri", GLib.filename_to_uri(f)); self.lecteur.set_state(Gst.State.PAUSED); self.lecteur.get_state(3 * Gst.SECOND)
+        self.lecteur.seek_simple(Gst.Format.TIME, Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE, int((d + self.pos - t) * Gst.SECOND)); self.lecteur.set_state(Gst.State.PLAYING); self.attente = time.time() + .4
+    def avance(self):
+        if not self.lect: return False
+        ok, x = self.lecteur.query_position(Gst.Format.TIME); i, t = self.seg; f, d, e = self.S[i]; m = self.lecteur.get_bus().pop_filtered(Gst.MessageType.EOS | Gst.MessageType.ERROR)
+        if time.time() < self.attente and not m: return True
+        if ok or m:
+            p = x / Gst.SECOND if ok else e
+            if p >= e - .03 or m:
+                if i + 1 >= len(self.S): self.pos = S.duree(self.S); self.pause(); return False
+                self.pos = t + e - d + .001; self.saute()
+            else: self.pos = t + max(0, p - d)
+            self._auto = True; self.r.set_value(self.pos); self._auto = False; self.t.set_text(f"{mn(self.pos)} / {mn(S.duree(self.S))}")
+        return True
+    def pause(self):
+        if self.lecteur and self.lect: self.lecteur.set_state(Gst.State.NULL)
+        if self.rec: self.parle()
+        if self.lect: self.lect = False; self.bl.set_label(tr("Lire")); self.montre()
+    # --- voix
+    def parle(self):
+        if self.rec:
+            p, f, t = self.rec; self.rec = None; self.bm.set_label(tr("Ajouter ma voix ici")); self.lecteur and self.lecteur.set_property("mute", False)
+            try: p.stdin.write(b"q"); p.stdin.close(); p.wait(5)
+            except (OSError, subprocess.TimeoutExpired): p.kill()
+            if os.path.exists(f) and os.path.getsize(f) > 5000: self.garde(); self.voix.append((f, t)); self.maj()
+            else: self.dit(tr("Je n'ai rien entendu : vérifie ton micro."))
+            return
+        self.pause(); f = os.path.join(self.tmp.name, f"voix{len(os.listdir(self.tmp.name))}.wav"); t = self.pos; self.rec = (S.enregistrer_voix(f), f, t); self.bm.set_label(tr("J'écoute… clique pour finir"))
+        if self.lecteur: self.lecteur.set_property("mute", True); self.lit()
+    # --- enregistrer
+    def exporte(self):
+        self.pause(); w, g = self.dialogue("Enregistrer la vidéo", "Enregistrer"); r = None; R = {}
+        for k, t in (("hd", "Belle qualité, pour la garder ou la mettre en ligne"), ("25", "Légère, pour un e-mail (moins de 25 Mo)"), ("10", "Très légère, pour une messagerie (moins de 10 Mo)")): r = Gtk.RadioButton.new_with_label_from_widget(r, tr(t)); g.add(r); R[k] = r
+        m = Gtk.CheckButton(label=tr("Sans le son d'origine")); g.add(m); g.add(self.lab("Nom")); n = Gtk.Entry(text=os.path.splitext(os.path.basename(self.S[0][0]))[0] + " " + tr("montage"), activates_default=True, width_chars=44); g.add(n); w.show_all(); o = w.run(); q = next(k for k, x in R.items() if x.get_active()); nom = n.get_text().replace("/", " ").strip(". ") or "video"; mu = m.get_active(); w.destroy()
+        if o != 1: return
+        f = os.path.join(videos(), nom + ".mp4"); k = 2
+        while os.path.exists(f): f = os.path.join(videos(), f"{nom} ({k}).mp4"); k += 1
+        self.be.set_sensitive(False); self.pr.show(); self.pr.set_fraction(0); self.em.set_text(tr("Je fabrique ta vidéo…")); T, X, Y = self.titre.get_text().strip(), list(self.S), list(self.voix)
+        def fini(r, e): self.be.set_sensitive(True); self.pr.hide(); self.bv.set_visible(not e); self.em.set_text(tr("C'est prêt : ") + f"{os.path.basename(f)} ({os.path.getsize(f) / 1e6:.0f} " + tr("Mo") + ")" if not e else tr("Trop longue pour cette taille : coupe encore, ou choisis plus grand.") if str(e) == "trop long" else tr("Ça n'a pas marché : ") + str(e))
+        self.fond(lambda: S.rendre(X, f, voix=Y, titre=T, mo=int(q) if q != "hd" else None, muet=mu, suivi=lambda v: GLib.idle_add(lambda: (self.pr.set_fraction(v), False)[1])), fini)
+if a[:1] == ["--filmer"]:
+    couleurs()
+    def fini(f, e):
+        Gtk.main_quit()
+        if e: note(e)
+        elif note(tr("Ton film est prêt"), os.path.basename(f), "-t", "20000", "--action=voir=" + tr("Le monter")) == "voir": subprocess.Popen(["djet-studio", f], start_new_session=True)
+    note(tr("Je filme"), tr("Super + Maj + R pour arrêter.")); GLib.timeout_add(3500, lambda: (filmer(None, fini), False)[1]); Gtk.main()
+else: ouvrir(lambda: Studio([os.path.abspath(f) for f in a if os.path.isfile(f)]), b".compte { font-size: 90px; font-weight: bold; padding: 20px 60px; }")

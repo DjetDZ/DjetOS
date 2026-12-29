@@ -72,6 +72,8 @@ def comprendre(t, liste=None):
     if re.search(r"\b(ajoute|note|mets|cree|planifie|prends)\b.*\b(rendez vous|agenda|calendrier|evenement|reunion)\b|\bnote que\b.*\b(demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|heures?)\b", p): return A("rendezvous", ["djet-plume", "--ajouter", "--dire", re.sub(r"(?i) (?:dans|sur|a|à) (?:mon |l'|le )?(?:agenda|calendrier)", "", t)], "Je le note.")
     if re.search(r"\b(a payer|factures? (?:en attente|qui reste|en retard)|echeances?)\b", p) and re.search(r"\b(quoi|quelles?|qu|j ai|ai je|dois|reste|combien|mes)\b", p): return A("apayer", ["djet-tresor", "--a-payer", "--dire"], "Je regarde.")
     if re.search(r"\bdepense[rs]?\b.*\b(mois|argent)\b|\bcombien\b.*\bdepense|\bmon budget\b", p) and not re.search(r"\bouvre\b", p): return A("budget", ["djet-tresor", "--mois", "--dire"], "Je fais le compte.")
+    if re.search(r"\b(?:filme|enregistre)[rz]?\b.*\becran\b", p): return A("filmer", ["djet-studio", "--filmer"], "Je filme.")
+    if re.search(r"\b(?:arrete|stop|fini[rst]?)\b.*\b(?:film|filmer|enregistrement)\b", p): return A("filmer-stop", ["djet-studio", "--arreter"], "C'est dans la boîte.")
     if re.search(r"\bmeteo\b|\bquel temps\b|\bil (?:va|fait) (?:pleuvoir|froid|chaud|beau)\b|\bbesoin d un parapluie\b", p): return A("meteo", ["djet-majordome", "--meteo", "--dire"], "Je regarde le ciel.")
     if re.fullmatch(r"(?:bonjour|bonsoir|salut)(?: dj\w+)?|.*\b(?:prepare|resume|raconte)\b.*\b(?:ma|la) journee\b.*", p): return A("journee", ["djet-majordome", "--dire"], "Bonjour !")
     m = re.search(r"\b(?:montre|affiche|voir|trouve|retrouve|cherche|ouvre)\b.*?\b((?:photos?|videos?)\b.+)", p)
