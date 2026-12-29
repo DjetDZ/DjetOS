@@ -5,6 +5,7 @@ djet-console --session  session complète, choisie à l'écran de connexion"""
 import glob, json, os, re, shutil, struct, subprocess, sys, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_jeux as J
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk, Gio, GdkPixbuf
@@ -16,26 +17,6 @@ if SESSION:
     for _ in range(60):   # le clavier n'arrive qu'une fois le gestionnaire de fenêtres prêt
         if "window id" in subprocess.run(["xprop", "-root", "_NET_SUPPORTING_WM_CHECK"], capture_output=True, text=True).stdout: break
         time.sleep(.5)
-def steam():
-    r, vus = [], set()
-    for base in ("~/.steam/steam", "~/.local/share/Steam", "~/.steam/debian-installation", "~/.var/app/com.valvesoftware.Steam/.local/share/Steam"):
-        base = os.path.expanduser(base); biblios = {base}
-        try: biblios |= set(re.findall(r'"path"\s+"([^"]+)"', open(base + "/steamapps/libraryfolders.vdf").read()))
-        except OSError: pass
-        for b in biblios:
-            for f in glob.glob(b + "/steamapps/appmanifest_*.acf"):
-                try: t = open(f, errors="replace").read()
-                except OSError: continue
-                i, n = re.search(r'"appid"\s+"(\d+)"', t), re.search(r'"name"\s+"([^"]+)"', t)
-                if not i or not n or i[1] in vus or re.match(r"Proton|Steam Linux Runtime|Steamworks", n[1]): continue
-                vus.add(i[1]); im = [x for m in (f"{base}/appcache/librarycache/{i[1]}_library_600x900.jpg", f"{base}/appcache/librarycache/{i[1]}/library_600x900.jpg") for x in glob.glob(m)]
-                r.append((n[1], im[0] if im else "steam", ["steam", "-silent", f"steam://rungameid/{i[1]}"]))
-    return r
-def lutris():
-    if not shutil.which("lutris"): return []
-    try: l = json.loads(subprocess.run(["lutris", "-l", "-j", "-o"], capture_output=True, text=True, timeout=15).stdout or "[]")
-    except (ValueError, subprocess.TimeoutExpired): return []
-    return [(g["name"], g.get("coverPath") or "lutris", ["lutris", f"lutris:rungameid/{g['id']}"]) for g in l]
 def applis(*cats, sauf=()):
     r = []
     for a in Gio.AppInfo.get_all():
@@ -44,10 +25,10 @@ def applis(*cats, sauf=()):
         i = a.get_icon(); r.append((a.get_display_name(), i.to_string() if i else "applications-games", a))
     return sorted(r, key=lambda x: x[0].lower())
 def rayons():
-    jeux = sorted(steam() + lutris(), key=lambda x: x[0].lower()) + applis("Game", sauf=("steam.desktop", "net.lutris.Lutris.desktop", "djet-console.desktop"))
+    jeux = [(j["nom"], j["image"], ["djet-arcade", "--lancer", j["cle"]]) for j in J.tous() if j["cmd"]]
     if shutil.which("steam"): jeux.insert(0, ("Steam", "steam", ["steam", "-bigpicture"]))
     if not jeux: jeux = [(tr("Installer des jeux"), "system-software-install", ["djet-accueil"])]
-    R = [(tr("Jeux"), jeux), (tr("Films et musique"), applis("AudioVideo", "Player", sauf=("pavucontrol.desktop", "org.pulseaudio.pavucontrol.desktop"))), (tr("Internet"), applis("WebBrowser")),
+    R = [(tr("Jeux"), jeux), (tr("Films et musique"), applis("AudioVideo", "Player", sauf=("djet-studio.desktop", "pavucontrol.desktop", "org.pulseaudio.pavucontrol.desktop"))), (tr("Internet"), applis("WebBrowser")),
          (tr("Console"), [(tr("Volume +"), "audio-volume-high", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+10%"]), (tr("Volume −"), "audio-volume-low", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"]), (tr("Manette Bluetooth"), "bluetooth", ["blueman-manager"]),
            (tr("Retour au bureau") if not SESSION else tr("Fermer la session"), "system-log-out", None), (tr("Mettre en veille"), "system-suspend", ["systemctl", "suspend"]), (tr("Éteindre"), "system-shutdown", ["systemctl", "poweroff"])])]
     return [r for r in R if r[1]]

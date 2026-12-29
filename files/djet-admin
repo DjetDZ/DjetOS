@@ -26,6 +26,7 @@ case "${1:-}" in
   forge) [ $# = 2 ] || exit 2; exec /usr/local/bin/djet-forge --fabriquer "$2" ;;
   nettoyer) apt-get clean; $APT autoremove --purge; journalctl --vacuum-size=100M ;;
   reparer-paquets) dpkg --configure -a; $APT -f install && $APT update ;;
+  retro) point; $APT update && $APT install --no-install-recommends retroarch libretro-core-info libretro-snes9x libretro-nestopia libretro-gambatte libretro-mgba libretro-genesisplusgx libretro-desmume libretro-beetle-psx libretro-beetle-pce-fast ;;
   impression) systemctl restart cups ;;
   invisible) case "${2:-} ${3:-}" in "dns on"|"dns off"|"traces on"|"traces off") exec /usr/local/bin/djet-invisible "$2" "$3" ;; *) exit 2 ;; esac ;;
   socle) case "${2:-}" in preparer|annuler|armer) exec /usr/local/bin/djet-socle "--$2" ;; *) exit 2 ;; esac ;;

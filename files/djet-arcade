@@ -1,0 +1,110 @@
+#!/usr/bin/python3
+"""L'arcade : tous tes jeux au même endroit, et tes manettes.
+djet-arcade                 fenêtre
+djet-arcade --liste         les jeux trouvés
+djet-arcade --jouer NOM     trouve le jeu et joue
+djet-arcade --lancer CLÉ    joue ; mode jeu pendant la partie, temps compté"""
+import os, shutil, subprocess, sys, threading, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_jeux as J
+a = sys.argv[1:]
+def duree(s): return tr("jamais joué") if s < 60 else f"{s // 60} min" if s < 3600 else f"{s // 3600} h {s % 3600 // 60:02}"
+if a:
+    if a[0] == "--liste": [print(j["cle"], j["nom"], j["source"], duree(j["temps"]), sep=" · ") for j in J.tous()]; sys.exit()
+    if a[0] == "--lancer" and len(a) == 2:
+        j = next((j for j in J.tous() if j["cle"] == a[1]), None); sys.exit(J.lancer(j) if j else 1)
+    if a[0] == "--jouer" and len(a) > 1:
+        import difflib, djet_lieux as X; q = X.plat(" ".join(a[1:])); L = [j for j in J.tous() if j["cmd"]]; N = {X.plat(j["nom"]): j for j in reversed(L)}; n = next((n for n in N if n == q), None) or next((n for n in N if q in n), None) or next(iter(difflib.get_close_matches(q, N, 1, .6)), None)
+        if n: print(N[n]["nom"]); sys.exit(J.lancer(N[n]))
+        print(tr("Je n'ai pas ce jeu : ") + " ".join(a[1:])); subprocess.run(["notify-send", "-i", "input-gaming", tr("L'arcade"), tr("Je n'ai pas ce jeu : ") + " ".join(a[1:])]); sys.exit(1)
+    if a[0].startswith("--"): sys.exit(__doc__)
+from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from gi.repository import Gdk, GdkPixbuf, Gio, Pango
+import select, struct
+class Arcade(Fen):
+    def __init__(self):
+        super().__init__("L'arcade", 940, 700); self.vif = True; self.connect("destroy", lambda *_: setattr(self, "vif", False)); self.jeux(); self.manette(); self.options(); self.show_all(); self.relit(); threading.Thread(target=self.ecoute, daemon=True).start()
+    # --- jeux
+    def jeux(self):
+        b = self.onglet("jeux", "Jeux"); l = Gtk.Box(spacing=8); b.add(l); self.q = Gtk.SearchEntry(placeholder_text=tr("Chercher un jeu…")); l.pack_start(self.q, True, True, 0); self.q.connect("search-changed", lambda *_: self.g.invalidate_filter()); self.bouton("Ajouter un jeu…", self.ajoute, l, True); shutil.which("djet-console") and self.bouton("Grand écran", lambda: subprocess.Popen(["djet-console"], start_new_session=True), l)
+        self.etat = self.lab("Je cherche tes jeux…", "petit"); b.add(self.etat); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); b.pack_start(s, True, True, 0); self.g = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=8, min_children_per_line=2, column_spacing=10, row_spacing=10, homogeneous=True, valign=Gtk.Align.START); s.add(self.g); self.g.set_filter_func(lambda c: self.q.get_text().lower() in c.nom)
+    def relit(self): self.fond(J.tous, self.pose)
+    def pose(self, L, e):
+        self.vide(self.g); L = L or []; self.etat.set_text(tr("{0} jeux").replace("{0}", str(len(L))) if L else tr("Aucun jeu pour l'instant. Installe Steam, Heroic (Epic et GOG) ou un jeu depuis la boutique, ou ajoute un fichier."))
+        for j in L:
+            v = V(4); v.get_style_context().add_class("carte"); v.set_size_request(168, -1); x = Gtk.EventBox(); x.add(self.image(j["image"])); x.connect("button-release-event", lambda _, e, j=j: e.button == 1 and self.joue(j)); v.add(x); n = self.lab(j["nom"], None, True); n.set_max_width_chars(16); n.set_lines(2); n.set_ellipsize(Pango.EllipsizeMode.END); v.add(n); v.add(self.lab(f"{tr(j['source']) if j['source'] == 'Ajouté' else j['source']} · {duree(j['temps'])}", "petit", True)); h = Gtk.Box(spacing=2); self.bouton("Jouer", lambda j=j: self.joue(j), h, True); h.pack_end(self.icone("starred-symbolic" if j["favori"] else "non-starred-symbolic", "Favori", lambda j=j: (J.favori(j["cle"]), self.relit())), False, False, 0)
+            if j["cle"].startswith("fichier:"): h.pack_end(self.icone("user-trash-symbolic", "Retirer de la liste", lambda j=j: self.retire(j)), False, False, 0)
+            v.add(h); c = Gtk.FlowBoxChild(); c.add(v); c.nom = j["nom"].lower(); self.g.add(c)
+        if not L: v = V(8); l = Gtk.Box(spacing=8); self.bouton("Ouvrir la boutique", lambda: subprocess.Popen(["djet-boutique"], start_new_session=True), l, True); v.add(l); c = Gtk.FlowBoxChild(); c.add(v); c.nom = ""; self.g.add(c)
+        self.g.show_all()
+    def image(self, i):
+        if i.startswith("/"):
+            try: return Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(i, 150, 200, True))
+            except GLib.Error: i = "applications-games"
+        x = Gtk.Image.new_from_gicon(Gio.Icon.new_for_string(i), Gtk.IconSize.DIALOG); x.set_pixel_size(96); x.set_size_request(150, 130); return x
+    def joue(self, j):
+        if not j["cmd"]:
+            if self.sur(tr("Il manque de quoi lire les jeux {0}. L'installer ?").replace("{0}", j["source"]), "Installer"): self.retro()
+            return
+        self.etat.set_text(tr("Je lance {0}…").replace("{0}", j["nom"])); p = subprocess.Popen(["djet-arcade", "--lancer", j["cle"]], start_new_session=True); self.fond(p.wait, lambda r, e: (self.relit(), r and self.dit(tr("{0} s'est arrêté avec une erreur.").replace("{0}", j["nom"]))))
+    def ajoute(self):
+        f = self.fichiers("Le fichier qui lance le jeu", plusieurs=False)
+        if not f: return
+        w, g = self.dialogue("Ajouter un jeu", "Ajouter"); g.add(self.lab("Nom")); e = Gtk.Entry(text=os.path.splitext(os.path.basename(f[0]))[0].replace("_", " "), activates_default=True, width_chars=36); g.add(e); g.add(self.lab("N'ajoute que des jeux dont tu connais l'origine : ils tournent avec tes droits.", "petit")); w.show_all(); o = w.run(); n = e.get_text().strip(); w.destroy()
+        if o == 1 and n: d = J.lire(); d["ajoutes"] = [x for x in d["ajoutes"] if x["f"] != f[0]] + [dict(f=f[0], nom=n)]; J.ecrire(d); self.relit()
+    def retire(self, j): d = J.lire(); d["ajoutes"] = [x for x in d["ajoutes"] if "fichier:" + x["f"] != j["cle"]]; J.ecrire(d); self.relit()
+    # --- manettes
+    def manette(self):
+        b = self.onglet("manette", "Manettes"); self.zm = V(8); b.add(self.zm); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Relier en Bluetooth…", lambda: subprocess.Popen(["blueman-manager"], start_new_session=True), l, True); b.add(self.lab("Xbox : maintiens le petit bouton de liaison. PlayStation : maintiens Partage et PS. Switch : maintiens le bouton de synchronisation. La manette apparaît alors dans la liste Bluetooth. Par câble, il n'y a rien à faire.", "petit"))
+        self.axes = {}; self.boutons = set(); self.d = Gtk.DrawingArea(); self.d.set_size_request(-1, 300); b.pack_start(self.d, True, True, 0); self.d.connect("draw", self.dessine); self.vus = None; self.liste_m(); GLib.timeout_add_seconds(2, self.liste_m)
+    def liste_m(self):
+        M = J.manettes()
+        if M != self.vus:
+            self.vus = M; self.vide(self.zm)
+            for m in M: c = self.carte(self.zm); c.add(Gtk.Image(icon_name="input-gaming", pixel_size=32)); c.pack_start(self.lab(m["nom"], "section", True), True, True, 0); m["batterie"] and c.add(self.lab(tr("Batterie : ") + m["batterie"], None, True)); m["lisible"] or c.add(self.lab("Débranche-la puis rebranche-la.", "alerte"))
+            self.zm.add(self.lab("Appuie sur les boutons pour la tester." if M else "Aucune manette branchée.", "petit")); self.zm.show_all(); self.d.queue_draw()
+        return self.vif
+    def ecoute(self):
+        o = {}
+        while self.vif:
+            for m in J.manettes():
+                if m["js"] not in o and m["lisible"]:
+                    try: o[m["js"]] = os.open(m["js"], os.O_RDONLY | os.O_NONBLOCK)
+                    except OSError: pass
+            if not o: time.sleep(1); continue
+            for fd in select.select(list(o.values()), [], [], 1)[0]:
+                try: d = os.read(fd, 8 * 64)
+                except OSError: d = b""
+                if not d: os.close(fd); o = {k: v for k, v in o.items() if v != fd}; self.boutons.clear(); self.axes.clear(); continue
+                for i in range(0, len(d) - 7, 8):
+                    _, v, t, n = struct.unpack("IhBB", d[i:i + 8]); t &= 0x7f
+                    if t == 1: (self.boutons.add if v else self.boutons.discard)(n)
+                    elif t == 2: self.axes[n] = v / 32767
+                GLib.idle_add(lambda: (self.d.queue_draw(), False)[1])
+    def dessine(self, w, c):
+        if not self.vus: return
+        import math
+        l, h = w.get_allocated_width(), w.get_allocated_height(); k = min(l / 620, h / 300); c.translate((l - 620 * k) / 2, (h - 300 * k) / 2); c.scale(k, k); clair = lambda on: c.set_source_rgba(.13, .83, .93, 1) if on else c.set_source_rgba(1, 1, 1, .16)
+        def rond(x, y, r, on, t=""):
+            clair(on); c.new_path(); c.arc(x, y, r, 0, 7); c.fill()
+            if t: c.set_source_rgb(*((.04, .06, .19) if on else (.9, .92, 1))); c.set_font_size(15); e = c.text_extents(t); c.move_to(x - e.width / 2 - e.x_bearing, y + 5); c.show_text(t); c.new_path()
+        c.set_source_rgba(1, 1, 1, .06); c.move_to(150, 60); c.line_to(470, 60); c.curve_to(570, 60, 600, 250, 560, 280); c.curve_to(510, 300, 470, 210, 420, 205); c.line_to(200, 205); c.curve_to(150, 210, 110, 300, 60, 280); c.curve_to(20, 250, 50, 60, 150, 60); c.fill(); A = self.axes; B = self.boutons
+        for n, t, x, y in ((0, "A", 470, 155), (1, "B", 500, 125), (2, "X", 440, 125), (3, "Y", 470, 95)): rond(x, y, 15, n in B, t)
+        for n, x in ((6, 275), (8, 310), (7, 345)): rond(x, 115, 9, n in B)
+        for n, ax, x in ((4, 2, 150), (5, 5, 470)): clair(n in B); c.rectangle(x - 40, 44, 80, 12); c.fill(); g = (A.get(ax, -1) + 1) / 2; c.set_source_rgba(1, 1, 1, .1); c.rectangle(x - 40, 26, 80, 12); c.fill(); clair(True); c.rectangle(x - 40, 26, 80 * max(0, min(1, g)), 12); c.fill()
+        for (ax, ay), n, x, y in (((0, 1), 9, 150, 120), ((3, 4), 10, 390, 180)): c.set_source_rgba(1, 1, 1, .1); c.arc(x, y, 34, 0, 7); c.fill(); rond(x + A.get(ax, 0) * 18, y + A.get(ay, 0) * 18, 18, n in B or abs(A.get(ax, 0)) > .2 or abs(A.get(ay, 0)) > .2)
+        for dx, dy, on in ((-1, 0, A.get(6, 0) < -.5), (1, 0, A.get(6, 0) > .5), (0, -1, A.get(7, 0) < -.5), (0, 1, A.get(7, 0) > .5)): clair(on); c.rectangle(230 + dx * 20 - 9, 180 + dy * 20 - 9, 18, 18); c.fill()
+        X = [n for n in sorted(B) if n > 10]
+        if X: c.set_source_rgb(.13, .83, .93); c.set_font_size(15); c.move_to(250, 285); c.show_text(tr("Boutons : ") + ", ".join(map(str, X)))
+    # --- options
+    def options(self):
+        b = self.onglet("options", "Options"); d = J.lire(); b.add(self.lab("Pendant une partie", "section")); b.add(self.lab("Le mode jeu s'allume tout seul et s'éteint à la fin : pas de notification, performances au maximum."))
+        x = Gtk.CheckButton(label=tr("Afficher les images par seconde et la température"), active=d["infos"], sensitive=bool(shutil.which("mangohud"))); b.add(x); x.connect("toggled", lambda *_: J.ecrire({**J.lire(), "infos": x.get_active()}))
+        b.add(self.lab("Consoles rétro", "section")); b.add(self.lab("Choisis le dossier où sont les copies de tes propres cartouches et disques. DjetOS n'en fournit aucune.")); l = Gtk.Box(spacing=8); b.add(l); self.bouton("Choisir le dossier…", self.dossier, l, True); self.bouton("Installer les lecteurs de consoles", self.retro, l); self.er = self.lab(d["roms"] or "", "petit", True); b.add(self.er)
+    def dossier(self):
+        f = self.fichiers("Dossier des jeux rétro", dossier=True, plusieurs=False)
+        if f: J.ecrire({**J.lire(), "roms": f[0]}); self.er.set_text(f[0]); self.relit(); self.p.set_visible_child_name("jeux")
+    def retro(self):
+        self.er.set_text(tr("J'installe, quelques minutes…")); self.etat.set_text(tr("J'installe, quelques minutes…")); self.fond(lambda: subprocess.run(["pkexec", "djet-admin", "retro"], capture_output=True, text=True), lambda r, e: (self.er.set_text(tr("C'est installé.") if r and r.returncode == 0 else tr("L'installation n'a pas marché : vérifie Internet et réessaie.")), self.relit()))
+ouvrir(Arcade)

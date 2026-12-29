@@ -775,3 +775,48 @@ Atelier|Workshop|Taller|الورشة
 Filmer et monter une vidéo|Record and edit a video|Grabar y montar un vídeo|تصوير فيديو وتحريره
 Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Super + Maj + R pour filmer tout de suite.|Record your screen with your voice, trim what you don't want, add a title. Super + Shift + R to record right away.|Graba tu pantalla con tu voz, corta lo que sobra, añade un título. Super + Mayús + R para grabar al momento.|صوّر شاشتك مع صوتك وقص الزائد وأضف عنوانًا. Super + Shift + R للتصوير فورًا.
 Ouvrir Le studio|Open The Studio|Abrir El Estudio|فتح الاستوديو
+L'arcade|The Arcade|El Salón Arcade|صالة الألعاب
+Jeux|Games|Juegos|ألعاب
+Chercher un jeu…|Search for a game…|Buscar un juego…|البحث عن لعبة…
+Ajouter un jeu…|Add a game…|Añadir un juego…|إضافة لعبة…
+Grand écran|Big screen|Pantalla grande|الشاشة الكبيرة
+Je cherche tes jeux…|Looking for your games…|Busco tus juegos…|أبحث عن ألعابك…
+{0} jeux|{0} games|{0} juegos|{0} لعبة
+Aucun jeu pour l'instant. Installe Steam, Heroic (Epic et GOG) ou un jeu depuis la boutique, ou ajoute un fichier.|No games yet. Install Steam, Heroic (Epic and GOG) or a game from the store, or add a file.|Aún no hay juegos. Instala Steam, Heroic (Epic y GOG) o un juego desde la tienda, o añade un archivo.|لا ألعاب بعد. ثبّت Steam أو Heroic (Epic وGOG) أو لعبة من المتجر، أو أضف ملفًا.
+jamais joué|never played|sin jugar|لم تُلعب
+Ajouté|Added|Añadido|مضافة
+Jouer|Play|Jugar|العب
+Favori|Favourite|Favorito|مفضلة
+Ouvrir la boutique|Open the store|Abrir la tienda|فتح المتجر
+Il manque de quoi lire les jeux {0}. L'installer ?|What plays {0} games is missing. Install it?|Falta lo necesario para los juegos de {0}. ¿Instalarlo?|ينقص ما يشغّل ألعاب {0}. هل أثبّته؟
+Installer|Install|Instalar|تثبيت
+Je lance {0}…|Starting {0}…|Abro {0}…|أشغّل {0}…
+{0} s'est arrêté avec une erreur.|{0} stopped with an error.|{0} se detuvo con un error.|توقفت {0} بسبب خطأ.
+Le fichier qui lance le jeu|The file that starts the game|El archivo que abre el juego|الملف الذي يشغّل اللعبة
+Ajouter un jeu|Add a game|Añadir un juego|إضافة لعبة
+Ajouter|Add|Añadir|إضافة
+N'ajoute que des jeux dont tu connais l'origine : ils tournent avec tes droits.|Only add games you know the origin of: they run with your rights.|Añade solo juegos de origen conocido: se ejecutan con tus permisos.|لا تضف إلا ألعابًا تعرف مصدرها: فهي تعمل بصلاحياتك.
+Manettes|Controllers|Mandos|أذرع التحكم
+Relier en Bluetooth…|Connect by Bluetooth…|Conectar por Bluetooth…|ربط عبر البلوتوث…
+Xbox : maintiens le petit bouton de liaison. PlayStation : maintiens Partage et PS. Switch : maintiens le bouton de synchronisation. La manette apparaît alors dans la liste Bluetooth. Par câble, il n'y a rien à faire.|Xbox: hold the small pairing button. PlayStation: hold Share and PS. Switch: hold the sync button. The controller then shows up in the Bluetooth list. With a cable there is nothing to do.|Xbox: mantén el botón de emparejar. PlayStation: mantén Compartir y PS. Switch: mantén el botón de sincronizar. El mando aparece entonces en la lista Bluetooth. Por cable no hay que hacer nada.|Xbox: اضغط مطولًا زر الاقتران. PlayStation: اضغط Share وPS. Switch: اضغط زر المزامنة. ستظهر الذراع في قائمة البلوتوث. بالكابل لا شيء مطلوب.
+Batterie : |Battery: |Batería: |البطارية: 
+Débranche-la puis rebranche-la.|Unplug it and plug it back in.|Desconéctalo y vuelve a conectarlo.|افصلها ثم أعد وصلها.
+Appuie sur les boutons pour la tester.|Press the buttons to test it.|Pulsa los botones para probarlo.|اضغط الأزرار لتجربتها.
+Aucune manette branchée.|No controller connected.|Ningún mando conectado.|لا توجد ذراع متصلة.
+Boutons : |Buttons: |Botones: |الأزرار: 
+Options|Options|Opciones|خيارات
+Pendant une partie|While you play|Durante la partida|أثناء اللعب
+Le mode jeu s'allume tout seul et s'éteint à la fin : pas de notification, performances au maximum.|Gaming mode turns on by itself and off at the end: no notifications, full performance.|El modo juego se activa solo y se apaga al final: sin notificaciones, rendimiento máximo.|يعمل وضع اللعب تلقائيًا وينطفئ في النهاية: بلا إشعارات وبأقصى أداء.
+Afficher les images par seconde et la température|Show frames per second and temperature|Mostrar imágenes por segundo y temperatura|عرض عدد الإطارات والحرارة
+Consoles rétro|Retro consoles|Consolas retro|أجهزة قديمة
+Choisis le dossier où sont les copies de tes propres cartouches et disques. DjetOS n'en fournit aucune.|Choose the folder holding copies of your own cartridges and discs. DjetOS provides none.|Elige la carpeta con las copias de tus propios cartuchos y discos. DjetOS no incluye ninguna.|اختر المجلد الذي يضم نسخ أشرطتك وأقراصك الخاصة. لا يوفر DjetOS أي نسخة.
+Choisir le dossier…|Choose the folder…|Elegir la carpeta…|اختيار المجلد…
+Installer les lecteurs de consoles|Install console players|Instalar los emuladores|تثبيت المحاكيات
+Dossier des jeux rétro|Retro games folder|Carpeta de juegos retro|مجلد الألعاب القديمة
+J'installe, quelques minutes…|Installing, a few minutes…|Instalando, unos minutos…|أثبّت، بضع دقائق…
+C'est installé.|Installed.|Instalado.|تم التثبيت.
+L'installation n'a pas marché : vérifie Internet et réessaie.|The installation did not work: check the Internet and try again.|La instalación no ha funcionado: revisa Internet e inténtalo de nuevo.|لم ينجح التثبيت: تحقق من الإنترنت وحاول مجددًا.
+Tous tes jeux|All your games|Todos tus juegos|كل ألعابك
+Steam, Epic, GOG, consoles rétro et jeux du PC réunis. Branche une manette, teste-la, joue.|Steam, Epic, GOG, retro consoles and PC games together. Plug in a controller, test it, play.|Steam, Epic, GOG, consolas retro y juegos del PC juntos. Conecta un mando, pruébalo, juega.|Steam وEpic وGOG والأجهزة القديمة وألعاب الحاسوب معًا. صِل ذراعًا وجرّبها والعب.
+Ouvrir L'arcade|Open The Arcade|Abrir El Salón Arcade|فتح صالة الألعاب
+Je n'ai pas ce jeu : |I don't have this game: |No tengo ese juego: |ليست لدي هذه اللعبة: 
