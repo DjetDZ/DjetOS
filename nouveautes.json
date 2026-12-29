@@ -1,5 +1,71 @@
 [
  {
+  "version": "14.5",
+  "titre": "Les rouages",
+  "notes": {
+   "fr": [
+    "« Quand ceci arrive, fais cela » : ton PC travaille tout seul.",
+    "Ranger les téléchargements, passer en sombre le soir, récupérer les photos d'une carte.",
+    "Treize idées prêtes en un clic, et un atelier pour fabriquer les tiennes.",
+    "Un journal montre tout ce qui a été fait, et permet d'annuler."
+   ],
+   "en": [
+    "“When this happens, do that”: your PC works by itself.",
+    "Tidy downloads, go dark in the evening, copy photos from a card.",
+    "Thirteen ideas ready in one click, and a workshop to build your own.",
+    "A log shows everything that was done, and lets you undo."
+   ],
+   "es": [
+    "«Cuando pase esto, haz aquello»: tu PC trabaja solo.",
+    "Ordenar las descargas, pasar a oscuro por la noche, copiar las fotos de una tarjeta.",
+    "Trece ideas listas con un clic y un taller para crear las tuyas.",
+    "Un registro muestra todo lo hecho y permite deshacer."
+   ],
+   "ar": [
+    "«عندما يحدث هذا، افعل ذاك»: حاسوبك يعمل وحده.",
+    "ترتيب التنزيلات، التبديل إلى الداكن مساءً، نسخ الصور من بطاقة.",
+    "ثلاث عشرة فكرة جاهزة بنقرة، وورشة لصنع أفكارك.",
+    "سجل يعرض كل ما تم ويتيح التراجع."
+   ],
+   "de": [
+    "„Wenn dies passiert, tu das“: Dein PC arbeitet von allein.",
+    "Downloads einsortieren, abends dunkel schalten, Fotos von einer Karte holen.",
+    "Dreizehn fertige Ideen mit einem Klick und eine Werkstatt für eigene.",
+    "Ein Verlauf zeigt alles, was passiert ist, und macht es rückgängig."
+   ],
+   "it": [
+    "«Quando succede questo, fai quello»: il tuo PC lavora da solo.",
+    "Sistemare i download, passare allo scuro la sera, copiare le foto da una scheda.",
+    "Tredici idee pronte in un clic e un'officina per creare le tue.",
+    "Un registro mostra tutto ciò che è stato fatto e permette di annullare."
+   ],
+   "pt": [
+    "«Quando isto acontece, faz aquilo»: o teu PC trabalha sozinho.",
+    "Arrumar as transferências, mudar para escuro à noite, copiar as fotos de um cartão.",
+    "Treze ideias prontas num clique e uma oficina para criares as tuas.",
+    "Um registo mostra tudo o que foi feito e permite anular."
+   ],
+   "nl": [
+    "‘Als dit gebeurt, doe dan dat’: je pc werkt vanzelf.",
+    "Downloads opruimen, 's avonds donker, foto's van een kaart halen.",
+    "Dertien ideeën klaar met één klik, en een werkplaats voor je eigen.",
+    "Een logboek toont alles wat er gedaan is en maakt het ongedaan."
+   ],
+   "pl": [
+    "„Gdy stanie się to, zrób tamto”: komputer pracuje sam.",
+    "Porządkowanie pobranych, ciemny wygląd wieczorem, zgrywanie zdjęć z karty.",
+    "Trzynaście gotowych pomysłów jednym kliknięciem i warsztat na własne.",
+    "Dziennik pokazuje, co zostało zrobione, i pozwala cofnąć."
+   ],
+   "tr": [
+    "“Bu olunca şunu yap”: bilgisayarın kendi başına çalışır.",
+    "İndirilenleri düzenle, akşam koyuya geç, karttan fotoğrafları al.",
+    "Tek tıkla on üç hazır fikir ve kendininkini yapacağın bir atölye.",
+    "Günlük yapılan her şeyi gösterir ve geri almanı sağlar."
+   ]
+  }
+ },
+ {
   "version": "14.3",
   "titre": "La scène",
   "notes": {

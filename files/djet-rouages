@@ -1,0 +1,171 @@
+#!/usr/bin/python3
+"""Les rouages : « quand ceci arrive, fais cela ». Tout se passe sur ce PC.
+djet-rouages              fenêtre
+djet-rouages --garde      le gardien, lancé avec la session si une règle est allumée
+djet-rouages --pause      met tout en pause, ou remet en route"""
+import os, queue, signal, subprocess, sys, threading, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_rouages as R
+a = sys.argv[1:]
+def avis(t, m, icone="preferences-system-time"): subprocess.Popen(["notify-send", "-a", "DjetOS", "-i", icone, "-t", "15000", t, m], stderr=subprocess.DEVNULL)
+def garde(debut):
+    if R.gardien() or not R.utile(): return
+    os.makedirs(R.DOS, exist_ok=True); open(R.PID, "w").write(str(os.getpid()))
+    import gi; gi.require_version("Gdk", "3.0"); gi.require_version("Wnck", "3.0"); from gi.repository import Gio, GLib, Gdk, Wnck
+    B = GLib.MainLoop(); etat = {"R": [], "mon": {}, "dossiers": []}; der = R.lire(R.DOS + "/derniers.json", {}); files, rythme, attente = {}, {}, {}; vu, faits = {}, {}
+    class Faits(set):
+        """ce qu'un rouage vient de créer : aucun autre ne doit réagir dessus, sinon ils tourneraient en rond"""
+        def add(self, x): faits[os.path.realpath(x)] = time.time()
+    def lance(r, ctx=None):
+        """chaque règle a sa file : ses fichiers passent un par un, dans l'ordre, sans bloquer les autres"""
+        i = r["id"]; n = time.time()
+        if not (ctx or {}).get("f"):
+            L = rythme[i] = [t for t in rythme.get(i, []) if n - t < 600] + [n]
+            if len(L) > 12 and r["quand"]["t"] != "souvent":      # elle se relance toute seule : on l'arrête
+                rythme.pop(i); x = next((x for x in R.tout()["rouages"] if x["id"] == i), None); x and R.pose({**x, "actif": False}); GLib.idle_add(relit); return avis(tr("Un rouage s'emballait"), tr("« {0} » se relançait sans arrêt. Il est éteint.").replace("{0}", r["nom"]), "dialog-warning")
+        if i not in files: files[i] = queue.Queue(); threading.Thread(target=ouvrier, args=(files[i],), daemon=True).start()
+        files[i].put((r, ctx or {}))
+    def ouvrier(q):
+        while True:
+            r, ctx = q.get()
+            try:
+                if not R.verifie(r["si"]): continue
+                ctx["faits"] = Faits(); ctx["titre"] = r["nom"]; e = R.joue(r, ctx, avis)
+                if e["souci"] and e["souci"] != "annule": avis(r["nom"], tr("Pas fini : {0}.").replace("{0}", tr(R.SOUCIS.get(e["souci"], R.SOUCIS["erreur"]))) + (f"\n{e['sur']}" if e["sur"] else ""), "dialog-warning")
+            except Exception as x: print("rouage :", r["id"], x, file=sys.stderr)
+    de = lambda *T: [r for r in etat["R"] if r["quand"]["t"] in T]
+    # --- l'horloge, et l'état du PC qu'il faut regarder de temps en temps
+    def tic():
+        n = time.time(); m = etat.get("tic", n); etat["tic"] = n
+        for r in de("heure", "soleil", "souvent"):
+            d = der.setdefault(r["id"], n)
+            if r["quand"]["t"] == "souvent" and n - m > 300: der[r["id"]] = n; continue      # le PC dormait : on repart de zéro
+            if R.heure_due(r["quand"], n, d): lance(r)
+            elif r["quand"]["t"] == "souvent": continue
+            der[r["id"]] = n
+        if n - etat.get("note", 0) > 300: note()
+        for f in [f for f, t in list(faits.items()) if n - t > 120]: del faits[f]
+        if de("batterie", "secteur"):
+            p, b = R.batterie(); v = vu.get("bat"); vu["bat"] = (p, b)
+            if v and b is not None and v[1] is not None and b != v[1]: [lance(r) for r in de("secteur") if (r["quand"]["etat"] == "branche") == b]
+            for r in de("batterie"):
+                k = "bas" + r["id"]
+                if p is not None and p <= r["quand"]["n"] and b is False: vu.get(k) or lance(r); vu[k] = True
+                elif b or p is not None and p > r["quand"]["n"] + 3: vu[k] = False
+        return True
+    def note(): etat["note"] = time.time(); V = {r["id"] for r in etat["R"]}; R.ecrire(R.DOS + "/derniers.json", {k: v for k, v in der.items() if k in V})
+    def applis():
+        L = de("logiciel")
+        if L or any(s["t"] == "logiciel" for r in etat["R"] for s in r["si"]):
+            P = R.processus(); ecran = Wnck.Screen.get_default(); ecran and ecran.force_update(); R.FENETRES = {(x or "").lower() for w in (ecran.get_windows() if ecran else []) for x in (w.get_class_instance_name(), w.get_class_group_name())}
+            for r in L:
+                k = "app" + r["id"]; o = R.tourne(r["quand"]["app"], P); v = vu.get(k); vu[k] = o
+                if v is not None and v != o and o == (r["quand"]["etat"] == "ouvre"): lance(r)
+        return True
+    # --- les fichiers qui arrivent
+    def change(m, f, autre, e):
+        E = Gio.FileMonitorEvent; p = None
+        if e in (E.CREATED, E.MOVED_IN): p = f.get_path()
+        elif e == E.RENAMED and autre and (not R.nom_fini(f.get_path()) or f.get_basename().startswith(".")): p = autre.get_path()      # la fin d'un téléchargement, pas quelqu'un qui renomme
+        if p and R.nom_fini(p): attente.setdefault(p, [-1, 0, time.time()])
+    def arrive():
+        if not attente: return True
+        I = R.lire(R.DOS + "/ignore.json", {})
+        for p, v in list(attente.items()):
+            if os.path.realpath(p) in faits or time.time() - I.get(os.path.realpath(p), 0) < 120 or not os.path.isfile(p) and time.time() - v[2] > 5: del attente[p]; continue
+            try: t = os.path.getsize(p)
+            except OSError: continue
+            v[1] = v[1] + 1 if t == v[0] else 0; v[0] = t
+            if v[1] < 1 or not R.fini(p):
+                if time.time() - v[2] > 86400: del attente[p]
+                continue
+            if R.occupe(p): continue
+            del attente[p]; [lance(r, {"f": p}) for r in de("fichier") if os.path.dirname(p) == os.path.realpath(R.chemin(r["quand"]["dossier"])) and R.convient(p, r["quand"]["genre"])]
+        return True
+    def dossiers():
+        V = {os.path.realpath(R.chemin(r["quand"]["dossier"])) for r in de("fichier")}
+        for d in set(etat["mon"]) - V: etat["mon"].pop(d).cancel()
+        for d in V - set(etat["mon"]):
+            if os.path.isdir(d): m = Gio.File.new_for_path(d).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, None); m.connect("changed", change); etat["mon"][d] = m
+    # --- ce que le PC annonce de lui-même
+    def usb(_, m):
+        d, r = m.get_drive(), m.get_root().get_path()
+        if r and not m.is_shadowed() and (d is None or d.is_removable() or d.is_media_removable()) and r.startswith(("/media/", "/run/media/")): [lance(x, {"mont": r, "nom": m.get_name()}) for x in de("usb") if x["quand"]["nom"].strip().lower() in m.get_name().lower()]
+    def verrou(c, s, o, i, m, p):
+        v = bool(p.unpack()[0]) if p.is_of_type(GLib.VariantType("(b)")) else None
+        if v is None or v == vu.get("verrou", False): return
+        vu["verrou"] = v; [lance(r) for r in de("verrou") if (r["quand"]["etat"] == "verrouille") == v]
+    def sommeil(c, s, o, i, m, p):
+        if not p.unpack()[0]: [lance(r) for r in de("reveil")]
+    def reseau(*_):
+        if not de("wifi") or etat.get("reseau"): return
+        def vois():
+            etat["reseau"] = 0; n = R.reseaux(); v = vu.get("wifi", n); vu["wifi"] = n
+            for r in de("wifi"):
+                q = r["quand"]; x = (n - v) if q["etat"] == "relie" else (v - n)
+                if q["nom"].strip() in x or x and not q["nom"].strip(): lance(r)
+            return False
+        etat["reseau"] = GLib.timeout_add_seconds(3, vois)
+    def bleu(c, s, o, i, m, p):
+        t, P, _ = p.unpack()
+        if t != "org.bluez.Device1" or P.get("Connected") is not True or not de("bluetooth"): return
+        try: n = c.call_sync("org.bluez", o, "org.freedesktop.DBus.Properties", "Get", GLib.Variant("(ss)", (t, "Alias")), None, 0, 3000, None).unpack()[0]
+        except GLib.Error: n = ""
+        [lance(r, {"nom": n}) for r in de("bluetooth") if r["quand"]["nom"].strip().lower() in n.lower()]
+    def ecrans(*_):
+        def vois():
+            n = E.get_n_monitors(); v = vu.get("ecrans", n); vu["ecrans"] = n; etat["ecrans"] = 0
+            if n != v: [lance(r) for r in de("ecran") if (r["quand"]["etat"] == "branche") == (n > v)]
+            return False
+        if not etat.get("ecrans"): etat["ecrans"] = GLib.timeout_add_seconds(2, vois)
+    def relit():
+        c = R.tout()
+        if not R.utile(c): return fin()
+        avant = {r["id"]: r["quand"] for r in etat["R"]}; etat["R"] = [r for r in c["rouages"] if r["actif"] and not R.souci(r)]
+        for r in etat["R"]:
+            if r["id"] in avant and avant[r["id"]] != r["quand"] or avant and r["id"] not in avant: [vu.pop(k + r["id"], None) for k in ("bas", "app")]; der[r["id"]] = time.time()      # une heure changée ne rattrape pas le passé
+        de("wifi") and vu.setdefault("wifi", R.reseaux()); dossiers(); return True
+    def fin(*_): note(); B.quit(); return False
+    VM = Gio.VolumeMonitor.get(); VM.connect("mount-added", usb); E = Gdk.Screen.get_default()
+    if E: vu["ecrans"] = E.get_n_monitors(); E.connect("monitors-changed", ecrans)
+    G = Gio.DBusSignalFlags.NONE
+    try:
+        S = Gio.bus_get_sync(Gio.BusType.SESSION)
+        for i in ("org.xfce.ScreenSaver", "org.freedesktop.ScreenSaver"): S.signal_subscribe(None, i, "ActiveChanged", None, None, G, verrou)
+    except GLib.Error: pass
+    try:
+        Y = Gio.bus_get_sync(Gio.BusType.SYSTEM); Y.signal_subscribe("org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep", None, None, G, sommeil)
+        Y.signal_subscribe("org.freedesktop.NetworkManager", "org.freedesktop.NetworkManager", "StateChanged", None, None, G, reseau); Y.signal_subscribe("org.freedesktop.NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged", "/org/freedesktop/NetworkManager", None, G, reseau)
+        Y.signal_subscribe("org.bluez", "org.freedesktop.DBus.Properties", "PropertiesChanged", None, "org.bluez.Device1", G, bleu)
+    except GLib.Error: pass
+    [GLib.unix_signal_add(0, s, f) for s, f in ((signal.SIGUSR1, lambda: relit() or True), (signal.SIGTERM, fin), (signal.SIGINT, fin))]
+    if relit():
+        debut and [lance(r) for r in de("session")]; tic(); applis()
+        GLib.timeout_add_seconds(10, tic); GLib.timeout_add_seconds(5, applis); GLib.timeout_add_seconds(2, arrive); GLib.timeout_add_seconds(60, lambda: dossiers() or True); B.run()
+    try: os.remove(R.PID)
+    except OSError: pass
+def compte(quoi):
+    """trente secondes pour changer d'avis ; code 0 si on y va"""
+    from djet_fen import Fen, Gtk, GLib, couleurs, Gdk
+    couleurs(); w = Fen("Les rouages", 460, 200); w.set_keep_above(True); w.stick(); w.set_urgency_hint(True); r = [1, 30]; w.b.add(w.lab("Le PC va se mettre en veille." if quoi == "veille" else "Le PC va s'éteindre.", "grand")); w.b.add(w.lab("Enregistre ce que tu fais, ou annule.", "petit")); l = w.lab("30 s", "heure", True); w.b.add(l)
+    def va(): r[0] = 0; Gtk.main_quit()
+    b = Gtk.Box(spacing=8); w.b.add(b); x = w.bouton("Annuler", Gtk.main_quit, b, True); w.bouton("Tout de suite", va, b)
+    def tic():
+        r[1] -= 1; l.set_text(f"{r[1]} s")
+        if r[1] <= 0: va(); return False
+        return True
+    w.connect("key-press-event", lambda _, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit()); GLib.timeout_add_seconds(1, tic); w.show_all(); x.grab_focus(); Gtk.main(); sys.exit(r[0])
+def ferme(app):
+    """demande poliment aux fenêtres de ce logiciel de se fermer : il peut proposer d'enregistrer"""
+    import gi; gi.require_version("Wnck", "3.0"); gi.require_version("Gtk", "3.0"); from gi.repository import Wnck, Gtk
+    p = R.programme(app); N = R.noms(app); s = Wnck.Screen.get_default(); s.force_update(); F = s.get_windows(); C = lambda w: {(w.get_class_instance_name() or "").lower(), (w.get_class_group_name() or "").lower()}; L = [w for w in F if C(w) & N]
+    if not L and not R.par_fenetre(p): P = {n for k, v in R.processus().items() if k == p or k.startswith((p + "-bin", p + ".bin", p + ".real")) for n in v}; L = [w for w in F if w.get_pid() in P]
+    [w.close(int(time.time())) for w in L if w.get_window_type() == Wnck.WindowType.NORMAL]
+    while Gtk.events_pending(): Gtk.main_iteration()
+if a[:1] == ["--garde"]: garde("--session" in a)
+elif a[:1] == ["--compte"] and a[1:] and a[1] in ("veille", "eteint"): compte(a[1])
+elif a[:1] == ["--fermer"] and a[1:]: ferme(a[1])
+elif a[:1] == ["--pause"]: c = R.tout(); c["pause"] = not c["pause"]; R.garde(c); R.veille(); avis(tr("Les rouages"), tr("Tout est en pause.") if c["pause"] else tr("Tout est en route."))
+elif a[:1] in (["-h"], ["--help"]): print(__doc__)
+else: import djet_rouages_fen; djet_rouages_fen.principal(avis)

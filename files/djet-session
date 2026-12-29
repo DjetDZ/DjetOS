@@ -27,6 +27,7 @@ djet-vitesse leger auto
 [ -x /usr/bin/x11vnc ] && [ ! -e "$c/djetos-bouee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>Escape' -n -t string -s 'djet-bouee --stop'; touch "$c/djetos-bouee-ok"; }
 [ -e "$c/djetos-refuge-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>c' -n -t string -s 'djet-refuge --calme'; touch "$c/djetos-refuge-ok"; }
 { [ -e "$c/djetos-refuge.json" ] || [ -e "$c/djetos-refuge-silence" ]; } && djet-refuge --garde &
+[ -e "$c/djetos-rouages.json" ] && djet-rouages --garde --session &
 [ -s "$HOME/.local/share/djetos/rappels.json" ] && djet-double --reprendre
 djet-egal --session
 djet-accueil --auto &
