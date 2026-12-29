@@ -8,6 +8,8 @@
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- L'égal : gros texte, lecteur d'écran, sous-titres en direct, clic sans bouton
+- Babel : DjetOS en allemand, italien, portugais, néerlandais, polonais et turc, en plus du français, de l'anglais, de l'espagnol et de l'arabe
 - Le miroir : les mises à jour se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations, avec le format de disque proposé)
 - La légende : DjetOS a son propre dépôt signé, ses nouveautés arrivent avec les autres mises à jour
 - Le phénix : retrouver tout son PC sur un autre, avec une capsule chiffrée

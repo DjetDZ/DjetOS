@@ -255,3 +255,13 @@ for i, code in enumerate(("en", "es", "ar"), 1):
     for k, v in EXPL.items(): d["expl:" + k] = v[i - 1]
     json.dump(d, open(f"files/langues/{code}.json", "w"), ensure_ascii=False, indent=1)
     print(code, len(d))
+
+# les six autres langues ont chacune leur fichier, babel/XX.json ; une phrase qui n'y est pas encore sort en anglais
+import re
+E = json.load(open("files/langues/en.json"))
+for code in ("de", "it", "pt", "nl", "pl", "tr"):
+    B = json.load(open(f"babel/{code}.json")); f = lambda s: sorted(re.findall(r"\{\d\}", s))
+    for k, v in B.items():
+        if k in E and f(k) != f(v): raise SystemExit(f"{code} : {k}")
+    json.dump({k: B.get(k, v) for k, v in E.items()}, open(f"files/langues/{code}.json", "w"), ensure_ascii=False, indent=1)
+    m = [k for k in E if k not in B]; print(code, len(B), f"à traduire : {len(m)}" if m else "")

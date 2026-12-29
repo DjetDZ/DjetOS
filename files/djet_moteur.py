@@ -1,6 +1,6 @@
 """Le moteur d'IA local, partagé par le cerveau et le double."""
 import http.client, json, os, re, secrets, shutil, signal, socket, subprocess, sys, threading, time, zipfile
-from djet_langue import tr, CODE
+from djet_langue import tr, CODE, NOMS
 MOTEUR = "/usr/lib/djetos/ia/llama-server"; LIEUX = [os.path.expanduser("~/.local/share/djetos-ia"), "/usr/share/djetos-ia"]; CONTEXTE = 8192; MAXDOC = 16000
 def memoire(): return int(re.search(r"MemTotal:\s*(\d+)", open("/proc/meminfo").read())[1]) / 1048576
 def modele():
@@ -9,7 +9,7 @@ def modele():
         for d in LIEUX:
             if os.path.exists(f"{d}/{n}.gguf"): return f"{d}/{n}.gguf"
 def consigne():
-    l = {"en": "English", "es": "espagnol", "ar": "arabe"}.get(CODE, "français")
+    l = NOMS.get(CODE, "anglais")
     e = subprocess.run(["djet-guetteur", "--texte"], capture_output=True, text=True).stdout.strip() if shutil.which("djet-guetteur") else ""
     return (f"Tu es l'assistant de DjetOS. Réponds en {l}, en tutoyant, avec des phrases courtes et claires. Réponds directement à la question avec tes connaissances générales, sans introduction. "
             "Si on te demande de corriger ou de traduire un texte, donne seulement le texte corrigé ou traduit. Si tu ne connais pas un fait précis ou récent, dis-le simplement et n'invente rien.\n"

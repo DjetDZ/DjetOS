@@ -6,7 +6,7 @@ FAVORIS = ["thunar.desktop", "org.gnome.Epiphany.desktop", "libreoffice-writer.d
 WHISKER = ("whiskermenu", {"button-icon": ("string", "/usr/share/djetos/logo.png")})
 VIDE = ("separator", {"expand": ("bool", "true"), "style": ("uint", "0")})
 ESPACE = ("separator", {"style": ("uint", "0")})
-FIN = [("systray", {"square-icons": ("bool", "true")}), ("pulseaudio", {}), ("clock", {})]
+FIN = [("systray", {"square-icons": ("bool", "true")}), ("pulseaudio", {}), ("clock", {"digital-date-format": ("string", "%x")})]
 E = "/usr/share/djetos-edition/wallpaper.png"; FOND = E if os.path.exists(E) else "/usr/share/djetos/wallpaper.png"   # édition fabriquée avec la forge
 def lanceurs(): return [("launcher", {"@": f}) for f in FAVORIS if os.path.exists(f"{APPS}/{f}")]
 # position : p=8 bas pleine largeur, p=6 haut, p=10 bas centré
@@ -14,7 +14,7 @@ BUREAUX = {
     "classique": [dict(p="p=8;x=0;y=0", long=100, taille=40, plugins=[WHISKER, *lanceurs()[:3], ("tasklist", {}), VIDE, *FIN])],
     "dock": [dict(p="p=6;x=0;y=0", long=100, taille=28, plugins=[WHISKER, ("windowmenu", {}), VIDE, *FIN]),
              dict(p="p=10;x=0;y=0", long=1, taille=56, plugins=[*lanceurs(), ESPACE, ("tasklist", {"show-labels": ("bool", "false"), "grouping": ("uint", "1")})])],
-    "minimal": [dict(p="p=6;x=0;y=0", long=100, taille=26, plugins=[WHISKER, VIDE, ("clock", {}), VIDE, *FIN[:2]])],
+    "minimal": [dict(p="p=6;x=0;y=0", long=100, taille=26, plugins=[WHISKER, VIDE, ("clock", {"digital-date-format": ("string", "%x")}), VIDE, *FIN[:2]])],
 }
 def run(*c): return subprocess.run(c, capture_output=True, text=True)
 def regle(canal, prop, typ, *val):

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Télécharge et vérifie les modèles de voix et d'IA.  djet-modele voix|voix-en|voix-es|voix-ar|cerveau-petit|cerveau-grand [--dans DOSSIER]"""
+"""Télécharge et vérifie les modèles de voix et d'IA.  djet-modele voix|voix-en|voix-es|voix-ar|voix-de|voix-it|voix-pt|voix-nl|voix-pl|voix-tr|cerveau-petit|cerveau-grand [--dans DOSSIER]"""
 import hashlib, json, os, shutil, sys, tempfile, urllib.request, zipfile
 CONF = json.load(open(os.environ.get("DJET_MODELES", "/usr/share/djetos/modeles.json")))
 def prendre(f, tmp, avance):

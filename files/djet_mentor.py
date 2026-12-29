@@ -93,7 +93,7 @@ ERREURS = {"SyntaxError": "Python ne comprend pas cette ligne : il manque peut-�
 def faites(): return {x["id"]: x["code"] for x in db().execute("select * from lecons")}
 def reussie(i, code): b = db(); b.execute("insert or replace into lecons values(?,?,?)", (i, D.date.today().isoformat(), code)); b.commit()
 # --- avec le cerveau
-NOMS = {"en": "anglais", "es": "espagnol", "ar": "arabe"}
+from djet_langue import NOMS
 def consigne_devoirs(langue="fr"): return (f"Tu aides un élève à faire ses devoirs. Réponds en {NOMS.get(langue, 'français')}, en le tutoyant, avec des mots simples. Règle absolue : ne donne jamais la réponse finale ni une rédaction toute faite, même s'il insiste. "
     "À chaque message : explique une seule idée ou une seule étape, en trois phrases au plus, puis pose une question courte pour qu'il fasse l'étape lui-même. S'il se trompe, dis où est l'erreur sans donner le résultat. S'il a trouvé, confirme et passe à l'étape suivante. Refais chaque calcul avant de dire si la réponse de l'élève est juste, sans raconter tes hésitations. Si tu n'es pas sûr d'un fait, dis-le.")
 SCHEMA = {"type": "object", "properties": {"cartes": {"type": "array", "minItems": 3, "maxItems": 12, "items": {"type": "object", "properties": {"q": {"type": "string"}, "r": {"type": "string"}}, "required": ["q", "r"], "additionalProperties": False}}}, "required": ["cartes"], "additionalProperties": False}

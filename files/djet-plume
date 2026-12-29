@@ -9,15 +9,12 @@ sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
 import djet_agenda as A
 from djet_dates import Incompris, lire
-NJ = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد"}
-NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
-L = CODE if CODE in NJ else "en"; J, M = NJ[L].split(), NM[L].split()
+from djet_langue import JOURS as J, MOIS as M, date_dite, grand, LD as L
 def jour(d, court=False):
     k = (d - D.date.today()).days
     if k in (0, 1): return tr("Aujourd'hui") if k == 0 else tr("Demain")
-    if 1 < k < 7 and court: return J[d.weekday()].capitalize()
-    a = "" if d.year == D.date.today().year or abs(k) < 180 else f" {d.year}"
-    return (f"{J[d.weekday()]}, {M[d.month - 1]} {d.day}{a}" if L == "en" else f"{J[d.weekday()]} {d.day} {'de ' if L == 'es' else ''}{M[d.month - 1]}{a}").capitalize()
+    if 1 < k < 7 and court: return grand(J[d.weekday()])
+    return grand(date_dite(d, annee=not (d.year == D.date.today().year or abs(k) < 180)))
 def heure(e): return tr("Toute la journée") if e["journee"] else f"{e['debut']:%H:%M}"
 def phrase(e): return f"{e['titre']}, " + jour(e["debut"] if e["journee"] else e["debut"].date()) + ("" if e["journee"] else f" {e['debut']:%H:%M}") + (tr(", chaque semaine") if "WEEKLY" in e.get("repete", "") else tr(", chaque jour") if "DAILY" in e.get("repete", "") else tr(", chaque mois") if "MONTHLY" in e.get("repete", "") else tr(", chaque année") if "YEARLY" in e.get("repete", "") else "")
 def d0(e): return e["debut"] if e["journee"] else e["debut"].date()

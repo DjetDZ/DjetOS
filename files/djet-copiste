@@ -7,7 +7,7 @@ djet-copiste --dicter            dictée là où se trouve le curseur (Super + H
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
-LG = {"fr": "fra", "en": "eng", "es": "spa", "ar": "ara"}; LANGUE = CODE if CODE in LG else "en"
+LG = {"fr": "fra", "en": "eng", "es": "spa", "ar": "ara", "de": "deu", "it": "ita", "pt": "por", "nl": "nld", "pl": "pol", "tr": "tur"}; LANGUE = CODE if CODE in LG else "en"
 class Erreur(Exception): pass
 def langues():
     ici = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.split(); v = [LG[LANGUE], "eng", "fra"]
@@ -75,7 +75,13 @@ def zone():
 PONCT = {"fr": [(r"\bpoint d ?'?interrogation\b", " ?"), (r"\bpoint d ?'?exclamation\b", " !"), (r"\bpoints? de suspension\b", "…"), (r"\bpoint virgule\b", " ;"), (r"\bdeux points\b", " :"), (r"\b(?:à la|a la|nouvelle) ligne\b", "\n"), (r"\bnouveau paragraphe\b", "\n\n"), (r"\bouvr(?:e|ez|ir) (?:la )?parenthèse\b", " ("), (r"\bferm(?:e|ez|er) (?:la )?parenthèse\b", ")"), (r"\bvirgule\b", ","), (r"\bpoint(?: final)?(?=\s*(?:\n|$))", ".")],
  "en": [(r"\bquestion mark\b", "?"), (r"\bexclamation (?:mark|point)\b", "!"), (r"\bnew line\b", "\n"), (r"\bnew paragraph\b", "\n\n"), (r"\bsemicolon\b", ";"), (r"\bcolon\b", ":"), (r"\bcomma\b", ","), (r"\b(?:full stop|period)\b", ".")],
  "es": [(r"\b(?:signo de )?interrogación\b", "?"), (r"\b(?:signo de )?exclamación\b", "!"), (r"\b(?:nueva línea|punto y aparte)\b", ".\n"), (r"\bpunto y coma\b", ";"), (r"\bdos puntos\b", ":"), (r"\bcoma\b", ","), (r"\bpunto(?: y seguido| final)?\b", ".")],
- "ar": [(r"علامة استفهام", "؟"), (r"سطر جديد", "\n"), (r"فاصلة", "،"), (r"نقطة", ".")]}
+ "ar": [(r"علامة استفهام", "؟"), (r"سطر جديد", "\n"), (r"فاصلة", "،"), (r"نقطة", ".")],
+ "de": [(r"\bfragezeichen\b", "?"), (r"\bausrufezeichen\b", "!"), (r"\bneue zeile\b", "\n"), (r"\bneuer absatz\b", "\n\n"), (r"\b(?:semikolon|strichpunkt)\b", ";"), (r"\bdoppelpunkt\b", ":"), (r"\bkomma\b", ","), (r"\bpunkt\b", ".")],
+ "it": [(r"\bpunto interrogativo\b", "?"), (r"\bpunto esclamativo\b", "!"), (r"\b(?:nuova riga|a capo)\b", "\n"), (r"\bnuovo paragrafo\b", "\n\n"), (r"\bpunto e virgola\b", ";"), (r"\bdue punti\b", ":"), (r"\bvirgola\b", ","), (r"\bpunto\b", ".")],
+ "pt": [(r"\bponto de interrogação\b", "?"), (r"\bponto de exclamação\b", "!"), (r"\bnova linha\b", "\n"), (r"\bnovo parágrafo\b", "\n\n"), (r"\bponto e vírgula\b", ";"), (r"\bdois pontos\b", ":"), (r"\bvírgula\b", ","), (r"\bponto(?: final)?\b", ".")],
+ "nl": [(r"\bvraagteken\b", "?"), (r"\buitroepteken\b", "!"), (r"\bnieuwe regel\b", "\n"), (r"\bnieuwe alinea\b", "\n\n"), (r"\bpuntkomma\b", ";"), (r"\bdubbele punt\b", ":"), (r"\bkomma\b", ","), (r"\bpunt\b", ".")],
+ "pl": [(r"\bznak zapytania\b", "?"), (r"\bwykrzyknik\b", "!"), (r"\bnowa linia\b", "\n"), (r"\bnowy akapit\b", "\n\n"), (r"\bśrednik\b", ";"), (r"\bdwukropek\b", ":"), (r"\bprzecinek\b", ","), (r"\bkropka\b", ".")],
+ "tr": [(r"\bsoru işareti\b", "?"), (r"\bünlem(?: işareti)?\b", "!"), (r"\byeni satır\b", "\n"), (r"\byeni paragraf\b", "\n\n"), (r"\bnoktalı virgül\b", ";"), (r"\biki nokta\b", ":"), (r"\bvirgül\b", ","), (r"\bnokta\b", ".")]}
 def ponctuer(t, debut=True):
     """« bonjour virgule ça va point d'interrogation » donne « Bonjour, ça va ? »"""
     for a, b in PONCT[LANGUE]: t = re.sub(a, b.replace("\\", r"\\"), t)

@@ -5,7 +5,7 @@ djet-eveil --veille        écoute en continu (lancé avec la session)"""
 import array, os, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, CODE
-CONF = os.path.expanduser("~/.config/djetos-eveil"); LANGUE = CODE if CODE in ("fr", "en", "es") else "fr"   # l'arabe n'a pas d'écoute guidée
+CONF = os.path.expanduser("~/.config/djetos-eveil"); LANGUE = CODE if CODE in ("fr", "en", "es") else "fr" if CODE == "ar" else "en"   # l'arabe n'a pas d'écoute guidée
 # « DjetOS » n'est pas dans le dictionnaire : voici ce que le moteur entend, mesuré avec plusieurs voix
 MOTS = {"fr": ["dix g o s", "dis jet os", "dis jet o s", "dis j o s"], "en": ["say jet o s", "hey jet o s", "say jet os"], "es": ["di jet o s", "di yet o s", "oye jet o s"]}
 LEURRES = {"fr": ["dix", "dis", "dis moi", "dis donc", "j'ai", "je", "tu", "os", "dix gosses", "jeter", "des", "dites"], "en": ["say", "hey", "jet", "yes", "just", "say it"], "es": ["di", "dime", "oye", "ya", "yo", "y"]}

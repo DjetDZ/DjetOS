@@ -1,6 +1,7 @@
 """L'album : date, lieu et doublons des photos. Rien n'est envoyé, rien n'est effacé sans passer par la corbeille."""
 import datetime as D, hashlib, json, os, re, shutil, sqlite3, subprocess
 import djet_lieux as LX
+from djet_langue import CODE as LX_CODE
 H = os.path.expanduser("~"); BASE = f"{H}/.local/share/djetos/album.db"; MINI = f"{H}/.cache/djetos/album"
 PHOTO = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".gif", ".tif", ".tiff", ".avif", ".dng", ".cr2", ".nef", ".arw"}; VIDEO = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".3gp", ".mts"}
 def dossier():
@@ -68,6 +69,10 @@ def indexer(dit=lambda n, t: None, arret=lambda: False):
 MOIS = {}
 for _g, _n in enumerate("janvier january enero يناير|fevrier february febrero فبراير|mars march marzo مارس|avril april abril أبريل|mai may mayo مايو|juin june junio يونيو|juillet july julio يوليو|aout august agosto أغسطس|septembre september septiembre سبتمبر|octobre october octubre أكتوبر|novembre november noviembre نوفمبر|decembre december diciembre ديسمبر".split("|")):
     for _m in _n.split(): MOIS[LX.plat(_m)] = f"{_g + 1:02}"
+for _n in ("januar februar märz april mai juni juli august september oktober november dezember", "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre", "janeiro fevereiro - abril maio junho julho agosto setembro outubro novembro dezembro", "januari februari maart april mei juni juli augustus september oktober november december",
+           "styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień", "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia", "ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık"):
+    for _g, _m in enumerate(_n.split()): _m != "-" and MOIS.setdefault(LX.plat(_m), f"{_g + 1:02}")
+if LX_CODE == "pt": MOIS["marco"] = "03"   # ailleurs, Marco est un prénom
 def cherche(q="", limite=None, apres=0, langue="fr"):
     """« Rome », « août 2025 », « vidéos Belfort 2024 », « Italie »"""
     w, a = [], []
@@ -75,9 +80,9 @@ def cherche(q="", limite=None, apres=0, langue="fr"):
         p = LX.plat(m.strip('"'))
         if re.fullmatch(r"(?:19|20)\d\d", p): w.append("substr(date,1,4)=?"); a.append(p)
         elif p in MOIS: w.append("substr(date,6,2)=?"); a.append(MOIS[p])
-        elif p in ("video", "videos", "film", "films", "فيديو"): w.append("video=1")
-        elif p in ("photo", "photos", "foto", "fotos", "صور"): w.append("video=0")
-        elif p in ("a", "au", "en", "de", "du", "le", "la", "les", "in", "at", "the", "my", "mes"): continue
+        elif p in ("video", "videos", "film", "films", "filme", "filmy", "filmler", "filmati", "wideo", "فيديو"): w.append("video=1")
+        elif p in ("photo", "photos", "foto", "fotos", "foto's", "fotografie", "zdjecia", "zdjecie", "bilder", "fotograflar", "صور"): w.append("video=0")
+        elif p in ("a", "au", "en", "de", "du", "le", "la", "les", "in", "at", "the", "my", "mes", "im", "aus", "von", "i", "di", "del", "em", "do", "da", "op", "van", "w", "z", "we"): continue
         else: w.append("trouve(ville,pays,fichier,?)"); a.append(p)
     b = db(); b.create_function("trouve", 4, lambda v, c, f, p: int(p in LX.plat(f"{v or ''} {LX.nom(v, langue, c) if v else ''} {LX.pays(c, langue) if c else ''} {os.path.relpath(f, dossier())}")))
     return [dict(x) for x in b.execute("select * from photos" + (" where " + " and ".join(w) if w else "") + " order by date desc, fichier" + (f" limit {int(limite)} offset {int(apres)}" if limite else ""), a)]

@@ -4,13 +4,13 @@ djet-etincelle [PHRASE]        fenêtre
 djet-etincelle --ouvrir NOM    ouvre une application fabriquée"""
 import datetime as D, os, random, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
-from djet_langue import tr, CODE
+from djet_langue import tr, CODE, NOMS
 import djet_etincelle as E
 a = sys.argv[1:]
 if a and a[0].startswith("--") and not (a[0] == "--ouvrir" and len(a) == 2 and E.lire(a[1])): sys.exit(__doc__ if a[0] != "--ouvrir" else tr("Cette application n'existe plus."))
 from djet_fen import Fen, Gtk, GLib, V, ouvrir
 import djet_moteur as IA
-L = CODE if CODE in ("fr", "en", "es", "ar") else "en"
+L = CODE if CODE in NOMS else "en"
 GENRES = {"suivi": "Carnet", "calcul": "Calculatrice", "compteur": "Compteur", "minuteur": "Minuteur", "tirage": "Tirage au sort", "cases": "Liste à cocher"}
 class Appli:
     """fait vivre une fiche dans une boîte ; garde les données si elle a un nom"""

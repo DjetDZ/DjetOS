@@ -85,7 +85,7 @@ def verifie(s):
     elif g == "cases": r["cases"] = list(dict.fromkeys(court(x) for x in s.get("cases", []) if court(x))); r["remise"] = s.get("remise") if s.get("remise") in ("chaque_jour", "chaque_semaine") else "jamais"
     if not next(v for k, v in r.items() if k in ("champs", "compteurs", "etapes", "elements", "cases")): raise Erreur("vide")
     return r
-NOMS = {"en": "anglais", "es": "espagnol", "ar": "arabe"}
+from djet_langue import NOMS
 def imaginer(m, texte, langue="fr", avant=None, genre=None):
     """demande au cerveau de remplir la fiche, en deux petites questions plutôt qu'une grande"""
     l = NOMS.get(langue, "français")

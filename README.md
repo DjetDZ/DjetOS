@@ -14,7 +14,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - Le copiste : sort le texte d'une photo ou d'un scan, écrit ce que tu dictes (Super + H)
 - Boutique DjetOS : une sélection de logiciels, un clic pour installer
 - Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre, mode tablette
-- Français, anglais, espagnol, arabe
+- Dix langues : français, anglais, espagnol, arabe, allemand, italien, portugais, néerlandais, polonais, turc
 
 **Pour chacun**
 - L'égal : gros texte, lecteur d'écran, sous-titres en direct, clic sans bouton, au clavier ou à la voix

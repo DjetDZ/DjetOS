@@ -10,9 +10,7 @@ sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, CODE
 import djet_meteo as W
 H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-majordome.json"
-JJ = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد"}
-NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
-L = CODE if CODE in NM else "en"; J, M = JJ[L].split(), NM[L].split()
+from djet_langue import LD as L, date_dite, grand
 def conf(**k):
     try: c = json.load(open(CONF))
     except (OSError, ValueError): c = {}
@@ -26,7 +24,7 @@ def programmer():
 def prenom():
     import pwd; n = pwd.getpwuid(os.getuid()); g = n.pw_gecos.split(",")[0].strip() or n.pw_name; return g.split()[0].capitalize() if g and not re.fullmatch(r"user|utilisateur|test|djet(?:os)?|live.*", g.lower()) else ""
 def salut(n): x = tr("Bonjour") if 4 <= n.hour < 18 else tr("Bonsoir"); p = prenom(); return f"{x} {p}" if p else x
-def date(d): return (f"{J[d.weekday()]}, {M[d.month - 1]} {d.day}" if L == "en" else f"{J[d.weekday()]} {d.day} {'de ' if L == 'es' else ''}{M[d.month - 1]}").capitalize()
+def date(d): return grand(date_dite(d))
 def meteo(n=16):
     v = conf()["ville"]
     if not v: return None

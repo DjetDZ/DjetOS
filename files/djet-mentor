@@ -4,9 +4,9 @@ djet-mentor [COURS]     fenêtre ; propose des cartes tirées du cours donné
 djet-mentor --etat      cartes à revoir aujourd'hui"""
 import os, random, re, subprocess, sys, threading
 sys.path.insert(0, "/usr/share/djetos")
-from djet_langue import tr, CODE
+from djet_langue import tr, CODE, NOMS
 import djet_mentor as M
-L = CODE if CODE in ("fr", "en", "es", "ar") else "en"; a = sys.argv[1:]
+L = CODE if CODE in ("fr", "en", "es", "ar") else "en"; LX = CODE if CODE in NOMS else "en"; a = sys.argv[1:]
 if a and a[0].startswith("--"):
     if a[0] == "--etat": n = sum(p["du"] for p in M.paquets()); print(tr("{0} cartes à revoir aujourd'hui.").replace("{0}", str(n)) if n else tr("Rien à revoir aujourd'hui.")); sys.exit()
     sys.exit(__doc__)
@@ -46,7 +46,7 @@ class Mentor(Fen):
         M.ajouter(nom, C); self.mp()
     def prets(self):
         w, g = self.dialogue("Paquets tout prêts", "Ajouter"); X = []
-        for t, f in (("Tables de multiplication", M.tables), ("Capitales du monde", lambda: M.capitales(L)), ("Verbes irréguliers anglais", M.verbes)): c = Gtk.CheckButton(label=tr(t)); g.add(c); X.append((c, t, f))
+        for t, f in (("Tables de multiplication", M.tables), ("Capitales du monde", lambda: M.capitales(LX)), ("Verbes irréguliers anglais", M.verbes)): c = Gtk.CheckButton(label=tr(t)); g.add(c); X.append((c, t, f))
         w.show_all(); o = w.run(); K = [(t, f) for c, t, f in X if c.get_active()]; w.destroy()
         if o == 1:
             for t, f in K: C = f(); random.shuffle(C); M.ajouter(tr(t), C)
@@ -72,7 +72,7 @@ class Mentor(Fen):
         def lu(t, e):
             if not t or len(t) < 80: return dit(tr("Je n'arrive pas à lire ce cours."))
             def suite():
-                dit(tr("Je prépare tes cartes, une à deux minutes…")); self.fond(lambda: M.fabriquer(self.ia, t, L, lambda i, n: GLib.idle_add(lambda: (dit(tr("Je prépare tes cartes…") + f" {i * 100 // n} %"), False)[1])), fini)
+                dit(tr("Je prépare tes cartes, une à deux minutes…")); self.fond(lambda: M.fabriquer(self.ia, t, LX, lambda i, n: GLib.idle_add(lambda: (dit(tr("Je prépare tes cartes…") + f" {i * 100 // n} %"), False)[1])), fini)
             def fini(C, e):
                 if not C: return dit(tr("Je n'ai pas réussi à faire des cartes avec ce cours.") if not e else str(e))
                 w, g = self.dialogue("Tes cartes sont prêtes"); w.set_default_size(600, 460); g.add(self.lab("Relis-les : corrige ou efface ce qui ne va pas avant d'enregistrer.", "alerte")); g.add(self.lab("Nom du paquet")); n = Gtk.Entry(text=os.path.splitext(os.path.basename(f))[0]); g.add(n); x, s = self.texte(); g.pack_start(s, True, True, 0); x.get_buffer().set_text("\n".join(f"{q.replace(';', ',')} ; {r}" for q, r in C)); w.show_all(); o = w.run(); nom = n.get_text().strip(); K = M.lire_cartes(self.lu(x)); w.destroy(); o == 1 and K and M.ajouter(nom or tr("Mes cartes"), K); self.mp()
@@ -105,7 +105,7 @@ class Mentor(Fen):
     def suivante(self): i = self.LE.index(self.le); i + 1 < len(self.LE) and self.choisit(self.LE[i + 1])
     # --- devoirs
     def devoirs(self):
-        b = self.onglet("devoirs", "Devoirs"); b.add(self.lab("Il t'aide à trouver, étape par étape, sans donner la réponse. Il peut se tromper : vérifie avec ton cours ou ton professeur.", "petit")); s = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.zd = V(10); s.add(self.zd); b.pack_start(s, True, True, 0); self.sd = s; l = Gtk.Box(spacing=8); b.add(l); self.bouton("Photo de l'exercice…", lambda: [self.photo(f) for f in self.fichiers("Une photo ou un PDF de l'exercice", plusieurs=False)], l); self.qd = Gtk.Entry(placeholder_text=tr("Écris ton exercice ou ta réponse")); l.pack_start(self.qd, True, True, 0); self.qd.connect("activate", lambda *_: self.demande()); self.bd = self.bouton("Envoyer", self.demande, l, True); self.msg = [{"role": "system", "content": M.consigne_devoirs(L)}]; self.ed_ = self.lab("", "petit"); b.add(self.ed_)
+        b = self.onglet("devoirs", "Devoirs"); b.add(self.lab("Il t'aide à trouver, étape par étape, sans donner la réponse. Il peut se tromper : vérifie avec ton cours ou ton professeur.", "petit")); s = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.zd = V(10); s.add(self.zd); b.pack_start(s, True, True, 0); self.sd = s; l = Gtk.Box(spacing=8); b.add(l); self.bouton("Photo de l'exercice…", lambda: [self.photo(f) for f in self.fichiers("Une photo ou un PDF de l'exercice", plusieurs=False)], l); self.qd = Gtk.Entry(placeholder_text=tr("Écris ton exercice ou ta réponse")); l.pack_start(self.qd, True, True, 0); self.qd.connect("activate", lambda *_: self.demande()); self.bd = self.bouton("Envoyer", self.demande, l, True); self.msg = [{"role": "system", "content": M.consigne_devoirs(LX)}]; self.ed_ = self.lab("", "petit"); b.add(self.ed_)
     def bulle(self, t, moi): x = self.lab(t, "moi" if moi else "lui", True); x.set_selectable(True); x.set_halign(Gtk.Align.END if moi else Gtk.Align.START); x.set_max_width_chars(70); self.zd.add(x); self.zd.show_all(); GLib.timeout_add(60, lambda: (self.sd.get_vadjustment().set_value(1e9), False)[1]); return x
     def photo(self, f):
         self.ed_.set_text(tr("Je lis ton exercice…")); self.fond(lambda: lire(f), lambda t, e: (self.ed_.set_text(""), self.demande(t[:3500])) if t else self.ed_.set_text(tr("Je n'arrive pas à lire cette image.")))

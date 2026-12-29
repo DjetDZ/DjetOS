@@ -1,0 +1,9 @@
+#!/bin/sh
+# ouvre l'installateur avec le fuseau horaire du pays choisi au démarrage
+case "${LANG%%.*}" in
+  de_AT) z=Vienna;; de_CH) z=Zurich;; de*) z=Berlin;; it*) z=Rome;; pt*) z=Lisbon;; nl_BE|fr_BE) z=Brussels;; nl*) z=Amsterdam;; pl*) z=Warsaw;;
+  tr*) z=Istanbul;; es*) z=Madrid;; en*) z=London;; ar*) z=Africa/Algiers;; *) z=Paris;;
+esac
+case $z in */*) r=${z%/*}; z=${z#*/};; *) r=Europe;; esac
+printf -- '---\nregion: "%s"\nzone: "%s"\n' "$r" "$z" | sudo tee /etc/calamares/modules/locale.conf >/dev/null
+exec sudo -E calamares

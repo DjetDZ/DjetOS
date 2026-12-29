@@ -11,6 +11,23 @@ if CODE != "fr":
         try: T = json.load(open(f"/usr/share/djetos/langues/{c}.json")); break
         except OSError: pass
 def tr(s): return T.get(s, s)
+_J = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد",
+ "de": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag", "it": "lunedì martedì mercoledì giovedì venerdì sabato domenica", "pt": "segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo", "nl": "maandag dinsdag woensdag donderdag vrijdag zaterdag zondag", "pl": "poniedziałek wtorek środa czwartek piątek sobota niedziela", "tr": "Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar"}
+_M = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر",
+ "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember", "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre", "pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro", "nl": "januari februari maart april mei juni juli augustus september oktober november december", "pl": "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia", "tr": "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık"}
+LD = CODE if CODE in _M else "en"; JOURS = _J[LD].split(); MOIS = _M[LD].split()
+MOIS_SEULS = "styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień".split() if LD == "pl" else MOIS   # « 3 maja » mais « maj 2026 »
+def date_dite(d, jour=True, annee=False):
+    """la date comme on l'écrit dans la langue : « mardi 3 mars », « Dienstag, 3. März », « 3 Mart Salı »"""
+    m, a = MOIS[d.month - 1], f" {d.year}" if annee else ""; j = JOURS[d.weekday()] if jour else ""
+    if LD == "en": return (f"{j}, " if j else "") + f"{m} {d.day}{a}"
+    if LD == "de": return (f"{j}, " if j else "") + f"{d.day}. {m}{a}"
+    if LD == "tr": return f"{d.day} {m}{a}" + (f" {j}" if j else "")
+    if LD == "pt": return (f"{j}, " if j else "") + f"{d.day} de {m}" + (f" de {d.year}" if annee else "")
+    x = (f"{j}, " if LD == "pl" else f"{j} ") if j else ""; return x + f"{d.day} {'de ' if LD == 'es' and jour else ''}{m}{a}"
+def grand(t): return ("İ" + t[1:] if LD == "tr" and t[:1] == "i" else t[:1].upper() + t[1:])   # capitalize() mettrait « März » en minuscules
+# langue demandée au cerveau, dite en français dans la consigne
+NOMS = {"fr": "français", "en": "anglais", "es": "espagnol", "ar": "arabe", "de": "allemand", "it": "italien", "pt": "portugais du Portugal", "nl": "néerlandais", "pl": "polonais", "tr": "turc"}
 def sens(Gtk):                      # arabe : interface de droite à gauche
     if CODE == "ar": Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
     from gi.repository import GObject

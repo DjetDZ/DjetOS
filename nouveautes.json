@@ -1,14 +1,132 @@
 [
- {"version": "13.1", "titre": "L'égal",
+ {
+  "version": "13.2",
+  "titre": "Babel",
   "notes": {
-   "fr": ["Texte et pointeur plus gros, lettres très lisibles ou pour la dyslexie, écran agrandi avec Super + « + ».", "Lecteur d'écran (Super + Alt + S) et lecture du texte sélectionné (Super + J).", "Sous-titres en direct de ce que dit l'ordinateur, sans Internet (Super + T).", "Cliquer sans bouton, au clavier (Super + G) ou à la voix."],
-   "en": ["Bigger text and pointer, very readable or dyslexia letters, zoom with Super + “+”.", "Screen reader (Super + Alt + S) and reading of the selected text (Super + J).", "Live subtitles of what the computer says, offline (Super + T).", "Click without a button, with the keyboard (Super + G) or by voice."],
-   "es": ["Texto y puntero más grandes, letras muy legibles o para dislexia, pantalla ampliada con Super + «+».", "Lector de pantalla (Super + Alt + S) y lectura del texto seleccionado (Super + J).", "Subtítulos en directo de lo que dice el ordenador, sin Internet (Super + T).", "Hacer clic sin botón, con el teclado (Super + G) o con la voz."],
-   "ar": ["نص ومؤشر أكبر، وحروف سهلة القراءة أو لعسر القراءة، وتكبير الشاشة بـ Super + «+».", "قارئ شاشة (Super + Alt + S) وقراءة النص المحدد (Super + J).", "ترجمة نصية مباشرة لما يقوله الحاسوب دون إنترنت (Super + T).", "النقر دون زر، بلوحة المفاتيح (Super + G) أو بالصوت."]}},
- {"version": "12.5", "titre": "La légende",
+   "fr": [
+    "DjetOS parle aussi allemand, italien, portugais, néerlandais, polonais et turc.",
+    "L'agenda comprend les dates écrites dans ces langues.",
+    "Lecture à voix haute, dictée et sous-titres dans ces langues, sans Internet.",
+    "Les descriptions du menu sont enfin traduites partout."
+   ],
+   "en": [
+    "DjetOS now also speaks German, Italian, Portuguese, Dutch, Polish and Turkish.",
+    "The calendar understands dates written in these languages.",
+    "Reading aloud, dictation and subtitles in these languages, offline.",
+    "Menu descriptions are now translated everywhere."
+   ],
+   "es": [
+    "DjetOS también habla alemán, italiano, portugués, neerlandés, polaco y turco.",
+    "La agenda entiende las fechas escritas en estos idiomas.",
+    "Lectura en voz alta, dictado y subtítulos en estos idiomas, sin Internet.",
+    "Las descripciones del menú por fin están traducidas en todas partes."
+   ],
+   "ar": [
+    "DjetOS يتحدث الآن أيضًا الألمانية والإيطالية والبرتغالية والهولندية والبولندية والتركية.",
+    "يفهم التقويم التواريخ المكتوبة بهذه اللغات.",
+    "القراءة بصوت عالٍ والإملاء والترجمة النصية بهذه اللغات دون إنترنت.",
+    "أوصاف القائمة مترجمة الآن في كل مكان."
+   ],
+   "de": [
+    "DjetOS spricht jetzt auch Deutsch, Italienisch, Portugiesisch, Niederländisch, Polnisch und Türkisch.",
+    "Der Kalender versteht Daten in diesen Sprachen.",
+    "Vorlesen, Diktat und Untertitel in diesen Sprachen, ohne Internet.",
+    "Die Beschreibungen im Menü sind jetzt überall übersetzt."
+   ],
+   "it": [
+    "DjetOS ora parla anche tedesco, italiano, portoghese, olandese, polacco e turco.",
+    "L'agenda capisce le date scritte in queste lingue.",
+    "Lettura ad alta voce, dettatura e sottotitoli in queste lingue, senza Internet.",
+    "Le descrizioni del menu sono finalmente tradotte ovunque."
+   ],
+   "pt": [
+    "O DjetOS fala agora também alemão, italiano, português, neerlandês, polaco e turco.",
+    "A agenda percebe as datas escritas nestas línguas.",
+    "Leitura em voz alta, ditado e legendas nestas línguas, sem Internet.",
+    "As descrições do menu estão finalmente traduzidas em todo o lado."
+   ],
+   "nl": [
+    "DjetOS spreekt nu ook Duits, Italiaans, Portugees, Nederlands, Pools en Turks.",
+    "De agenda begrijpt datums in deze talen.",
+    "Voorlezen, dicteren en ondertitels in deze talen, zonder internet.",
+    "De beschrijvingen in het menu zijn nu overal vertaald."
+   ],
+   "pl": [
+    "DjetOS mówi teraz także po niemiecku, włosku, portugalsku, niderlandzku, polsku i turecku.",
+    "Kalendarz rozumie daty zapisane w tych językach.",
+    "Czytanie na głos, dyktowanie i napisy w tych językach, bez Internetu.",
+    "Opisy w menu są wreszcie wszędzie przetłumaczone."
+   ],
+   "tr": [
+    "DjetOS artık Almanca, İtalyanca, Portekizce, Felemenkçe, Lehçe ve Türkçe de konuşuyor.",
+    "Ajanda bu dillerde yazılan tarihleri anlıyor.",
+    "Bu dillerde internetsiz sesli okuma, dikte ve altyazı.",
+    "Menü açıklamaları artık her yerde çevrildi."
+   ]
+  }
+ },
+ {
+  "version": "13.1",
+  "titre": "L'égal",
   "notes": {
-   "fr": ["DjetOS a son propre dépôt signé : ses nouveautés arrivent avec les autres mises à jour.", "Mises à jour sans risque : elles se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations).", "La capsule : retrouver tout son PC sur un autre.", "Bilan de sécurité clair, et alertes seulement quand il le faut.", "Agenda et comptes, photos, montage vidéo, jeux réunis, révisions et création de petits jeux."],
-   "en": ["DjetOS has its own signed repository: its new features arrive with your other updates.", "Risk-free updates: they are made in a copy of the system, and the old one comes back by itself if the copy does not start (new installations).", "The capsule: get your whole PC back on another one.", "A clear security check-up, and alerts only when they matter.", "Calendar and budget, photos, video editing, all your games in one place, study cards and a small game maker."],
-   "es": ["DjetOS tiene su propio repositorio firmado: sus novedades llegan con las demás actualizaciones.", "Actualizaciones sin riesgo: se hacen en una copia del sistema y el anterior vuelve solo si la copia no arranca (instalaciones nuevas).", "La cápsula: recupera todo tu PC en otro.", "Un balance de seguridad claro y alertas solo cuando hacen falta.", "Agenda y cuentas, fotos, edición de vídeo, todos tus juegos juntos, repasos y creación de pequeños juegos."],
-   "ar": ["لنظام DjetOS الآن مستودع موقّع خاص به: تصل مستجداته مع بقية التحديثات.", "تحديثات بلا مخاطر: تُجرى على نسخة من النظام، ويعود النظام القديم وحده إن لم تُقلع النسخة (التثبيتات الجديدة).", "الكبسولة: استعد حاسوبك كاملًا على جهاز آخر.", "فحص أمان واضح، وتنبيهات عند الحاجة فقط.", "المواعيد والميزانية، والصور، وتحرير الفيديو، وكل ألعابك في مكان واحد، وبطاقات المراجعة وصنع ألعاب صغيرة."]}}
+   "fr": [
+    "Texte et pointeur plus gros, lettres très lisibles ou pour la dyslexie, écran agrandi avec Super + « + ».",
+    "Lecteur d'écran (Super + Alt + S) et lecture du texte sélectionné (Super + J).",
+    "Sous-titres en direct de ce que dit l'ordinateur, sans Internet (Super + T).",
+    "Cliquer sans bouton, au clavier (Super + G) ou à la voix."
+   ],
+   "en": [
+    "Bigger text and pointer, very readable or dyslexia letters, zoom with Super + “+”.",
+    "Screen reader (Super + Alt + S) and reading of the selected text (Super + J).",
+    "Live subtitles of what the computer says, offline (Super + T).",
+    "Click without a button, with the keyboard (Super + G) or by voice."
+   ],
+   "es": [
+    "Texto y puntero más grandes, letras muy legibles o para dislexia, pantalla ampliada con Super + «+».",
+    "Lector de pantalla (Super + Alt + S) y lectura del texto seleccionado (Super + J).",
+    "Subtítulos en directo de lo que dice el ordenador, sin Internet (Super + T).",
+    "Hacer clic sin botón, con el teclado (Super + G) o con la voz."
+   ],
+   "ar": [
+    "نص ومؤشر أكبر، وحروف سهلة القراءة أو لعسر القراءة، وتكبير الشاشة بـ Super + «+».",
+    "قارئ شاشة (Super + Alt + S) وقراءة النص المحدد (Super + J).",
+    "ترجمة نصية مباشرة لما يقوله الحاسوب دون إنترنت (Super + T).",
+    "النقر دون زر، بلوحة المفاتيح (Super + G) أو بالصوت."
+   ]
+  }
+ },
+ {
+  "version": "12.5",
+  "titre": "La légende",
+  "notes": {
+   "fr": [
+    "DjetOS a son propre dépôt signé : ses nouveautés arrivent avec les autres mises à jour.",
+    "Mises à jour sans risque : elles se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations).",
+    "La capsule : retrouver tout son PC sur un autre.",
+    "Bilan de sécurité clair, et alertes seulement quand il le faut.",
+    "Agenda et comptes, photos, montage vidéo, jeux réunis, révisions et création de petits jeux."
+   ],
+   "en": [
+    "DjetOS has its own signed repository: its new features arrive with your other updates.",
+    "Risk-free updates: they are made in a copy of the system, and the old one comes back by itself if the copy does not start (new installations).",
+    "The capsule: get your whole PC back on another one.",
+    "A clear security check-up, and alerts only when they matter.",
+    "Calendar and budget, photos, video editing, all your games in one place, study cards and a small game maker."
+   ],
+   "es": [
+    "DjetOS tiene su propio repositorio firmado: sus novedades llegan con las demás actualizaciones.",
+    "Actualizaciones sin riesgo: se hacen en una copia del sistema y el anterior vuelve solo si la copia no arranca (instalaciones nuevas).",
+    "La cápsula: recupera todo tu PC en otro.",
+    "Un balance de seguridad claro y alertas solo cuando hacen falta.",
+    "Agenda y cuentas, fotos, edición de vídeo, todos tus juegos juntos, repasos y creación de pequeños juegos."
+   ],
+   "ar": [
+    "لنظام DjetOS الآن مستودع موقّع خاص به: تصل مستجداته مع بقية التحديثات.",
+    "تحديثات بلا مخاطر: تُجرى على نسخة من النظام، ويعود النظام القديم وحده إن لم تُقلع النسخة (التثبيتات الجديدة).",
+    "الكبسولة: استعد حاسوبك كاملًا على جهاز آخر.",
+    "فحص أمان واضح، وتنبيهات عند الحاجة فقط.",
+    "المواعيد والميزانية، والصور، وتحرير الفيديو، وكل ألعابك في مكان واحد، وبطاقات المراجعة وصنع ألعاب صغيرة."
+   ]
+  }
+ }
 ]

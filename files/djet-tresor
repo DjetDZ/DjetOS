@@ -9,11 +9,10 @@ import datetime as D, os, subprocess, sys
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, CODE
 import djet_tresor as T
-NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
-L = CODE if CODE in NM else "en"; M = NM[L].split()
+from djet_langue import MOIS_SEULS, date_dite, grand, LD as L
 def euros(x): s = f"{abs(x):,.2f}"; return ("−" if x < 0 else "") + (s if L == "en" else s.replace(",", "\u202f").replace(".", ",")) + " €"
-def jour(s): d = D.date.fromisoformat(s) if isinstance(s, str) else s; return (f"{M[d.month - 1]} {d.day}" if L == "en" else f"{d.day} {M[d.month - 1]}") + ("" if d.year == D.date.today().year else f" {d.year}")
-def nom_mois(m): return f"{M[int(m[5:]) - 1]} {m[:4]}".capitalize()
+def jour(s): d = D.date.fromisoformat(s) if isinstance(s, str) else s; return date_dite(d, False, d.year != D.date.today().year)
+def nom_mois(m): return grand(f"{MOIS_SEULS[int(m[5:]) - 1]} {m[:4]}")
 def quand(s):
     k = (D.date.fromisoformat(s) - D.date.today()).days
     return tr("aujourd'hui") if k == 0 else tr("demain") if k == 1 else tr("en retard de {0} jours").replace("{0}", str(-k)) if k < -1 else tr("en retard d'un jour") if k == -1 else tr("dans {0} jours").replace("{0}", str(k)) if k < 15 else jour(s)

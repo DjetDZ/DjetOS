@@ -10,7 +10,7 @@ djet-egal --basculer CLE  change un réglage
 djet-egal --visuel | --sejour | --session   lancés par le système"""
 import os, re, signal, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
-from djet_langue import tr, CODE
+from djet_langue import tr, CODE, NOMS
 import djet_egal as E
 RAC = {"<Super><Alt>s": "djet-egal --lecteur", "<Super>j": "djet-egal --lire", "<Super>plus": "djet-egal --loupe +", "<Super>equal": "djet-egal --loupe +", "<Super>KP_Add": "djet-egal --loupe +", "<Super>minus": "djet-egal --loupe -", "<Super>KP_Subtract": "djet-egal --loupe -", "<Super>g": "djet-egal --grille", "<Super>t": "djet-egal --basculer soustitres"}
 def notifie(t, d=""): subprocess.run(["notify-send", "-a", "DjetOS", "-i", "preferences-desktop-accessibility", "-h", "string:x-canonical-private-synchronous:egal", t, d])
@@ -28,7 +28,7 @@ def lire():
     t = selection()
     if not t: return notifie(tr("Rien à lire"), tr("Sélectionne d'abord un texte avec la souris."))
     from djet_voix import dire
-    open(p, "w").write(str(dire(t[:6000], CODE if CODE in ("fr", "en", "es", "ar") else "fr").pid))
+    open(p, "w").write(str(dire(t[:6000], CODE if CODE in NOMS else "en").pid))
 def loupe(sens):
     if not E.lire()["zoom"]: E.changer("zoom", True)
     subprocess.run(["xdotool", "keyup", "Super_L", "keyup", "Super_R", "keydown", "Alt_L", "click", "--repeat", "2", "--delay", "15", "4" if sens == "+" else "5", "keyup", "Alt_L"])
@@ -97,12 +97,18 @@ def grille(voix=False):
     Gtk.main()
 MOTS = {"fr": ({"un": "1", "deux": "2", "trois": "3", "quatre": "4", "cinq": "5", "six": "6", "sept": "7", "huit": "8", "neuf": "9"}, {"clique": "clic", "ouvre": "double", "menu": "droit", "retour": "retour", "terminé": "fin"}),
         "en": ({"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9"}, {"click": "clic", "open": "double", "menu": "droit", "back": "retour", "done": "fin"}),
-        "es": ({"uno": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6", "siete": "7", "ocho": "8", "nueve": "9"}, {"clic": "clic", "abre": "double", "menú": "droit", "atrás": "retour", "terminado": "fin"})}
+        "es": ({"uno": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6", "siete": "7", "ocho": "8", "nueve": "9"}, {"clic": "clic", "abre": "double", "menú": "droit", "atrás": "retour", "terminado": "fin"}),
+        "de": ({"eins": "1", "zwei": "2", "drei": "3", "vier": "4", "fünf": "5", "sechs": "6", "sieben": "7", "acht": "8", "neun": "9"}, {"klick": "clic", "öffnen": "double", "menü": "droit", "zurück": "retour", "fertig": "fin"}),
+        "it": ({"uno": "1", "due": "2", "tre": "3", "quattro": "4", "cinque": "5", "sei": "6", "sette": "7", "otto": "8", "nove": "9"}, {"clicca": "clic", "apri": "double", "menu": "droit", "indietro": "retour", "finito": "fin"}),
+        "pt": ({"um": "1", "dois": "2", "três": "3", "quatro": "4", "cinco": "5", "seis": "6", "sete": "7", "oito": "8", "nove": "9"}, {"clicar": "clic", "abrir": "double", "menu": "droit", "voltar": "retour", "terminar": "fin"}),
+        "nl": ({"een": "1", "twee": "2", "drie": "3", "vier": "4", "vijf": "5", "zes": "6", "zeven": "7", "acht": "8", "negen": "9"}, {"klik": "clic", "open": "double", "menu": "droit", "terug": "retour", "klaar": "fin"}),
+        "pl": ({"jeden": "1", "dwa": "2", "trzy": "3", "cztery": "4", "pięć": "5", "sześć": "6", "siedem": "7", "osiem": "8", "dziewięć": "9"}, {"kliknij": "clic", "otwórz": "double", "menu": "droit", "wróć": "retour", "koniec": "fin"}),
+        "tr": ({"bir": "1", "iki": "2", "üç": "3", "dört": "4", "beş": "5", "altı": "6", "yedi": "7", "sekiz": "8", "dokuz": "9"}, {"tıkla": "clic", "aç": "double", "menü": "droit", "geri": "retour", "bitti": "fin"})}
 def mots(t, langue="fr"): D = {**MOTS[langue][0], **MOTS[langue][1]}; return [D[m] for m in t.split() if m in D]
 def ecoute_grille(g):
     import threading
     from djet_voix import Oreille, manque
-    c = CODE if CODE in MOTS else "fr"
+    c = CODE if CODE in MOTS else "en"
     if manque(c): notifie(tr("La voix n'est pas installée"), tr("Ouvre Le murmure une première fois pour la télécharger.")); return
     def t():
         o = Oreille(c); r = o.ecoute([*MOTS[c][0], *MOTS[c][1], "[unk]"]); p = subprocess.Popen(["parec", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=100"], stdout=subprocess.PIPE)
@@ -162,7 +168,7 @@ def visuel():
 def soustitres():
     """écrit en bas de l'écran ce que dit l'ordinateur : film, appel, vidéo"""
     dessus(); import threading; from gi.repository import Pango; gi_pc(); from djet_voix import Oreille, manque
-    c = CODE if CODE in ("fr", "en", "es", "ar") else "fr"
+    c = CODE if CODE in NOMS else "en"
     if manque(c): notifie(tr("La voix n'est pas installée"), tr("Ouvre Le murmure une première fois pour la télécharger.")); E.ecrire(soustitres=False); return
     X, Y, L, H = ecran(); l = min(980, L - 80)
     class Texte(Voile):

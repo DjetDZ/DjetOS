@@ -8,8 +8,7 @@ import datetime as D, os, subprocess, sys, threading
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, CODE
 import djet_album as A, djet_lieux as LX
-NM = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر"}
-L = CODE if CODE in NM else "en"; M = NM[L].split()
+from djet_langue import MOIS as M, MOIS_SEULS, LD as L, date_dite, grand
 a = sys.argv[1:]
 if a and a[0].startswith("--"):
     if a[0] == "--chercher" and len(a) > 1: A.indexer(); print("\n".join(x["fichier"] for x in A.cherche(" ".join(a[1:]), langue=L)))
@@ -60,8 +59,8 @@ class Album(Fen):
                 self.mois = m; c = {}
                 for x in self.R:
                     if x["date"][:7] == m and x["ville"]: k = LX.nom(x["ville"], L, x["pays"]); c[k] = c.get(k, 0) + 1
-                self.zp.add(self.lab(f"{M[int(m[5:]) - 1]} {m[:4]}".capitalize() + ("  ·  " + ", ".join(sorted(c, key=lambda k: -c[k])[:4]) if c else ""), "section", True)); self.grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=3, column_spacing=6, row_spacing=6, homogeneous=True); self.zp.add(self.grille)
-            d = D.datetime.fromisoformat(p["date"]); self.grille.add(Vignette(self, p, 148, lambda p=p: self.ouvre(p), f"{d.day} {M[d.month - 1]} {d:%Y, %H:%M}" + (f"\n{lieu(p['ville'], p['pays'])}" if p["ville"] else "") + f"\n{os.path.basename(p['fichier'])}"))
+                self.zp.add(self.lab(grand(f"{MOIS_SEULS[int(m[5:]) - 1]} {m[:4]}") + ("  ·  " + ", ".join(sorted(c, key=lambda k: -c[k])[:4]) if c else ""), "section", True)); self.grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=3, column_spacing=6, row_spacing=6, homogeneous=True); self.zp.add(self.grille)
+            d = D.datetime.fromisoformat(p["date"]); self.grille.add(Vignette(self, p, 148, lambda p=p: self.ouvre(p), date_dite(d, False, True) + f", {d:%H:%M}" + (f"\n{lieu(p['ville'], p['pays'])}" if p["ville"] else "") + f"\n{os.path.basename(p['fichier'])}"))
         self.n += self.PAS; self.zp.show_all()
     def ouvre(self, p): subprocess.Popen(["xdg-open", p["fichier"]], start_new_session=True, stderr=subprocess.DEVNULL) if os.path.exists(p["fichier"]) else self.dit(tr("Ce fichier a été déplacé ou effacé."))
     def importe(self):
