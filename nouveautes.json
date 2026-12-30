@@ -1,5 +1,71 @@
 [
  {
+  "version": "16.2",
+  "titre": "La clef",
+  "notes": {
+   "fr": [
+    "Un seul mot de passe à retenir : La clef garde, invente et écrit les autres, chiffrés sur ton PC.",
+    "Windows + K écrit identifiant et mot de passe, et t'avertit si la page est sur une autre adresse que d'habitude.",
+    "Elle reprend ceux de Firefox, Chrome, Edge, Bitwarden, KeePass, et les codes de Google Authenticator.",
+    "Le fichier s'ouvre aussi avec KeePassXC, KeePassDX et les autres : tu n'es enfermé nulle part."
+   ],
+   "en": [
+    "One password to remember: The Key keeps, invents and types the others, encrypted on your PC.",
+    "Windows + K types your username and password, and warns you if the page is at a different address than usual.",
+    "It takes over those from Firefox, Chrome, Edge, Bitwarden, KeePass, and your Google Authenticator codes.",
+    "The file also opens with KeePassXC, KeePassDX and others: you are never locked in."
+   ],
+   "es": [
+    "Una sola contraseña que recordar: La Llave guarda, inventa y escribe las demás, cifradas en tu PC.",
+    "Windows + K escribe usuario y contraseña, y te avisa si la página está en otra dirección.",
+    "Recoge las de Firefox, Chrome, Edge, Bitwarden, KeePass y los códigos de Google Authenticator.",
+    "El archivo también se abre con KeePassXC, KeePassDX y otros: no quedas atrapado."
+   ],
+   "ar": [
+    "كلمة مرور واحدة تتذكرها: المفتاح يحفظ البقية ويبتكرها ويكتبها، مشفرة على حاسوبك.",
+    "‏Windows + K يكتب اسم المستخدم وكلمة المرور، وينبهك إذا كان عنوان الصفحة مختلفًا.",
+    "يستورد من Firefox وChrome وEdge وBitwarden وKeePass ورموز Google Authenticator.",
+    "الملف يُفتح أيضًا ببرامج مثل KeePassXC وKeePassDX: لست محبوسًا في أي مكان."
+   ],
+   "de": [
+    "Nur ein Passwort merken: Der Schlüssel bewahrt, erfindet und tippt die anderen, verschlüsselt auf deinem PC.",
+    "Windows + K tippt Benutzername und Passwort und warnt, wenn die Seite unter einer anderen Adresse liegt.",
+    "Er übernimmt die aus Firefox, Chrome, Edge, Bitwarden, KeePass und die Codes aus Google Authenticator.",
+    "Die Datei öffnet sich auch mit KeePassXC, KeePassDX und anderen: du bist nirgends eingesperrt."
+   ],
+   "it": [
+    "Una sola password da ricordare: La chiave custodisce, inventa e scrive le altre, cifrate sul tuo PC.",
+    "Windows + K scrive nome utente e password, e ti avvisa se la pagina ha un altro indirizzo.",
+    "Riprende quelle di Firefox, Chrome, Edge, Bitwarden, KeePass e i codici di Google Authenticator.",
+    "Il file si apre anche con KeePassXC, KeePassDX e altri: non resti prigioniero."
+   ],
+   "pt": [
+    "Uma só palavra-passe para lembrar: A chave guarda, inventa e escreve as outras, cifradas no teu PC.",
+    "Windows + K escreve utilizador e palavra-passe, e avisa-te se a página estiver noutro endereço.",
+    "Recolhe as do Firefox, Chrome, Edge, Bitwarden, KeePass e os códigos do Google Authenticator.",
+    "O ficheiro também abre com KeePassXC, KeePassDX e outros: não ficas preso."
+   ],
+   "nl": [
+    "Eén wachtwoord onthouden: De sleutel bewaart, verzint en typt de andere, versleuteld op je pc.",
+    "Windows + K typt gebruikersnaam en wachtwoord, en waarschuwt als de pagina op een ander adres staat.",
+    "Neemt die van Firefox, Chrome, Edge, Bitwarden, KeePass over, en de codes van Google Authenticator.",
+    "Het bestand opent ook met KeePassXC, KeePassDX en andere: je zit nergens aan vast."
+   ],
+   "pl": [
+    "Jedno hasło do zapamiętania: Klucz przechowuje, wymyśla i wpisuje pozostałe, zaszyfrowane na twoim komputerze.",
+    "Windows + K wpisuje login i hasło oraz ostrzega, gdy strona ma inny adres.",
+    "Przejmuje hasła z Firefoksa, Chrome, Edge, Bitwardena, KeePassa i kody z Google Authenticator.",
+    "Plik otworzysz też w KeePassXC, KeePassDX i innych: nie jesteś nigdzie uwiązany."
+   ],
+   "tr": [
+    "Hatırlanacak tek parola: Anahtar diğerlerini saklar, üretir ve yazar; bilgisayarında şifreli durur.",
+    "Windows + K kullanıcı adını ve parolayı yazar, sayfa başka bir adresteyse seni uyarır.",
+    "Firefox, Chrome, Edge, Bitwarden, KeePass parolalarını ve Google Authenticator kodlarını alır.",
+    "Dosya KeePassXC, KeePassDX ve benzerleriyle de açılır: hiçbir yere hapsolmazsın."
+   ]
+  }
+ },
+ {
   "version": "16.1",
   "titre": "La loupe",
   "notes": {

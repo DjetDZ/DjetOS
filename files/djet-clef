@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+"""La clef : tes mots de passe et tes codes, chiffrés sur ton PC.
+  djet-clef                 ouvre la fenêtre
+  djet-clef --ecrire        écrit identifiant et mot de passe dans la fenêtre où tu es (Windows + K)
+  djet-clef --fermer        referme la clef
+  djet-clef fichier.kdbx    ouvre un fichier KeePass, fichier.csv fait entrer un export
+  djet-clef --etat          absente, fermee ou ouverte"""
+import os, sys
+sys.path.insert(0, "/usr/share/djetos")
+a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+import djet_clef_fen; djet_clef_fen.principal(a)

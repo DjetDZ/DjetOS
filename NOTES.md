@@ -1,13 +1,14 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-16.1.iso` : la plupart des PC
-- `DjetOS-16.1-legere.iso` : vieux PC 64 bits
-- `DjetOS-16.1-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-16.2.iso` : la plupart des PC
+- `DjetOS-16.2-legere.iso` : vieux PC 64 bits
+- `DjetOS-16.2-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- La clef : tes mots de passe et tes codes, chiffrés sur ton PC, écrits à ta place avec Windows + K. Elle reprend ceux de Firefox, Chrome, Edge, Bitwarden, KeePass et Google Authenticator
 - La loupe : retrouver un fichier, un mail, un logiciel ou un réglage avec Windows + F
 - L'horizon : nouvel habillage, et un paysage qui suit la vraie lumière du jour
 - Ubuntu 26.04 LTS sous le capot, avec des corrections de sécurité jusqu'en 2031

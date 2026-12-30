@@ -177,6 +177,7 @@ class Accueil(Gtk.Window):
         page = onglet("protection", "Protection")
         blocs(page, (
             ("Suis-je protégé ?", "Le bilan de sécurité en clair, avec un bouton pour chaque chose à régler. Et de quoi reconnaître une arnaque.", [("Ouvrir La sentinelle", ["djet-sentinelle"])]),
+            ("Tes mots de passe", "Un seul à retenir, les autres sont inventés, gardés et écrits à ta place. Windows + K, la touche au logo entre Ctrl et Alt.", [("Ouvrir La clef", ["djet-clef"])]),
             ("Tes papiers", "Un dossier chiffré, qui s'ouvre avec un mot de passe et se referme tout seul.", [("Ouvrir le coffre-fort", ["djet-coffre"])]),
             ("Un fichier louche ?", "Ouvre-le dans une bulle : il ne peut pas toucher à tes fichiers.", [("Ouvrir dans une bulle", ["djet-bulle"])]),
             ("Ta vie privée", "Chiffre le nom des sites visités, ajoute ton VPN, efface le lieu caché dans tes photos.", [("Devenir invisible", ["djet-invisible"])]),

@@ -24,6 +24,7 @@ def nombre(t, c):
 MOTIFS = {
 "en": [
  ("annuler", r"^(cancel|never mind|nevermind|forget it|stop)$"),
+ ("clef", r"\b(?:open|show|find|get|what is|what s|where are|look up)\b.*\bpasswords?\b|^(?:my )?passwords$", r"wi ?fi|router|session|forgot|change"),
  ("loupe", r"\b(?:where (?:is|are)|find|look for|search for|search)(?: me)? (?:my |the |a )?(?P<q>(?:[a-z]+ ){0,3}(?:files?|documents?|invoices?|bills?|contracts?|letters?|resume|cv|pdfs?|spreadsheets?|folders?|papers?)\b.*)", r"internet|\bweb\b"),
  ("eteindre", r"\b(shut ?down|turn off|power off|switch off)\b.*\b(computer|pc|machine|laptop)\b|\b(shut ?down)$"), ("redemarrer", r"\b(restart|reboot)\b"),
  ("veille", r"\b(sleep|suspend|stand ?by)\b", r"wake|not|wont"), ("verrouiller", r"\block\b.*\b(screen|session|computer|pc)\b|^lock$"),
@@ -40,6 +41,7 @@ MOTIFS = {
  ("ouvrir", r"\b(?:open|launch|start|run|show me|show)(?: up)? (?P<q>.+)")],
 "es": [
  ("annuler", r"^(cancela|cancelar|olvidalo|dejalo|para|nada)$"),
+ ("clef", r"\b(?:abre|muestra|busca|dame|cual es|ver)\b.*\bcontrasenas?\b|^(?:mis )?contrasenas$", r"wi ?fi|router|sesion|olvid|cambi"),
  ("loupe", r"\b(?:donde esta|donde estan|busca|buscar|encuentra)(?:me)? (?:mi |mis |el |la |los |las |un |una )?(?P<q>(?:archivos?|documentos?|facturas?|contratos?|cartas?|curriculum|cv|pdfs?|hojas?|carpetas?|papeles?)\b.*)", r"internet|\bweb\b"),
  ("eteindre", r"\bapaga(r)?\b.*\b(ordenador|computadora|computador|pc|equipo|portatil)\b"), ("redemarrer", r"\b(reinicia|reiniciar)\b"),
  ("veille", r"\b(suspende|suspender|suspension|reposo|duerme)\b", r"\bno\b"), ("verrouiller", r"\bbloquea(r)?\b.*\b(pantalla|sesion|ordenador|pc|equipo)\b"),
@@ -56,6 +58,7 @@ MOTIFS = {
  ("ouvrir", r"\b(?:abre|abrir|abreme|lanza|inicia|ejecuta|muestra|muestrame)(?:me)? (?P<q>.+)")],
 "ar": [
  ("annuler", r"^(الغاء|الغ|انس الامر|توقف|لا شيء)$"),
+ ("clef", r"(?:افتح|اعرض|اظهر|ما هي|جد|ابحث عن).*(?:كلمات|كلمه|كلمة) (?:المرور|السر|مرور|سر)|^كلمات (?:المرور|السر)", r"واي ?فاي|الجلسه|الجلسة|نسيت|غير"),
  ("loupe", r"(?:اين|ابحث عن|جد) (?P<q>(?:ال)?(?:ملف|مستند|فاتوره|فاتورة|عقد|رساله|رسالة|مجلد|وثيقه|وثيقة)\S*.*)", r"الانترنت"),
  ("eteindre", r"\b(اطفي|اطفيء|اطفا|اطفاء|اغلق|اقفل)\b.*\b(الحاسوب|الكمبيوتر|الجهاز|الحاسب)\b"), ("redemarrer", r"\b(اعد|اعاده)\b.*\b(تشغيل|التشغيل)\b"),
  ("veille", r"\b(وضع السكون|وضع النوم|نم|السكون)\b"), ("verrouiller", r"\b(اقفل|قفل|اغلق)\b.*\b(الشاشه|الجلسه)\b"),
@@ -117,6 +120,7 @@ def fabrique(c, lance, applis, cerveau):
                 n = nombre(p, c)
                 if n is None: continue
                 n = min(n, 100); return A(nom, ["sh", "-c", f"wpctl set-mute {VOL} 0; wpctl set-volume {VOL} {n}%"], R[nom].format(n=n))
+            if nom == "clef": return A(nom, ["djet-clef"], {"en": "Opening The Key.", "es": "Abro La Llave.", "ar": "أفتح المفتاح."}[c])
             if nom == "loupe": return A(nom, ["djet-loupe", m["q"].strip()], {"en": "Here is what I found.", "es": "Esto es lo que encuentro.", "ar": "هذا ما وجدته."}[c])
             if nom == "jouer": return A(nom, ["djet-arcade", "--jouer", m["q"].strip()], R[nom])
             if nom in ("chercher", "ouvrir"):

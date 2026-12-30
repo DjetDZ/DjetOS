@@ -113,7 +113,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-from djet_voix import dire, manque
+import djet_clavier; from djet_voix import dire, manque
 CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet textview text { background: #0a0d22; color: #e6ebff; } .djet textview { font-size: 15px; } .djet .rouge { background: #b91c4a; color: white; }"""
 CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def lab(t, c=None):
@@ -131,9 +131,10 @@ class Barre(Gtk.Window):
         if not t: return
         o = ponctuer(t, self.debut); self.debut = o.rstrip(" ")[-1:] in ".?!…\n"; o = o + ("" if o.endswith("\n") else " "); self.t.set_text(o.strip() or "↵"); self.tape(o)
     def tape(self, o):
+        djet_clavier.pareil()
         for i, l in enumerate(o.split("\n")):   # xdotool ne sait pas taper lui-même un retour à la ligne
             if i: subprocess.run(["xdotool", "key", "--clearmodifiers", "Return"])
-            if l: subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "8", "--", l])
+            if l: djet_clavier.tape(l, djet_clavier.connus(l))
     def fin(self): self.m.stop(); GLib.timeout_add(700, self.destroy)
 class Fen(Gtk.Window):
     def __init__(self, fichiers=(), capture=False):

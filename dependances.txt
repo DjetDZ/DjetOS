@@ -34,3 +34,9 @@ gir1.2-wnck-3.0
 python3-spake2
 python3-cryptography
 xclip
+python3-pykeepass
+python3-pyzbar
+python3-zxcvbn
+gir1.2-secret-1
+gir1.2-atspi-2.0
+xdotool

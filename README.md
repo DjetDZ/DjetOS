@@ -8,6 +8,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 
 **Simple**
 - La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
+- La clef : un seul mot de passe à retenir. Windows + K écrit les autres à ta place, et te prévient si la page est un faux site
 - La voix : écris ton problème en français simple, elle propose la réparation
 - Le murmure : parle à ton PC (Windows + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet
 - Le cerveau : un assistant pour expliquer, corriger et résumer, qui tourne sur ton PC

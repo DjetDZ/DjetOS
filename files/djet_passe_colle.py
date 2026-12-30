@@ -8,6 +8,7 @@ def donne(t):
 def du_bureau(*_):
     def lu(_c, t):
         if t and t != dernier[0] and len(t) < 1 << 20: dernier[0] = t; donne(t)
+    if C.wait_is_target_available(Gdk.Atom.intern("x-kde-passwordManagerHint", False)): return      # un mot de passe copié depuis La clef reste sur le bureau
     C.request_text(lu)
 def d_android(t):
     if t and t != dernier[0]: dernier[0] = t; C.set_text(t, -1)

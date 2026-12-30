@@ -61,3 +61,11 @@ L'habillage est dessiné par le code : `horizon.py` (les quatre paysages), `iden
 
 ## La loupe
 `djet_loupe.py` tient un index SQLite dans `~/.local/share/djetos/loupe.db`, lisible par son seul propriétaire : les noms de tous les fichiers visibles, et le texte des documents (FTS5, sans copie du texte). Restent dehors : les fichiers cachés, les liens, les autres disques (donc le coffre-fort ouvert et la mémoire d'Android), les dossiers qui contiennent `.loupe-non`, et le contenu des fichiers dont le nom parle de mots de passe. Le premier index se fait à la première ouverture, puis une minuterie le tient à jour. Le courrier est lu dans les bases `folders.db` d'Evolution ; si son format change, `mails()` ne rend plus rien et le reste continue. Un nouveau format de document s'ajoute dans `texte_de`. Essais : `tests/loupe.py`.
+
+## La clef
+`djet_clef.py` ouvre et écrit un fichier KeePass (KDBX 4) avec `pykeepass`, par défaut `~/.local/share/djetos/clef.kdbx`. Cette bibliothèque reprend à chaque écriture les graines de chiffrement de son modèle : `_graines()` les tire au sort avant chaque enregistrement, il ne faut jamais appeler `save()` sans elle. Le nouveau fichier est relu avant de remplacer l'ancien, qui reste à côté en `.avant`. Si un autre PC a changé le fichier entre-temps, `fusion()` garde les deux.
+
+`djet_clef_fen.py` tient la clef ouverte dans un seul processus par session, et la referme après dix minutes, au verrouillage ou à la mise en veille. Un secret copié met en pause l'historique du presse-papiers (`/plugins/clipman/tweaks/inhibit`), porte la marque `x-kde-passwordManagerHint` et s'efface après vingt secondes.
+
+Windows + K lit l'adresse de la page et la place du curseur par le service d'accessibilité, dans un programme à part (`djet_clef_page.py`) : sa bibliothèque ne supporte pas les fils d'exécution. Web répond toujours ; Firefox et Chrome seulement si leur accessibilité est active, sinon La clef se fie au titre et le dit. Dans une page web, le mot de passe n'est écrit que dans une case de mot de passe. `djet_clavier.py` recopie d'abord le vrai clavier sur celui de xdotool, qui reste américain. Essais : `tests/clef.py`, à lancer dans le système construit.
+
