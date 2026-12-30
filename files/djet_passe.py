@@ -199,12 +199,17 @@ def fenetre(): n = lis(RUN + "/djet-passe.fen"); return n if n.isdigit() else ""
 def devant(): f = fenetre(); f and subprocess.run(["xdotool", "windowactivate", f], capture_output=True)
 def habille(titre):
     """le nom et l'image de DjetOS à la place de ceux de Weston ; il écrit le numéro de sa fenêtre dans le journal"""
-    import gi; gi.require_version("Gdk", "3.0"); gi.require_version("GdkX11", "3.0"); from gi.repository import Gdk, GdkX11, GdkPixbuf
     m = re.findall(r"x11 output .*window id (\d+)", lis(DOS + "/ecran"))
     if not m: return
     open(RUN + "/djet-passe.fen", "w").write(m[-1]); subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", ECRAN, "--classname", ECRAN, m[-1]], capture_output=True)
-    try: x = GdkX11.X11Window.foreign_new_for_display(Gdk.Display.get_default(), int(m[-1])); x.set_icon_list([GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", n, n) for n in (16, 32, 48)]); x.set_title(titre); Gdk.Display.get_default().sync()
+    try:
+        from gi.repository import GdkPixbuf
+        p = GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", 48, 48).add_alpha(False, 0, 0, 0); b, l = p.get_pixels(), p.get_rowstride(); W, H_ = p.get_width(), p.get_height()
+        n = [W, H_] + [b[o + 3] << 24 | b[o] << 16 | b[o + 1] << 8 | b[o + 2] for y in range(H_) for x in range(W) for o in (y * l + x * 4,)]; subprocess.run(["xprop", "-id", m[-1], "-f", "_NET_WM_ICON", "32c", "-set", "_NET_WM_ICON", ",".join(map(str, n))], capture_output=True)
     except Exception as e: print("image :", e)
+def suit():
+    """si nous tombons, la fenêtre et la session tombent avec nous"""
+    import ctypes; ctypes.CDLL(None).prctl(1, signal.SIGTERM)
 def porte(quoi):
     """reste là tant qu'Android tourne : ouvre sa fenêtre, le démarre, l'arrête quand la fenêtre se ferme"""
     v = open(RUN + "/djet-passe.verrou", "w")
@@ -217,13 +222,13 @@ def porte(quoi):
     e = Gdk.Display.get_default(); m = e.get_primary_monitor() or e.get_monitor(0); z = m.get_workarea(); W_, H_ = taille((z.width, z.height)); print("clavier :", ecrit_clavier(), "taille :", W_, H_, flush=True)
     for f in glob.glob(f"{RUN}/{ECRAN}*"): os.remove(f)
     ses = att = None
-    we = subprocess.Popen(["weston", "--backend=x11-backend.so", "--renderer=" + ("pixman" if secours() else "gl"), "--shell=kiosk-shell.so", "--socket=" + ECRAN, f"--width={W_}", f"--height={H_}", "--idle-time=0", "--no-config"], stdin=subprocess.DEVNULL, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT)
+    we = subprocess.Popen(["weston", "--backend=x11-backend.so", "--renderer=" + ("pixman" if secours() else "gl"), "--shell=kiosk-shell.so", "--socket=" + ECRAN, f"--width={W_}", f"--height={H_}", "--idle-time=0", "--no-config"], stdin=subprocess.DEVNULL, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT, preexec_fn=suit)
     try:
         for _ in range(100):
             if os.path.exists(f"{RUN}/{ECRAN}") or we.poll() is not None or fini: break
             time.sleep(.1)
-        habille("Android"); att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=subprocess.DEVNULL)
-        j = DOS + "/session"; ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=subprocess.DEVNULL, stdout=open(j, "w"), stderr=subprocess.STDOUT); pret_ = False
+        habille("Android"); att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=subprocess.DEVNULL, preexec_fn=suit)
+        j = DOS + "/session"; ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=subprocess.DEVNULL, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
         while not fini and we.poll() is None and ses.poll() is None:
             if not pret_ and " is ready" in lis(j):
                 pret_ = True; time.sleep(2)

@@ -4,3 +4,4 @@ sudo apt-get install -y -qq --no-install-recommends xvfb xfwm4 dbus-x11 dbus-use
 sudo mkdir -p /usr/share/djetos; sudo cp -r files/* /usr/share/djetos/; sudo install -m755 files/djet-passe-mondes files/djet-android files/djet-admin /usr/local/bin/
 printf '#!/bin/bash\nexec sudo env PKEXEC_UID=%s "$@"\n' $(id -u) | sudo tee /usr/local/bin/pkexec; sudo chmod 755 /usr/local/bin/pkexec
 sudo ufw allow 22/tcp; sudo ufw --force enable; sudo locale-gen fr_FR.UTF-8; sudo timedatectl set-timezone Europe/Paris
+sudo cp -r files/theme/DjetOS-Sombre /usr/share/themes/
