@@ -4,7 +4,7 @@ cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso; V=$(cat VERSIO
 mkdir -p "$I/casper" "$I/boot/grub/themes/djetos" "$I/boot/grub/fonts"; cp "$R"/usr/share/djetos/grub/* "$I/boot/grub/themes/djetos/"; cp "$R/usr/share/grub/unicode.pf2" "$I/boot/grub/fonts/"
 rm -f "$I/casper/filesystem.squashfs" DjetOS-$V.iso
 cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper/initrd"
-mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress
+mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress -wildcards -e 'boot/initrd.img-*'      # déjà dans casper/ ; l'installateur fabrique la sienne
 cat > "$I/boot/grub/grub.cfg" <<O
 set timeout=6
 set menu_color_normal=white/black

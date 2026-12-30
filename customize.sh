@@ -11,11 +11,16 @@ mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
 # matériel de centres de données ou de téléphones : jamais dans un PC
-EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom"
+EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom intel/qat intel/ice ath11k/IPQ* ath11k/QCN* ath12k/QCN* ath12k/IPQ*"
 [ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k"
 [ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
 : > "$R/etc/dpkg/dpkg.cfg.d/djetos"
 for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -rf "$R"/usr/lib/firmware/$e; done
+# en double : la carte NVIDIA prend la version 570, et l'écriture chinoise à empattements ne sert qu'à l'imprimerie (l'autre reste)
+while read -r e; do echo "path-exclude=$e" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -f "$R"$e; done <<'O'
+/usr/lib/firmware/nvidia/*/gsp/gsp-535.*
+/usr/share/fonts/opentype/noto/NotoSerifCJK-*
+O
 # gestes à trois et quatre doigts sur le pavé tactile : Ubuntu 26.04 ne fournit plus Touchégg, son auteur si (GPL-3)
 if [ "$VARIANTE" != pi ] && [ "$BASE" != noble ]; then
   T=touchegg_2.0.18_amd64.deb; mkdir -p cache; [ -e "cache/$T" ] || curl -fsSL --retry 3 -o "cache/$T" "https://github.com/JoseExposito/touchegg/releases/download/2.0.18/$T"
@@ -48,6 +53,8 @@ if [ "$VARIANTE" != pi ] && [ "$BASE" = noble ] && ! dpkg -s linux-image-generic
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
 fi
 [ "$VARIANTE" = pi ] || [ "$BASE" != noble ] || apt-get purge -y linux-image-generic 'linux-image-6.8*' 'linux-modules-6.8*' 'linux-modules-extra-6.8*' ubuntu-wallpapers ubuntu-wallpapers-noble || true
+# Ubuntu 26.04 glisse le bureau GNOME avec d'autres paquets : ici, le bureau est XFCE
+[ "$BASE" = noble ] || { apt-get install -y --no-install-recommends gstreamer1.0-pipewire heif-thumbnailer; apt-get purge -y gnome-shell gnome-control-center ubuntu-wallpapers || true; }
 apt-get -y full-upgrade
 apt-get -y autoremove --purge
 systemctl enable systemd-timesyncd bluetooth cups unattended-upgrades || true
@@ -591,7 +598,7 @@ script:
   - "rm -f /etc/skel/Desktop/installer.desktop /etc/resolv.conf"
   - "ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf"
   - "DEBIAN_FRONTEND=noninteractive apt-get purge -y casper calamares"
-  - "update-initramfs -u"
+  - "update-initramfs -c -k all"
   # profils de sécurité préparés ici : le premier démarrage n'attend plus
   - "-mount -t securityfs securityfs /sys/kernel/security"
   - "-apparmor_parser --write-cache --skip-kernel-load /etc/apparmor.d"
