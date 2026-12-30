@@ -18,6 +18,7 @@
 - Les rouages : « quand ceci arrive, fais cela », pour que le PC range, prévienne et s'éteigne tout seul
 - La ruche : tous les PC d'une école, d'une association ou d'une famille, gérés depuis un seul
 - Le labo : essayer un autre Linux ou Windows dans une fenêtre, avec des photos pour revenir en arrière
+- Le passe-mondes : les applis Android dans une fenêtre et dans le menu, avec ou sans Google
 - Le miroir : les mises à jour se font dans une copie du système, et l'ancien revient tout seul si elle ne démarre pas (nouvelles installations, avec le format de disque proposé)
 - La légende : DjetOS a son propre dépôt signé, ses nouveautés arrivent avec les autres mises à jour
 - Le phénix : retrouver tout son PC sur un autre, avec une capsule chiffrée

@@ -65,9 +65,19 @@ def rafraichir():
         except (OSError, ValueError, IndexError): bon = False
         if not bon: break   # pas d'Internet : on garde ce qu'on a
     os.makedirs(os.path.dirname(ADRESSES), exist_ok=True); ecrire(ADRESSES, {"essai": t, "bon": bon, "adresses": v}); return v != c.get("adresses", {})
+def portes(noms):
+    """Android a son propre réseau, qui passerait à côté du filtre : ces comptes ne peuvent pas le démarrer"""
+    f = "/etc/dbus-1/system.d/djetos-enfants.conf"; t = "<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\" \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">\n<busconfig>\n" + "".join(f"  <policy user=\"{n}\"><deny send_destination=\"id.waydro.Container\"/></policy>\n" for n in noms) + "</busconfig>\n"
+    try: vieux = open(f).read()
+    except OSError: vieux = ""
+    if t == vieux or not noms and not vieux: return
+    if noms: open(f, "w").write(t)
+    else: os.remove(f)
+    run("busctl", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig")
 def reseau():
     """les demandes de noms des enfants filtrés passent par un serveur familial"""
     u = [str(pwd.getpwnam(n).pw_uid) for n, e in enfants().items() if e["filtre"]]
+    portes([n for n, e in enfants().items() if e["filtre"]])
     run("nft", "delete", "table", "ip", "djetos_famille"); run("nft", "delete", "table", "inet", "djetos_famille_x")
     if not u: run("systemctl", "stop", "djet-famille-dns.service"); return
     connues = lire(ADRESSES, {}).get("adresses", {})

@@ -64,6 +64,7 @@ if __name__ == "__main__":
     essai("recherche filtrée Google", strict("forcesafesearch.google.com", "216.239.38.120")); essai("YouTube modéré", strict("restrictmoderate.youtube.com", "216.239.38.119")); [essai("recherche filtrée " + n, lambda n=n: None if dns("1.1.1.3", n) else "n'existe plus") for n in ("strict.bing.com", "safe.duckduckgo.com", "strict-safe-search.ecosia.org")]
     for u in atlas_adresses(): essai("L'atlas, cartes " + u.split("/")[2], lambda u=u: atlas(u))
     essai("L'atlas, itinéraires", lambda: atlas("routes"))
+    essai("Android, images", lambda: None if json.load(ouvre("https://ota.waydro.id/system/lineage/waydroid_x86_64/VANILLA.json"))["response"][0]["version"].startswith("20.") else "nouvelle version d'Android : revoir API dans djet_passe.py"); essai("Android, logiciels", lambda: None if b"Package: waydroid\n" in ouvre("https://repo.waydro.id/dists/noble/main/binary-all/Packages").read() else "paquet absent"); essai("F-Droid", lambda: ouvre("https://f-droid.org/F-Droid.apk.asc").read(1) and None)
     essai("Flathub", lambda: ouvre("https://dl.flathub.org/repo/flathub.flatpakrepo").read(1) and None)
     for i in sorted(set(re.findall(r'flatpak:([\w.-]+)', lire(F + "/boutique.json")))): essai("boutique " + i, boutique(i))
     if os.path.exists("/etc/apt/sources.list.d/ubuntu.sources"): essai("logiciels Ubuntu", paquets)

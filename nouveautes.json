@@ -1,5 +1,71 @@
 [
  {
+  "version": "15.3",
+  "titre": "Le passe-mondes",
+  "notes": {
+   "fr": [
+    "Les applis Android dans une fenêtre, et dans ton menu.",
+    "Avec F-Droid et sans Google, ou avec le Play Store : tu choisis.",
+    "Ton clavier, ton copier-coller et un dossier partagé marchent des deux côtés.",
+    "Une appli faite seulement pour les téléphones est signalée avant l'installation."
+   ],
+   "en": [
+    "Android apps in a window, and in your menu.",
+    "With F-Droid and no Google, or with the Play Store: you choose.",
+    "Your keyboard, copy and paste and a shared folder work on both sides.",
+    "An app made only for phones is flagged before you install it."
+   ],
+   "es": [
+    "Aplicaciones de Android en una ventana y en tu menú.",
+    "Con F-Droid y sin Google, o con Play Store: tú eliges.",
+    "Tu teclado, copiar y pegar y una carpeta compartida funcionan en ambos lados.",
+    "Se avisa antes de instalar una aplicación hecha solo para teléfonos."
+   ],
+   "ar": [
+    "تطبيقات أندرويد في نافذة وفي قائمتك.",
+    "مع F-Droid ودون Google، أو مع متجر Play: أنت تختار.",
+    "لوحة مفاتيحك والنسخ واللصق ومجلد مشترك تعمل في الجهتين.",
+    "يُنبَّه إلى التطبيق المصنوع للهواتف فقط قبل تثبيته."
+   ],
+   "de": [
+    "Android-Apps in einem Fenster und in deinem Menü.",
+    "Mit F-Droid und ohne Google oder mit Play Store: Du entscheidest.",
+    "Tastatur, Kopieren und Einfügen und ein geteilter Ordner funktionieren auf beiden Seiten.",
+    "Eine nur für Handys gemachte App wird vor der Installation gemeldet."
+   ],
+   "it": [
+    "Le app Android in una finestra e nel tuo menu.",
+    "Con F-Droid e senza Google, o con il Play Store: scegli tu.",
+    "Tastiera, copia e incolla e una cartella condivisa funzionano da entrambe le parti.",
+    "Un'app fatta solo per i telefoni viene segnalata prima dell'installazione."
+   ],
+   "pt": [
+    "As apps Android numa janela e no teu menu.",
+    "Com F-Droid e sem Google, ou com a Play Store: tu escolhes.",
+    "O teclado, o copiar e colar e uma pasta partilhada funcionam dos dois lados.",
+    "Uma app feita só para telemóveis é assinalada antes de instalar."
+   ],
+   "nl": [
+    "Android-apps in een venster en in je menu.",
+    "Met F-Droid en zonder Google, of met de Play Store: jij kiest.",
+    "Je toetsenbord, kopiëren en plakken en een gedeelde map werken aan beide kanten.",
+    "Een app die alleen voor telefoons is gemaakt, wordt vóór het installeren gemeld."
+   ],
+   "pl": [
+    "Aplikacje Android w oknie i w twoim menu.",
+    "Z F-Droid i bez Google albo ze Sklepem Play: ty wybierasz.",
+    "Klawiatura, kopiuj i wklej oraz wspólny folder działają po obu stronach.",
+    "Aplikacja tylko na telefony jest wykrywana przed instalacją."
+   ],
+   "tr": [
+    "Android uygulamaları bir pencerede ve menünde.",
+    "F-Droid ile Google'sız ya da Play Store ile: sen seç.",
+    "Klavyen, kopyala yapıştır ve ortak klasör iki tarafta da çalışır.",
+    "Yalnızca telefonlar için yapılmış uygulama kurulmadan önce bildirilir."
+   ]
+  }
+ },
+ {
   "version": "15.2",
   "titre": "Le labo",
   "notes": {

@@ -38,6 +38,17 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm mtools >/dev/null
           sudo chmod 666 /dev/kvm || true
           /usr/bin/python3 tests/labo_reel.py
+  android:
+    name: Android pour de vrai
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le passe-mondes, de l'installation au retrait
+        run: VUES=$PWD/vues bash tests/passe_reel.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: captures-android, path: vues/ }
   image:
     strategy:
       fail-fast: false
@@ -54,7 +65,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo passe; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants

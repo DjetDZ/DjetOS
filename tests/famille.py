@@ -6,7 +6,7 @@ N = {}; code = [n for n in ast.parse(S).body if isinstance(n, ast.FunctionDef) a
 class P:
     @staticmethod
     def getpwnam(n): return type("u", (), {"pw_uid": 1234})
-N.update(pwd=P, PORT=5397, DNS=T + "/dns.conf", lire=lambda p, d: d, enfants=lambda: {"lea": {"filtre": True}}, run=lambda *c, **k: subprocess.CompletedProcess(c, 0, "", ""), amont=lambda: ["127.0.0.1#5398"], os=os)
+N.update(portes=lambda n: None, pwd=P, PORT=5397, DNS=T + "/dns.conf", lire=lambda p, d: d, enfants=lambda: {"lea": {"filtre": True}}, run=lambda *c, **k: subprocess.CompletedProcess(c, 0, "", ""), amont=lambda: ["127.0.0.1#5398"], os=os)
 exec(compile(ast.Module(code, []), "djet-famille", "exec"), N); N["reseau"]()
 noms = [x for _, X in N["FILTRES"].values() for x in X]; open(T + "/amont.conf", "w").write("port=5398\nlisten-address=127.0.0.1\nbind-interfaces\nno-resolv\nno-hosts\n" + "".join(f"host-record={x},192.0.2.9,2001:db8::9\n" for x in noms + ["autre.test"]))
 D = [subprocess.Popen(["dnsmasq", "-k", "-C", f"{T}/{f}.conf", "--user=root", f"--pid-file={T}/{f}.pid"]) for f in ("amont", "dns")]; time.sleep(1.5)
