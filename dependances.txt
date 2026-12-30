@@ -33,3 +33,4 @@ gstreamer1.0-plugins-bad
 gir1.2-wnck-3.0
 python3-spake2
 python3-cryptography
+xclip

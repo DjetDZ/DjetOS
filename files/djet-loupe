@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""La loupe : retrouver un fichier, un logiciel, un réglage, un mail, sans rien envoyer.
+  djet-loupe [mots]           ouvre la barre de recherche (Windows + F)
+  djet-loupe --liste mots     écrit les fichiers trouvés, un par ligne
+  djet-loupe --indexer        met l'index à jour (fait tout seul)      --oublier  l'efface"""
+import os, sys
+sys.path.insert(0, "/usr/share/djetos")
+a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+import djet_loupe as L
+if a == ["--indexer"]: L.indexer(); sys.exit()
+if a == ["--oublier"]: L.oublier(); sys.exit()
+if a[:1] == ["--liste"]: L.noms(); print("\n".join(x["chemin"] for x in L.fichiers(" ".join(a[1:])))); sys.exit()
+import djet_loupe_fen; djet_loupe_fen.principal(" ".join(a))

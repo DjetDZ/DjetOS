@@ -65,12 +65,15 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo passe horizon; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo passe horizon loupe; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants
         if: matrix.variante != 'pi'
         run: sudo mkdir -p rootfs/tmp && sudo cp tests/famille.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/famille.py; sudo rm -f rootfs/tmp/famille.py
+      - name: Chaque fichier va au bon logiciel
+        if: matrix.variante != 'pi'
+        run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py
       - name: Essayer l'image (ancien PC, puis UEFI avec Secure Boot)
         if: matrix.variante != 'pi'
         run: |

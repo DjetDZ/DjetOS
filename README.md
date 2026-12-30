@@ -7,12 +7,13 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 ## Contenu
 
 **Simple**
+- La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
 - La voix : écris ton problème en français simple, elle propose la réparation
-- Le murmure : parle à ton PC (Super + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet
+- Le murmure : parle à ton PC (Windows + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet
 - Le cerveau : un assistant pour expliquer, corriger et résumer, qui tourne sur ton PC
 - La bouée : un proche voit ton écran et te guide depuis chez lui, avec un code à usage unique et ton accord
 - Le double : demande « range mes téléchargements », il te montre ce qu'il va faire et attend ton accord
-- Le copiste : sort le texte d'une photo ou d'un scan, écrit ce que tu dictes (Super + H)
+- Le copiste : sort le texte d'une photo ou d'un scan, écrit ce que tu dictes (Windows + H)
 - Boutique DjetOS : une sélection de logiciels, un clic pour installer
 - L'horizon : un paysage qui suit la vraie lumière du jour, des fenêtres claires ou sombres, trois bureaux au choix (classique, dock, minimal)
 - Mode tablette, et gestes à trois doigts sur le pavé tactile
@@ -27,7 +28,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 
 **Au quotidien**
 - Le majordome : ta journée préparée chaque matin, météo, rendez-vous et échéances
-- Le refuge : se concentrer (Super + C), faire des pauses au bon moment, finir la soirée au calme
+- Le refuge : se concentrer (Windows + C), faire des pauses au bon moment, finir la soirée au calme
 - La plume : ton agenda et tes courriers, avec des rappels
 - Le trésor : tes comptes et tes factures, rangés sur ton PC
 - L'atlas : cartes et itinéraires sans Internet, en voiture, à vélo ou à pied
@@ -98,7 +99,7 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. L'im
 
 ## La suite
 
-![Feuille de route](captures/saga-6.jpg)
+![Feuille de route](captures/saga-7.jpg)
 
 ## Origine
 

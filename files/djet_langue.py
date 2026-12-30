@@ -10,7 +10,7 @@ if CODE != "fr":
     for c in (CODE, "en"):          # langue inconnue : anglais
         try: T = json.load(open(f"/usr/share/djetos/langues/{c}.json")); break
         except OSError: pass
-def tr(s): return T.get(s, s)
+def tr(s): return T.get(s, s).replace("Super +", "Windows +")      # la touche porte ce nom sur presque tous les claviers
 _J = {"fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "es": "lunes martes miércoles jueves viernes sábado domingo", "ar": "الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد",
  "de": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag", "it": "lunedì martedì mercoledì giovedì venerdì sabato domenica", "pt": "segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo", "nl": "maandag dinsdag woensdag donderdag vrijdag zaterdag zondag", "pl": "poniedziałek wtorek środa czwartek piątek sobota niedziela", "tr": "Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar"}
 _M = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "en": "January February March April May June July August September October November December", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر",

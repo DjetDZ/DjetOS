@@ -1,5 +1,71 @@
 [
  {
+  "version": "16.1",
+  "titre": "La loupe",
+  "notes": {
+   "fr": [
+    "Windows + F : une barre qui retrouve un fichier, un logiciel, un réglage, un mail ou un rendez-vous.",
+    "Elle lit aussi l'intérieur des PDF, des lettres, des tableaux et des livres.",
+    "« photos août 2025 », « pdf d'hier », « 20 % de 80 », « 10 km en miles » : elle comprend.",
+    "Tout reste sur ton PC, dans un index que toi seul peux lire."
+   ],
+   "en": [
+    "Windows + F: one bar that finds a file, an app, a setting, an email or an appointment.",
+    "It also reads inside PDFs, letters, spreadsheets and books.",
+    "“photos august 2025”, “yesterday's pdf”, “20% of 80”, “10 km in miles”: it understands.",
+    "Everything stays on your PC, in an index only you can read."
+   ],
+   "es": [
+    "Windows + F: una barra que encuentra un archivo, un programa, un ajuste, un correo o una cita.",
+    "También lee dentro de los PDF, las cartas, las hojas de cálculo y los libros.",
+    "«fotos agosto 2025», «pdf de ayer», «20 % de 80», «10 km en miles»: lo entiende.",
+    "Todo se queda en tu PC, en un índice que solo tú puedes leer."
+   ],
+   "ar": [
+    "‏Windows + F: شريط يجد ملفًا أو برنامجًا أو إعدادًا أو رسالة أو موعدًا.",
+    "يقرأ أيضًا داخل ملفات PDF والرسائل والجداول والكتب.",
+    "يفهم «صور أغسطس 2025» والحسابات وتحويل الوحدات.",
+    "كل شيء يبقى على حاسوبك، في فهرس لا يقرؤه غيرك."
+   ],
+   "de": [
+    "Windows + F: eine Leiste, die Dateien, Programme, Einstellungen, Mails und Termine findet.",
+    "Sie liest auch den Inhalt von PDFs, Briefen, Tabellen und Büchern.",
+    "„fotos august 2025“, „pdf gestern“, „20 % von 80“, „10 km in miles“: sie versteht es.",
+    "Alles bleibt auf deinem PC, in einem Index, den nur du lesen kannst."
+   ],
+   "it": [
+    "Windows + F: una barra che trova un file, un programma, un'impostazione, una mail o un appuntamento.",
+    "Legge anche dentro PDF, lettere, fogli di calcolo e libri.",
+    "«foto agosto 2025», «pdf di ieri», «20 % di 80», «10 km in miles»: capisce.",
+    "Tutto resta sul tuo PC, in un indice che solo tu puoi leggere."
+   ],
+   "pt": [
+    "Windows + F: uma barra que encontra um ficheiro, um programa, uma definição, um email ou um compromisso.",
+    "Também lê dentro dos PDF, cartas, folhas de cálculo e livros.",
+    "«fotos agosto 2025», «pdf de ontem», «20 % de 80», «10 km em miles»: ela percebe.",
+    "Tudo fica no teu PC, num índice que só tu podes ler."
+   ],
+   "nl": [
+    "Windows + F: één balk die een bestand, programma, instelling, mail of afspraak vindt.",
+    "Hij leest ook in pdf's, brieven, rekenbladen en boeken.",
+    "‘foto's augustus 2025’, ‘pdf gisteren’, ‘20 % van 80’, ‘10 km naar miles’: hij begrijpt het.",
+    "Alles blijft op je pc, in een index die alleen jij kunt lezen."
+   ],
+   "pl": [
+    "Windows + F: pasek, który znajduje plik, program, ustawienie, e-mail lub spotkanie.",
+    "Czyta też wnętrze plików PDF, listów, arkuszy i książek.",
+    "„zdjęcia sierpień 2025”, „pdf wczoraj”, „20 % z 80”, „10 km na miles”: rozumie.",
+    "Wszystko zostaje na twoim komputerze, w indeksie, który możesz czytać tylko ty."
+   ],
+   "tr": [
+    "Windows + F: dosya, program, ayar, e-posta veya randevu bulan bir çubuk.",
+    "PDF'lerin, mektupların, tabloların ve kitapların içini de okur.",
+    "“fotoğraf ağustos 2025”, “dün pdf”, hesaplar ve birim dönüşümleri: anlar.",
+    "Her şey bilgisayarında kalır, yalnızca senin okuyabildiğin bir dizinde."
+   ]
+  }
+ },
+ {
   "version": "15.5",
   "titre": "L'horizon",
   "notes": {
@@ -532,61 +598,61 @@
   "titre": "Le refuge",
   "notes": {
    "fr": [
-    "Se concentrer d'un raccourci, Super + C : notifications coupées, distractions tenues à l'écart.",
+    "Se concentrer d'un raccourci, Windows + C : notifications coupées, distractions tenues à l'écart.",
     "Des pauses au bon moment, jamais pendant un film, un jeu en plein écran ou un appel.",
     "Le soir, un écran plus chaud, moins de messages et un rappel avant l'heure de dormir.",
     "Ton temps par logiciel, si tu veux, gardé seulement sur ce PC."
    ],
    "en": [
-    "Focus with a shortcut, Super + C: notifications muted, distractions kept away.",
+    "Focus with a shortcut, Windows + C: notifications muted, distractions kept away.",
     "Breaks at the right time, never during a full-screen film or game, or a call.",
     "In the evening, a warmer screen, fewer messages and a bedtime reminder.",
     "Your time per app, if you want, kept only on this PC."
    ],
    "es": [
-    "Concentrarse con un atajo, Super + C: notificaciones silenciadas, distracciones a raya.",
+    "Concentrarse con un atajo, Windows + C: notificaciones silenciadas, distracciones a raya.",
     "Pausas en su momento, nunca durante una película, un juego a pantalla completa o una llamada.",
     "Por la noche, pantalla más cálida, menos mensajes y un aviso antes de dormir.",
     "Tu tiempo por programa, si quieres, guardado solo en este PC."
    ],
    "ar": [
-    "ركّز باختصار Super + C: إشعارات مكتومة ومشتتات بعيدة.",
+    "ركّز باختصار Windows + C: إشعارات مكتومة ومشتتات بعيدة.",
     "استراحات في وقتها، وليس أثناء فيلم أو لعبة بملء الشاشة أو مكالمة.",
     "في المساء شاشة أدفأ ورسائل أقل وتذكير قبل النوم.",
     "وقتك في كل برنامج، إن أردت، محفوظ على هذا الحاسوب فقط."
    ],
    "de": [
-    "Konzentrieren per Kürzel, Super + C: Benachrichtigungen stumm, Ablenkungen auf Abstand.",
+    "Konzentrieren per Kürzel, Windows + C: Benachrichtigungen stumm, Ablenkungen auf Abstand.",
     "Pausen zur rechten Zeit, nie bei Film, Vollbildspiel oder Anruf.",
     "Abends ein wärmerer Bildschirm, weniger Meldungen und eine Erinnerung ans Schlafen.",
     "Deine Zeit pro Programm, wenn du willst, nur auf diesem PC gespeichert."
    ],
    "it": [
-    "Concentrarsi con una scorciatoia, Super + C: notifiche silenziate, distrazioni lontane.",
+    "Concentrarsi con una scorciatoia, Windows + C: notifiche silenziate, distrazioni lontane.",
     "Pause al momento giusto, mai durante un film, un gioco a schermo intero o una chiamata.",
     "La sera, schermo più caldo, meno messaggi e un promemoria prima di dormire.",
     "Il tuo tempo per programma, se vuoi, salvato solo su questo PC."
    ],
    "pt": [
-    "Concentrar-se com um atalho, Super + C: notificações silenciadas, distrações à distância.",
+    "Concentrar-se com um atalho, Windows + C: notificações silenciadas, distrações à distância.",
     "Pausas na altura certa, nunca durante um filme, um jogo em ecrã inteiro ou uma chamada.",
     "À noite, um ecrã mais quente, menos mensagens e um lembrete antes de dormir.",
     "O teu tempo por programa, se quiseres, guardado só neste PC."
    ],
    "nl": [
-    "Focussen met een sneltoets, Super + C: meldingen gedempt, afleiding op afstand.",
+    "Focussen met een sneltoets, Windows + C: meldingen gedempt, afleiding op afstand.",
     "Pauzes op tijd, nooit tijdens een film, spel op volledig scherm of gesprek.",
     "'s Avonds een warmer scherm, minder berichten en een herinnering voor bedtijd.",
     "Je tijd per programma, als je wilt, alleen op deze pc bewaard."
    ],
    "pl": [
-    "Skupienie jednym skrótem, Super + C: wyciszone powiadomienia, rozpraszacze z dala.",
+    "Skupienie jednym skrótem, Windows + C: wyciszone powiadomienia, rozpraszacze z dala.",
     "Przerwy w porę, nigdy podczas filmu, gry na pełnym ekranie ani rozmowy.",
     "Wieczorem cieplejszy ekran, mniej wiadomości i przypomnienie przed snem.",
     "Twój czas w programach, jeśli chcesz, zapisany tylko na tym komputerze."
    ],
    "tr": [
-    "Tek kısayolla odaklan, Super + C: bildirimler susar, dikkat dağıtanlar uzak kalır.",
+    "Tek kısayolla odaklan, Windows + C: bildirimler susar, dikkat dağıtanlar uzak kalır.",
     "Molalar zamanında; film, tam ekran oyun veya görüşme sırasında asla.",
     "Akşamları daha sıcak ekran, daha az mesaj ve uyku öncesi hatırlatma.",
     "İstersen yazılım başına süren, yalnızca bu bilgisayarda."
@@ -601,61 +667,61 @@
     "Un proche peut voir ton écran et te guider depuis chez lui, avec un code à usage unique.",
     "Il ne touche à la souris que si tu acceptes, et tu la reprends d'un clic.",
     "Tout est chiffré entre vos deux PC, et rien ne reste ouvert après.",
-    "Un bandeau montre toujours qui regarde. Super + Échap arrête tout."
+    "Un bandeau montre toujours qui regarde. Windows + Échap arrête tout."
    ],
    "en": [
     "Someone you know can see your screen and guide you from home, with a one-time code.",
     "They only get the mouse if you agree, and you take it back in one click.",
     "Everything is encrypted between your two PCs, and nothing stays open afterwards.",
-    "A banner always shows who is watching. Super + Esc stops everything."
+    "A banner always shows who is watching. Windows + Esc stops everything."
    ],
    "es": [
     "Alguien cercano puede ver tu pantalla y guiarte desde su casa, con un código de un solo uso.",
     "Solo toca el ratón si aceptas, y lo recuperas con un clic.",
     "Todo va cifrado entre vuestros dos PC, y nada queda abierto después.",
-    "Una barra muestra siempre quién mira. Super + Esc lo detiene todo."
+    "Una barra muestra siempre quién mira. Windows + Esc lo detiene todo."
    ],
    "ar": [
     "يمكن لشخص تعرفه أن يرى شاشتك ويرشدك من بيته، برمز يُستعمل مرة واحدة.",
     "لا يمسك الفأرة إلا إذا وافقت، وتستعيدها بنقرة.",
     "كل شيء مشفر بين الحاسوبين، ولا يبقى شيء مفتوحًا بعد ذلك.",
-    "يظهر شريط دائمًا من يشاهد. Super + Esc يوقف كل شيء."
+    "يظهر شريط دائمًا من يشاهد. Windows + Esc يوقف كل شيء."
    ],
    "de": [
     "Jemand Vertrautes kann deinen Bildschirm sehen und dir von zu Hause helfen, mit einem Einmalcode.",
     "Die Maus gibt es nur mit deiner Zustimmung, ein Klick holt sie zurück.",
     "Alles ist zwischen euren PCs verschlüsselt, danach bleibt nichts offen.",
-    "Eine Leiste zeigt immer, wer zuschaut. Super + Esc stoppt alles."
+    "Eine Leiste zeigt immer, wer zuschaut. Windows + Esc stoppt alles."
    ],
    "it": [
     "Una persona cara può vedere il tuo schermo e guidarti da casa, con un codice usa e getta.",
     "Usa il mouse solo se accetti, e te lo riprendi con un clic.",
     "Tutto è cifrato tra i vostri due PC e dopo non resta nulla di aperto.",
-    "Una barra mostra sempre chi guarda. Super + Esc ferma tutto."
+    "Una barra mostra sempre chi guarda. Windows + Esc ferma tutto."
    ],
    "pt": [
     "Alguém próximo pode ver o teu ecrã e guiar-te a partir de casa, com um código de uso único.",
     "Só usa o rato se aceitares, e retomas o controlo com um clique.",
     "Tudo é cifrado entre os dois PC, e nada fica aberto depois.",
-    "Uma barra mostra sempre quem está a ver. Super + Esc para tudo."
+    "Uma barra mostra sempre quem está a ver. Windows + Esc para tudo."
    ],
    "nl": [
     "Een bekende kan je scherm zien en je vanaf thuis helpen, met een eenmalige code.",
     "De muis krijgt die alleen als jij akkoord gaat, en je neemt hem met één klik terug.",
     "Alles is versleuteld tussen jullie pc's, en daarna blijft niets open.",
-    "Een balk toont altijd wie meekijkt. Super + Esc stopt alles."
+    "Een balk toont altijd wie meekijkt. Windows + Esc stopt alles."
    ],
    "pl": [
     "Ktoś bliski może zobaczyć twój ekran i pomóc ci z domu, za jednorazowym kodem.",
     "Mysz dostaje tylko za twoją zgodą, a odbierasz ją jednym kliknięciem.",
     "Wszystko jest szyfrowane między komputerami, a potem nic nie zostaje otwarte.",
-    "Pasek zawsze pokazuje, kto patrzy. Super + Esc zatrzymuje wszystko."
+    "Pasek zawsze pokazuje, kto patrzy. Windows + Esc zatrzymuje wszystko."
    ],
    "tr": [
     "Bir yakının tek kullanımlık kodla evinden ekranını görüp sana yol gösterebilir.",
     "Fareyi yalnızca kabul edersen kullanır, tek tıkla geri alırsın.",
     "İki bilgisayar arasında her şey şifrelidir, sonrasında hiçbir şey açık kalmaz.",
-    "Bir çubuk kimin izlediğini hep gösterir. Super + Esc her şeyi durdurur."
+    "Bir çubuk kimin izlediğini hep gösterir. Windows + Esc her şeyi durdurur."
    ]
   }
  },
@@ -730,28 +796,28 @@
   "titre": "L'égal",
   "notes": {
    "fr": [
-    "Texte et pointeur plus gros, lettres très lisibles ou pour la dyslexie, écran agrandi avec Super + « + ».",
-    "Lecteur d'écran (Super + Alt + S) et lecture du texte sélectionné (Super + J).",
-    "Sous-titres en direct de ce que dit l'ordinateur, sans Internet (Super + T).",
-    "Cliquer sans bouton, au clavier (Super + G) ou à la voix."
+    "Texte et pointeur plus gros, lettres très lisibles ou pour la dyslexie, écran agrandi avec Windows + « + ».",
+    "Lecteur d'écran (Windows + Alt + S) et lecture du texte sélectionné (Windows + J).",
+    "Sous-titres en direct de ce que dit l'ordinateur, sans Internet (Windows + T).",
+    "Cliquer sans bouton, au clavier (Windows + G) ou à la voix."
    ],
    "en": [
-    "Bigger text and pointer, very readable or dyslexia letters, zoom with Super + “+”.",
-    "Screen reader (Super + Alt + S) and reading of the selected text (Super + J).",
-    "Live subtitles of what the computer says, offline (Super + T).",
-    "Click without a button, with the keyboard (Super + G) or by voice."
+    "Bigger text and pointer, very readable or dyslexia letters, zoom with Windows + “+”.",
+    "Screen reader (Windows + Alt + S) and reading of the selected text (Windows + J).",
+    "Live subtitles of what the computer says, offline (Windows + T).",
+    "Click without a button, with the keyboard (Windows + G) or by voice."
    ],
    "es": [
-    "Texto y puntero más grandes, letras muy legibles o para dislexia, pantalla ampliada con Super + «+».",
-    "Lector de pantalla (Super + Alt + S) y lectura del texto seleccionado (Super + J).",
-    "Subtítulos en directo de lo que dice el ordenador, sin Internet (Super + T).",
-    "Hacer clic sin botón, con el teclado (Super + G) o con la voz."
+    "Texto y puntero más grandes, letras muy legibles o para dislexia, pantalla ampliada con Windows + «+».",
+    "Lector de pantalla (Windows + Alt + S) y lectura del texto seleccionado (Windows + J).",
+    "Subtítulos en directo de lo que dice el ordenador, sin Internet (Windows + T).",
+    "Hacer clic sin botón, con el teclado (Windows + G) o con la voz."
    ],
    "ar": [
-    "نص ومؤشر أكبر، وحروف سهلة القراءة أو لعسر القراءة، وتكبير الشاشة بـ Super + «+».",
-    "قارئ شاشة (Super + Alt + S) وقراءة النص المحدد (Super + J).",
-    "ترجمة نصية مباشرة لما يقوله الحاسوب دون إنترنت (Super + T).",
-    "النقر دون زر، بلوحة المفاتيح (Super + G) أو بالصوت."
+    "نص ومؤشر أكبر، وحروف سهلة القراءة أو لعسر القراءة، وتكبير الشاشة بـ Windows + «+».",
+    "قارئ شاشة (Windows + Alt + S) وقراءة النص المحدد (Windows + J).",
+    "ترجمة نصية مباشرة لما يقوله الحاسوب دون إنترنت (Windows + T).",
+    "النقر دون زر، بلوحة المفاتيح (Windows + G) أو بالصوت."
    ]
   }
  },
