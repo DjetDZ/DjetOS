@@ -108,3 +108,12 @@ La recherche frappe à chaque adresse du réseau, une par une, au lieu d'écoute
 Les ampoules et prises Tapo, Tuya et la plupart des chauffages qui passent par le nuage de leur fabricant ne se commandent pas directement : il faut Home Assistant. Matter et Zigbee aussi.
 
 `python3 tests/foyer.py --faux=10.0.0.` garde les treize faux appareils en marche avec leurs vrais ports, pour essayer la fenêtre (il faut que ces adresses existent sur le PC).
+
+## Le pinceau
+`djet_pinceau.py` fait la photo, `djet_affiche.py` les affiches, `djet_affiche_modeles.py` les quinze modèles, `djet_pinceau_fen.py` la fenêtre. Rien n'est appliqué à la photo d'origine : `Photo.r` garde les réglages, et `rend()` les rejoue à la taille voulue.
+
+Enlever le fond et effacer un objet demandent un petit moteur (`python3-onnxruntime`, installé au premier usage par `djet-admin pinceau`) et des réseaux téléchargés par `djet-modele` : ISNet, ou Silueta sous 5 Go de mémoire, et MI-GAN pour la gomme. Le moteur n'existe que sur la base 26.04. Le calcul tourne dans un programme à part (`djet_pinceau_reseau.py`), qui rend sa mémoire en partant.
+
+« Cacher » remplace les pixels eux-mêmes. Dès que quelque chose a été caché ou effacé, la copie perd aussi le lieu et la vignette de l'ancienne photo.
+
+Pour ajouter un modèle d'affiche, écris une fonction dans `djet_affiche_modeles.py`, ajoute-la à `MODELES`, et mets ses phrases dans `babel/phrases.txt`. `tests/pinceau.py` vérifie que chaque texte tient, dans la langue du système ; lance-le avec `LANG=de_DE.UTF-8 LANGUAGE=de` pour les mots longs. `--reseau PHOTO` télécharge les vrais réseaux.

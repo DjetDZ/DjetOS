@@ -1,5 +1,81 @@
 [
  {
+  "version": "17.3",
+  "titre": "Le pinceau",
+  "notes": {
+   "fr": [
+    "Retouche une photo : lumière, couleurs, filtres, recadrage. « Améliorer tout seul » règle tout d'un clic, et l'original n'est jamais touché.",
+    "Enlève le fond d'une photo d'un clic droit, ou remplace-le par une couleur, un flou ou une autre photo.",
+    "La gomme fait disparaître un objet ; « Cacher » détruit pour de bon un visage ou une adresse.",
+    "Quinze modèles d'affiches, d'invitations et d'annonces, à imprimer ou à envoyer. Neuf nouvelles polices.",
+    "Tout se calcule sur ton PC : aucune photo ne part sur Internet."
+   ],
+   "en": [
+    "Edit a photo: light, colors, filters, cropping. “Enhance for me” sets everything in one click, and the original is never touched.",
+    "Remove a photo's background with a right-click, or replace it with a color, a blur or another photo.",
+    "The eraser makes an object disappear; “Hide” destroys a face or an address for good.",
+    "Fifteen templates for posters, invitations and notices, to print or send. Nine new fonts.",
+    "Everything is computed on your PC: no photo goes to the Internet."
+   ],
+   "es": [
+    "Retoca una foto: luz, colores, filtros, encuadre. «Mejorar automáticamente» lo ajusta todo con un clic, y el original nunca se toca.",
+    "Quita el fondo de una foto con un clic derecho, o cámbialo por un color, un desenfoque u otra foto.",
+    "El borrador hace desaparecer un objeto; «Ocultar» destruye de verdad una cara o una dirección.",
+    "Quince modelos de carteles, invitaciones y anuncios.",
+    "Todo se calcula en tu PC: ninguna foto va a Internet."
+   ],
+   "ar": [
+    "عدّل صورة: الإضاءة والألوان والمرشحات والقص. الصورة الأصلية لا تُمس أبدًا.",
+    "أزل خلفية صورة بنقرة يمنى، أو استبدلها بلون أو تمويه أو صورة أخرى.",
+    "الممحاة تخفي شيئًا، و«إخفاء» يتلف وجهًا أو عنوانًا نهائيًا.",
+    "خمسة عشر نموذجًا للملصقات والدعوات والإعلانات.",
+    "كل شيء يُحسب على حاسوبك: لا صورة تذهب إلى الإنترنت."
+   ],
+   "de": [
+    "Bearbeite ein Foto: Licht, Farben, Filter, Zuschnitt. Das Original bleibt immer unberührt.",
+    "Entferne den Hintergrund per Rechtsklick oder ersetze ihn durch eine Farbe, Unschärfe oder ein anderes Foto.",
+    "Der Radierer lässt ein Objekt verschwinden; „Schwärzen“ zerstört ein Gesicht oder eine Adresse endgültig.",
+    "Fünfzehn Vorlagen für Plakate, Einladungen und Aushänge.",
+    "Alles wird auf deinem PC berechnet: Kein Foto geht ins Internet."
+   ],
+   "it": [
+    "Ritocca una foto: luce, colori, filtri, ritaglio. L'originale non viene mai toccato.",
+    "Togli lo sfondo con un clic destro, o sostituiscilo con un colore, una sfocatura o un'altra foto.",
+    "La gomma fa sparire un oggetto; «Nascondi» distrugge davvero un volto o un indirizzo.",
+    "Quindici modelli di manifesti, inviti e annunci.",
+    "Tutto si calcola sul tuo PC: nessuna foto va su Internet."
+   ],
+   "pt": [
+    "Retoca uma foto: luz, cores, filtros, enquadramento. O original nunca é tocado.",
+    "Tira o fundo com um clique direito, ou troca-o por uma cor, um desfoque ou outra foto.",
+    "A borracha faz desaparecer um objeto; «Esconder» destrói mesmo um rosto ou uma morada.",
+    "Quinze modelos de cartazes, convites e anúncios.",
+    "Tudo é calculado no teu PC: nenhuma foto vai para a Internet."
+   ],
+   "nl": [
+    "Bewerk een foto: licht, kleuren, filters, uitsnede. Het origineel blijft altijd onaangeroerd.",
+    "Haal de achtergrond weg met een rechtermuisklik, of vervang hem door een kleur, onscherpte of een andere foto.",
+    "De gum laat een voorwerp verdwijnen; “Verbergen” vernietigt een gezicht of adres echt.",
+    "Vijftien sjablonen voor posters, uitnodigingen en aankondigingen.",
+    "Alles wordt op je pc berekend: geen foto gaat naar het internet."
+   ],
+   "pl": [
+    "Popraw zdjęcie: światło, kolory, filtry, kadr. Oryginał nigdy nie jest zmieniany.",
+    "Usuń tło prawym przyciskiem albo zastąp je kolorem, rozmyciem lub innym zdjęciem.",
+    "Gumka usuwa przedmiot; „Ukryj” naprawdę niszczy twarz lub adres.",
+    "Piętnaście szablonów plakatów, zaproszeń i ogłoszeń.",
+    "Wszystko liczy się na twoim komputerze: żadne zdjęcie nie trafia do Internetu."
+   ],
+   "tr": [
+    "Fotoğraf düzenle: ışık, renkler, filtreler, kırpma. Aslına hiç dokunulmaz.",
+    "Sağ tıkla arka planı kaldır ya da bir renk, bulanıklık veya başka bir fotoğrafla değiştir.",
+    "Silgi bir nesneyi yok eder; “Gizle” bir yüzü ya da adresi gerçekten tahrip eder.",
+    "Afiş, davetiye ve ilanlar için on beş şablon.",
+    "Her şey bilgisayarında hesaplanır: hiçbir fotoğraf internete gitmez."
+   ]
+  }
+ },
+ {
   "version": "17.2",
   "titre": "Le foyer",
   "notes": {

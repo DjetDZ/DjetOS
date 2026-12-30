@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Le pinceau : retoucher une photo, enlever un fond, effacer un objet, faire une affiche.
+  djet-pinceau                      ouvre la fenêtre
+  djet-pinceau PHOTO                retouche une photo (ou rouvre une affiche)
+  djet-pinceau --fond PHOTO …       enlève le fond ; une copie transparente est posée à côté
+  djet-pinceau --ameliore PHOTO …   corrige la lumière et les couleurs ; une copie est posée à côté
+  djet-pinceau --affiche            choisit un modèle d'affiche"""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+F = [os.path.abspath(x) for x in a if not x.startswith("--")]
+if a[:1] in (["--fond"], ["--ameliore"]) and F:
+    import djet_pinceau as P; from djet_langue import tr
+    if a[0] == "--fond" and not P.pret("fond"): import djet_pinceau_fen; djet_pinceau_fen.principal(f=F[0], action="fond"); sys.exit()
+    faits, rates = [], 0; os.environ.get("DISPLAY") and a[0] == "--fond" and subprocess.run(["notify-send", "-t", "4000", "-i", "djet-pinceau", tr("Le pinceau"), tr("Je cherche le sujet de la photo…")])
+    for f in F:
+        try:
+            p = P.Photo(f)
+            if a[0] == "--fond": p.masque = P.detoure(p.base); p.r["fond"] = {"t": "vide"}; g = P.copie(f, tr("sans fond"), "png")
+            else: p.r |= P.ameliore(p.base); g = P.copie(f, tr("améliorée"))
+            p.enregistre(g); faits.append(g); print(g)
+        except (P.Souci, OSError): rates += 1; print("raté :", f, file=sys.stderr)
+    t = tr("C'est fait. {n} : à côté de l'original.").replace("{n}", os.path.basename(faits[0]) if len(faits) == 1 else f"{len(faits)}") if faits else tr("Le calcul n'a pas marché.")
+    os.environ.get("DISPLAY") and subprocess.run(["notify-send", "-i", "djet-pinceau", tr("Le pinceau"), t]); sys.exit(1 if rates else 0)
+import djet_pinceau_fen; djet_pinceau_fen.principal(**({"f": F[0]} if F else {}))

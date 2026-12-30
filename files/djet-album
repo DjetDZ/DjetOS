@@ -60,8 +60,11 @@ class Album(Fen):
                 for x in self.R:
                     if x["date"][:7] == m and x["ville"]: k = LX.nom(x["ville"], L, x["pays"]); c[k] = c.get(k, 0) + 1
                 self.zp.add(self.lab(grand(f"{MOIS_SEULS[int(m[5:]) - 1]} {m[:4]}") + ("  ·  " + ", ".join(sorted(c, key=lambda k: -c[k])[:4]) if c else ""), "section", True)); self.grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=3, column_spacing=6, row_spacing=6, homogeneous=True); self.zp.add(self.grille)
-            d = D.datetime.fromisoformat(p["date"]); self.grille.add(Vignette(self, p, 148, lambda p=p: self.ouvre(p), date_dite(d, False, True) + f", {d:%H:%M}" + (f"\n{lieu(p['ville'], p['pays'])}" if p["ville"] else "") + f"\n{os.path.basename(p['fichier'])}"))
+            d = D.datetime.fromisoformat(p["date"]); v = Vignette(self, p, 148, lambda p=p: self.ouvre(p), date_dite(d, False, True) + f", {d:%H:%M}" + (f"\n{lieu(p['ville'], p['pays'])}" if p["ville"] else "") + f"\n{os.path.basename(p['fichier'])}"); self.grille.add(v); p["video"] or v.connect("button-press-event", self.clic_droit, p)
         self.n += self.PAS; self.zp.show_all()
+    def clic_droit(self, w, e, p):
+        if e.button != 3: return False
+        self.pop = m = Gtk.Menu(); i = Gtk.MenuItem(label=tr("Retoucher la photo")); i.connect("activate", lambda _i: subprocess.Popen(["djet-pinceau", p["fichier"]], start_new_session=True)); m.append(i); m.show_all(); m.popup_at_pointer(e); return True
     def ouvre(self, p): subprocess.Popen(["xdg-open", p["fichier"]], start_new_session=True, stderr=subprocess.DEVNULL) if os.path.exists(p["fichier"]) else self.dit(tr("Ce fichier a été déplacé ou effacé."))
     def importe(self):
         o = next((d for d in (f"/run/media/{os.environ.get('USER')}", f"/media/{os.environ.get('USER')}", f"/run/user/{os.getuid()}/gvfs") if os.path.isdir(d) and os.listdir(d)), None); f = self.fichiers("Où sont les photos ?", dossier=True, ou=o)

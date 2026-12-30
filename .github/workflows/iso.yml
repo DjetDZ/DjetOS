@@ -89,6 +89,17 @@ jobs:
           sudo mkdir -p rootfs/tmp && sudo cp tests/salon.py rootfs/tmp/ && sudo mount -t proc proc rootfs/proc
           r=0; sudo timeout 600 chroot rootfs python3 /tmp/salon.py || r=$?
           sudo umount rootfs/proc; sudo rm -f rootfs/tmp/salon.py; exit $r
+      - name: Essayer Le pinceau
+        run: |
+          sudo mkdir -p rootfs/tmp && sudo cp tests/pinceau.py rootfs/tmp/ && sudo mount -t proc proc rootfs/proc
+          r=0
+          if [ "${{ matrix.variante }}" = pi ]; then sudo chroot rootfs python3 /tmp/pinceau.py || r=$?
+          else
+            curl -sfL -o /tmp/portrait.png https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png; sudo cp /tmp/portrait.png rootfs/tmp/
+            sudo rm -f rootfs/etc/resolv.conf; cat /run/systemd/resolve/resolv.conf | sudo tee rootfs/etc/resolv.conf >/dev/null
+            sudo chroot rootfs apt-get update -qq; sudo chroot rootfs /usr/local/bin/djet-admin pinceau >/dev/null; sudo chroot rootfs python3 /tmp/pinceau.py --reseau /tmp/portrait.png || r=$?
+          fi
+          sudo umount rootfs/proc; sudo rm -f rootfs/tmp/pinceau.py rootfs/tmp/portrait.png; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py

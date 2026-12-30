@@ -26,7 +26,7 @@ MOTIFS = {
  ("annuler", r"^(cancel|never mind|nevermind|forget it|stop)$"),
  ("appeler", r"^(?:call|phone|ring|video call)\b(?! the police| an ambulance)(?: (?:my )?(?P<q>.+))?$|\bvideo call\b"),
  ("traduire", r"\btranslate\b"),
- ("greffier", r"\b(?:sign|fill in|fill out|merge|combine)\b.*\b(?:pdf|documents?|forms?|papers?|contracts?|lease|pages?)\b"), ("cv", r"\b(?:make|write|create|prepare|start)\b.*\b(?:cv|resume)\b"), ("lettre", r"\b(?:write|make|prepare|start)\b.*\bletter\b"),
+ ("greffier", r"\b(?:sign|fill in|fill out|merge|combine)\b.*\b(?:pdf|documents?|forms?|papers?|contracts?|lease|pages?)\b"), ("affiche", r"\b(?:make|create|design|prepare)\b.*\b(?:poster|flyer|invitation)\b"), ("retouche", r"\b(?:edit|retouch|enhance|crop)\b.*\b(?:photo|picture|image)\b|\bremove\b.*\bbackground\b"), ("cv", r"\b(?:make|write|create|prepare|start)\b.*\b(?:cv|resume)\b"), ("lettre", r"\b(?:write|make|prepare|start)\b.*\bletter\b"),
  ("clef", r"\b(?:open|show|find|get|what is|what s|where are|look up)\b.*\bpasswords?\b|^(?:my )?passwords$", r"wi ?fi|router|session|forgot|change"),
  ("loupe", r"\b(?:where (?:is|are)|find|look for|search for|search)(?: me)? (?:my |the |a )?(?P<q>(?:[a-z]+ ){0,3}(?:files?|documents?|invoices?|bills?|contracts?|letters?|resume|cv|pdfs?|spreadsheets?|folders?|papers?)\b.*)", r"internet|\bweb\b"),
  ("eteindre", r"\b(shut ?down|turn off|power off|switch off)\b.*\b(computer|pc|machine|laptop)\b|\b(shut ?down)$"), ("redemarrer", r"\b(restart|reboot)\b"),
@@ -46,7 +46,7 @@ MOTIFS = {
  ("annuler", r"^(cancela|cancelar|olvidalo|dejalo|para|nada)$"),
  ("appeler", r"^(?:llama|llamar|telefonea)\b(?: a)?(?: (?:mi )?(?P<q>.+))?$|\bvideollamada\b"),
  ("traduire", r"\b(?:traduce|traducir|traduceme)\b"),
- ("greffier", r"\b(?:firma|firmar|rellena|rellenar|une|unir|junta|juntar)\b.*\b(?:pdf|documentos?|formularios?|papeles?|contratos?|paginas?)\b"), ("cv", r"\b(?:haz|hacer|escribe|crea|crear|prepara)\b.*\b(?:cv|curriculum)\b"), ("lettre", r"\b(?:haz|hacer|escribe|escribir|prepara)\b.*\bcarta\b"),
+ ("greffier", r"\b(?:firma|firmar|rellena|rellenar|une|unir|junta|juntar)\b.*\b(?:pdf|documentos?|formularios?|papeles?|contratos?|paginas?)\b"), ("affiche", r"\b(?:haz|hacer|crea|crear|prepara)\b.*\b(?:cartel|invitacion|folleto)\b"), ("retouche", r"\b(?:retoca|retocar|mejora|recorta|edita)\b.*\b(?:foto|imagen)\b|\bquita\w*\b.*\bfondo\b"), ("cv", r"\b(?:haz|hacer|escribe|crea|crear|prepara)\b.*\b(?:cv|curriculum)\b"), ("lettre", r"\b(?:haz|hacer|escribe|escribir|prepara)\b.*\bcarta\b"),
  ("clef", r"\b(?:abre|muestra|busca|dame|cual es|ver)\b.*\bcontrasenas?\b|^(?:mis )?contrasenas$", r"wi ?fi|router|sesion|olvid|cambi"),
  ("loupe", r"\b(?:donde esta|donde estan|busca|buscar|encuentra)(?:me)? (?:mi |mis |el |la |los |las |un |una )?(?P<q>(?:archivos?|documentos?|facturas?|contratos?|cartas?|curriculum|cv|pdfs?|hojas?|carpetas?|papeles?)\b.*)", r"internet|\bweb\b"),
  ("eteindre", r"\bapaga(r)?\b.*\b(ordenador|computadora|computador|pc|equipo|portatil)\b"), ("redemarrer", r"\b(reinicia|reiniciar)\b"),
@@ -66,7 +66,7 @@ MOTIFS = {
  ("annuler", r"^(الغاء|الغ|انس الامر|توقف|لا شيء)$"),
  ("appeler", r"^(?:اتصل|كلم|هاتف)(?: ب ?| )?(?P<q>.*)$|مكالمه فيديو"),
  ("traduire", r"(?:ترجم|ترجمة|ترجمه)"),
- ("greffier", r"(?:وقع|املا|ادمج).*(?:بي دي اف|مستند|استماره|استمارة|ورقه|ورقة|عقد|وثيقه|وثيقة)"), ("cv", r"(?:اكتب|اعد|انشئ|جهز).*(?:سيره|سيرة|السيره|السيرة)"), ("lettre", r"(?:اكتب|اعد|جهز).*(?:رساله|رسالة)", r"بريد"),
+ ("greffier", r"(?:وقع|املا|ادمج).*(?:بي دي اف|مستند|استماره|استمارة|ورقه|ورقة|عقد|وثيقه|وثيقة)"), ("affiche", r"(?:اصنع|انشئ|جهز|اعد).*(?:ملصق|دعوه|دعوة|اعلان)"), ("retouche", r"(?:عدل|حسن).*(?:صوره|صورة|الصوره|الصورة)|ازل.*الخلفي"), ("cv", r"(?:اكتب|اعد|انشئ|جهز).*(?:سيره|سيرة|السيره|السيرة)"), ("lettre", r"(?:اكتب|اعد|جهز).*(?:رساله|رسالة)", r"بريد"),
  ("clef", r"(?:افتح|اعرض|اظهر|ما هي|جد|ابحث عن).*(?:كلمات|كلمه|كلمة) (?:المرور|السر|مرور|سر)|^كلمات (?:المرور|السر)", r"واي ?فاي|الجلسه|الجلسة|نسيت|غير"),
  ("loupe", r"(?:اين|ابحث عن|جد) (?P<q>(?:ال)?(?:ملف|مستند|فاتوره|فاتورة|عقد|رساله|رسالة|مجلد|وثيقه|وثيقة)\S*.*)", r"الانترنت"),
  ("eteindre", r"\b(اطفي|اطفيء|اطفا|اطفاء|اغلق|اقفل)\b.*\b(الحاسوب|الكمبيوتر|الجهاز|الحاسب)\b"), ("redemarrer", r"\b(اعد|اعاده)\b.*\b(تشغيل|التشغيل)\b"),
@@ -135,6 +135,7 @@ def fabrique(c, lance, applis, cerveau):
                 from djet_traduit import langue_dite, mot_pour_mot; m = re.search({"en": r"translate\s*(.*?)(?:\s+(?:in|into|to)\s+(\w+))?\s*$", "es": r"traduc\w*\s*(.*?)(?:\s+al?\s+(\w+))?\s*$", "ar": r"ترجم\w*\s*(.*?)(?:\s+(?:الى|إلى)\s+(?:اللغة |اللغه )?(\w+))?\s*$"}[c], p); v = langue_dite(m[2] or "", c) if m else None; q = m[1].strip() if m else ""; q = "" if re.fullmatch(r"(?:me |esto|this|that|it|the (?:text|page|screen)|la pantalla|el texto|هذا|هذه|الشاشه|الشاشة|النص)?", q) else q
                 return A(nom, ["djet-interprete", *(["--texte", mot_pour_mot(t, q), "--dire"] if q else ["--ici"]), *(["--vers", v] if v else [])], {"en": "Here you go.", "es": "Aquí tienes.", "ar": "تفضل."}[c])
             if nom == "appeler": from djet_salon import trouve; q = (m["q"] or "").strip(); v = trouve(q) or c == "ar" and trouve(re.sub(r"^ب", "", q)); return A(nom, ["djet-salon", *(["--appelle", v["nom"]] if v else [])], ({"en": "Calling {n}.", "es": "Llamo a {n}.", "ar": "أتصل بـ {n}."} if v else {"en": "Opening The Living Room.", "es": "Abro El Salón.", "ar": "أفتح الصالون."})[c].format(n=v and v["nom"]))
+            if nom in ("affiche", "retouche"): return A(nom, ["djet-pinceau"], {"en": "Here we go.", "es": "Vamos allá.", "ar": "هيا بنا."}[c])
             if nom in ("greffier", "cv", "lettre"): return A(nom, ["djet-greffier", *({"cv": ["--cv"], "lettre": ["--lettre"]}.get(nom, []))], {"en": "Here we go.", "es": "Vamos allá.", "ar": "هيا بنا."}[c])
             if nom == "clef": return A(nom, ["djet-clef"], {"en": "Opening The Key.", "es": "Abro La Llave.", "ar": "أفتح المفتاح."}[c])
             if nom == "loupe": return A(nom, ["djet-loupe", m["q"].strip()], {"en": "Here is what I found.", "es": "Esto es lo que encuentro.", "ar": "هذا ما وجدته."}[c])

@@ -41,6 +41,7 @@ case "${1:-}" in
   itineraires) $APT install --no-install-recommends default-jre-headless || { $APT update && $APT install --no-install-recommends default-jre-headless; } ;;   # le moteur d'itinéraires de L'atlas
   ruche) case "${2:-} ${3:-}" in "reseau oui"|"reseau non") exec /usr/local/bin/djet-ruche --reseau "$3" ;; "rejoindre "|"quitter ") exec /usr/local/bin/djet-ruche "--$2" ;; *) exit 2 ;; esac ;;
   interprete) $APT install --no-install-recommends nodejs || { $APT update && $APT install --no-install-recommends nodejs; } ;;   # le moteur de traduction des processeurs sans AVX
+  pinceau) apt-cache show python3-onnxruntime >/dev/null 2>&1 || $APT update; apt-cache show python3-onnxruntime >/dev/null 2>&1 || exit 4; $APT install --no-install-recommends python3-onnxruntime || { $APT update && $APT install --no-install-recommends python3-onnxruntime; } ;;   # le moteur du pinceau : seulement sur la base 26.04
   labo) P="qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm gir1.2-spiceclientgtk-3.0 mtools"; $APT install --no-install-recommends $P || { $APT update && $APT install --no-install-recommends $P; } ;;   # le moteur du labo
   android) shift; live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }; exec /usr/local/bin/djet-android "$@" ;;   # Le passe-mondes
   impression) systemctl restart cups ;;

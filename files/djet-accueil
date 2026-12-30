@@ -98,6 +98,7 @@ class Accueil(Gtk.Window):
             ("Ta journée, préparée", "La météo de ta ville, ton programme, ce qu'il faut payer et là où tu t'étais arrêté, chaque matin.", [("Ouvrir Le majordome", ["djet-majordome"])]),
             ("Ton agenda et ton courrier", "Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.", [("Ouvrir La plume", ["djet-plume"])]),
             ("Retrouver n'importe quoi", "Un fichier, un mail, un logiciel, un réglage : écris un mot, il sort. Windows + F, la touche au logo entre Ctrl et Alt.", [("Ouvrir La loupe", ["djet-loupe"])]),
+            ("Retoucher ses photos et faire des affiches", "Le pinceau enlève un fond, efface un objet, corrige la lumière, et propose quinze modèles d'affiches. Tout se passe sur ton PC.", [("Ouvrir Le pinceau", ["djet-pinceau"])]),
             ("Les lampes et le chauffage, depuis le PC", "Hue, IKEA, Shelly, WiZ et d'autres : Le foyer les trouve sur ton réseau et les commande sans passer par Internet.", [("Ouvrir Le foyer", ["djet-foyer"])]),
             ("Voir ses proches en vidéo", "Un code de douze chiffres suffit pour se voir et se parler, à six au plus, sans compte ni logiciel à acheter.", [("Ouvrir Le salon", ["djet-salon"])]),
             ("Traduire sans Internet", "Surligne un texte et appuie sur Windows + T, ou traduis un document entier en gardant sa mise en page.", [("Ouvrir L'interprète", ["djet-interprete"])]),
