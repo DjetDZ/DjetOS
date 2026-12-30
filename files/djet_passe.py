@@ -252,7 +252,7 @@ def porte(quoi):
             if ecr.poll() is None and neuf and fe: break
         else: raise Souci("ecran")
         ecris("nom", neuf[0]); time.sleep(.5); habille(fe, "Android", W_, H_)
-        att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit)
+        att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI, "SWAYSOCK": f"{RUN}/sway-ipc.{os.getuid()}.{ecr.pid}.sock"}, stdin=muet, preexec_fn=suit)
         ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=muet, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
         while not fini and ecr.poll() is None and vivante(fe) and ses.poll() is None:
             if not pret_ and " is ready" in lis(j):
