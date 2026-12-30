@@ -124,7 +124,7 @@ def lire_apk(f):
     if not isinstance(p, str) or not re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", p): raise Souci("apk")
     a = m.get("uses-sdk", {}).get("minSdkVersion", 1); return p, not q or bool(q & {"x86_64", "x86"}), isinstance(a, int) and a > API
 # --- parler à Android
-def env(): return {**os.environ, "WAYLAND_DISPLAY": lis(RUN + "/djet-passe.nom") or "wayland-absent", "XDG_RUNTIME_DIR": RUN, "SWAYSOCK": lis(RUN + "/djet-passe.sock"), "LC_ALL": os.environ.get("LC_ALL", "")}
+def env(): return {**os.environ, "WAYLAND_DISPLAY": lis(RUN + "/djet-passe.nom") or "wayland-absent", "XDG_RUNTIME_DIR": RUN, "SWAYSOCK": RUN + "/djet-passe.sway", "LC_ALL": os.environ.get("LC_ALL", "")}
 def w(*a, t=60):
     try: return subprocess.run([VRAI, *a], env=env(), capture_output=True, text=True, timeout=t, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired: raise Souci("muet")
@@ -189,7 +189,7 @@ def installe(f):
     if not ici: raise Souci("telephone")
     if recent: raise Souci("recent")
     attend(); r = w("app", "install", os.path.abspath(f), t=600)
-    for _ in range(20):
+    for _ in range(90):
         if p in installees(): return p
         time.sleep(1)
     raise Souci("refus")
@@ -258,14 +258,14 @@ def porte(quoi):
     j = DOS + "/session"; open(j, "w").close(); ses = att = col = ecr = None; fe = ""; muet = subprocess.DEVNULL
     try:
         for doux in ((True,) if secours() else (False, True)):      # si la carte graphique refuse, le processeur dessine
-            avant = set(glob.glob(f"{RUN}/wayland-*")); ecr = subprocess.Popen(ecran(W_, H_), env={**{k: v for k, v in env().items() if k != "WAYLAND_DISPLAY"}, "WLR_BACKENDS": "x11", "WLR_X11_OUTPUTS": "1", "WLR_NO_HARDWARE_CURSORS": "1", **({"WLR_RENDERER": "pixman"} if doux else {})}, stdin=muet, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT, preexec_fn=suit)
+            os.path.lexists(RUN + "/djet-passe.sway") and os.remove(RUN + "/djet-passe.sway"); avant = set(glob.glob(f"{RUN}/wayland-*")); ecr = subprocess.Popen(ecran(W_, H_), env={**{k: v for k, v in env().items() if k != "WAYLAND_DISPLAY"}, "WLR_BACKENDS": "x11", "WLR_X11_OUTPUTS": "1", "WLR_NO_HARDWARE_CURSORS": "1", **({"WLR_RENDERER": "pixman"} if doux else {})}, stdin=muet, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT, preexec_fn=suit)
             for _ in range(100):
                 neuf = [os.path.basename(p) for p in set(glob.glob(f"{RUN}/wayland-*")) - avant if not p.endswith(".lock")]; fe = cherche(ecr.pid)
                 if neuf and fe or ecr.poll() is not None or fini: break
                 time.sleep(.1)
             if ecr.poll() is None and neuf and fe: break
         else: raise Souci("ecran")
-        ecris("nom", neuf[0]); ecris("sock", f"{RUN}/sway-ipc.{os.getuid()}.{ecr.pid}.sock"); time.sleep(.5); habille(fe, "Android", W_, H_)
+        ecris("nom", neuf[0]); time.sleep(.5); habille(fe, "Android", W_, H_)
         att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit)
         ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=muet, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
         while not fini and ecr.poll() is None and vivante(fe) and ses.poll() is None:
@@ -290,5 +290,5 @@ def porte(quoi):
                 p.terminate()
                 try: p.wait(5)
                 except subprocess.TimeoutExpired: p.kill()
-        for n in ("etat", "pid", "fen", "nom", "sock"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
+        for n in ("etat", "pid", "fen", "nom", "sway"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
 if __name__ == "__main__" and sys.argv[1:2] == ["--porte"]: porte(sys.argv[2] if len(sys.argv) > 2 else "")
