@@ -1,9 +1,9 @@
-"""Le passe-mondes, le moteur : Android à côté du reste. Waydroid fait tourner Android, Weston lui donne une fenêtre sur le bureau."""
+"""Le passe-mondes, le moteur : Android à côté du reste. Waydroid fait tourner Android, Sway lui donne une fenêtre sur le bureau."""
 import configparser, fcntl, glob, json, os, re, shutil, signal, struct, subprocess, sys, time, zipfile
 H = os.path.expanduser("~"); RUN = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 DOS = os.environ.get("DJET_PASSE") or H + "/.local/share/djetos/passe"
 VAR = "/var/lib/waydroid"; DATA = H + "/.local/share/waydroid/data"; MENU = H + "/.local/share/applications"; PARTAGE = H + "/Android"
-VRAI = "/usr/bin/waydroid"; ECRAN = "djet-monde"; ICI = os.path.dirname(os.path.abspath(__file__)); Go = 1 << 30
+VRAI = "/usr/bin/waydroid"; ICI = os.path.dirname(os.path.abspath(__file__)); Go = 1 << 30
 FDROID = "https://f-droid.org/F-Droid.apk"; API = 33      # Android 13
 class Souci(Exception): pass
 # --- ce PC peut-il ?
@@ -18,7 +18,7 @@ def lis(f, d=""):
     try: return open(f, errors="replace").read()
     except OSError: return d
 def memoire(): m = re.search(r"MemTotal:\s*(\d+)", lis("/proc/meminfo")); return int(m[1]) / 1048576 if m else 0
-def pret(): return all(os.path.exists(p) for p in (VRAI, "/usr/bin/weston", VAR + "/waydroid.cfg", VAR + "/images/system.img", VAR + "/images/vendor.img", VAR + "/lxc/waydroid/config"))
+def pret(): return all(os.path.exists(p) for p in (VRAI, "/usr/bin/sway", VAR + "/waydroid.cfg", VAR + "/images/system.img", VAR + "/images/vendor.img", VAR + "/lxc/waydroid/config"))
 def google(): return "/GAPPS.json" in lis(VAR + "/waydroid.cfg")
 def secours(): return "ro.hardware.egl = swiftshader" in lis(VAR + "/waydroid.cfg").replace("egl=", "egl = ")
 def lent():
@@ -124,7 +124,7 @@ def lire_apk(f):
     if not isinstance(p, str) or not re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", p): raise Souci("apk")
     a = m.get("uses-sdk", {}).get("minSdkVersion", 1); return p, not q or bool(q & {"x86_64", "x86"}), isinstance(a, int) and a > API
 # --- parler à Android
-def env(): return {**os.environ, "WAYLAND_DISPLAY": ECRAN, "XDG_RUNTIME_DIR": RUN, "PYTHONPATH": ICI + "/passe", "LC_ALL": os.environ.get("LC_ALL", "")}
+def env(): return {**os.environ, "WAYLAND_DISPLAY": lis(RUN + "/djet-passe.nom") or "wayland-absent", "XDG_RUNTIME_DIR": RUN, "LC_ALL": os.environ.get("LC_ALL", "")}
 def w(*a, t=60):
     try: return subprocess.run([VRAI, *a], env=env(), capture_output=True, text=True, timeout=t, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired: raise Souci("muet")
@@ -206,17 +206,28 @@ def fdroid(dit=lambda *_: None):
 # --- la fenêtre d'Android
 def fenetre(): n = lis(RUN + "/djet-passe.fen"); return n if n.isdigit() else ""
 def devant(): f = fenetre(); f and subprocess.run(["xdotool", "windowactivate", f], capture_output=True)
-def habille(titre):
-    """le nom et l'image de DjetOS à la place de ceux de Weston ; il écrit le numéro de sa fenêtre dans le journal"""
-    m = re.findall(r"x11 output .*window id (\d+)", lis(DOS + "/ecran"))
-    if not m: return
-    open(RUN + "/djet-passe.fen", "w").write(m[-1]); subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", ECRAN, "--classname", ECRAN, m[-1]], capture_output=True)
-    try:      # l'image de la fenêtre : aucune commande ne sait la poser, on parle au serveur graphique
-        import ctypes as C; from gi.repository import GdkPixbuf
+def x11():
+    import ctypes as C; X = C.CDLL("libX11.so.6"); X.XOpenDisplay.restype = C.c_void_p; X.XInternAtom.restype = C.c_ulong; return C, X, C.c_void_p(X.XOpenDisplay(None))
+def habille(f, titre, w_, h_):
+    """le nom et l'image de DjetOS, et une taille fixe : Android supporte mal qu'on étire sa fenêtre"""
+    open(RUN + "/djet-passe.fen", "w").write(f); subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", "djet-android", "--classname", "djet-android", f], capture_output=True)
+    try:      # l'image et les limites : aucune commande ne sait les poser, on parle au serveur graphique
+        from gi.repository import GdkPixbuf
         p = GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", 48, 48).add_alpha(False, 0, 0, 0); b, l, W, H_ = p.get_pixels(), p.get_rowstride(), p.get_width(), p.get_height()
-        n = [W, H_] + [b[o + 3] << 24 | b[o] << 16 | b[o + 1] << 8 | b[o + 2] for y in range(H_) for x in range(W) for o in (y * l + x * 4,)]; X = C.CDLL("libX11.so.6"); X.XOpenDisplay.restype = C.c_void_p; X.XInternAtom.restype = C.c_ulong
-        d = C.c_void_p(X.XOpenDisplay(None)); X.XChangeProperty(d, C.c_ulong(int(m[-1])), C.c_ulong(X.XInternAtom(d, b"_NET_WM_ICON", 0)), C.c_ulong(6), 32, 0, (C.c_ulong * len(n))(*n), len(n)); X.XCloseDisplay(d)
+        n = [W, H_] + [b[o + 3] << 24 | b[o] << 16 | b[o + 1] << 8 | b[o + 2] for y in range(H_) for x in range(W) for o in (y * l + x * 4,)]; C, X, d = x11(); t = [16 | 32, 0, 0, w_, h_, w_, h_, w_, h_] + [0] * 9
+        pose = lambda nom, ty, v: X.XChangeProperty(d, C.c_ulong(int(f)), C.c_ulong(X.XInternAtom(d, nom, 0)), C.c_ulong(ty), 32, 0, (C.c_ulong * len(v))(*v), len(v)); pose(b"_NET_WM_ICON", 6, n); pose(b"WM_NORMAL_HINTS", 41, t); X.XCloseDisplay(d)
     except Exception as e: print("image :", e)
+def cherche(pid):
+    """la fenêtre que Sway vient d'ouvrir"""
+    for l in subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout.split("\n"):
+        m = re.match(r'\s+0x([0-9a-f]+) "wlroots - X11-1"', l)
+        if m: return str(int(m[1], 16))
+    return ""
+def vivante(f): return subprocess.run(["xwininfo", "-id", f], capture_output=True).returncode == 0
+def ecran(w_, h_):
+    """Sway sans rien autour : une seule fenêtre, en plein, et aucun raccourci"""
+    c = DOS + "/sway.conf"; open(c, "w").write(f"xwayland disable\noutput * mode --custom {w_}x{h_}\noutput * bg #0b1030 solid_color\ndefault_border none\nfocus_follows_mouse no\nseat * hide_cursor 0\nfor_window [app_id=\".*\"] fullscreen enable\n")
+    return ["sway", "--unsupported-gpu", "-c", c]
 def suit():
     """si nous tombons, la fenêtre et la session tombent avec nous"""
     import ctypes; ctypes.CDLL(None).prctl(1, signal.SIGTERM)
@@ -230,16 +241,20 @@ def porte(quoi):
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(s, lambda *_: fini.append(1))
     import gi; gi.require_version("Gdk", "3.0"); from gi.repository import Gdk
     e = Gdk.Display.get_default(); m = e.get_primary_monitor() or e.get_monitor(0); z = m.get_workarea(); W_, H_ = taille((z.width, z.height)); print("clavier :", ecrit_clavier(), "taille :", W_, H_, flush=True)
-    for f in glob.glob(f"{RUN}/{ECRAN}*"): os.remove(f)
-    ses = att = None
-    we = subprocess.Popen(["weston", "--backend=x11-backend.so", "--renderer=" + ("pixman" if secours() else "gl"), "--shell=kiosk-shell.so", "--socket=" + ECRAN, f"--width={W_}", f"--height={H_}", "--idle-time=0", "--no-config"], stdin=subprocess.DEVNULL, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT, preexec_fn=suit)
+    j = DOS + "/session"; open(j, "w").close(); ses = att = col = ecr = None; fe = ""; muet = subprocess.DEVNULL
     try:
-        for _ in range(100):
-            if os.path.exists(f"{RUN}/{ECRAN}") or we.poll() is not None or fini: break
-            time.sleep(.1)
-        habille("Android"); att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=subprocess.DEVNULL, preexec_fn=suit)
-        j = DOS + "/session"; ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=subprocess.DEVNULL, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
-        while not fini and we.poll() is None and ses.poll() is None:
+        for doux in ((True,) if secours() else (False, True)):      # si la carte graphique refuse, le processeur dessine
+            avant = set(glob.glob(f"{RUN}/wayland-*")); ecr = subprocess.Popen(ecran(W_, H_), env={**{k: v for k, v in env().items() if k != "WAYLAND_DISPLAY"}, "WLR_BACKENDS": "x11", "WLR_X11_OUTPUTS": "1", "WLR_NO_HARDWARE_CURSORS": "1", **({"WLR_RENDERER": "pixman"} if doux else {})}, stdin=muet, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT, preexec_fn=suit)
+            for _ in range(100):
+                neuf = [os.path.basename(p) for p in set(glob.glob(f"{RUN}/wayland-*")) - avant if not p.endswith(".lock")]; fe = cherche(ecr.pid)
+                if neuf and fe or ecr.poll() is not None or fini: break
+                time.sleep(.1)
+            if ecr.poll() is None and neuf and fe: break
+        else: raise Souci("ecran")
+        ecris("nom", neuf[0]); time.sleep(.5); habille(fe, "Android", W_, H_)
+        att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit)
+        ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=muet, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
+        while not fini and ecr.poll() is None and vivante(fe) and ses.poll() is None:
             if not pret_ and " is ready" in lis(j):
                 pret_ = True; time.sleep(2)
                 if quoi:
@@ -247,7 +262,8 @@ def porte(quoi):
                     except Souci as x: print("ouverture :", x)
                 ecris("etat", "pret"); time.sleep(3); att.poll() is None and att.terminate()
             time.sleep(.4)
-        print("fin :", "demandée" if fini else "fenêtre fermée" if we.poll() is not None else "session finie", flush=True)
+        print("fin :", "demandée" if fini else "session finie" if ses.poll() is not None else "fenêtre fermée", flush=True)
+    except Souci as x: print("fin :", x, flush=True)
     finally:
         ecris("etat", "arret")
         if ses:
@@ -255,10 +271,10 @@ def porte(quoi):
             except Souci: pass
             try: ses.wait(20)
             except subprocess.TimeoutExpired: ses.kill()
-        for p in (att, we):
+        for p in (att, col, ecr):
             if p and p.poll() is None:
                 p.terminate()
                 try: p.wait(5)
                 except subprocess.TimeoutExpired: p.kill()
-        for n in ("etat", "pid", "fen"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
+        for n in ("etat", "pid", "fen", "nom"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
 if __name__ == "__main__" and sys.argv[1:2] == ["--porte"]: porte(sys.argv[2] if len(sys.argv) > 2 else "")

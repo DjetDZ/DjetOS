@@ -40,7 +40,7 @@ case "${1:-}" in
     . /etc/os-release; install -m644 $P/waydroid.gpg /usr/share/keyrings/waydroid.gpg
     printf 'Types: deb\nURIs: https://repo.waydro.id/\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/waydroid.gpg\n' "$UBUNTU_CODENAME" > /etc/apt/sources.list.d/waydroid.sources
     printf 'Package: *\nPin: origin repo.waydro.id\nPin-Priority: -1\n\nPackage: waydroid python3-gbinder libgbinder libglibutil\nPin: origin repo.waydro.id\nPin-Priority: 600\n' > /etc/apt/preferences.d/waydroid      # de ce dépôt, rien d'autre
-    echo "etape logiciels"; $APT update; $APT install --no-install-recommends waydroid weston xclip acl || exit 1
+    echo "etape logiciels"; $APT update; $APT install --no-install-recommends waydroid sway wl-clipboard x11-utils acl || exit 1
     systemctl disable --now lxc-net lxc lxc-monitord waydroid-container 2>/dev/null      # Waydroid se réveille tout seul quand on l'appelle
     ufw allow in on waydroid0 to any port 53 comment Android >/dev/null; ufw allow in on waydroid0 to any port 67 proto udp comment Android >/dev/null; ufw route allow in on waydroid0 comment Android >/dev/null
     for f in Waydroid waydroid.market waydroid.app.install; do mkdir -p /usr/local/share/applications; printf '[Desktop Entry]\nType=Application\nName=Waydroid\nExec=true\nHidden=true\n' > "/usr/local/share/applications/$f.desktop"; done; update-desktop-database /usr/local/share/applications 2>/dev/null
@@ -57,7 +57,7 @@ case "${1:-}" in
   enleve) # tout, applis et données comprises
     waydroid container stop 2>/dev/null; systemctl stop waydroid-container 2>/dev/null; for m in $(findmnt -rno TARGET | grep "^$V/" | sort -r); do umount -l "$m"; done
     findmnt -rno TARGET | grep -q "^$V/" && exit 1
-    $APT purge waydroid python3-gbinder libgbinder libglibutil weston; $APT autoremove --purge
+    $APT purge waydroid python3-gbinder libgbinder libglibutil sway wl-clipboard; $APT autoremove --purge
     ufw route delete allow in on waydroid0 >/dev/null; ufw delete allow in on waydroid0 to any port 53 >/dev/null; ufw delete allow in on waydroid0 to any port 67 proto udp >/dev/null
     rm -f /etc/apt/sources.list.d/waydroid.sources /etc/apt/preferences.d/waydroid /usr/share/keyrings/waydroid.gpg /usr/local/share/applications/{Waydroid,waydroid.market,waydroid.app.install}.desktop; [ -L /usr/local/bin/waydroid ] && rm -f /usr/local/bin/waydroid
     rm -rf --one-file-system /var/lib/waydroid; D="$MAISON/.local/share/waydroid"; [ "$(realpath -m "$D")" = "$D" ] && [ -d "$D" ] && rm -rf --one-file-system "$D"
