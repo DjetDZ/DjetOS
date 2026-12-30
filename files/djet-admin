@@ -1,0 +1,55 @@
+#!/bin/bash
+# Actions système de DjetOS, lancées via pkexec par l'assistant d'accueil
+set -uo pipefail
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+APT="apt-get -y -o DPkg::Lock::Timeout=300"
+point() { /usr/local/bin/djet-point; }
+live() { grep -q boot=casper /proc/cmdline; }
+case "${1:-}" in
+  profil)
+    case "${2:-}" in
+      creation) P="gimp inkscape kdenlive audacity" ;;
+      jeu) dpkg --add-architecture i386; P="steam-installer lutris gamemode mangohud mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1:i386" ;;
+      dev) P="git build-essential python3-venv python3-pip geany meld curl" ;;
+      ecole) P="gcompris-qt stellarium geogebra tuxpaint tuxmath" ;;
+      bureau) P="evolution simple-scan cups system-config-printer libreoffice-base libreoffice-math" ;;
+      windows) dpkg --add-architecture i386; P="wine wine64 wine32:i386 winetricks fonts-liberation mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1:i386 libgl1-mesa-dri:i386" ;;
+      *) echo "Profil inconnu"; exit 2 ;;
+    esac
+    point; $APT update && $APT install $P ;;
+  maj) if /usr/local/bin/djet-miroir --possible; then /usr/local/bin/djet-miroir --preparer; exit $?; fi; point; $APT update && $APT full-upgrade ;;   # DjetOS a son dépôt : ses nouveautés suivent
+  djetos) /usr/local/bin/djet-miroir --possible || point; exec /usr/local/bin/djet-maj --installer ;;
+  canal) case "${2:-}" in stable|essai) exec /usr/local/bin/djet-maj --canal "$2" ;; *) exit 2 ;; esac ;;
+  pilotes) point; $APT update && ubuntu-drivers install ;;
+  enfant) shift; [ $# -gt 0 ] || exit 2; case $1 in --creer|--regler|--supprimer) exec /usr/local/bin/djet-famille "$@" ;; *) exit 2 ;; esac ;;
+  boutique) [ $# = 3 ] || exit 2; [ "$3" = installer ] && point; exec /usr/local/bin/djet-boutique --cible "$2" "$3" ;;
+  forge) [ $# = 2 ] || exit 2; exec /usr/local/bin/djet-forge --fabriquer "$2" ;;
+  nettoyer) apt-get clean; $APT autoremove --purge; journalctl --vacuum-size=100M ;;
+  reparer-paquets) dpkg --configure -a; $APT -f install && $APT update ;;
+  miroir) case "${2:-}" in preparer|revenir|abandonner) /usr/local/bin/djet-miroir "--$2" ;; *) exit 2 ;; esac ;;
+  parefeu) ufw --force enable ;;
+  majauto) printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades; systemctl enable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades ;;
+  autologin) sed -i -E 's/^\s*(autologin-user\s*=)/#\1/' /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null; true ;;
+  sshoff) systemctl disable --now ssh.socket ssh.service 2>/dev/null; true ;;
+  sshcle) mkdir -p /etc/ssh/sshd_config.d; echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/00-djetos.conf; sshd -t && systemctl try-reload-or-restart ssh || { rm -f /etc/ssh/sshd_config.d/00-djetos.conf; exit 1; } ;;
+  mdp) [[ ${2:-} =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && id "$2" >/dev/null || exit 2; IFS= read -r M; [ -n "$M" ] || exit 2; printf '%s:%s\n' "$2" "$M" | chpasswd ;;
+  sentinelle-ok) case "${2:-}" in admins|depots|altere|suid) python3 -I -c 'import sys; sys.path.insert(0, "/usr/share/djetos"); import djet_sentinelle as S; S.accepter(sys.argv[1])' "$2" ;; *) exit 2 ;; esac ;;
+  sentinelle) systemctl start djet-sentinelle.service ;;
+  phenix-ouvrir) D=$(realpath -e -- "${2:-}") || exit 2; [[ $D =~ ^/(media|run/media)/[^/]+/.*Phenix\ DjetOS$ && -f $D/config && -d $D/snapshots && -n ${PKEXEC_UID:-} ]] || exit 2; chown -R -h --preserve-root "$PKEXEC_UID" -- "$D" ;;
+  phenix) shift; P=(); for x in "$@"; do [[ $x =~ ^[a-z0-9][a-z0-9+.-]{1,80}$ ]] && P+=("$x"); done; [ ${#P[@]} -gt 0 ] || exit 2; point; $APT update; $APT install "${P[@]}" || for x in "${P[@]}"; do $APT install "$x"; done; true ;;
+  retro) point; $APT update && $APT install --no-install-recommends retroarch libretro-core-info libretro-snes9x libretro-nestopia libretro-gambatte libretro-mgba libretro-genesisplusgx libretro-desmume libretro-beetle-psx libretro-beetle-pce-fast ;;
+  itineraires) $APT install --no-install-recommends default-jre-headless || { $APT update && $APT install --no-install-recommends default-jre-headless; } ;;   # le moteur d'itinéraires de L'atlas
+  ruche) case "${2:-} ${3:-}" in "reseau oui"|"reseau non") exec /usr/local/bin/djet-ruche --reseau "$3" ;; "rejoindre "|"quitter ") exec /usr/local/bin/djet-ruche "--$2" ;; *) exit 2 ;; esac ;;
+  labo) P="qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm gir1.2-spiceclientgtk-3.0 mtools"; $APT install --no-install-recommends $P || { $APT update && $APT install --no-install-recommends $P; } ;;   # le moteur du labo
+  android) shift; live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }; exec /usr/local/bin/djet-android "$@" ;;   # Le passe-mondes
+  impression) systemctl restart cups ;;
+  invisible) case "${2:-} ${3:-}" in "dns on"|"dns off"|"traces on"|"traces off") exec /usr/local/bin/djet-invisible "$2" "$3" ;; *) exit 2 ;; esac ;;
+  socle) case "${2:-}" in preparer|annuler|armer) exec /usr/local/bin/djet-socle "--$2" ;; *) exit 2 ;; esac ;;
+  heure) timedatectl set-ntp true; systemctl restart systemd-timesyncd ;;
+  sauvegarde)
+    live && { echo "Impossible depuis la clé USB : installe d'abord DjetOS."; exit 3; }
+    echo "Copie du système en cours, plusieurs minutes…"
+    [ "$(findmnt -no FSTYPE /)" = btrfs ] && { timeshift --create --btrfs --comments "DjetOS : point créé par l'assistant" --scripted; exit $?; }
+    timeshift --create --snapshot-device "$(findmnt -no SOURCE /)" --comments "DjetOS : point créé par l'assistant" --scripted | tr "\r" "\n" | grep -v "% complete" ;;
+  *) echo "usage : djet-admin profil NOM | maj | djetos | pilotes | sauvegarde | nettoyer | reparer-paquets | impression | heure | enfant …"; exit 2 ;;
+esac

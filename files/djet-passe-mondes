@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""Le passe-mondes : les applis Android à côté de tes logiciels.
+djet-passe-mondes               fenêtre
+djet-passe-mondes FICHIER.apk   installe une appli
+djet-passe-mondes --ouvre NOM   ouvre une appli (« tout » pour l'écran d'accueil d'Android)
+djet-passe-mondes --fin         éteint Android"""
+import os, sys
+sys.path.insert(0, "/usr/share/djetos")
+A = sys.argv[1:]
+if os.path.basename(sys.argv[0]) == "waydroid":      # le menu lance « waydroid app launch … » : il faut d'abord la fenêtre d'Android
+    vrai = "/usr/bin/waydroid"; app = A[2] if A[:2] == ["app", "launch"] and len(A) == 3 else "tout" if A == ["show-full-ui"] else ""
+    if os.getuid() == 0 or not app and A[:2] != ["app", "intent"]: os.execv(vrai, [vrai, *A])
+    import djet_passe_fen as F
+    F.lance(app) if app else F.lance("tout", A)
+elif A[:1] == ["--ouvre"] and len(A) == 2: import djet_passe_fen as F; F.lance(A[1])
+elif A[:1] == ["--fin"]: import djet_passe as P; sys.exit(0 if P.eteins() else 1)
+elif A[:1] in (["-h"], ["--help"]): print(__doc__)
+else: import djet_passe_fen as F; F.principal(A)

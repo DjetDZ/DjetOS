@@ -1,0 +1,66 @@
+#!/bin/bash
+# Le passe-mondes, la part de l'administrateur : installer Android, ses réglages, l'enlever. Appelé par djet-admin.
+set -uo pipefail
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1
+P=/usr/share/djetos; V=/var/lib/waydroid; APT="apt-get -y -o DPkg::Lock::Timeout=300"
+U=${PKEXEC_UID:-${SUDO_UID:-}}; [[ $U =~ ^[1-9][0-9]*$ ]] || { echo "à lancer depuis une session"; exit 2; }
+N=$(id -nu "$U") || exit 2; G=$(id -g "$U"); MAISON=$(getent passwd "$U" | cut -d: -f6)
+en_tant() { setpriv --reuid "$U" --regid "$G" --init-groups env HOME="$MAISON" "$@"; }
+regle() { # regle CLE VALEUR : une propriété d'Android ; valeur vide pour l'enlever
+  python3 -I - "$1" "$2" <<'PY'
+import configparser, sys
+f = "/var/lib/waydroid/waydroid.cfg"; c = configparser.ConfigParser(interpolation=None); c.optionxform = str; c.read(f)
+if "properties" not in c: c["properties"] = {}
+k, v = sys.argv[1:]
+if v: c["properties"][k] = v
+else: c["properties"].pop(k, None)
+c.write(open(f, "w"))
+PY
+}
+secours() { if [ "$1" = oui ]; then regle ro.hardware.gralloc default; regle ro.hardware.egl swiftshader; else regle ro.hardware.gralloc ""; regle ro.hardware.egl ""; fi; }
+applique() { waydroid upgrade -o; }
+partage() { # le dossier commun : dans Android, « DjetOS » ; dans la maison, « Android »
+  D="$MAISON/.local/share/waydroid/data"; en_tant mkdir -p "$D" || return 1
+  [ "$(realpath -m "$D")" = "$D" ] || { echo "dossier d'Android déplacé"; return 1; }
+  for d in "$D/media" "$D/media/0" "$D/media/0/DjetOS"; do [ -L "$d" ] && return 1; [ -d "$d" ] || { mkdir -m 2770 "$d" && chown 1023:1023 "$d"; }; done
+  setfacl -m "u:$U:x" "$D" "$D/media" "$D/media/0"; setfacl -m "u:$U:rwx,g:1023:rwx,d:u:$U:rwx,d:g:1023:rwx,d:m:rwx" "$D/media/0/DjetOS"
+  [ -e "$MAISON/Android" ] || [ -L "$MAISON/Android" ] || en_tant ln -s "$D/media/0/DjetOS" "$MAISON/Android"
+}
+connu() { # La sentinelle n'a pas à s'étonner de ce dépôt-là ; les autres nouveautés restent signalées
+  python3 -I - <<'PY'
+import json, sys; sys.path.insert(0, "/usr/share/djetos")
+try:
+    import djet_sentinelle as S; r = json.load(open(S.REPERE)); r["depots"] = sorted({*r.get("depots", []), "repo.waydro.id"}); json.dump(r, open(S.REPERE, "w"))
+except (OSError, ValueError, ImportError): pass
+PY
+}
+case "${1:-}" in
+  installe) # installe VANILLA|GAPPS langue-PAYS fuseau densité lent
+    [[ ${2:-} =~ ^(VANILLA|GAPPS)$ && ${3:-} =~ ^[a-z]{2,3}-[A-Z]{2}$ && ${4:-} =~ ^[A-Za-z0-9_+/-]{1,40}$ && ${5:-} =~ ^[0-9]{3}$ && ${6:-} =~ ^(oui|non)$ ]] || exit 2
+    . /etc/os-release; install -m644 $P/waydroid.gpg /usr/share/keyrings/waydroid.gpg
+    printf 'Types: deb\nURIs: https://repo.waydro.id/\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/waydroid.gpg\n' "$UBUNTU_CODENAME" > /etc/apt/sources.list.d/waydroid.sources
+    printf 'Package: *\nPin: origin repo.waydro.id\nPin-Priority: -1\n\nPackage: waydroid python3-gbinder libgbinder libglibutil\nPin: origin repo.waydro.id\nPin-Priority: 600\n' > /etc/apt/preferences.d/waydroid      # de ce dépôt, rien d'autre
+    echo "etape logiciels"; $APT update; $APT install --no-install-recommends waydroid weston xclip acl || exit 1
+    systemctl disable --now lxc-net lxc lxc-monitord waydroid-container 2>/dev/null      # Waydroid se réveille tout seul quand on l'appelle
+    ufw allow in on waydroid0 to any port 53 comment Android >/dev/null; ufw allow in on waydroid0 to any port 67 proto udp comment Android >/dev/null; ufw route allow in on waydroid0 comment Android >/dev/null
+    for f in Waydroid waydroid.market waydroid.app.install; do mkdir -p /usr/local/share/applications; printf '[Desktop Entry]\nType=Application\nName=Waydroid\nExec=true\nHidden=true\n' > "/usr/local/share/applications/$f.desktop"; done; update-desktop-database /usr/local/share/applications 2>/dev/null
+    ln -sfn djet-passe-mondes /usr/local/bin/waydroid      # les applis d'Android rangées dans le menu passent par nous
+    echo "etape android"; modprobe binder_linux; /usr/bin/waydroid init -f -c https://ota.waydro.id/system -v https://ota.waydro.id/vendor -s "$2" 2>&1 | stdbuf -oL tr '\r' '\n'; [ "${PIPESTATUS[0]}" = 0 ] && [ -f $V/images/system.img ] && [ -f $V/images/vendor.img ] || exit 1
+    echo "etape fin"; regle ro.product.locale "$3"; regle persist.sys.timezone "$4"; regle ro.sf.lcd_density "$5"; secours "$6"
+    mkdir -p $V/overlay/vendor/usr/keychars; f=$V/overlay/vendor/usr/keychars/wayland_keyboard.kcm; cp $P/clavier-android.kcm $f; chown "$U" $f; chmod 644 $f
+    applique && partage; connu; echo "etape fait" ;;
+  secours) [[ ${2:-} =~ ^(oui|non)$ ]] || exit 2; secours "$2"; applique ;;
+  dossier) partage ;;
+  maj) echo "etape android"; waydroid upgrade 2>&1 | stdbuf -oL tr '\r' '\n'; [ "${PIPESTATUS[0]}" = 0 ] ;;
+  google) # le numéro que Google demande pour reconnaître cet Android
+    waydroid shell -- sh -c "sqlite3 /data/data/com.google.android.gsf/databases/gservices.db 'select value from main where name = \"android_id\";'" 2>/dev/null | grep -oE '^[0-9]{10,25}' ;;
+  enleve) # tout, applis et données comprises
+    waydroid container stop 2>/dev/null; systemctl stop waydroid-container 2>/dev/null; for m in $(findmnt -rno TARGET | grep "^$V/" | sort -r); do umount -l "$m"; done
+    findmnt -rno TARGET | grep -q "^$V/" && exit 1
+    $APT purge waydroid python3-gbinder libgbinder libglibutil weston; $APT autoremove --purge
+    ufw route delete allow in on waydroid0 >/dev/null; ufw delete allow in on waydroid0 to any port 53 >/dev/null; ufw delete allow in on waydroid0 to any port 67 proto udp >/dev/null
+    rm -f /etc/apt/sources.list.d/waydroid.sources /etc/apt/preferences.d/waydroid /usr/share/keyrings/waydroid.gpg /usr/local/share/applications/{Waydroid,waydroid.market,waydroid.app.install}.desktop; [ -L /usr/local/bin/waydroid ] && rm -f /usr/local/bin/waydroid
+    rm -rf --one-file-system /var/lib/waydroid; D="$MAISON/.local/share/waydroid"; [ "$(realpath -m "$D")" = "$D" ] && [ -d "$D" ] && rm -rf --one-file-system "$D"
+    [ -L "$MAISON/Android" ] && en_tant rm -f "$MAISON/Android"; en_tant find "$MAISON/.local/share/applications" -maxdepth 1 -name 'waydroid.*.desktop' -delete; true ;;
+  *) exit 2 ;;
+esac
