@@ -10,6 +10,9 @@ if [ ! -e "$c/djetos-fond-ok" ]; then
   done
   touch "$c/djetos-fond-ok"
 fi
+if [ "$USER" = partage ]; then   # compte partagé : rien à verrouiller
+  xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
+fi
 if grep -q boot=casper /proc/cmdline; then
   xfconf-query -c xfce4-screensaver -p /saver/enabled -n -t bool -s false
   xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
@@ -28,9 +31,13 @@ djet-vitesse leger auto
 [ -e "$c/djetos-refuge-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>c' -n -t string -s 'djet-refuge --calme'; touch "$c/djetos-refuge-ok"; }
 { [ -e "$c/djetos-refuge.json" ] || [ -e "$c/djetos-refuge-silence" ]; } && djet-refuge --garde &
 [ -e "$c/djetos-rouages.json" ] && djet-rouages --garde --session &
+[ -e "$HOME/.local/share/djetos/ruche/ruche.json" ] && djet-ruche --reine &
 [ -s "$HOME/.local/share/djetos/rappels.json" ] && djet-double --reprendre
 djet-egal --session
-djet-accueil --auto &
-if [ ! -e "$c/djetos-flathub-ok" ]; then
-  timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"
+if [ "$USER" = partage ]; then djet-ruche --partagee &   # compte remis à neuf à chaque fois : ni accueil, ni préparatifs
+else
+  djet-accueil --auto &
+  if [ ! -e "$c/djetos-flathub-ok" ]; then
+    timeout 60 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch "$c/djetos-flathub-ok"
+  fi
 fi

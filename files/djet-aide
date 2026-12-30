@@ -76,6 +76,8 @@ FICHES = [
   "La scène joue la musique de ton dossier Musique, des milliers de radios et tes podcasts. Les touches multimédia du clavier la commandent aussi.", [("Ouvrir La scène", "djet-scene")], ""),
  ("Faire faire quelque chose automatiquement au PC", "automatique automatiser automatiquement tout seul regle quand programmer eteindre heure ranger telechargements routine ifttt raccourcis",
   "Dans Les rouages, choisis « quand » (une heure, un fichier qui arrive, une clé, le chargeur…) puis « alors » (ranger, ouvrir, éteindre…). Une liste d'idées est prête, et le journal permet d'annuler.", [("Ouvrir Les rouages", "djet-rouages")], ""),
+ ("Gérer les PC d'une école ou d'une association", "gerer pc ecole classe salle association club plusieurs ordinateurs a distance installer partout professeur prof administrateur parc reseau eteindre tous eleves",
+  "Sur le poste principal, ouvre La ruche et crée une ruche : un code s'affiche. Tape-le sur chaque autre PC, dans La ruche, « Rejoindre une ruche ». Tous les PC doivent être sur le même réseau et avoir DjetOS.", [("Ouvrir La ruche", "djet-ruche")], ""),
  ("Lire un livre ou un article", "lire livre livres ebook epub pdf bd bande dessinee comics article wikipedia encyclopedie bibliotheque liseuse kindle kobo roman",
   "La bibliothèque ouvre les EPUB, les PDF et les bandes dessinées, les lit à voix haute, et propose des milliers de livres gratuits. Elle garde aussi des articles et une encyclopédie entière pour s'en servir sans Internet.", [("Ouvrir La bibliothèque", "djet-bibliotheque")], ""),
  ("Trouver mon chemin sans Internet", "carte cartes plan itineraire trajet route chemin gps adresse rue maps voiture velo randonnee",

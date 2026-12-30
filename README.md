@@ -33,6 +33,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La bibliothèque : livres, bandes dessinées, articles gardés et encyclopédie entière, même sans Internet
 - La scène : ta musique, les radios du monde entier et tes podcasts
 - Les rouages : « quand ceci arrive, fais cela », pour que le PC range, prévienne et s'éteigne tout seul
+- La ruche : tous les PC d'une école, d'une association ou d'une famille, gérés depuis un seul
 - L'album : tes photos triées par date et par lieu, sans Internet
 
 **Créer et apprendre**

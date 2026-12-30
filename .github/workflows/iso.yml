@@ -29,6 +29,9 @@ jobs:
       - name: La scène avec de vraies radios
         if: always()
         run: sudo apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav python3-mutagen >/dev/null && /usr/bin/python3 tests/scene_reel.py && /usr/bin/python3 tests/scene.py
+      - name: La ruche, poste principal et PC membres
+        if: always()
+        run: sudo apt-get install -y -qq --no-install-recommends python3-spake2 python3-cryptography >/dev/null && /usr/bin/python3 tests/ruche.py
   image:
     strategy:
       fail-fast: false

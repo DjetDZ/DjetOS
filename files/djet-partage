@@ -1,0 +1,5 @@
+#!/bin/sh
+# à la fermeture d'une session (lightdm) et au démarrage : le compte partagé d'une ruche repart à neuf
+[ -e /etc/djetos/partage.json ] || exit 0
+[ "$USER" = partage ] || [ "$1" = --demarrage ] || exit 0
+exec /usr/local/bin/djet-ruche --efface

@@ -1,0 +1,95 @@
+#!/usr/bin/python3
+"""La ruche : les PC d'une école, d'une association ou d'une famille, gérés depuis un seul.
+djet-ruche             fenêtre
+djet-ruche --reine     le gardien du poste principal, lancé avec la session s'il y a une ruche
+(administrateur)  --membre   --rejoindre   --quitter   --partage oui NOM oui|non   --partage non   --efface   --reseau oui|non"""
+import json, os, pwd, re, secrets, shutil, signal, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
+import djet_ruche as R
+a = sys.argv[1:]; NM = "/etc/NetworkManager/conf.d/djet-ruche.conf"; PARTAGE = "/etc/djetos/partage.json"; LAN = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+def admin(): os.geteuid() and sys.exit("à lancer en administrateur")
+def run(*c, **k): return subprocess.run(c, capture_output=True, text=True, **k)
+def gardien():
+    try: p = int(open(R.DOS + "/pid").read()); return p if b"djet-ruche\0--reine" in open(f"/proc/{p}/cmdline", "rb").read() else None
+    except (OSError, ValueError): return None
+def reine():
+    if not os.path.exists(R.DOS + "/ruche.json") or gardien(): return
+    open(R.DOS + "/pid", "w").write(str(os.getpid())); q = R.Reine()
+    for _ in range(30):      # un gardien précédent peut encore tenir la porte
+        try: q.sert(); break
+        except OSError: time.sleep(2)
+    else: sys.exit("porte occupée")
+    R.prise_ouverte(R.prise("reine"), lambda r, f, u: q.commande(r)); signal.signal(signal.SIGTERM, lambda *_: (q.note(), os._exit(0))); dit = None; v = 0
+    while True:
+        if not dit or time.time() - v > 300:      # l'annonce est refaite de temps en temps : le réseau a pu changer
+            try:
+                dit and dit[0].call_sync(R.AV[0], dit[1], R.AV[1] + "EntryGroup", "Free", None, None, 0, 3000, None)
+            except Exception: pass
+            try: dit = R.annonce(q.c["nom"], q.id)
+            except Exception: dit = None
+            v = time.time()
+        time.sleep(3); q.vieillit()
+def rejoindre():
+    admin(); r = json.loads(sys.stdin.readline())
+    if os.path.exists(R.MEM + "/membre.json"): sys.exit(5)
+    os.makedirs(R.MEM, 0o711, True); os.chmod(R.MEM, 0o711)      # la prise doit rester joignable ; les clés, elles, sont illisibles
+    try: n = R.rejoint(str(r["adresse"]), str(r["code"]), R.texte(r["nom"], 40) or "PC", r["droits"])
+    except R.Refus as x: print(x); sys.exit(4)
+    if "courant" in r["droits"]: open(NM, "w").write("[connection-djet-ruche]\nmatch-device=type:ethernet\nethernet.wake-on-lan=64\n"); run("nmcli", "general", "reload")
+    run("systemctl", "enable", "--now", "djet-ruche.service"); print(n)
+def quitter():
+    admin(); c = R.lire(R.MEM + "/membre.json", {}); run("systemctl", "disable", "--now", "djet-ruche.service")
+    if c:
+        try: s = R.Membre().lie(); f = R.Fil(s); f.dis(connus={}); f.dis(adieu=1); f.ecoute(); f.ferme()
+        except Exception: pass      # le poste principal est éteint : il verra seulement un PC absent
+    os.path.exists(NM) and os.remove(NM); os.path.exists(PARTAGE) and partage(["non"]); shutil.rmtree(R.MEM, True)
+def partage(x):
+    """un compte sans mot de passe, ni administrateur, dont tout s'efface à la fermeture"""
+    admin(); n = R.PARTAGE; la = any(u.pw_name == n for u in pwd.getpwall())
+    if x[0] == "oui" and len(x) == 3:
+        if la and not os.path.exists(PARTAGE): sys.exit("ce compte existe déjà")
+        if not la and run("/usr/local/bin/djet-famille", "--creer", n, x[1], input=secrets.token_urlsafe(24) + "\n").returncode: sys.exit("compte impossible")
+        la and run("usermod", "-c", re.sub(r"[:,=]", " ", x[1]), n); run("groupadd", "-f", "-r", "nopasswdlogin"); run("gpasswd", "-a", n, "nopasswdlogin"); run("/usr/local/bin/djet-famille", "--regler", n, "0", "0", "24", x[2]); R.ecrire(PARTAGE, {"nom": x[1]}); os.chmod(PARTAGE, 0o644); veille_libre()
+    elif x[0] == "non" and os.path.exists(PARTAGE):
+        run("loginctl", "terminate-user", n); time.sleep(2); os.remove(PARTAGE); la and run("/usr/local/bin/djet-famille", "--supprimer", n); any(u.pw_name == n for u in pwd.getpwall()) and run("userdel", "-r", "-f", n)
+def veille_libre():
+    """sans mot de passe, un écran verrouillé doit pouvoir se rouvrir : même règle que l'écran de connexion"""
+    p = "/etc/pam.d/xfce4-screensaver"; r = "auth sufficient pam_succeed_if.so user ingroup nopasswdlogin\n"
+    try: t = open(p).read()
+    except OSError: return
+    if r not in t: open(p + ".n", "w").write(r + t); os.chmod(p + ".n", 0o644); os.replace(p + ".n", p)
+def efface():
+    admin()
+    try: u = pwd.getpwnam(R.PARTAGE)
+    except KeyError: return
+    if not os.path.exists(PARTAGE) or u.pw_uid < 1000 or u.pw_dir != "/home/" + R.PARTAGE: return
+    for _ in range(10):
+        if run("pkill", "-KILL", "-u", R.PARTAGE).returncode: break
+        time.sleep(.3)
+    for d in ("/tmp", "/var/tmp", "/dev/shm"): run("find", d, "-xdev", "-user", R.PARTAGE, "-delete")
+    run("crontab", "-r", "-u", R.PARTAGE); shutil.rmtree(u.pw_dir, True); shutil.copytree("/etc/skel", u.pw_dir, symlinks=True, dirs_exist_ok=True); os.chmod(u.pw_dir, 0o750); run("chown", "-R", "-h", f"{u.pw_uid}:{u.pw_gid}", u.pw_dir)
+def reseau(oui):
+    admin()
+    for n in LAN: run("ufw", *([] if oui else ["delete"]), "allow", "from", n, "to", "any", "port", f"{R.PORT}:{R.PORT + 1}", "proto", "tcp")
+def depose(nom, ruche):
+    """reçoit un fichier sur l'entrée, avec les droits de la personne"""
+    d = run("xdg-user-dir", "DOWNLOAD").stdout.strip() or R.H; d = d if d != R.H else R.H + "/Downloads"; os.makedirs(d, exist_ok=True); nom = R.nom_sur(nom); b, e = os.path.splitext(nom); p = f"{d}/{nom}"; i = 1
+    while os.path.lexists(p): i += 1; p = f"{d}/{b} ({i}){e}"
+    with open(p, "xb") as s: shutil.copyfileobj(sys.stdin.buffer, s)
+    subprocess.Popen(["notify-send", "-a", "DjetOS", "-i", "document-save", "-t", "20000", tr("Fichier reçu de {0}").replace("{0}", ruche), os.path.basename(p)])
+if not a: import djet_ruche_fen; djet_ruche_fen.principal(gardien)
+elif a[0] == "--reine": reine()
+elif a[0] == "--membre":
+    admin(); m = R.Membre()
+    if not m.c: sys.exit()
+    R.prise_ouverte(R.prise("membre"), m.commande, 0o666); signal.signal(signal.SIGTERM, lambda *_: (m.libere(), os._exit(0))); m.vis()
+elif a[0] == "--rejoindre": rejoindre()
+elif a[0] == "--quitter": quitter()
+elif a[0] == "--partage" and a[1:]: partage(a[1:])
+elif a[0] == "--efface": efface()
+elif a[0] == "--reseau" and a[1:]: reseau(a[1] == "oui")
+elif a[0] == "--depose" and len(a) == 3: depose(a[1], a[2])
+elif a[0] == "--partagee": subprocess.Popen(["notify-send", "-a", "DjetOS", "-u", "critical", "-i", "dialog-information", tr("Tes fichiers s'effacent à la fermeture"), tr("Ce compte est partagé. Copie ton travail sur une clé, ou rends-le avec La ruche, avant de fermer.")])
+elif a[0] in ("--dit", "--regarde", "--compte") and len(a) == 3: import djet_ruche_fen as F; {"--dit": F.dit, "--regarde": F.regarde, "--compte": F.compte}[a[0]](a[1], a[2])
+else: print(__doc__)

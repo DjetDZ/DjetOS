@@ -45,3 +45,6 @@ Le passage à Ubuntu 26.04 est déjà prêt : `BASE=resolute ./build.sh` pour le
 ## Les cartes de L'atlas
 
 Les cartes viennent de mapsforge (miroir d'Esslingen, puis serveur principal) et les données d'itinéraire de brouter.de. `cartes-catalogue.py` refait la liste `files/cartes.json` (tailles et zones), utile une fois par an. Si la veille annonce une nouvelle version des données d'itinéraire, remplacer `brouter.jar`, `lookups.dat` et les trois profils de `files/itineraires/` par ceux de la dernière version de BRouter.
+
+## La ruche
+Le poste principal écoute sur les ports 47800 (ordres) et 47801 (entrée d'un nouveau PC), ouverts seulement au réseau local. Les PC membres l'appellent, jamais l'inverse. Le code d'entrée sert à SPAKE2 : il ne circule pas, et change après 40 essais ratés. Ensuite chaque côté reconnaît l'autre par son certificat (TLS 1.3). Les ordres viennent d'une liste fermée, vérifiée une seconde fois par le PC membre (`djet_ruche.py`, fonction `ordre`). Données : `~/.local/share/djetos/ruche` sur le poste principal, `/var/lib/djetos/ruche` sur un membre. Essais : `tests/ruche.py`.

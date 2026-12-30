@@ -1,5 +1,71 @@
 [
  {
+  "version": "15.1",
+  "titre": "La ruche",
+  "notes": {
+   "fr": [
+    "Tous les PC d'une école, d'une association ou d'une famille, gérés depuis un seul.",
+    "Installer, mettre à jour, éteindre, envoyer un message ou un fichier à toute une salle.",
+    "Un compte partagé sans mot de passe, remis à neuf à chaque fermeture.",
+    "Chaque PC choisit ce qu'il accepte, et personne ne peut regarder son écran."
+   ],
+   "en": [
+    "All the PCs of a school, a club or a family, managed from a single one.",
+    "Install, update, shut down, send a message or a file to a whole room.",
+    "A shared account with no password, reset each time it is closed.",
+    "Each PC chooses what it accepts, and nobody can watch its screen."
+   ],
+   "es": [
+    "Todos los PC de una escuela, una asociación o una familia, gestionados desde uno solo.",
+    "Instalar, actualizar, apagar, enviar un mensaje o un archivo a toda un aula.",
+    "Una cuenta compartida sin contraseña que se reinicia al cerrarla.",
+    "Cada PC elige lo que acepta y nadie puede mirar su pantalla."
+   ],
+   "ar": [
+    "كل حواسيب مدرسة أو جمعية أو عائلة تُدار من حاسوب واحد.",
+    "تثبيت وتحديث وإيقاف وإرسال رسالة أو ملف إلى قاعة كاملة.",
+    "حساب مشترك بلا كلمة مرور يعود جديدًا عند كل إغلاق.",
+    "كل حاسوب يختار ما يقبله، ولا يمكن لأحد مشاهدة شاشته."
+   ],
+   "de": [
+    "Alle PCs einer Schule, eines Vereins oder einer Familie, von einem einzigen aus verwaltet.",
+    "Installieren, aktualisieren, ausschalten, Nachricht oder Datei an einen ganzen Raum schicken.",
+    "Ein gemeinsames Konto ohne Passwort, das nach jeder Sitzung zurückgesetzt wird.",
+    "Jeder PC wählt, was er zulässt, und niemand kann seinen Bildschirm ansehen."
+   ],
+   "it": [
+    "Tutti i PC di una scuola, un'associazione o una famiglia, gestiti da uno solo.",
+    "Installare, aggiornare, spegnere, inviare un messaggio o un file a tutta un'aula.",
+    "Un account condiviso senza password, ripristinato a ogni chiusura.",
+    "Ogni PC sceglie cosa accetta e nessuno può guardare il suo schermo."
+   ],
+   "pt": [
+    "Todos os PC de uma escola, associação ou família, geridos a partir de um só.",
+    "Instalar, atualizar, desligar, enviar uma mensagem ou um ficheiro a toda uma sala.",
+    "Uma conta partilhada sem palavra-passe, renovada a cada fecho.",
+    "Cada PC escolhe o que aceita e ninguém pode ver o seu ecrã."
+   ],
+   "nl": [
+    "Alle pc's van een school, vereniging of gezin, beheerd vanaf één pc.",
+    "Installeren, bijwerken, uitzetten, een bericht of bestand naar een heel lokaal sturen.",
+    "Een gedeeld account zonder wachtwoord, dat na elke sessie wordt gewist.",
+    "Elke pc kiest wat hij toestaat, en niemand kan zijn scherm bekijken."
+   ],
+   "pl": [
+    "Wszystkie komputery szkoły, stowarzyszenia lub rodziny, zarządzane z jednego.",
+    "Instalowanie, aktualizacja, wyłączanie, wiadomość lub plik dla całej sali.",
+    "Konto wspólne bez hasła, czyszczone po każdej sesji.",
+    "Każdy komputer wybiera, na co pozwala, i nikt nie może oglądać jego ekranu."
+   ],
+   "tr": [
+    "Bir okulun, derneğin veya ailenin tüm bilgisayarları tek bir yerden yönetilir.",
+    "Tüm sınıfa kur, güncelle, kapat, ileti veya dosya gönder.",
+    "Parolasız, her kapanışta sıfırlanan ortak hesap.",
+    "Her bilgisayar neye izin vereceğini seçer ve kimse ekranını izleyemez."
+   ]
+  }
+ },
+ {
   "version": "14.5",
   "titre": "Les rouages",
   "notes": {

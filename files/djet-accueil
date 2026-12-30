@@ -103,6 +103,7 @@ class Accueil(Gtk.Window):
             ("Lire et s'instruire, même sans Internet", "Tes livres, des milliers de livres gratuits, tes articles gardés et une encyclopédie entière.", [("Ouvrir La bibliothèque", ["djet-bibliotheque"])]),
             ("Des cartes sans Internet", "Tes régions sur ton PC, et l'itinéraire en voiture, à vélo ou à pied. Personne ne sait où tu vas.", [("Ouvrir L'atlas", ["djet-atlas"])]),
             ("Que ton PC fasse des choses tout seul", "Ranger les téléchargements, passer en sombre le soir, récupérer les photos d'une carte : tu choisis, il s'en occupe.", [("Ouvrir Les rouages", ["djet-rouages"])]),
+            ("Plusieurs PC à gérer", "École, association, grande famille : installe, mets à jour, éteins et envoie des fichiers à tous les PC depuis un seul.", [("Ouvrir La ruche", ["djet-ruche"])]),
             ("Souffler un peu", "Du calme pour te concentrer, des pauses au bon moment, un écran plus doux le soir.", [("Ouvrir Le refuge", ["djet-refuge"])]),
         ))
         page = onglet("atelier", "Atelier")
