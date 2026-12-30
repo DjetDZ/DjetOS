@@ -45,17 +45,22 @@ def page(titre):
 class Cible:
     def __init__(s):
         s.w = xdo("getactivewindow"); s.titre = xdo("getwindowname", s.w) if s.w else ""; s.url, s.mdp, s.case, s.lue = "", None, "", False
+    def logiciel(s):
+        try: return open(f"/proc/{int(xdo('getwindowpid', s.w))}/comm").read()
+        except (OSError, ValueError): return ""
     def lit(s):
+        t = time.time()
         for i in range(3 if s.titre else 0):          # à la première question, un navigateur met parfois un instant à répondre
             s.url, s.mdp, s.case = page(s.titre)
-            if s.url: break
+            if s.url or time.time() - t > 3: break
             time.sleep(.25)
-        s.url = s.url or ""; s.lue = True
+        s.url = s.url or ""; s.web = s.logiciel().startswith("epiphany"); s.lue = True
     def la(s): return bool(s.w) and xdo("getactivewindow") == s.w
     def site(s): return K.hote(s.url) if s.url.startswith(("http://", "https://")) else ""
     def revient(s):
         subprocess.run(["xdotool", "windowactivate", "--sync", s.w], timeout=6, capture_output=True); time.sleep(.12)
         if not s.la(): raise Erreur("La fenêtre a changé : rien n'a été écrit.")
+        if s.web and not s.url: raise Erreur("La page n'est pas encore prête : attends un instant, puis refais Windows + K.")
         for i in range(5 if s.url else 0):
             u, s.mdp, s.case = page(xdo("getwindowname", s.w))
             if u and K.hote(u) != K.hote(s.url): raise Erreur("La page a changé : rien n'a été écrit.")
@@ -72,10 +77,10 @@ class Cible:
         if quoi == "tout" and f["nom"] and s.mdp is not True:
             s.tape(f["nom"])
             if not f["mdp"]: return
-            xdo("key", "--clearmodifiers", "Tab"); time.sleep(.15)
+            time.sleep(.3); xdo("key", "--clearmodifiers", "Tab"); time.sleep(.3)
             if s.url or s.mdp is not None:  # le navigateur dit où est le curseur : on n'écrit le mot de passe que dans une vraie case de mot de passe
                 for _ in range(6):
-                    fin = time.time() + 2
+                    fin = time.time() + 7       # un PC lent peut mettre plusieurs secondes : surtout ne pas refaire Tab, les deux arriveraient
                     while True:
                         _u, r, ou = page(xdo("getwindowname", s.w))
                         if (r is not None and ou != s.case) or time.time() > fin: break

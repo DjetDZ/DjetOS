@@ -4,7 +4,7 @@ import json, os, select, subprocess, sys, time
 class Guetteur:
     """côté La clef : pose la question, n'attend jamais plus de quelques secondes"""
     p = None
-    def demande(s, titre, attente=5):
+    def demande(s, titre, attente=11):
         try:
             if s.p is None or s.p.poll() is not None: s.p = subprocess.Popen([sys.executable or "/usr/bin/python3", os.path.abspath(__file__)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             s.p.stdin.write((json.dumps(titre) + "\n").encode()); s.p.stdin.flush(); fin = time.time() + attente; b = b""
@@ -62,7 +62,7 @@ def sert():
     c = GLib.MainContext.default(); rien = [None, ""]
     for l in iter(sys.stdin.readline, ""):
         while c.pending(): c.iteration(False)
-        fin[0] = time.time() + 4
+        fin[0] = time.time() + 9
         try: r = page(json.loads(l))
         except Exception: r = None, None
         print(json.dumps([r[0], *(r[1] or rien)]), flush=True)
