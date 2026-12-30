@@ -2,12 +2,12 @@ name: Essai Android
 on: { push: { branches: [essai-android] } }
 jobs:
   essai:
+    strategy: { fail-fast: false, matrix: { image: [VANILLA, GAPPS] } }
     runs-on: ubuntu-24.04
-    timeout-minutes: 11
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: bash essai/prepare.sh
-      - run: timeout 420 bash essai/essai3.sh
+      - run: IMAGE=${{ matrix.image }} VUES=$PWD/vues bash tests/passe_reel.sh
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: vues, path: vues/ }
+        with: { name: "vues-${{ matrix.image }}", path: vues/ }

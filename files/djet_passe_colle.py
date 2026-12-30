@@ -10,6 +10,8 @@ def d_android(t):
     if t and t != dernier[0]: dernier[0] = t; C.set_text(t, -1)
     return False
 def ecoute():
-    p = subprocess.Popen(["wl-paste", "-n", "-t", "text", "--watch", "sh", "-c", "head -c 1400000 | base64 -w0; echo"], stdout=subprocess.PIPE)
-    for l in p.stdout: GLib.idle_add(d_android, base64.b64decode(l).decode("utf-8", "replace"))
+    p = subprocess.Popen(["wl-paste", "--watch", "sh", "-c", "head -c 1400000 | base64 -w0; echo"], stdout=subprocess.PIPE)
+    for l in p.stdout:
+        try: GLib.idle_add(d_android, base64.b64decode(l).decode())
+        except ValueError: pass      # une image, par exemple
 C.connect("owner-change", du_bureau); du_bureau(); threading.Thread(target=ecoute, daemon=True).start(); Gtk.main()
