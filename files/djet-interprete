@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+"""L'interprète : traduit un texte, un document ou l'écran, sans Internet. Rien ne quitte ton PC.
+  djet-interprete                          ouvre la fenêtre
+  djet-interprete fichier …                traduit des documents en gardant leur mise en page
+  djet-interprete --ici                    le texte surligné, ou une zone de l'écran (Windows + T)
+  djet-interprete --ecran                  une zone de l'écran
+  djet-interprete --texte « … » [--vers en] [--dire]"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+if sys.argv[1:2] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+import djet_interprete_fen; djet_interprete_fen.principal(sys.argv[1:])

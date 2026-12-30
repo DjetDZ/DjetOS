@@ -1,5 +1,71 @@
 [
  {
+  "version": "16.5",
+  "titre": "L'interprète",
+  "notes": {
+   "fr": [
+    "Traduis sans Internet : surligne un texte et appuie sur Windows + T, la traduction s'affiche à côté.",
+    "Entoure une zone de l'écran : la traduction s'écrit par-dessus, même sur une image.",
+    "Un document entier (Word, LibreOffice, Excel, PowerPoint, PDF, livre, sous-titres) est traduit en gardant sa mise en page.",
+    "Une cinquantaine de langues, téléchargées une seule fois. Rien ne quitte ton PC."
+   ],
+   "en": [
+    "Translate without the Internet: highlight some text and press Windows + T, the translation appears next to it.",
+    "Draw a box on the screen: the translation is written over it, even on a picture.",
+    "A whole document (Word, LibreOffice, Excel, PowerPoint, PDF, book, subtitles) is translated and keeps its layout.",
+    "About fifty languages, downloaded only once. Nothing leaves your PC."
+   ],
+   "es": [
+    "Traduce sin Internet: resalta un texto y pulsa Windows + T, la traducción aparece al lado.",
+    "Rodea una zona de la pantalla: la traducción se escribe encima, incluso en una imagen.",
+    "Un documento entero (Word, LibreOffice, Excel, PowerPoint, PDF, libro, subtítulos) se traduce conservando su diseño.",
+    "Unos cincuenta idiomas, descargados una sola vez. Nada sale de tu PC."
+   ],
+   "ar": [
+    "ترجم دون إنترنت: حدد نصًا واضغط Windows + T فتظهر الترجمة بجانبه.",
+    "ارسم مربعًا على الشاشة: تُكتب الترجمة فوقه، حتى على صورة.",
+    "يُترجم مستند كامل (Word وLibreOffice وExcel وPowerPoint وPDF وكتاب وترجمة أفلام) مع الحفاظ على تنسيقه.",
+    "نحو خمسين لغة تُنزّل مرة واحدة. لا شيء يغادر حاسوبك."
+   ],
+   "de": [
+    "Übersetzen ohne Internet: Text markieren, Windows + T drücken, die Übersetzung erscheint daneben.",
+    "Einen Rahmen auf dem Bildschirm ziehen: Die Übersetzung steht darüber, auch auf einem Bild.",
+    "Ganze Dokumente (Word, LibreOffice, Excel, PowerPoint, PDF, Buch, Untertitel) werden mit ihrem Layout übersetzt.",
+    "Rund fünfzig Sprachen, nur einmal geladen. Nichts verlässt deinen PC."
+   ],
+   "it": [
+    "Traduci senza Internet: evidenzia un testo e premi Windows + T, la traduzione appare accanto.",
+    "Traccia un riquadro sullo schermo: la traduzione si scrive sopra, anche su un'immagine.",
+    "Un intero documento (Word, LibreOffice, Excel, PowerPoint, PDF, libro, sottotitoli) viene tradotto mantenendo l'impaginazione.",
+    "Una cinquantina di lingue, scaricate una sola volta. Niente lascia il tuo PC."
+   ],
+   "pt": [
+    "Traduz sem Internet: realça um texto e carrega em Windows + T, a tradução aparece ao lado.",
+    "Rodeia uma zona do ecrã: a tradução é escrita por cima, mesmo numa imagem.",
+    "Um documento inteiro (Word, LibreOffice, Excel, PowerPoint, PDF, livro, legendas) é traduzido mantendo o aspeto.",
+    "Cerca de cinquenta línguas, transferidas uma única vez. Nada sai do teu PC."
+   ],
+   "nl": [
+    "Vertaal zonder internet: selecteer een tekst en druk op Windows + T, de vertaling verschijnt ernaast.",
+    "Trek een kader op het scherm: de vertaling komt eroverheen, zelfs op een afbeelding.",
+    "Een heel document (Word, LibreOffice, Excel, PowerPoint, pdf, boek, ondertitels) wordt vertaald met behoud van opmaak.",
+    "Zo'n vijftig talen, maar één keer gedownload. Niets verlaat je pc."
+   ],
+   "pl": [
+    "Tłumacz bez internetu: zaznacz tekst i naciśnij Windows + T, tłumaczenie pojawi się obok.",
+    "Obrysuj fragment ekranu: tłumaczenie zostanie zapisane na nim, nawet na obrazku.",
+    "Cały dokument (Word, LibreOffice, Excel, PowerPoint, PDF, książka, napisy) jest tłumaczony z zachowaniem układu.",
+    "Około pięćdziesięciu języków, pobieranych tylko raz. Nic nie opuszcza twojego komputera."
+   ],
+   "tr": [
+    "İnternetsiz çevir: bir metin seç ve Windows + T'ye bas, çeviri yanında görünür.",
+    "Ekranda bir alan çiz: çeviri üzerine yazılır, resimde bile.",
+    "Bütün bir belge (Word, LibreOffice, Excel, PowerPoint, PDF, kitap, altyazı) düzeni korunarak çevrilir.",
+    "Yalnızca bir kez indirilen elli kadar dil. Hiçbir şey bilgisayarından çıkmaz."
+   ]
+  }
+ },
+ {
   "version": "16.3",
   "titre": "Le greffier",
   "notes": {

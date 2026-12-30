@@ -44,3 +44,7 @@ python3-pikepdf
 python3-pil
 gir1.2-poppler-0.18
 ghostscript
+python3-lxml
+python3-numpy
+iso-codes
+libjavascriptcoregtk-4.1-0

@@ -75,6 +75,12 @@ jobs:
         run: sudo mkdir -p rootfs/tmp && sudo cp tests/clef.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/clef.py; r=$?; sudo rm -f rootfs/tmp/clef.py; exit $r
       - name: Essayer Le greffier
         run: sudo mkdir -p rootfs/tmp && sudo cp tests/greffe.py tests/lettres.py tests/menus.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/menus.py && sudo chroot rootfs python3 /tmp/greffe.py && sudo chroot rootfs python3 /tmp/lettres.py; r=$?; sudo rm -f rootfs/tmp/greffe.py rootfs/tmp/lettres.py rootfs/tmp/menus.py; exit $r
+      - name: Essayer L'interprète, avec une vraie traduction
+        run: |
+          sudo mkdir -p rootfs/tmp && sudo cp tests/interprete.py rootfs/tmp/ && sudo mount -t proc proc rootfs/proc
+          sudo rm -f rootfs/etc/resolv.conf; cat /run/systemd/resolve/resolv.conf | sudo tee rootfs/etc/resolv.conf >/dev/null
+          r=0; sudo chroot rootfs python3 /tmp/interprete.py --reseau || r=$?
+          sudo umount rootfs/proc; sudo rm -f rootfs/tmp/interprete.py; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py

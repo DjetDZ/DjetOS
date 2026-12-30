@@ -143,6 +143,7 @@ class Fen(Gtk.Window):
         l = Gtk.Box(spacing=8); b.add(l); self.b(l, "Image ou PDF…", self.choisir); self.b(l, "Zone de l'écran", self.zone); self.micro = self.b(l, "Dicter", self.dicter)
         self.v = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=12, right_margin=12, top_margin=10, bottom_margin=10); s = Gtk.ScrolledWindow(); s.add(self.v); b.pack_start(s, True, True, 0); self.t = self.v.get_buffer()
         self.etat = lab("", "petit"); b.add(self.etat); l = Gtk.Box(spacing=8); b.add(l); self.b(l, "Copier", self.copier); self.b(l, "Enregistrer…", self.garder); self.b(l, "Lire à voix haute", self.parler)
+        self.b(l, "Traduire", self.traduire)
         if CERVEAU: self.b(l, "Corriger les fautes", self.corriger)
         self.show_all()
         if fichiers: self.traite(list(fichiers))
@@ -184,6 +185,9 @@ class Fen(Gtk.Window):
     def parler(self):
         if self.lecture and self.lecture.poll() is None: self.lecture.terminate(); return
         t = self.texte().strip(); self.lecture = dire(t[:6000], LANGUE) if t else None
+    def traduire(self):
+        t = self.texte().strip()
+        if t: f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, dir=os.environ.get("XDG_RUNTIME_DIR"), encoding="utf8"); f.write(t); f.close(); subprocess.Popen(["djet-interprete", "--lire", f.name], start_new_session=True)
     def corriger(self):
         t = self.texte().strip()
         if not t: return

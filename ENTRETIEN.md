@@ -79,3 +79,12 @@ Poppler écrit l'arabe et l'hébreu à l'envers dans les cases, et perd des lett
 Un PDF qui porte déjà une signature électronique, ou dont l'auteur interdit la modification, est signalé et respecté. Les signatures dessinées restent dans `~/.local/share/djetos/greffier`, lisibles par leur seul propriétaire. Ce ne sont pas des signatures électroniques certifiées, et l'outil le dit.
 
 `djet_lettres.py` met en page les lettres et les CV, en PDF ou en ODT. Les modèles sont dans `greffier.json`, un texte complet par langue ; les passages entre crochets restent à remplir et l'outil prévient s'il en reste. `tests/greffe.py` et `tests/lettres.py` tournent dans le système construit.
+
+## L'interprète
+Le moteur est Bergamot, celui de Firefox, en WebAssembly (`files/interprete/bergamot.*`, tiré du paquet npm `@browsermt/bergamot-translator` 0.4.9). `djet_traduit_moteur.py` le fait tourner dans JavaScriptCore, déjà présent pour le navigateur, dans un processus à part qui s'arrête après trois minutes de silence. Il lui faut `/proc`, et un processeur avec AVX : sinon `noeud.js` fait le même travail dans Node, installé à la demande. Deux langues chargées à la fois au plus : au-delà, sa mémoire (2 Go) déborde et il s'arrête.
+
+Les langues sont téléchargées chez Mozilla. `catalogue.json.gz` fige leur adresse et leur empreinte : un fichier différent est refusé. Si Mozilla déplace ses fichiers, `python3 outils/interprete.py catalogue` refait la liste, et `tests/interprete.py --reseau` la vérifie chaque mois. Tout passe par l'anglais, sauf depuis ou vers lui.
+
+`djet_traduit.py` protège ce qui ne doit pas changer (adresses, IBAN, noms de fichiers) : si un numéro revient différent, la phrase d'origine est rendue. `djet_traduit_doc.py` garde la mise en page en donnant au moteur des balises numérotées, qu'il replace autour des bons mots. `djet_traduit_pdf.py` retire les mots de la page et écrit la traduction à la même place ; une page scannée, ou dont les lettres sont illisibles pour un ordinateur, est lue par Tesseract puis recouverte.
+
+`profils.json.gz` reconnaît la langue d'un texte (99 % sur une phrase, 86 % sur deux mots, mesuré sur neuf langues). `python3 outils/interprete.py profils DOSSIER` le refait à partir des profils de langdetect et de nos propres phrases.

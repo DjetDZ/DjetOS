@@ -24,6 +24,7 @@ def nombre(t, c):
 MOTIFS = {
 "en": [
  ("annuler", r"^(cancel|never mind|nevermind|forget it|stop)$"),
+ ("traduire", r"\btranslate\b"),
  ("greffier", r"\b(?:sign|fill in|fill out|merge|combine)\b.*\b(?:pdf|documents?|forms?|papers?|contracts?|lease|pages?)\b"), ("cv", r"\b(?:make|write|create|prepare|start)\b.*\b(?:cv|resume)\b"), ("lettre", r"\b(?:write|make|prepare|start)\b.*\bletter\b"),
  ("clef", r"\b(?:open|show|find|get|what is|what s|where are|look up)\b.*\bpasswords?\b|^(?:my )?passwords$", r"wi ?fi|router|session|forgot|change"),
  ("loupe", r"\b(?:where (?:is|are)|find|look for|search for|search)(?: me)? (?:my |the |a )?(?P<q>(?:[a-z]+ ){0,3}(?:files?|documents?|invoices?|bills?|contracts?|letters?|resume|cv|pdfs?|spreadsheets?|folders?|papers?)\b.*)", r"internet|\bweb\b"),
@@ -42,6 +43,7 @@ MOTIFS = {
  ("ouvrir", r"\b(?:open|launch|start|run|show me|show)(?: up)? (?P<q>.+)")],
 "es": [
  ("annuler", r"^(cancela|cancelar|olvidalo|dejalo|para|nada)$"),
+ ("traduire", r"\b(?:traduce|traducir|traduceme)\b"),
  ("greffier", r"\b(?:firma|firmar|rellena|rellenar|une|unir|junta|juntar)\b.*\b(?:pdf|documentos?|formularios?|papeles?|contratos?|paginas?)\b"), ("cv", r"\b(?:haz|hacer|escribe|crea|crear|prepara)\b.*\b(?:cv|curriculum)\b"), ("lettre", r"\b(?:haz|hacer|escribe|escribir|prepara)\b.*\bcarta\b"),
  ("clef", r"\b(?:abre|muestra|busca|dame|cual es|ver)\b.*\bcontrasenas?\b|^(?:mis )?contrasenas$", r"wi ?fi|router|sesion|olvid|cambi"),
  ("loupe", r"\b(?:donde esta|donde estan|busca|buscar|encuentra)(?:me)? (?:mi |mis |el |la |los |las |un |una )?(?P<q>(?:archivos?|documentos?|facturas?|contratos?|cartas?|curriculum|cv|pdfs?|hojas?|carpetas?|papeles?)\b.*)", r"internet|\bweb\b"),
@@ -60,6 +62,7 @@ MOTIFS = {
  ("ouvrir", r"\b(?:abre|abrir|abreme|lanza|inicia|ejecuta|muestra|muestrame)(?:me)? (?P<q>.+)")],
 "ar": [
  ("annuler", r"^(الغاء|الغ|انس الامر|توقف|لا شيء)$"),
+ ("traduire", r"(?:ترجم|ترجمة|ترجمه)"),
  ("greffier", r"(?:وقع|املا|ادمج).*(?:بي دي اف|مستند|استماره|استمارة|ورقه|ورقة|عقد|وثيقه|وثيقة)"), ("cv", r"(?:اكتب|اعد|انشئ|جهز).*(?:سيره|سيرة|السيره|السيرة)"), ("lettre", r"(?:اكتب|اعد|جهز).*(?:رساله|رسالة)", r"بريد"),
  ("clef", r"(?:افتح|اعرض|اظهر|ما هي|جد|ابحث عن).*(?:كلمات|كلمه|كلمة) (?:المرور|السر|مرور|سر)|^كلمات (?:المرور|السر)", r"واي ?فاي|الجلسه|الجلسة|نسيت|غير"),
  ("loupe", r"(?:اين|ابحث عن|جد) (?P<q>(?:ال)?(?:ملف|مستند|فاتوره|فاتورة|عقد|رساله|رسالة|مجلد|وثيقه|وثيقة)\S*.*)", r"الانترنت"),
@@ -115,7 +118,7 @@ def fabrique(c, lance, applis, cerveau):
         if c == "ar" and not any(re.search(x[1], p) for x in MOTIFS[c]):
             u = proche(t)
             if u != t: return comprendre(u, liste)
-        if len(p.split()) > 14: return question   # une longue phrase n'est pas un ordre
+        if len(p.split()) > 14 and not any(x[0] == "traduire" and re.search(x[1], p) for x in MOTIFS[c]): return question   # une longue phrase n'est pas un ordre
         for nom, motif, *refus in MOTIFS[c]:
             m = re.search(motif, p)
             if not m or refus and re.search(refus[0], p): continue
@@ -123,6 +126,9 @@ def fabrique(c, lance, applis, cerveau):
                 n = nombre(p, c)
                 if n is None: continue
                 n = min(n, 100); return A(nom, ["sh", "-c", f"wpctl set-mute {VOL} 0; wpctl set-volume {VOL} {n}%"], R[nom].format(n=n))
+            if nom == "traduire":
+                from djet_traduit import langue_dite, mot_pour_mot; m = re.search({"en": r"translate\s*(.*?)(?:\s+(?:in|into|to)\s+(\w+))?\s*$", "es": r"traduc\w*\s*(.*?)(?:\s+al?\s+(\w+))?\s*$", "ar": r"ترجم\w*\s*(.*?)(?:\s+(?:الى|إلى)\s+(?:اللغة |اللغه )?(\w+))?\s*$"}[c], p); v = langue_dite(m[2] or "", c) if m else None; q = m[1].strip() if m else ""; q = "" if re.fullmatch(r"(?:me |esto|this|that|it|the (?:text|page|screen)|la pantalla|el texto|هذا|هذه|الشاشه|الشاشة|النص)?", q) else q
+                return A(nom, ["djet-interprete", *(["--texte", mot_pour_mot(t, q), "--dire"] if q else ["--ici"]), *(["--vers", v] if v else [])], {"en": "Here you go.", "es": "Aquí tienes.", "ar": "تفضل."}[c])
             if nom in ("greffier", "cv", "lettre"): return A(nom, ["djet-greffier", *({"cv": ["--cv"], "lettre": ["--lettre"]}.get(nom, []))], {"en": "Here we go.", "es": "Vamos allá.", "ar": "هيا بنا."}[c])
             if nom == "clef": return A(nom, ["djet-clef"], {"en": "Opening The Key.", "es": "Abro La Llave.", "ar": "أفتح المفتاح."}[c])
             if nom == "loupe": return A(nom, ["djet-loupe", m["q"].strip()], {"en": "Here is what I found.", "es": "Esto es lo que encuentro.", "ar": "هذا ما وجدته."}[c])

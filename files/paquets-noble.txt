@@ -1431,6 +1431,7 @@ python3-lazr.restfulclient
 python3-lazr.uri
 python3-libzim
 python3-louis
+python3-lxml
 python3-lz4
 python3-minimal
 python3-mnemonic

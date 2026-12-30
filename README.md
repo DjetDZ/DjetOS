@@ -10,6 +10,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
 - La clef : un seul mot de passe à retenir. Windows + K écrit les autres à ta place, et te prévient si la page est un faux site
 - Le greffier : remplis, signe et assemble tes PDF sans rien imprimer ; des lettres prêtes à compléter et trois styles de CV
+- L'interprète : surligne un texte ou entoure l'écran, Windows + T, et la traduction s'affiche. Les documents gardent leur mise en page. Une cinquantaine de langues, sans Internet une fois téléchargées
 - La voix : écris ton problème en français simple, elle propose la réparation
 - Le murmure : parle à ton PC (Windows + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet
 - Le cerveau : un assistant pour expliquer, corriger et résumer, qui tourne sur ton PC
@@ -116,6 +117,8 @@ Lettres : [Inter](https://rsms.me/inter/), [Atkinson Hyperlegible](https://brail
 Cartes : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), préparées par [mapsforge](https://github.com/mapsforge/mapsforge) ; itinéraires calculés par [BRouter](https://github.com/abrensch/brouter) (MIT).
 
 Radios : annuaire libre [radio-browser.info](https://www.radio-browser.info/). Podcasts : annuaires d'Apple, de [gpodder.net](https://gpodder.net/) et de [fyyd](https://fyyd.de/).
+
+Traduction : moteur [Bergamot](https://browser.mt/) et modèles de [Firefox Translations](https://github.com/mozilla/translations) (Mozilla, MPL 2.0) ; reconnaissance des langues d'après les profils de [langdetect](https://github.com/Mimino666/langdetect) (Apache 2.0).
 
 Livres gratuits : [Projet Gutenberg](https://www.gutenberg.org/) ; encyclopédies : [Kiwix](https://kiwix.org/), textes de Wikipédia sous licence CC BY-SA ; articles extraits avec [Readability](https://github.com/mozilla/readability) (Mozilla, Apache 2.0).
 
