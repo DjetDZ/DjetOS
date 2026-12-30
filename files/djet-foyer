@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+"""Le foyer : les lampes, les prises, le chauffage et les volets de la maison, sans compte et sans passer par Internet.
+  djet-foyer                            ouvre la fenêtre
+  djet-foyer --dit « éteins le salon »  exécute une phrase
+  djet-foyer --ambiance NOM             remet une ambiance
+  djet-foyer --regle APPAREIL ORDRE     allume, eteint, bascule, un nombre (0 à 100, ou des degrés) ou #couleur ; APPAREIL : un nom, une pièce, ou « tout »
+  djet-foyer --liste                    ce qui est connu"""
+import sys
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+if not a: import djet_foyer_fen; djet_foyer_fen.principal(); sys.exit()
+import djet_foyer as F
+if a[0] == "--dit":
+    from djet_langue import CODE; c = CODE if CODE in F.MOTS else "en"; t = " ".join(a[1:])
+    if c == "fr": import re; m = re.search(r"\d+", t); n = int(m[0]) if m else F.nombre_dit(t)
+    else: from djet_ordres import nombre, plat; n = nombre(plat(t), c)
+    r = F.obeit(t, c, n); sys.exit(2 if not r else 1 if r[2] else 0)
+if a[0] == "--liste": [print(f"{x['piece'] or '-'}\t{x['nom']}\t{x['genre']}\t{x['id']}") for x in F.connus()]; sys.exit()
+if a[0] == "--ambiance" and len(a) > 1: sys.exit(F.joue(" ".join(a[1:]), "ambiance"))
+if a[0] == "--regle" and len(a) > 2: sys.exit(F.joue(a[1], a[2]))
+print(__doc__); sys.exit(2)

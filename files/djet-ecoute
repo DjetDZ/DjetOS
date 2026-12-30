@@ -57,6 +57,9 @@ def comprendre(t, liste=None):
     m = re.search(r"^(?:je veux |je voudrais |il faut )?(?:appelle|appeler|telephone a|telephoner a|(?:un )?appel (?:video )?(?:avec|a))\b(?: moi)? ?(?:ma |mon |a )?(.*)$", p)
     if m or re.search(r"\bappel video\b", p):
         from djet_salon import trouve; v = trouve(m[1]) if m and m[1] else None; return A("appeler", ["djet-salon", *(["--appelle", v["nom"]] if v else [])], f"J'appelle {v['nom']}." if v else "J'ouvre Le salon.")
+    if re.search(r"allum|etei|lum|lamp|mets|met |regle|passe|lance|active|chauff|degre|radia|thermo|volet|store|rideau|ouvr|ferm|plus|moins|mont|baiss|augment|diminu|tamis|coupe|leve|descen|ambiance", p):
+        import djet_foyer; v = djet_foyer.voix(t, "fr", n)
+        if v: return A(*v)
     if len(p.split()) > 14: return A("cerveau", ["djet-cerveau", "--dire", "--question", t[0].upper() + t[1:]], "Je réfléchis.") if CERVEAU else A("aide", ["djet-aide", "--dire", t], "Je regarde comment t'aider.")   # une longue phrase n'est pas un ordre
     if re.search(r"\b(annule|laisse tomber|stop|rien du tout)\b", p): return A("annuler", None, "D'accord.")
     if re.search(r"\b(eteins?|eteindre|arrete|arreter)\b.*\b(ordinateur|pc|machine|ordi)\b", p): return A("eteindre", ["systemctl", "poweroff"], "Éteindre l'ordinateur ?", True)

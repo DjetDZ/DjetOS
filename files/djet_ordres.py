@@ -118,6 +118,8 @@ def fabrique(c, lance, applis, cerveau):
         p = re.sub(DEBUT[c], "", plat(t)); A = lambda nom, cmd, rep, sur=False: (nom, cmd, rep, sur)
         question = A("cerveau", ["djet-cerveau", "--dire", "--question", t], R["cerveau"]) if cerveau else A("aide", ["djet-aide", "--dire", t], R["aide"])
         if not p: return A("rien", None, R["rien"])
+        import djet_foyer; v = djet_foyer.voix(t, c, nombre(p, c))
+        if v: return A(*v)
         if c == "ar" and not any(re.search(x[1], p) for x in MOTIFS[c]):
             u = proche(t)
             if u != t: return comprendre(u, liste)

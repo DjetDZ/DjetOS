@@ -97,3 +97,14 @@ Rien n'est hébergé par DjetOS. Pour se trouver, les PC s'écrivent par des rel
 Certains réseaux d'entreprise ou d'hôtel, et quelques box, empêchent deux PC de se joindre. Il faudrait alors un serveur qui relaie tout (TURN) : DjetOS n'en fournit pas et le dit à l'écran. Une école ou une association peut mettre les siens dans `/etc/djetos/salon.json` : `{"relais": ["wss://…"], "stun": "stun://…:3478", "turn": "turn://nom:mot@…:3478"}`.
 
 Si un relais ferme, retire-le de `RELAIS` dans `djet_salon.py` et dans `docs/salon/salon.js` : `tests/salon.py --reseau` les essaie chaque mois. Pour voir la fenêtre sans caméra, `DJET_SALON_ESSAI=2 djet-salon`.
+
+## Le foyer
+`djet_foyer.py` contient une classe par marque, avec trois fonctions : `essaie(ip)` reconnaît l'appareil, `lit(c)` rend ce qu'il pilote et dans quel état, `fait(c, n, …)` agit. Pour ajouter une marque, écris sa classe, inscris-la dans `MARQUES`, et ajoute un faux appareil dans `tests/foyer.py`. Tout passe par le réseau local : une adresse extérieure est refusée, sauf pour un Home Assistant dont on a tapé l'adresse.
+
+La recherche frappe à chaque adresse du réseau, une par une, au lieu d'écouter les annonces des appareils : le pare-feu reste fermé. Les ponts signent eux-mêmes leur certificat ; la première empreinte est retenue et un changement est refusé. Mots de passe et jetons sont dans `~/.local/share/djetos/foyer/foyer.json`, lisible par la personne seulement.
+
+« Tout éteindre » ne touche que les lampes, jamais une prise (un congélateur peut y être branché), sauf si on l'a coché. Une porte de garage n'obéit que si on la nomme.
+
+Les ampoules et prises Tapo, Tuya et la plupart des chauffages qui passent par le nuage de leur fabricant ne se commandent pas directement : il faut Home Assistant. Matter et Zigbee aussi.
+
+`python3 tests/foyer.py --faux=10.0.0.` garde les treize faux appareils en marche avec leurs vrais ports, pour essayer la fenêtre (il faut que ces adresses existent sur le PC).

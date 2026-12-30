@@ -7,9 +7,9 @@ from gi.repository import Gio, Pango
 import datetime as D
 QUAND = {"heure": "À une heure précise", "souvent": "Toutes les quelques minutes", "soleil": "Au lever ou au coucher du soleil", "fichier": "Quand un fichier arrive dans un dossier", "usb": "Quand je branche une clé ou une carte", "session": "Quand j'ouvre ma session", "verrou": "Quand je verrouille ou déverrouille le PC", "reveil": "Quand le PC sort de veille", "logiciel": "Quand un logiciel s'ouvre ou se ferme", "secteur": "Quand je branche ou débranche le chargeur", "batterie": "Quand la batterie baisse", "wifi": "Quand le Wi-Fi change", "bluetooth": "Quand un appareil Bluetooth se relie", "ecran": "Quand je branche ou débranche un écran"}
 SI = {"entre": "Seulement à certaines heures", "jours": "Seulement certains jours", "secteur": "Selon le chargeur", "wifi": "Seulement sur ce Wi-Fi", "logiciel": "Selon un logiciel ouvert ou fermé"}
-ALORS = {"message": "Afficher un message", "dire": "Dire une phrase à voix haute", "ouvrir": "Ouvrir un logiciel", "site": "Ouvrir un site", "fermer": "Fermer un logiciel", "range": "Déplacer le fichier dans un dossier", "copie": "Copier le fichier dans un dossier", "recupere": "Copier ce que contient la clé ou la carte", "decompresse": "Ouvrir l'archive dans un dossier", "reduit": "Réduire l'image", "telephone": "Envoyer le fichier au téléphone", "radio": "Lancer une radio", "pause": "Mettre la musique en pause", "volume": "Régler le volume", "son": "Couper ou remettre le son", "calme": "Couper ou remettre les notifications", "concentre": "Me concentrer un moment", "theme": "Passer en clair ou en sombre", "luminosite": "Régler la luminosité", "energie": "Changer la puissance du PC", "sauvegarde": "Faire une sauvegarde", "capture": "Photographier l'écran", "attend": "Attendre un peu", "verrouille": "Verrouiller le PC", "veille": "Mettre le PC en veille", "eteint": "Éteindre le PC"}
+ALORS = {"message": "Afficher un message", "dire": "Dire une phrase à voix haute", "ouvrir": "Ouvrir un logiciel", "site": "Ouvrir un site", "fermer": "Fermer un logiciel", "range": "Déplacer le fichier dans un dossier", "copie": "Copier le fichier dans un dossier", "recupere": "Copier ce que contient la clé ou la carte", "decompresse": "Ouvrir l'archive dans un dossier", "reduit": "Réduire l'image", "telephone": "Envoyer le fichier au téléphone", "foyer": "Commander les lampes et appareils de la maison", "radio": "Lancer une radio", "pause": "Mettre la musique en pause", "volume": "Régler le volume", "son": "Couper ou remettre le son", "calme": "Couper ou remettre les notifications", "concentre": "Me concentrer un moment", "theme": "Passer en clair ou en sombre", "luminosite": "Régler la luminosité", "energie": "Changer la puissance du PC", "sauvegarde": "Faire une sauvegarde", "capture": "Photographier l'écran", "attend": "Attendre un peu", "verrouille": "Verrouiller le PC", "veille": "Mettre le PC en veille", "eteint": "Éteindre le PC"}
 GENRES = {"tout": "Tous les fichiers", "images": "Images", "documents": "Documents", "pdf": "PDF", "musique": "Musique", "videos": "Vidéos", "archives": "Archives", "livres": "Livres"}
-CHOIX = {"lever": "au lever du soleil", "coucher": "au coucher du soleil", "verrouille": "je verrouille", "deverrouille": "je déverrouille", "ouvre": "s'ouvre", "ferme": "se ferme", "branche": "branché", "debranche": "débranché", "relie": "relié", "quitte": "quitté", "allume": "remettre", "coupe": "couper", "clair": "clair", "sombre": "sombre", "economie": "économie", "equilibre": "équilibré", "puissance": "pleine puissance"}
+CHOIX = {"allumer": "allumer", "eteindre": "éteindre", "lever": "au lever du soleil", "coucher": "au coucher du soleil", "verrouille": "je verrouille", "deverrouille": "je déverrouille", "ouvre": "s'ouvre", "ferme": "se ferme", "branche": "branché", "debranche": "débranché", "relie": "relié", "quitte": "quitté", "allume": "remettre", "coupe": "couper", "clair": "clair", "sombre": "sombre", "economie": "économie", "equilibre": "équilibré", "puissance": "pleine puissance"}
 CHAMPS = {"minutes": "min", "secondes": "s", "pourcent": "%", "pixels": "px"}
 MOTS = {"@radio": "France Info", "@photos": "Fichiers récupérés : {compte}", "@batterie": "La batterie baisse : pense à brancher le chargeur.", "@bouge": "Lève-toi et bouge une minute."}
 MANQUE = {"fichier": "Cette action a besoin d'un fichier : choisis « Quand un fichier arrive dans un dossier ».", "usb": "Cette action a besoin d'une clé ou d'une carte : choisis « Quand je branche une clé ou une carte ».", "dossier": "Le dossier surveillé n'existe plus.", "app": "Choisis un logiciel.", "texte": "Il manque un texte.", "adresse": "L'adresse du site doit commencer par https://", "boucle": "Le fichier resterait dans le même dossier : choisis-en un autre."}
@@ -50,6 +50,9 @@ def dit_si(s):
     if t == "secteur": return tr("chargeur branché" if s["etat"] == "branche" else "sur batterie")
     if t == "wifi": return "Wi-Fi " + s["nom"]
     return f("{0} est ouvert" if s["etat"] == "ouvert" else "{0} est fermé", nom_app(s["app"]))
+def au_foyer():
+    """ce que Les rouages peuvent commander dans la maison : (clé, nom)"""
+    import djet_foyer as F; L = [a for a in F.connus() if not a["cache"]]; return [("tout", tr("Toutes les lampes"))] + [(p, p) for p in sorted({a["piece"] for a in L if a["piece"]}, key=F.plat)] + [(a["id"], a["nom"]) for a in L if a["genre"] != "chauffage"] + [("ambiance:" + x["nom"], x["nom"]) for x in F.lire()["ambiances"]] if L else []
 def dit_alors(a):
     t = a["t"]; x = tr(ALORS[t]); e = a.get("etat")
     if t in ("message", "dire"): return x + DP + cite(re.sub(r"{\w+}", "…", a["texte"]))
@@ -57,6 +60,7 @@ def dit_alors(a):
     if t == "site": return f"{tr('Ouvrir')} {a['adresse'].split('//')[-1].rstrip('/')}"
     if t in ("range", "copie"): return f("Déplacer dans {0}" if t == "range" else "Copier dans {0}", dossier(a["dossier"]) + (" / 2026 / 01".replace("2026", time.strftime("%Y")).replace("01", time.strftime("%m")) if a["date"] else ""))
     if t == "recupere": return f("Copier dans {0}", dossier(a["dossier"])) + f" ({tr(GENRES[a['genre']])})"
+    if t == "foyer": n = dict(au_foyer()).get(a["cible"], "…"); return tr("Ambiance") + DP + n if a["cible"].startswith("ambiance:") else f("Allumer : {0}" if e == "allumer" else "Éteindre : {0}", n)
     if t == "radio": return x + DP + a["texte"]
     if t == "son": return tr("Couper le son" if e == "coupe" else "Remettre le son")
     if t == "calme": return tr("Couper les notifications" if e == "allume" else "Remettre les notifications")
@@ -92,6 +96,7 @@ class Rouages(Fen):
     def idees(self):
         self.vide(self.li)
         for n, r in R.IDEES:
+            if any(a["t"] == "foyer" for a in r["alors"]) and not au_foyer(): continue
             r = R.propre({**r, "nom": tr(n)}); r["alors"] = [{**a, "texte": tr(MOTS[a["texte"]])} if a.get("texte") in MOTS else a for a in r["alors"]]
             k = self.carte(self.li); v = V(3); v.add(self.lab(n, "section")); v.add(self.lab(dit_quand(r["quand"]) + f"  {FL}  " + f"  {FL}  ".join(map(dit_alors, r["alors"])), "petit", True)); k.pack_start(v, True, True, 0); k.pack_end(self.bouton("Ajouter", lambda r=r: self.ajoute(r)), False, False, 0)
         self.li.show_all()
@@ -176,6 +181,8 @@ class Rouages(Fen):
         if genre == "app": b = Gtk.Button(label=nom_app(x[cle]) if x[cle] else tr("Choisir un logiciel")); b.connect("clicked", lambda _: self.logiciel(lambda a: (met(a), b.set_label(nom_app(a))))); return b
         if genre == "genre" or genre in R.CHOIX:
             c = Gtk.ComboBoxText(valign=Gtk.Align.CENTER); M = {"allume": "couper", "coupe": "remettre"} if x["t"] == "calme" else {"ouvert": "ouvert", "ferme": "fermé"} if genre == "ouvert" else CHOIX; [c.append(k, tr(GENRES[k] if genre == "genre" else M[k])) for k in (GENRES if genre == "genre" else R.CHOIX[genre])]; c.set_active_id(x[cle]); c.connect("changed", lambda c: met(c.get_active_id())); return c
+        if genre == "foyer":
+            c = Gtk.ComboBoxText(valign=Gtk.Align.CENTER); K = au_foyer(); [c.append(k, n) for k, n in K]; c.set_active_id(x[cle]) or (K and (c.set_active(0), met(K[0][0]))); c.connect("changed", lambda c: met(c.get_active_id())); return c if K else self.lab("Relie d'abord tes lampes dans Le foyer.", "alerte")
         if genre == "wifi":
             c = Gtk.ComboBoxText.new_with_entry(); e = c.get_child(); e.set_text(x[cle]); e.set_placeholder_text(tr("n'importe lequel") if x["t"] == "wifi" and x is self.r["quand"] else tr("Nom du réseau")); e.connect("changed", lambda e: met(e.get_text().strip()))
             def reseaux(L, _): [c.append_text(n) for n in L or []]

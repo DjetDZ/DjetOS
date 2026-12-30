@@ -1,5 +1,64 @@
 [
  {
+  "version": "17.2",
+  "titre": "Le foyer",
+  "notes": {
+   "fr": [
+    "Lampes, prises, chauffage et volets se commandent depuis le PC : Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf et Home Assistant.",
+    "Un clic trouve ce qui est sur ton réseau. Pas de compte, et rien ne passe par Internet.",
+    "Garde une ambiance : un clic remet toutes les lampes comme tu les aimes.",
+    "Dis « éteins le salon » ou « mets 20 degrés dans la chambre », et règle des horaires dans Les rouages."
+   ],
+   "en": [
+    "Lights, plugs, heating and blinds, controlled from the PC: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf and Home Assistant.",
+    "One click finds what is on your network. No account, and nothing goes through the Internet.",
+    "Keep a scene: one click puts every light back the way you like it.",
+    "Say “turn off the living room” or “set the bedroom to 20 degrees”, and set times in The Cogs."
+   ],
+   "es": [
+    "Luces, enchufes, calefacción y persianas, desde el PC: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf y Home Assistant.",
+    "Un clic encuentra lo que hay en tu red. Sin cuenta, y nada pasa por Internet.",
+    "Guarda un ambiente: un clic deja todas las luces como te gustan.",
+    "Di «apaga el salón» o «pon 20 grados en el dormitorio»."
+   ],
+   "ar": [
+    "الأضواء والمقابس والتدفئة والستائر من الحاسوب: Philips Hue وIKEA وShelly وWiZ وYeelight وLIFX وKasa وTasmota وWLED وElgato وNanoleaf وHome Assistant.",
+    "نقرة واحدة تجد ما هو على شبكتك. دون حساب، ولا شيء يمر عبر الإنترنت.",
+    "احفظ أجواءً: نقرة تعيد كل الأضواء كما تحبها."
+   ],
+   "de": [
+    "Lampen, Steckdosen, Heizung und Rollläden vom PC aus: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf und Home Assistant.",
+    "Ein Klick findet, was in deinem Netz ist. Ohne Konto, und nichts läuft über das Internet.",
+    "Speichere eine Stimmung: Ein Klick stellt alle Lampen wieder so ein, wie du sie magst."
+   ],
+   "it": [
+    "Luci, prese, riscaldamento e tapparelle dal PC: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf e Home Assistant.",
+    "Un clic trova ciò che c'è sulla tua rete. Senza account, e nulla passa da Internet.",
+    "Salva un'atmosfera: un clic rimette tutte le luci come ti piacciono."
+   ],
+   "pt": [
+    "Luzes, tomadas, aquecimento e estores a partir do PC: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf e Home Assistant.",
+    "Um clique encontra o que está na tua rede. Sem conta, e nada passa pela Internet.",
+    "Guarda um ambiente: um clique repõe todas as luzes como gostas."
+   ],
+   "nl": [
+    "Lampen, stekkers, verwarming en rolluiken vanaf de pc: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf en Home Assistant.",
+    "Eén klik vindt wat er op je netwerk zit. Zonder account, en niets gaat via internet.",
+    "Bewaar een sfeer: één klik zet alle lampen weer zoals jij ze graag hebt."
+   ],
+   "pl": [
+    "Lampy, gniazdka, ogrzewanie i rolety z komputera: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf i Home Assistant.",
+    "Jedno kliknięcie znajduje to, co jest w twojej sieci. Bez konta, i nic nie przechodzi przez Internet.",
+    "Zachowaj nastrój: jedno kliknięcie przywraca wszystkie lampy tak, jak lubisz."
+   ],
+   "tr": [
+    "Lambalar, prizler, ısıtma ve panjurlar bilgisayardan: Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf ve Home Assistant.",
+    "Tek tık ağındakileri bulur. Hesap yok ve hiçbir şey internetten geçmez.",
+    "Bir ortam sakla: tek tık bütün lambaları sevdiğin hale getirir."
+   ]
+  }
+ },
+ {
   "version": "17.1",
   "titre": "Le salon",
   "notes": {
