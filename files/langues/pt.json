@@ -2711,6 +2711,7 @@
  "Traduire un texte, un document ou l'écran, sans Internet (Windows + T)": "Traduzir um texto, um documento ou o ecrã, sem Internet (Windows + T)",
  "Traduit le document en gardant sa mise en page": "Traduz o documento mantendo o aspeto",
  "{a} → {b} : il faut télécharger {n} une seule fois. Ensuite, tout se passe sans Internet.": "{a} → {b}: é preciso transferir {n} uma única vez. Depois, tudo funciona sem Internet.",
+ "Le processeur de ce PC est trop ancien pour traduire sans Internet.": "O processador deste PC é demasiado antigo para traduzir sem Internet.",
  "mots:Je n'ai pas de son": "som áudio mudo coluna auscultadores ouvir volume ruído",
  "mots:Je n'ai pas Internet ou de Wi-Fi": "internet wifi wi-fi rede ligação online web router",
  "mots:Le Bluetooth ne marche pas": "bluetooth emparelhar auriculares comando sem fios",

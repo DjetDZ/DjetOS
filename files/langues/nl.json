@@ -2711,6 +2711,7 @@
  "Traduire un texte, un document ou l'écran, sans Internet (Windows + T)": "Een tekst, document of het scherm vertalen, zonder internet (Windows + T)",
  "Traduit le document en gardant sa mise en page": "Vertaalt het document met behoud van opmaak",
  "{a} → {b} : il faut télécharger {n} une seule fois. Ensuite, tout se passe sans Internet.": "{a} → {b}: er moet eenmalig {n} worden gedownload. Daarna werkt alles zonder internet.",
+ "Le processeur de ce PC est trop ancien pour traduire sans Internet.": "De processor van deze pc is te oud om zonder internet te vertalen.",
  "mots:Je n'ai pas de son": "geluid audio stil luidspreker koptelefoon horen volume ruis",
  "mots:Je n'ai pas Internet ou de Wi-Fi": "internet wifi netwerk verbinding online web router",
  "mots:Le Bluetooth ne marche pas": "bluetooth koppelen oordopjes controller draadloos",

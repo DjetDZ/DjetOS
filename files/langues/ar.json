@@ -2711,6 +2711,7 @@
  "Traduire un texte, un document ou l'écran, sans Internet (Windows + T)": "ترجمة نص أو مستند أو الشاشة دون إنترنت (Windows + T)",
  "Traduit le document en gardant sa mise en page": "يترجم المستند مع الحفاظ على تنسيقه",
  "{a} → {b} : il faut télécharger {n} une seule fois. Ensuite, tout se passe sans Internet.": "{a} ← {b}: يجب تنزيل {n} مرة واحدة فقط. بعد ذلك يعمل كل شيء دون إنترنت.",
+ "Le processeur de ce PC est trop ancien pour traduire sans Internet.": "معالج هذا الحاسوب قديم جدًا للترجمة دون إنترنت.",
  "mots:Je n'ai pas de son": "صوت سماعة سماعات أسمع مكتوم",
  "mots:Je n'ai pas Internet ou de Wi-Fi": "انترنت إنترنت واي فاي شبكة اتصال",
  "mots:Le Bluetooth ne marche pas": "بلوتوث اقتران لاسلكي",

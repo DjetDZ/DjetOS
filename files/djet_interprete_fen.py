@@ -37,6 +37,7 @@ class Langues:
         if s.en: return False
         try: P = T.manque(de, a)
         except T.Erreur as e: s.message(tr(str(e))); return False
+        if not T.possible(): s.message(tr("Le processeur de ce PC est trop ancien pour traduire sans Internet.")); return False
         if not T.pret(): s._propose(tr("Ce PC a un processeur ancien : il lui faut un petit moteur en plus, à installer une seule fois."), tr("Installer"), lambda: s._moteur(de, a, suite)); return False
         if not P: s.cache(); return True
         s._propose(tr("{a} → {b} : il faut télécharger {n} une seule fois. Ensuite, tout se passe sans Internet.").replace("{a}", nom(de)).replace("{b}", nom(a)).replace("{n}", mo(T.poids(P))), tr("Télécharger"), lambda: s.va(P, suite)); return False

@@ -116,11 +116,16 @@ def telecharge(P, avance=lambda f: None, stop=lambda: False, base=URL):
             shutil.rmtree(f"{DOS}/{p}", ignore_errors=True); os.rename(d, f"{DOS}/{p}")
         finally: shutil.rmtree(d, ignore_errors=True)
 # --- le moteur
+def _sait(*D):
+    if os.uname().machine != "x86_64": return True
+    try: F = re.search(r"^flags\s*:(.*)$", open("/proc/cpuinfo").read(), re.M)[1].split(); return all(d in F for d in D)
+    except (OSError, TypeError): return True
 def ancien():
     """JavaScriptCore a besoin d'un processeur avec AVX (2011 et après, sauf des Celeron et des Pentium)"""
-    if os.uname().machine != "x86_64": return False
-    try: return " avx " not in re.search(r"^flags\s*:(.*)$", open("/proc/cpuinfo").read(), re.M)[1] + " "
-    except (OSError, TypeError): return False
+    return not _sait("avx")
+def possible():
+    """Node se contente de SSE 4.1 ; plus vieux que ça (avant 2008 chez Intel, 2011 chez AMD), aucun moteur ne tourne"""
+    return _sait("ssse3", "sse4_1")
 def pret(): return not ancien() or bool(shutil.which("node"))
 PROTEGE = re.compile(r"""(?:https?://|www\.)[^\s<>«»"]+[^\s<>«».,;:!?)\]"'’]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[A-Z]{2}\d{2}(?:[ \u00a0]?[A-Z0-9]{4}){3,7}(?:[ \u00a0]?[A-Z0-9]{1,3})?\b|\{\w*\}|%[sd]\b|(?<![\w/])(?:~|/[\w.-]+)?/[\w./-]+/[\w.-]+|`[^`\n]+`|\b\w+\.(?:pdf|docx?|odt|xlsx?|jpe?g|png|zip|exe|txt|com|fr|org|net|io)\b""")
 def lettres(t): return any(c.isalpha() for c in t)
