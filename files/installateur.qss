@@ -31,3 +31,5 @@ QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; } QScro
 QScrollBar::handle { background: #454d8c; border-radius: 3px; min-height: 28px; min-width: 28px; } QScrollBar::handle:hover { background: #5f69b0; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; } QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 #languageIcon { background-color: #cdd6f2; border-radius: 6px; padding: 3px; }
+/* ces deux vues écrivent en noir, quoi qu'on demande : fond clair */
+PartitionLabelsView, PartitionBarsView { background-color: #dbe2fb; color: #13163a; border-radius: 6px; }

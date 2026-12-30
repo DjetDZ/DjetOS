@@ -22,7 +22,7 @@ FICHES = [
  ("Mon ordinateur est lent", "lent rame lenteur bloque fige memoire saccade chauffe ralenti",
   "Un programme occupe peut-être toute la mémoire ou le processeur. Voici les plus gourmands. Le mode jeu coupe aussi les effets visuels.",
   [("Couper les effets", "djet-jeu on"), ("Passer au bureau léger", "djet-vitesse leger on")],
-  "free -h --si | awk 'NR==2{print \"Mémoire libre : \"$7\" sur \"$2}'; ps -eo comm,pcpu --sort=-pcpu | awk 'NR>1&&NR<5{print \"  \"$1\" : \"$2\" %\"}'"),
+  "free -h --si | awk 'NR==2{print \"Mémoire libre : \"$7\" sur \"$2}'; ps -eo comm,pcpu --sort=-pcpu | awk 'NR>1&&n<3&&$1!~/^(ps|awk|sh|djet-aide)$/{n++;print \"  \"$1\" : \"$2\" %\"}'"),
  ("Mon disque est plein", "disque plein place espace stockage nettoyer libere",
   "Je peux vider la corbeille et les fichiers temporaires des mises à jour. Tes documents ne sont pas touchés, mais la corbeille est vidée pour de bon.",
   [("Vider la corbeille", "gio trash --empty"), ("Nettoyer les mises à jour", A + "nettoyer")],
