@@ -3,7 +3,7 @@ systemctl --user daemon-reload; systemctl --user start pipewire pipewire-pulse
 Xvfb :9 -screen 0 1280x960x24 >/dev/null 2>&1 & sleep 2; xfwm4 >/dev/null 2>&1 & sleep 1; setxkbmap fr
 vue() { import -window root vues/$1.png; }
 A() { sudo /usr/bin/waydroid shell -- "$@"; }
-P() { PYTHONPATH=/usr/share/djetos /usr/bin/python3 -c "import djet_passe as P, sys, time; $1"; }
+P() { timeout 120 env PYTHONPATH=/usr/share/djetos /usr/bin/python3 -c "import djet_passe as P, sys, time; $1"; }
 djet-passe-mondes >vues/fen.log 2>&1 & sleep 4; vue 01-installer
 xdotool search --name "passe-mondes" windowactivate; xdotool key Tab Tab; W=$(xdotool search --name "passe-mondes" | tail -1); eval $(xdotool getwindowgeometry --shell $W); echo "$X $Y $WIDTH $HEIGHT"
 # le bouton « Installer » : cherché par sa couleur est fragile, on passe par le même chemin que lui

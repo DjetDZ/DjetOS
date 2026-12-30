@@ -186,12 +186,14 @@ def enleve(p):
         if p not in installees(): return True
         time.sleep(1)
     return False
+REPLIE = """import sys, types; sys.path.insert(0, "/usr/lib/waydroid")
+from tools import config; from tools.interfaces import IStatusBarService as I
+a = types.SimpleNamespace(cache={}, work=config.defaults["work"], config=config.defaults["work"] + "/waydroid.cfg"); I.get_service(a).collapse()"""
 def accueil():
     """l'écran d'accueil d'Android ; Waydroid ouvre puis referme le volet des notifications, trop vite pour un PC lent : on le referme encore"""
-    w("show-full-ui"); time.sleep(1.5); c = """import sys, types; sys.path.insert(0, "/usr/lib/waydroid"); from tools.interfaces import IStatusBarService as I; from tools import config
-a = types.SimpleNamespace(cache={}, work=config.defaults["work"], config=config.defaults["work"] + "/waydroid.cfg", SERVICE_MANAGER_PROTOCOL=None, BINDER_PROTOCOL=None)
-from tools import helpers; getattr(helpers.protocol, "set_aidl_version", lambda *_: None)(a); I.get_service(a).collapse()"""
-    r = subprocess.run(["/usr/bin/python3", "-c", c], capture_output=True, text=True, timeout=30, env=env()); r.returncode and print("volet :", r.stderr[-400:])
+    w("show-full-ui"); time.sleep(1.5)
+    try: r = subprocess.run(["/usr/bin/python3", "-c", REPLIE], capture_output=True, text=True, timeout=15, env=env()); r.returncode and print("volet :", r.stderr[-400:])
+    except subprocess.TimeoutExpired: print("volet : pas de réponse")
 def fdroid(dit=lambda *_: None):
     """télécharge le magasin F-Droid et vérifie sa signature avec la clé fournie dans DjetOS"""
     d = DOS + "/fdroid"; os.makedirs(d, exist_ok=True); f = d + "/F-Droid.apk"
