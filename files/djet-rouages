@@ -12,7 +12,7 @@ def avis(t, m, icone="preferences-system-time"): subprocess.Popen(["notify-send"
 def garde(debut):
     if R.gardien() or not R.utile(): return
     os.makedirs(R.DOS, exist_ok=True); open(R.PID, "w").write(str(os.getpid()))
-    import gi; gi.require_version("Gdk", "3.0"); gi.require_version("Wnck", "3.0"); from gi.repository import Gio, GLib, Gdk, Wnck
+    import gi; from gi.repository import Gio, GLib      # le reste n'est chargé que si une règle s'en sert : moins de mémoire
     B = GLib.MainLoop(); etat = {"R": [], "mon": {}, "dossiers": []}; der = R.lire(R.DOS + "/derniers.json", {}); files, rythme, attente = {}, {}, {}; vu, faits = {}, {}
     class Faits(set):
         """ce qu'un rouage vient de créer : aucun autre ne doit réagir dessus, sinon ils tourneraient en rond"""
@@ -34,6 +34,7 @@ def garde(debut):
                 ctx["faits"] = Faits(); ctx["titre"] = r["nom"]; e = R.joue(r, ctx, avis)
                 if e["souci"] and e["souci"] != "annule": avis(r["nom"], tr("Pas fini : {0}.").replace("{0}", tr(R.SOUCIS.get(e["souci"], R.SOUCIS["erreur"]))) + (f"\n{e['sur']}" if e["sur"] else ""), "dialog-warning")
             except Exception as x: print("rouage :", r["id"], x, file=sys.stderr)
+    MARQUE = R.DOS + "/verrouille"      # éteint pendant le verrouillage : la prochaine session vaut un déverrouillage
     de = lambda *T: [r for r in etat["R"] if r["quand"]["t"] in T]
     # --- l'horloge, et l'état du PC qu'il faut regarder de temps en temps
     def tic():
@@ -58,6 +59,7 @@ def garde(debut):
     def applis():
         L = de("logiciel")
         if L or any(s["t"] == "logiciel" for r in etat["R"] for s in r["si"]):
+            gi.require_version("Wnck", "3.0"); from gi.repository import Wnck
             P = R.processus(); ecran = Wnck.Screen.get_default(); ecran and ecran.force_update(); R.FENETRES = {(x or "").lower() for w in (ecran.get_windows() if ecran else []) for x in (w.get_class_instance_name(), w.get_class_group_name())}
             for r in L:
                 k = "app" + r["id"]; o = R.tourne(r["quand"]["app"], P); v = vu.get(k); vu[k] = o
@@ -92,10 +94,17 @@ def garde(debut):
     def usb(_, m):
         d, r = m.get_drive(), m.get_root().get_path()
         if r and not m.is_shadowed() and (d is None or d.is_removable() or d.is_media_removable()) and r.startswith(("/media/", "/run/media/")): [lance(x, {"mont": r, "nom": m.get_name()}) for x in de("usb") if x["quand"]["nom"].strip().lower() in m.get_name().lower()]
+    def monte(_, v):
+        """DjetOS ne monte une clé que si on clique dessus : une règle qui l'attend le fait à notre place"""
+        if de("usb") and v.can_mount() and v.should_automount() and not v.get_mount(): v.mount(Gio.MountMountFlags.NONE, None, None, None)
+    def inactif():
+        try: from djet_refuge import Ecran; etat["x"] = etat.get("x") or Ecran(); return etat["x"].inactif()
+        except (OSError, AttributeError): return 0
     def verrou(c, s, o, i, m, p):
         v = bool(p.unpack()[0]) if p.is_of_type(GLib.VariantType("(b)")) else None
         if v is None or v == vu.get("verrou", False): return
-        vu["verrou"] = v; [lance(r) for r in de("verrou") if (r["quand"]["etat"] == "verrouille") == v]
+        if v and inactif() > 30: return      # l'écran s'est éteint tout seul : personne n'a verrouillé, on ne coupe pas la musique
+        vu["verrou"] = v; v and open(MARQUE, "w").close(); v or os.path.exists(MARQUE) and os.remove(MARQUE); [lance(r) for r in de("verrou") if (r["quand"]["etat"] == "verrouille") == v]
     def sommeil(c, s, o, i, m, p):
         if not p.unpack()[0]: [lance(r) for r in de("reveil")]
     def reseau(*_):
@@ -115,20 +124,23 @@ def garde(debut):
         [lance(r, {"nom": n}) for r in de("bluetooth") if r["quand"]["nom"].strip().lower() in n.lower()]
     def ecrans(*_):
         def vois():
-            n = E.get_n_monitors(); v = vu.get("ecrans", n); vu["ecrans"] = n; etat["ecrans"] = 0
+            n = etat["ecran"].get_display().get_n_monitors(); v = vu.get("ecrans", n); vu["ecrans"] = n; etat["ecrans"] = 0
             if n != v: [lance(r) for r in de("ecran") if (r["quand"]["etat"] == "branche") == (n > v)]
             return False
         if not etat.get("ecrans"): etat["ecrans"] = GLib.timeout_add_seconds(2, vois)
+    def surveille_ecrans():
+        if etat.get("ecran") or not de("ecran"): return
+        gi.require_version("Gdk", "3.0"); from gi.repository import Gdk; E = etat["ecran"] = Gdk.Screen.get_default()
+        if E: vu["ecrans"] = E.get_display().get_n_monitors(); E.connect("monitors-changed", ecrans)
     def relit():
         c = R.tout()
         if not R.utile(c): return fin()
         avant = {r["id"]: r["quand"] for r in etat["R"]}; etat["R"] = [r for r in c["rouages"] if r["actif"] and not R.souci(r)]
         for r in etat["R"]:
             if r["id"] in avant and avant[r["id"]] != r["quand"] or avant and r["id"] not in avant: [vu.pop(k + r["id"], None) for k in ("bas", "app")]; der[r["id"]] = time.time()      # une heure changée ne rattrape pas le passé
-        de("wifi") and vu.setdefault("wifi", R.reseaux()); dossiers(); return True
+        de("wifi") and vu.setdefault("wifi", R.reseaux()); dossiers(); surveille_ecrans(); return True
     def fin(*_): note(); B.quit(); return False
-    VM = Gio.VolumeMonitor.get(); VM.connect("mount-added", usb); E = Gdk.Screen.get_default()
-    if E: vu["ecrans"] = E.get_n_monitors(); E.connect("monitors-changed", ecrans)
+    VM = Gio.VolumeMonitor.get(); VM.connect("mount-added", usb); VM.connect("volume-added", monte)
     G = Gio.DBusSignalFlags.NONE
     try:
         S = Gio.bus_get_sync(Gio.BusType.SESSION)
@@ -141,7 +153,7 @@ def garde(debut):
     except GLib.Error: pass
     [GLib.unix_signal_add(0, s, f) for s, f in ((signal.SIGUSR1, lambda: relit() or True), (signal.SIGTERM, fin), (signal.SIGINT, fin))]
     if relit():
-        debut and [lance(r) for r in de("session")]; tic(); applis()
+        m = os.path.exists(MARQUE); m and os.remove(MARQUE); debut and GLib.timeout_add_seconds(5, lambda: any(lance(r) for r in de("session") + ([r for r in de("verrou") if r["quand"]["etat"] == "deverrouille"] if m else []))); tic(); applis()
         GLib.timeout_add_seconds(10, tic); GLib.timeout_add_seconds(5, applis); GLib.timeout_add_seconds(2, arrive); GLib.timeout_add_seconds(60, lambda: dossiers() or True); B.run()
     try: os.remove(R.PID)
     except OSError: pass

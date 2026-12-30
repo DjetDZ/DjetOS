@@ -7,7 +7,7 @@ QUAND = {"heure": [("heure", "heure", "18:00"), ("jours", "jours", [0, 1, 2, 3, 
 SI = {"entre": [("de", "heure", "08:00"), ("a", "heure", "20:00")], "jours": [("jours", "jours", [0, 1, 2, 3, 4])], "secteur": [("etat", "branche", "branche")], "wifi": [("nom", "wifi", "")], "logiciel": [("app", "app", ""), ("etat", "ouvert", "ouvert")]}
 ALORS = {"message": [("texte", "texte", "")], "dire": [("texte", "texte", "")], "ouvrir": [("app", "app", "")], "site": [("adresse", "adresse", "https://")], "fermer": [("app", "app", "")], "range": [("dossier", "dossier", "@DOCUMENTS"), ("date", "oui", False)], "copie": [("dossier", "dossier", "@DOCUMENTS"), ("date", "oui", False)], "recupere": [("genre", "genre", "images"), ("dossier", "dossier", "@PICTURES")], "decompresse": [], "reduit": [("n", "pixels", 1920)], "telephone": [], "radio": [("texte", "texte", "France Info")], "pause": [], "volume": [("n", "pourcent", 40)], "son": [("etat", "allume", "coupe")], "calme": [("etat", "allume", "allume")], "concentre": [("n", "minutes", 25)], "theme": [("etat", "theme", "sombre")], "luminosite": [("n", "pourcent", 60)], "energie": [("etat", "energie", "economie")], "sauvegarde": [], "capture": [], "attend": [("n", "secondes", 10)], "verrouille": [], "veille": [], "eteint": []}
 AVEC_FICHIER = {"range", "copie", "decompresse", "reduit", "telephone"}; CHOIX = {"soleil": ("lever", "coucher"), "verrou": ("verrouille", "deverrouille"), "ouvre": ("ouvre", "ferme"), "ouvert": ("ouvert", "ferme"), "branche": ("branche", "debranche"), "relie": ("relie", "quitte"), "allume": ("allume", "coupe"), "theme": ("clair", "sombre"), "energie": ("economie", "equilibre", "puissance")}
-SOUCIS = {"fichier": "le fichier n'est plus là", "place": "il n'y a pas assez de place sur le disque", "absent": "un programme manque", "archive": "l'archive est abîmée ou trop grosse", "image": "ce n'est pas une photo JPEG ou PNG", "usb": "le support n'est plus branché", "ecran": "cet écran ne se règle pas", "energie": "ce PC n'a pas ce réglage", "sauvegarde": "la sauvegarde n'a pas pu se faire", "erreur": "quelque chose n'a pas marché"}
+SOUCIS = {"son": "le son ne répond pas", "fichier": "le fichier n'est plus là", "place": "il n'y a pas assez de place sur le disque", "absent": "un programme manque", "archive": "l'archive est abîmée ou trop grosse", "image": "ce n'est pas une photo JPEG ou PNG", "usb": "le support n'est plus branché", "ecran": "cet écran ne se règle pas", "energie": "ce PC n'a pas ce réglage", "sauvegarde": "la sauvegarde n'a pas pu se faire", "erreur": "quelque chose n'a pas marché"}
 def lire(f, d):
     try: x = json.load(open(f, encoding="utf-8")); return x if type(x) is type(d) else d
     except (OSError, ValueError): return d
@@ -179,6 +179,18 @@ def lumiere(n):
     try: m = int(g("--get-max-brightness"))
     except (OSError, ValueError): raise Rate("ecran")
     lance("pkexec", shutil.which(a), "--set-brightness", str(max(1, round(m * max(3, n) / 100))), attend=True)
+def sonne(muet, n=None):
+    """à l'ouverture de la session, le son se prépare encore et remet ses anciens réglages : on insiste jusqu'à ce que ça tienne"""
+    bon = 0
+    for _ in range(25):
+        r = lance("wpctl", "get-volume", VOL, attend=True); x = r.stdout.decode()
+        if r.returncode == 0 and ("MUTED" in x) == muet and (n is None or abs(float(x.split()[1]) * 100 - n) < 1.5):
+            bon += 1
+            if bon > 2: return
+        elif r.returncode == 0:
+            bon = 0; lance("wpctl", "set-mute", VOL, str(int(muet)), attend=True); n is None or lance("wpctl", "set-volume", VOL, f"{n}%", attend=True); continue
+        time.sleep(1)
+    if not bon: raise Rate("son")
 def _place(d, taille):
     os.makedirs(d, exist_ok=True)
     if shutil.disk_usage(d).free < taille + 50e6: raise Rate("place")
@@ -223,8 +235,7 @@ def agit(a, ctx, avis=lambda titre, texte: None):
         ctx["compte"] = n; return ["efface", *F] if 0 < n <= 2000 else None
     elif t == "radio": lance("djet-scene", "--radio", a["texte"])
     elif t == "pause": [subprocess.run(["gdbus", "call", "-e", "-d", n, "-o", "/org/mpris/MediaPlayer2", "-m", "org.mpris.MediaPlayer2.Player.Pause"], capture_output=True, timeout=5) for n in re.findall(r"org\.mpris\.MediaPlayer2\.[\w.-]+", subprocess.run(["gdbus", "call", "-e", "-d", "org.freedesktop.DBus", "-o", "/", "-m", "org.freedesktop.DBus.ListNames"], capture_output=True, text=True, timeout=5).stdout)]
-    elif t == "volume": lance("wpctl", "set-mute", VOL, "0", attend=True); lance("wpctl", "set-volume", VOL, f"{a['n']}%", attend=True)
-    elif t == "son": lance("wpctl", "set-mute", VOL, "1" if a["etat"] == "coupe" else "0", attend=True)
+    elif t in ("volume", "son"): sonne(a.get("etat") == "coupe", a.get("n") if t == "volume" else None)
     elif t == "calme": from djet_refuge import silence; silence(a["etat"] == "allume")
     elif t == "concentre": lance("djet-refuge", "--calme", str(a["n"]))
     elif t == "theme": lance("djet-style", "theme", a["etat"], attend=True)
