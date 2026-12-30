@@ -124,7 +124,7 @@ def lire_apk(f):
     if not isinstance(p, str) or not re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", p): raise Souci("apk")
     a = m.get("uses-sdk", {}).get("minSdkVersion", 1); return p, not q or bool(q & {"x86_64", "x86"}), isinstance(a, int) and a > API
 # --- parler à Android
-def env(): return {**os.environ, "WAYLAND_DISPLAY": lis(RUN + "/djet-passe.nom") or "wayland-absent", "XDG_RUNTIME_DIR": RUN, "LC_ALL": os.environ.get("LC_ALL", "")}
+def env(): return {**os.environ, "WAYLAND_DISPLAY": lis(RUN + "/djet-passe.nom") or "wayland-absent", "XDG_RUNTIME_DIR": RUN, "SWAYSOCK": lis(RUN + "/djet-passe.sock"), "LC_ALL": os.environ.get("LC_ALL", "")}
 def w(*a, t=60):
     try: return subprocess.run([VRAI, *a], env=env(), capture_output=True, text=True, timeout=t, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired: raise Souci("muet")
@@ -148,11 +148,25 @@ def allume(quoi=""):
     """met Android en route s'il ne l'est pas ; rend la main tout de suite"""
     if etat(): return False
     os.makedirs(DOS, exist_ok=True); j = open(DOS + "/journal", "w"); subprocess.Popen([sys.executable, ICI + "/djet_passe.py", "--porte", quoi], start_new_session=True, stdin=subprocess.DEVNULL, stdout=j, stderr=j, env={**os.environ, "PYTHONPATH": ICI}); return True
+def visible(s=12):
+    """une fenêtre d'Android s'affiche-t-elle ? Quand il est trop occupé, il oublie parfois l'appli demandée"""
+    f = time.time() + s
+    while time.time() < f:
+        t = subprocess.run(["swaymsg", "-t", "get_tree", "-r"], env=env(), capture_output=True, text=True).stdout
+        if re.search(r'"app_id":\s*"(?!djet)[^"]*[Ww]ay[Dd]roid', t): return True
+        time.sleep(.5)
+    return False
+def montre(quoi):
+    for _ in (1, 2):
+        if quoi == "tout": break
+        w("app", "launch", quoi)
+        if visible(): return
+    accueil()
 def ouvre(quoi):
     """quoi : le nom d'un paquet, ou « tout » pour l'écran d'accueil d'Android"""
     if quoi != "tout" and not re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", quoi): raise Souci("apk")
     if allume(quoi): return
-    attend(); accueil() if quoi == "tout" else w("app", "launch", quoi); devant()
+    attend(); montre(quoi); devant()
 def eteins():
     try: os.kill(int(lis(RUN + "/djet-passe.pid") or 0) or 2 ** 30, signal.SIGTERM)
     except (OSError, ValueError, OverflowError): pass
@@ -251,14 +265,14 @@ def porte(quoi):
                 time.sleep(.1)
             if ecr.poll() is None and neuf and fe: break
         else: raise Souci("ecran")
-        ecris("nom", neuf[0]); time.sleep(.5); habille(fe, "Android", W_, H_)
-        att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI, "SWAYSOCK": f"{RUN}/sway-ipc.{os.getuid()}.{ecr.pid}.sock"}, stdin=muet, preexec_fn=suit)
+        ecris("nom", neuf[0]); ecris("sock", f"{RUN}/sway-ipc.{os.getuid()}.{ecr.pid}.sock"); time.sleep(.5); habille(fe, "Android", W_, H_)
+        att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit); col = subprocess.Popen([sys.executable, ICI + "/djet_passe_colle.py"], env={**env(), "GDK_BACKEND": "x11", "PYTHONPATH": ICI}, stdin=muet, preexec_fn=suit)
         ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=muet, stdout=open(j, "w"), stderr=subprocess.STDOUT, preexec_fn=suit); pret_ = False
         while not fini and ecr.poll() is None and vivante(fe) and ses.poll() is None:
             if not pret_ and " is ready" in lis(j):
                 pret_ = True; time.sleep(2)
                 if quoi:
-                    try: accueil() if quoi == "tout" else w("app", "launch", quoi)
+                    try: montre(quoi)
                     except Souci as x: print("ouverture :", x)
                 ecris("etat", "pret"); time.sleep(3); att.poll() is None and att.terminate()
             time.sleep(.4)
@@ -276,5 +290,5 @@ def porte(quoi):
                 p.terminate()
                 try: p.wait(5)
                 except subprocess.TimeoutExpired: p.kill()
-        for n in ("etat", "pid", "fen", "nom"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
+        for n in ("etat", "pid", "fen", "nom", "sock"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
 if __name__ == "__main__" and sys.argv[1:2] == ["--porte"]: porte(sys.argv[2] if len(sys.argv) > 2 else "")
