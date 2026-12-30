@@ -92,7 +92,7 @@ class Passe(Fen):
         if self.sur(f("Installer « {0} » ({1}) dans Android ? N'installe que des applis venues d'un endroit sûr.", os.path.basename(a), p), "Installer"): self.fais(tr("J'installe l'appli. La première fois, Android met une à deux minutes à démarrer."), self.avec(lambda: P.installe(a)), lambda _: self.dit(tr("C'est installé. L'appli est dans ton menu.")))
         return False
     def fdroid(self): self.fais(tr("J'installe l'appli. La première fois, Android met une à deux minutes à démarrer."), self.avec(P.fdroid), lambda p: self.ouvre(p))
-    def enleve(self, p, n): self.sur(f("Enlever « {0} » et ses données ?", n), "Enlever") and self.fais(tr("J'enlève l'appli…"), self.avec(lambda: P.enleve(p)))
+    def enleve(self, p, n): self.fais(f("Pour enlever « {0} », confirme dans la fenêtre d'Android.", n), self.avec(lambda: P.enleve(p)))
     def dossier(self):
         def fini(r=None, x=None): subprocess.Popen(["xdg-open", P.PARTAGE]) if os.path.isdir(P.PARTAGE) else self.dit(tr("Le dossier partagé n'a pas pu être préparé."))
         fini() if os.path.isdir(P.PARTAGE) else self.fond(lambda: admin("dossier"), fini)

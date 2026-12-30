@@ -152,7 +152,7 @@ def ouvre(quoi):
     """quoi : le nom d'un paquet, ou « tout » pour l'écran d'accueil d'Android"""
     if quoi != "tout" and not re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", quoi): raise Souci("apk")
     if allume(quoi): return
-    attend(); w("show-full-ui") if quoi == "tout" else w("app", "launch", quoi); devant()
+    attend(); accueil() if quoi == "tout" else w("app", "launch", quoi); devant()
 def eteins():
     try: os.kill(int(lis(RUN + "/djet-passe.pid") or 0) or 2 ** 30, signal.SIGTERM)
     except (OSError, ValueError, OverflowError): pass
@@ -180,11 +180,18 @@ def installe(f):
         time.sleep(1)
     raise Souci("refus")
 def enleve(p):
-    attend(); w("app", "remove", p)
-    for _ in range(20):
-        if p not in installees(): return
+    """c'est Android qui demande la confirmation, dans sa fenêtre : l'ordre direct de Waydroid ne marche pas avec Android 13"""
+    attend(); w("app", "intent", "android.intent.action.DELETE", "package:" + p); devant()
+    for _ in range(90):
+        if p not in installees(): return True
         time.sleep(1)
-    raise Souci("refus")
+    return False
+def accueil():
+    """l'écran d'accueil d'Android ; Waydroid ouvre puis referme le volet des notifications, trop vite pour un PC lent : on le referme encore"""
+    w("show-full-ui"); time.sleep(1.5); c = """import sys, types; sys.path.insert(0, "/usr/lib/waydroid"); from tools.interfaces import IStatusBarService as I; from tools import config
+a = types.SimpleNamespace(cache={}, work=config.defaults["work"], config=config.defaults["work"] + "/waydroid.cfg", SERVICE_MANAGER_PROTOCOL=None, BINDER_PROTOCOL=None)
+from tools import helpers; getattr(helpers.protocol, "set_aidl_version", lambda *_: None)(a); I.get_service(a).collapse()"""
+    r = subprocess.run(["/usr/bin/python3", "-c", c], capture_output=True, text=True, timeout=30, env=env()); r.returncode and print("volet :", r.stderr[-400:])
 def fdroid(dit=lambda *_: None):
     """télécharge le magasin F-Droid et vérifie sa signature avec la clé fournie dans DjetOS"""
     d = DOS + "/fdroid"; os.makedirs(d, exist_ok=True); f = d + "/F-Droid.apk"
@@ -202,10 +209,11 @@ def habille(titre):
     m = re.findall(r"x11 output .*window id (\d+)", lis(DOS + "/ecran"))
     if not m: return
     open(RUN + "/djet-passe.fen", "w").write(m[-1]); subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", ECRAN, "--classname", ECRAN, m[-1]], capture_output=True)
-    try:
-        from gi.repository import GdkPixbuf
-        p = GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", 48, 48).add_alpha(False, 0, 0, 0); b, l = p.get_pixels(), p.get_rowstride(); W, H_ = p.get_width(), p.get_height()
-        n = [W, H_] + [b[o + 3] << 24 | b[o] << 16 | b[o + 1] << 8 | b[o + 2] for y in range(H_) for x in range(W) for o in (y * l + x * 4,)]; subprocess.run(["xprop", "-id", m[-1], "-f", "_NET_WM_ICON", "32c", "-set", "_NET_WM_ICON", ",".join(map(str, n))], capture_output=True)
+    try:      # l'image de la fenêtre : aucune commande ne sait la poser, on parle au serveur graphique
+        import ctypes as C; from gi.repository import GdkPixbuf
+        p = GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", 48, 48).add_alpha(False, 0, 0, 0); b, l, W, H_ = p.get_pixels(), p.get_rowstride(), p.get_width(), p.get_height()
+        n = [W, H_] + [b[o + 3] << 24 | b[o] << 16 | b[o + 1] << 8 | b[o + 2] for y in range(H_) for x in range(W) for o in (y * l + x * 4,)]; X = C.CDLL("libX11.so.6"); X.XOpenDisplay.restype = C.c_void_p; X.XInternAtom.restype = C.c_ulong
+        d = C.c_void_p(X.XOpenDisplay(None)); X.XChangeProperty(d, C.c_ulong(int(m[-1])), C.c_ulong(X.XInternAtom(d, b"_NET_WM_ICON", 0)), C.c_ulong(6), 32, 0, (C.c_ulong * len(n))(*n), len(n)); X.XCloseDisplay(d)
     except Exception as e: print("image :", e)
 def suit():
     """si nous tombons, la fenêtre et la session tombent avec nous"""
@@ -233,7 +241,7 @@ def porte(quoi):
             if not pret_ and " is ready" in lis(j):
                 pret_ = True; time.sleep(2)
                 if quoi:
-                    try: w("show-full-ui") if quoi == "tout" else w("app", "launch", quoi)
+                    try: accueil() if quoi == "tout" else w("app", "launch", quoi)
                     except Souci as x: print("ouverture :", x)
                 ecris("etat", "pret"); time.sleep(3); att.poll() is None and att.terminate()
             time.sleep(.4)
