@@ -40,3 +40,7 @@ python3-zxcvbn
 gir1.2-secret-1
 gir1.2-atspi-2.0
 xdotool
+python3-pikepdf
+python3-pil
+gir1.2-poppler-0.18
+ghostscript

@@ -1,0 +1,382 @@
+{
+ "fr": [
+  {
+   "id": "resiliation",
+   "titre": "Résilier un contrat",
+   "objet": "Résiliation de mon contrat n° [numéro]",
+   "corps": "Madame, Monsieur,\n\nJe vous informe que je souhaite résilier mon contrat [nom de l'offre ou du service], numéro [numéro], au plus tôt possible.\n\nJe vous remercie de me confirmer par écrit la date de fin du contrat et le montant de la dernière facture. À partir de cette date, je n'autorise plus aucun prélèvement sur mon compte.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+  },
+  {
+   "id": "preavis",
+   "titre": "Quitter son logement",
+   "objet": "Préavis de départ du logement",
+   "corps": "Madame, Monsieur,\n\nJe vous informe que je quitte le logement que je loue au [adresse du logement].\n\nMon préavis de [durée] commence à la réception de cette lettre. Je vous propose de convenir ensemble de la date de l'état des lieux de sortie et de la remise des clés.\n\nMerci de me renvoyer ensuite le dépôt de garantie à ma nouvelle adresse : [nouvelle adresse].\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+  },
+  {
+   "id": "reclamation",
+   "titre": "Réclamer un remboursement",
+   "objet": "Réclamation, commande n° [numéro]",
+   "corps": "Madame, Monsieur,\n\nLe [date], j'ai acheté [produit ou service] pour un montant de [montant]. Voici le problème : [ce qui ne va pas].\n\nJe vous demande [un remboursement, un échange ou une réparation] sous [délai]. Vous trouverez avec cette lettre une copie de la facture.\n\nSans réponse de votre part, je ferai appel à un médiateur.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+  },
+  {
+   "id": "attestation",
+   "titre": "Attester sur l'honneur",
+   "objet": "Attestation sur l'honneur",
+   "corps": "Je soussigné(e) [prénom et nom], né(e) le [date de naissance] à [lieu de naissance], demeurant au [adresse], atteste sur l'honneur que [ce que tu affirmes].\n\nJ'ai connaissance que cette attestation peut être produite en justice et qu'une fausse déclaration m'expose à des poursuites.\n\nFait pour servir et valoir ce que de droit."
+  },
+  {
+   "id": "motivation",
+   "titre": "Postuler à un emploi",
+   "objet": "Candidature au poste de [poste]",
+   "corps": "Madame, Monsieur,\n\nVotre annonce pour le poste de [poste] a retenu mon attention, et je vous propose ma candidature.\n\nJ'ai travaillé [durée] comme [métier] chez [entreprise], où j'ai appris à [compétence]. Ce qui m'attire chez vous : [raison].\n\nJe suis disponible à partir du [date] et je serais heureux d'en parler avec vous lors d'un entretien.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+  },
+  {
+   "id": "demande",
+   "titre": "Demander un document",
+   "objet": "Demande de [document]",
+   "corps": "Madame, Monsieur,\n\nJ'ai besoin de [document] pour [raison]. Pourriez-vous me l'envoyer à l'adresse ci-dessus ou par mail ?\n\nVoici de quoi retrouver mon dossier : [numéro de dossier ou date de naissance].\n\nJe vous remercie d'avance et vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+  }
+ ],
+ "en": [
+  {
+   "id": "resiliation",
+   "titre": "Cancel a contract",
+   "objet": "Cancellation of my contract no. [number]",
+   "corps": "Dear Sir or Madam,\n\nI am writing to cancel my contract for [name of the plan or service], number [number], as soon as possible.\n\nPlease confirm in writing the end date of the contract and the amount of the final bill. After that date I no longer authorise any payment from my account.\n\nYours faithfully,"
+  },
+  {
+   "id": "preavis",
+   "titre": "Leave a rented home",
+   "objet": "Notice to leave the property",
+   "corps": "Dear Sir or Madam,\n\nI am giving notice that I will be leaving the home I rent at [address of the property].\n\nMy notice period of [length] starts when you receive this letter. I suggest we agree on a date for the final inspection and the return of the keys.\n\nPlease then return my deposit to my new address: [new address].\n\nYours faithfully,"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Ask for a refund",
+   "objet": "Complaint about order no. [number]",
+   "corps": "Dear Sir or Madam,\n\nOn [date] I bought [product or service] for [amount]. The problem is this: [what is wrong].\n\nI am asking for [a refund, a replacement or a repair] within [deadline]. A copy of the receipt is enclosed.\n\nIf I do not hear from you, I will take the matter further.\n\nYours faithfully,"
+  },
+  {
+   "id": "attestation",
+   "titre": "Make a signed statement",
+   "objet": "Signed statement",
+   "corps": "I, [full name], born on [date of birth] in [place of birth], living at [address], declare that [what you are stating].\n\nI understand that a false statement may lead to legal action.\n\nSigned to be used as needed."
+  },
+  {
+   "id": "motivation",
+   "titre": "Apply for a job",
+   "objet": "Application for the position of [position]",
+   "corps": "Dear Sir or Madam,\n\nI would like to apply for the position of [position] that you advertised.\n\nI worked for [length of time] as [job] at [company], where I learned to [skill]. What attracts me to your company is [reason].\n\nI am available from [date] and would be glad to talk about it at an interview.\n\nYours faithfully,"
+  },
+  {
+   "id": "demande",
+   "titre": "Request a document",
+   "objet": "Request for [document]",
+   "corps": "Dear Sir or Madam,\n\nI need [document] for [reason]. Could you please send it to the address above or by email?\n\nHere is what you need to find my file: [file number or date of birth].\n\nThank you in advance.\n\nYours faithfully,"
+  }
+ ],
+ "es": [
+  {
+   "id": "resiliation",
+   "titre": "Cancelar un contrato",
+   "objet": "Cancelación de mi contrato n.º [número]",
+   "corps": "Estimados señores:\n\nLes comunico que deseo cancelar mi contrato de [nombre del servicio], número [número], lo antes posible.\n\nLes agradecería que me confirmaran por escrito la fecha de finalización y el importe de la última factura. A partir de esa fecha no autorizo ningún cargo en mi cuenta.\n\nAtentamente,"
+  },
+  {
+   "id": "preavis",
+   "titre": "Dejar la vivienda",
+   "objet": "Aviso de salida de la vivienda",
+   "corps": "Estimados señores:\n\nLes comunico que dejo la vivienda que alquilo en [dirección de la vivienda].\n\nMi preaviso de [duración] empieza al recibir esta carta. Propongo que acordemos la fecha de la revisión final y de la entrega de llaves.\n\nLes ruego que después envíen la fianza a mi nueva dirección: [nueva dirección].\n\nAtentamente,"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Reclamar un reembolso",
+   "objet": "Reclamación, pedido n.º [número]",
+   "corps": "Estimados señores:\n\nEl [fecha] compré [producto o servicio] por [importe]. El problema es el siguiente: [qué ocurre].\n\nSolicito [un reembolso, un cambio o una reparación] en un plazo de [plazo]. Adjunto una copia de la factura.\n\nSi no recibo respuesta, acudiré a un organismo de consumo.\n\nAtentamente,"
+  },
+  {
+   "id": "attestation",
+   "titre": "Hacer una declaración jurada",
+   "objet": "Declaración jurada",
+   "corps": "Yo, [nombre y apellidos], nacido/a el [fecha de nacimiento] en [lugar de nacimiento], con domicilio en [dirección], declaro bajo mi responsabilidad que [lo que afirmas].\n\nSé que una declaración falsa puede tener consecuencias legales.\n\nY para que conste, firmo la presente."
+  },
+  {
+   "id": "motivation",
+   "titre": "Solicitar un empleo",
+   "objet": "Candidatura al puesto de [puesto]",
+   "corps": "Estimados señores:\n\nHe leído su oferta para el puesto de [puesto] y les presento mi candidatura.\n\nHe trabajado [duración] como [oficio] en [empresa], donde aprendí a [habilidad]. Lo que me atrae de su empresa es [motivo].\n\nEstoy disponible a partir del [fecha] y me encantaría hablarlo en una entrevista.\n\nAtentamente,"
+  },
+  {
+   "id": "demande",
+   "titre": "Pedir un documento",
+   "objet": "Solicitud de [documento]",
+   "corps": "Estimados señores:\n\nNecesito [documento] para [motivo]. ¿Podrían enviármelo a la dirección indicada arriba o por correo electrónico?\n\nPara encontrar mi expediente: [número de expediente o fecha de nacimiento].\n\nMuchas gracias de antemano.\n\nAtentamente,"
+  }
+ ],
+ "ar": [
+  {
+   "id": "resiliation",
+   "titre": "إلغاء عقد",
+   "objet": "إلغاء عقدي رقم [الرقم]",
+   "corps": "تحية طيبة وبعد،\n\nأود إبلاغكم برغبتي في إلغاء عقدي الخاص بـ [اسم الخدمة]، رقم [الرقم]، في أقرب وقت ممكن.\n\nأرجو أن تؤكدوا لي كتابيًا تاريخ انتهاء العقد ومبلغ آخر فاتورة. ولا أسمح بأي اقتطاع من حسابي بعد ذلك التاريخ.\n\nوتفضلوا بقبول فائق الاحترام،"
+  },
+  {
+   "id": "preavis",
+   "titre": "مغادرة المسكن",
+   "objet": "إشعار بمغادرة المسكن",
+   "corps": "تحية طيبة وبعد،\n\nأبلغكم بأنني سأغادر المسكن الذي أستأجره في [عنوان المسكن].\n\nتبدأ مهلة الإشعار ومدتها [المدة] من تاريخ استلام هذه الرسالة. أقترح أن نتفق على موعد المعاينة الأخيرة وتسليم المفاتيح.\n\nأرجو بعدها إعادة مبلغ التأمين إلى عنواني الجديد: [العنوان الجديد].\n\nوتفضلوا بقبول فائق الاحترام،"
+  },
+  {
+   "id": "reclamation",
+   "titre": "المطالبة باسترداد مبلغ",
+   "objet": "شكوى بخصوص الطلب رقم [الرقم]",
+   "corps": "تحية طيبة وبعد،\n\nاشتريت بتاريخ [التاريخ] [المنتج أو الخدمة] بمبلغ [المبلغ]. والمشكلة هي: [وصف المشكلة].\n\nأطلب [استرداد المبلغ أو الاستبدال أو الإصلاح] خلال [المهلة]. تجدون مع هذه الرسالة نسخة من الفاتورة.\n\nوإن لم أتلق ردًا فسألجأ إلى جهة مختصة.\n\nوتفضلوا بقبول فائق الاحترام،"
+  },
+  {
+   "id": "attestation",
+   "titre": "تصريح بالشرف",
+   "objet": "تصريح بالشرف",
+   "corps": "أنا الموقع أدناه [الاسم الكامل]، المولود بتاريخ [تاريخ الميلاد] في [مكان الميلاد]، والمقيم في [العنوان]، أصرح بشرفي أن [ما تصرح به].\n\nوأعلم أن التصريح الكاذب قد يعرضني للمساءلة القانونية.\n\nحُرر هذا التصريح للإدلاء به عند الحاجة."
+  },
+  {
+   "id": "motivation",
+   "titre": "التقدم لوظيفة",
+   "objet": "طلب توظيف في منصب [المنصب]",
+   "corps": "تحية طيبة وبعد،\n\nاطلعت على إعلانكم عن منصب [المنصب] وأتقدم إليكم بطلبي.\n\nعملت مدة [المدة] بصفة [المهنة] في [الشركة]، حيث تعلمت [المهارة]. وما يجذبني إلى شركتكم هو [السبب].\n\nأنا متاح ابتداءً من [التاريخ] ويسعدني أن نتحدث في مقابلة.\n\nوتفضلوا بقبول فائق الاحترام،"
+  },
+  {
+   "id": "demande",
+   "titre": "طلب وثيقة",
+   "objet": "طلب [الوثيقة]",
+   "corps": "تحية طيبة وبعد،\n\nأحتاج إلى [الوثيقة] من أجل [السبب]. هل يمكنكم إرسالها إلى العنوان أعلاه أو بالبريد الإلكتروني؟\n\nللعثور على ملفي: [رقم الملف أو تاريخ الميلاد].\n\nشكرًا لكم مسبقًا.\n\nوتفضلوا بقبول فائق الاحترام،"
+  }
+ ],
+ "de": [
+  {
+   "id": "resiliation",
+   "titre": "Einen Vertrag kündigen",
+   "objet": "Kündigung meines Vertrags Nr. [Nummer]",
+   "corps": "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag über [Name des Tarifs oder Dienstes], Nummer [Nummer], zum nächstmöglichen Zeitpunkt.\n\nBitte bestätigen Sie mir schriftlich das Vertragsende und den Betrag der letzten Rechnung. Ab diesem Datum widerrufe ich jede Einzugsermächtigung für mein Konto.\n\nMit freundlichen Grüßen"
+  },
+  {
+   "id": "preavis",
+   "titre": "Die Wohnung kündigen",
+   "objet": "Kündigung der Wohnung",
+   "corps": "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich die von mir gemietete Wohnung in [Adresse der Wohnung].\n\nDie Kündigungsfrist von [Dauer] beginnt mit dem Erhalt dieses Schreibens. Bitte lassen Sie uns einen Termin für die Übergabe der Wohnung und der Schlüssel vereinbaren.\n\nDie Kaution senden Sie danach bitte an meine neue Adresse: [neue Adresse].\n\nMit freundlichen Grüßen"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Geld zurückfordern",
+   "objet": "Reklamation, Bestellung Nr. [Nummer]",
+   "corps": "Sehr geehrte Damen und Herren,\n\nam [Datum] habe ich [Produkt oder Dienstleistung] für [Betrag] gekauft. Das Problem: [was nicht stimmt].\n\nIch bitte um [Erstattung, Umtausch oder Reparatur] innerhalb von [Frist]. Eine Kopie der Rechnung liegt bei.\n\nSollte ich keine Antwort erhalten, wende ich mich an eine Schlichtungsstelle.\n\nMit freundlichen Grüßen"
+  },
+  {
+   "id": "attestation",
+   "titre": "Eine Erklärung abgeben",
+   "objet": "Eidesstattliche Erklärung",
+   "corps": "Ich, [Vor- und Nachname], geboren am [Geburtsdatum] in [Geburtsort], wohnhaft in [Adresse], erkläre, dass [was du erklärst].\n\nMir ist bekannt, dass eine falsche Erklärung rechtliche Folgen haben kann.\n\nZur Vorlage bei der zuständigen Stelle."
+  },
+  {
+   "id": "motivation",
+   "titre": "Sich bewerben",
+   "objet": "Bewerbung als [Stelle]",
+   "corps": "Sehr geehrte Damen und Herren,\n\nIhre Anzeige für die Stelle als [Stelle] hat mein Interesse geweckt, und ich bewerbe mich hiermit.\n\nIch habe [Dauer] als [Beruf] bei [Firma] gearbeitet und dort gelernt, [Fähigkeit]. An Ihrem Unternehmen reizt mich [Grund].\n\nIch bin ab dem [Datum] verfügbar und freue mich auf ein persönliches Gespräch.\n\nMit freundlichen Grüßen"
+  },
+  {
+   "id": "demande",
+   "titre": "Ein Dokument anfordern",
+   "objet": "Anforderung: [Dokument]",
+   "corps": "Sehr geehrte Damen und Herren,\n\nich benötige [Dokument] für [Grund]. Könnten Sie es mir bitte an die oben genannte Adresse oder per E-Mail senden?\n\nZu meinen Unterlagen: [Aktenzeichen oder Geburtsdatum].\n\nVielen Dank im Voraus.\n\nMit freundlichen Grüßen"
+  }
+ ],
+ "it": [
+  {
+   "id": "resiliation",
+   "titre": "Disdire un contratto",
+   "objet": "Disdetta del contratto n. [numero]",
+   "corps": "Gentili Signori,\n\nvi comunico che desidero disdire il mio contratto [nome del servizio], numero [numero], il prima possibile.\n\nVi prego di confermarmi per iscritto la data di fine del contratto e l'importo dell'ultima fattura. Dopo tale data non autorizzo più alcun addebito sul mio conto.\n\nCordiali saluti"
+  },
+  {
+   "id": "preavis",
+   "titre": "Lasciare la casa in affitto",
+   "objet": "Preavviso di rilascio dell'abitazione",
+   "corps": "Gentili Signori,\n\nvi comunico che lascio l'abitazione che ho in affitto in [indirizzo dell'abitazione].\n\nIl mio preavviso di [durata] decorre dal ricevimento di questa lettera. Propongo di concordare la data del sopralluogo finale e della consegna delle chiavi.\n\nVi prego poi di restituire la cauzione al mio nuovo indirizzo: [nuovo indirizzo].\n\nCordiali saluti"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Chiedere un rimborso",
+   "objet": "Reclamo, ordine n. [numero]",
+   "corps": "Gentili Signori,\n\nil [data] ho acquistato [prodotto o servizio] per [importo]. Il problema è questo: [che cosa non va].\n\nChiedo [un rimborso, una sostituzione o una riparazione] entro [termine]. Allego una copia della ricevuta.\n\nIn mancanza di risposta mi rivolgerò a un organismo di conciliazione.\n\nCordiali saluti"
+  },
+  {
+   "id": "attestation",
+   "titre": "Fare una dichiarazione",
+   "objet": "Dichiarazione sotto la propria responsabilità",
+   "corps": "Io sottoscritto/a [nome e cognome], nato/a il [data di nascita] a [luogo di nascita], residente in [indirizzo], dichiaro sotto la mia responsabilità che [ciò che dichiari].\n\nSono consapevole che una dichiarazione falsa può avere conseguenze legali.\n\nIn fede."
+  },
+  {
+   "id": "motivation",
+   "titre": "Candidarsi a un lavoro",
+   "objet": "Candidatura per il posto di [posto]",
+   "corps": "Gentili Signori,\n\nho letto il vostro annuncio per il posto di [posto] e vi propongo la mia candidatura.\n\nHo lavorato [durata] come [mestiere] presso [azienda], dove ho imparato a [competenza]. Della vostra azienda mi attira [motivo].\n\nSono disponibile dal [data] e sarei felice di parlarne in un colloquio.\n\nCordiali saluti"
+  },
+  {
+   "id": "demande",
+   "titre": "Chiedere un documento",
+   "objet": "Richiesta di [documento]",
+   "corps": "Gentili Signori,\n\nho bisogno di [documento] per [motivo]. Potreste inviarmelo all'indirizzo qui sopra o via mail?\n\nPer trovare la mia pratica: [numero di pratica o data di nascita].\n\nVi ringrazio in anticipo.\n\nCordiali saluti"
+  }
+ ],
+ "pt": [
+  {
+   "id": "resiliation",
+   "titre": "Cancelar um contrato",
+   "objet": "Cancelamento do contrato n.º [número]",
+   "corps": "Exmos. Senhores,\n\nVenho comunicar que desejo cancelar o meu contrato de [nome do serviço], número [número], o mais cedo possível.\n\nAgradeço que me confirmem por escrito a data de fim do contrato e o valor da última fatura. A partir dessa data não autorizo mais nenhum débito na minha conta.\n\nCom os melhores cumprimentos,"
+  },
+  {
+   "id": "preavis",
+   "titre": "Deixar a casa arrendada",
+   "objet": "Aviso de saída da habitação",
+   "corps": "Exmos. Senhores,\n\nVenho comunicar que vou deixar a habitação que arrendo em [morada da habitação].\n\nO meu pré-aviso de [duração] começa com a receção desta carta. Proponho combinarmos a data da vistoria final e da entrega das chaves.\n\nAgradeço que depois devolvam a caução para a minha nova morada: [nova morada].\n\nCom os melhores cumprimentos,"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Pedir um reembolso",
+   "objet": "Reclamação, encomenda n.º [número]",
+   "corps": "Exmos. Senhores,\n\nNo dia [data] comprei [produto ou serviço] por [valor]. O problema é este: [o que está mal].\n\nPeço [um reembolso, uma troca ou uma reparação] no prazo de [prazo]. Junto uma cópia da fatura.\n\nSem resposta da vossa parte, recorrerei a uma entidade de defesa do consumidor.\n\nCom os melhores cumprimentos,"
+  },
+  {
+   "id": "attestation",
+   "titre": "Fazer uma declaração",
+   "objet": "Declaração sob compromisso de honra",
+   "corps": "Eu, [nome completo], nascido/a a [data de nascimento] em [local de nascimento], residente em [morada], declaro sob compromisso de honra que [o que declaras].\n\nTenho conhecimento de que uma falsa declaração pode ter consequências legais.\n\nPor ser verdade, assino a presente."
+  },
+  {
+   "id": "motivation",
+   "titre": "Candidatar-se a um emprego",
+   "objet": "Candidatura ao lugar de [lugar]",
+   "corps": "Exmos. Senhores,\n\nLi o vosso anúncio para o lugar de [lugar] e apresento a minha candidatura.\n\nTrabalhei [duração] como [profissão] na [empresa], onde aprendi a [competência]. O que me atrai na vossa empresa é [razão].\n\nEstou disponível a partir de [data] e teria gosto em conversar numa entrevista.\n\nCom os melhores cumprimentos,"
+  },
+  {
+   "id": "demande",
+   "titre": "Pedir um documento",
+   "objet": "Pedido de [documento]",
+   "corps": "Exmos. Senhores,\n\nPreciso de [documento] para [razão]. Poderiam enviá-lo para a morada acima ou por email?\n\nPara encontrar o meu processo: [número do processo ou data de nascimento].\n\nAgradeço desde já.\n\nCom os melhores cumprimentos,"
+  }
+ ],
+ "nl": [
+  {
+   "id": "resiliation",
+   "titre": "Een contract opzeggen",
+   "objet": "Opzegging van mijn contract nr. [nummer]",
+   "corps": "Geachte heer, mevrouw,\n\nHierbij zeg ik mijn contract voor [naam van de dienst], nummer [nummer], zo snel mogelijk op.\n\nWilt u mij de einddatum van het contract en het bedrag van de laatste factuur schriftelijk bevestigen? Na die datum geef ik geen toestemming meer voor afschrijvingen van mijn rekening.\n\nMet vriendelijke groet,"
+  },
+  {
+   "id": "preavis",
+   "titre": "De huur opzeggen",
+   "objet": "Opzegging van de huur",
+   "corps": "Geachte heer, mevrouw,\n\nHierbij zeg ik de huur op van de woning aan [adres van de woning].\n\nMijn opzegtermijn van [duur] begint bij ontvangst van deze brief. Ik stel voor samen een datum af te spreken voor de eindinspectie en de overdracht van de sleutels.\n\nWilt u daarna de borg terugbetalen? Mijn nieuwe adres is [nieuw adres].\n\nMet vriendelijke groet,"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Geld terugvragen",
+   "objet": "Klacht over bestelling nr. [nummer]",
+   "corps": "Geachte heer, mevrouw,\n\nOp [datum] kocht ik [product of dienst] voor [bedrag]. Het probleem is: [wat er mis is].\n\nIk vraag u om [terugbetaling, omruiling of reparatie] binnen [termijn]. Een kopie van de bon is bijgevoegd.\n\nAls ik niets hoor, schakel ik een geschillencommissie in.\n\nMet vriendelijke groet,"
+  },
+  {
+   "id": "attestation",
+   "titre": "Een verklaring afleggen",
+   "objet": "Verklaring",
+   "corps": "Ik, [voor- en achternaam], geboren op [geboortedatum] in [geboorteplaats], wonende te [adres], verklaar naar waarheid dat [wat je verklaart].\n\nIk weet dat een valse verklaring juridische gevolgen kan hebben.\n\nOpgesteld om te gebruiken waar nodig."
+  },
+  {
+   "id": "motivation",
+   "titre": "Solliciteren",
+   "objet": "Sollicitatie naar de functie van [functie]",
+   "corps": "Geachte heer, mevrouw,\n\nUw vacature voor [functie] sprak mij aan, en daarom solliciteer ik.\n\nIk werkte [duur] als [beroep] bij [bedrijf], waar ik leerde [vaardigheid]. Wat mij in uw bedrijf aantrekt, is [reden].\n\nIk ben beschikbaar vanaf [datum] en vertel graag meer in een gesprek.\n\nMet vriendelijke groet,"
+  },
+  {
+   "id": "demande",
+   "titre": "Een document opvragen",
+   "objet": "Verzoek om [document]",
+   "corps": "Geachte heer, mevrouw,\n\nIk heb [document] nodig voor [reden]. Kunt u het naar het bovenstaande adres of per e-mail sturen?\n\nOm mijn dossier te vinden: [dossiernummer of geboortedatum].\n\nAlvast hartelijk dank.\n\nMet vriendelijke groet,"
+  }
+ ],
+ "pl": [
+  {
+   "id": "resiliation",
+   "titre": "Rozwiązać umowę",
+   "objet": "Wypowiedzenie umowy nr [numer]",
+   "corps": "Szanowni Państwo,\n\ninformuję, że wypowiadam umowę na [nazwa usługi], numer [numer], w najbliższym możliwym terminie.\n\nProszę o pisemne potwierdzenie daty zakończenia umowy i kwoty ostatniej faktury. Po tej dacie nie wyrażam zgody na żadne pobrania z mojego konta.\n\nZ poważaniem"
+  },
+  {
+   "id": "preavis",
+   "titre": "Wypowiedzieć najem",
+   "objet": "Wypowiedzenie najmu mieszkania",
+   "corps": "Szanowni Państwo,\n\ninformuję, że opuszczam mieszkanie wynajmowane pod adresem [adres mieszkania].\n\nOkres wypowiedzenia wynosi [długość] i biegnie od otrzymania tego listu. Proponuję ustalić termin odbioru mieszkania i przekazania kluczy.\n\nProszę następnie zwrócić kaucję; mój nowy adres to [nowy adres].\n\nZ poważaniem"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Zażądać zwrotu pieniędzy",
+   "objet": "Reklamacja zamówienia nr [numer]",
+   "corps": "Szanowni Państwo,\n\ndnia [data] kupiłem/am [produkt lub usługa] za [kwota]. Problem jest następujący: [co jest nie tak].\n\nProszę o [zwrot pieniędzy, wymianę lub naprawę] w ciągu [termin]. Załączam kopię rachunku.\n\nW razie braku odpowiedzi zwrócę się do rzecznika konsumentów.\n\nZ poważaniem"
+  },
+  {
+   "id": "attestation",
+   "titre": "Złożyć oświadczenie",
+   "objet": "Oświadczenie",
+   "corps": "Ja, [imię i nazwisko], urodzony/a [data urodzenia] w [miejsce urodzenia], zamieszkały/a pod adresem [adres], oświadczam, że [treść oświadczenia].\n\nJestem świadomy/a, że fałszywe oświadczenie może mieć skutki prawne.\n\nOświadczenie wydaję do okazania w razie potrzeby."
+  },
+  {
+   "id": "motivation",
+   "titre": "Ubiegać się o pracę",
+   "objet": "Kandydatura na stanowisko [stanowisko]",
+   "corps": "Szanowni Państwo,\n\nzainteresowało mnie Państwa ogłoszenie na stanowisko [stanowisko] i zgłaszam swoją kandydaturę.\n\nPracowałem/am [jak długo] jako [zawód] w [firma], gdzie nauczyłem/am się [umiejętność]. W Państwa firmie pociąga mnie [powód].\n\nJestem dostępny/a od [data] i chętnie porozmawiam o tym na spotkaniu.\n\nZ poważaniem"
+  },
+  {
+   "id": "demande",
+   "titre": "Poprosić o dokument",
+   "objet": "Prośba o [dokument]",
+   "corps": "Szanowni Państwo,\n\npotrzebuję [dokument] w celu [powód]. Czy mogliby Państwo przesłać go na powyższy adres lub e-mailem?\n\nDane do odnalezienia sprawy: [numer sprawy lub data urodzenia].\n\nZ góry dziękuję.\n\nZ poważaniem"
+  }
+ ],
+ "tr": [
+  {
+   "id": "resiliation",
+   "titre": "Sözleşme iptal etmek",
+   "objet": "[numara] numaralı sözleşmemin iptali",
+   "corps": "Sayın Yetkili,\n\n[hizmetin adı] için yaptığım [numara] numaralı sözleşmeyi en kısa sürede iptal etmek istiyorum.\n\nSözleşmenin bitiş tarihini ve son fatura tutarını yazılı olarak bildirmenizi rica ederim. Bu tarihten sonra hesabımdan yapılacak hiçbir tahsilata izin vermiyorum.\n\nSaygılarımla,"
+  },
+  {
+   "id": "preavis",
+   "titre": "Kiralık evden çıkmak",
+   "objet": "Konutu boşaltma bildirimi",
+   "corps": "Sayın Yetkili,\n\n[konutun adresi] adresinde kiraladığım konutu boşaltacağımı bildiririm.\n\n[süre] olan bildirim sürem bu mektubun alınmasıyla başlar. Son kontrol ve anahtar teslimi için birlikte bir tarih belirlemeyi öneririm.\n\nDepozitonun daha sonra iade edilmesini rica ederim; yeni adresim: [yeni adres].\n\nSaygılarımla,"
+  },
+  {
+   "id": "reclamation",
+   "titre": "Para iadesi istemek",
+   "objet": "[numara] numaralı sipariş hakkında şikâyet",
+   "corps": "Sayın Yetkili,\n\n[tarih] tarihinde [ürün veya hizmet] için [tutar] ödedim. Sorun şu: [neyin yanlış olduğu].\n\n[süre] içinde [para iadesi, değişim veya onarım] talep ediyorum. Faturanın bir kopyası ektedir.\n\nYanıt alamazsam tüketici hakem heyetine başvuracağım.\n\nSaygılarımla,"
+  },
+  {
+   "id": "attestation",
+   "titre": "Beyanda bulunmak",
+   "objet": "Beyan",
+   "corps": "Ben, [ad ve soyad], [doğum tarihi] tarihinde [doğum yeri] doğumlu, [adres] adresinde oturuyorum; [beyan ettiğin şey] hususunu beyan ederim.\n\nYanlış beyanın hukuki sonuçları olabileceğini biliyorum.\n\nGerektiğinde kullanılmak üzere düzenlenmiştir."
+  },
+  {
+   "id": "motivation",
+   "titre": "İşe başvurmak",
+   "objet": "[pozisyon] pozisyonu için başvuru",
+   "corps": "Sayın Yetkili,\n\n[pozisyon] pozisyonu için verdiğiniz ilanı gördüm ve başvurumu sunuyorum.\n\n[şirket] şirketinde [süre] boyunca [meslek] olarak çalıştım ve [beceri] öğrendim. Şirketinizde beni çeken şey [neden].\n\n[tarih] tarihinden itibaren uygunum; bir görüşmede konuşmaktan memnuniyet duyarım.\n\nSaygılarımla,"
+  },
+  {
+   "id": "demande",
+   "titre": "Belge istemek",
+   "objet": "[belge] talebi",
+   "corps": "Sayın Yetkili,\n\n[neden] için [belge] almam gerekiyor. Yukarıdaki adrese veya e-posta ile gönderebilir misiniz?\n\nDosyamı bulmak için: [dosya numarası veya doğum tarihi].\n\nŞimdiden teşekkür ederim.\n\nSaygılarımla,"
+  }
+ ]
+}

@@ -73,6 +73,8 @@ jobs:
         run: sudo mkdir -p rootfs/tmp && sudo cp tests/famille.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/famille.py; sudo rm -f rootfs/tmp/famille.py
       - name: Essayer La clef
         run: sudo mkdir -p rootfs/tmp && sudo cp tests/clef.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/clef.py; r=$?; sudo rm -f rootfs/tmp/clef.py; exit $r
+      - name: Essayer Le greffier
+        run: sudo mkdir -p rootfs/tmp && sudo cp tests/greffe.py tests/lettres.py tests/menus.py rootfs/tmp/ && sudo chroot rootfs python3 /tmp/menus.py && sudo chroot rootfs python3 /tmp/greffe.py && sudo chroot rootfs python3 /tmp/lettres.py; r=$?; sudo rm -f rootfs/tmp/greffe.py rootfs/tmp/lettres.py rootfs/tmp/menus.py; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py

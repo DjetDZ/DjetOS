@@ -69,3 +69,13 @@ L'habillage est dessiné par le code : `horizon.py` (les quatre paysages), `iden
 
 Windows + K lit l'adresse de la page et la place du curseur par le service d'accessibilité, dans un programme à part (`djet_clef_page.py`) : sa bibliothèque ne supporte pas les fils d'exécution. Web répond toujours ; Firefox et Chrome seulement si leur accessibilité est active, sinon La clef se fie au titre et le dit. Dans une page web, le mot de passe n'est écrit que dans une case de mot de passe. `djet_clavier.py` recopie d'abord le vrai clavier sur celui de xdotool, qui reste américain. Essais : `tests/clef.py`, à lancer dans le système construit.
 
+## Le greffier
+`djet_greffe.py` ne contient que le travail sur les PDF, sans fenêtre : `Source` est un fichier ouvert, `Dossier` la pile de pages qu'on prépare. Poppler affiche et remplit les cases, `pikepdf` assemble et enregistre, cairo dessine ce qu'on ajoute. L'original n'est jamais modifié : `ecrit()` produit toujours un nouveau fichier, remplacé d'un coup.
+
+Une page où quelque chose est caché devient une image : rien ne reste sous le trait noir. Ne jamais remplacer cela par un simple rectangle posé dessus.
+
+Poppler écrit l'arabe et l'hébreu à l'envers dans les cases, et perd des lettres quand la police du formulaire ne les connaît pas. `_texte()` garde ces réponses de côté et `_reponse()` les dessine ; la vraie valeur est remise dans la case à l'enregistrement. `_prepare()` arrange une copie des formulaires mal faits : police absente, sans accents, ou consigne de tout redessiner. Des fichiers ont des parents qui tournent en rond : toute remontée est bornée.
+
+Un PDF qui porte déjà une signature électronique, ou dont l'auteur interdit la modification, est signalé et respecté. Les signatures dessinées restent dans `~/.local/share/djetos/greffier`, lisibles par leur seul propriétaire. Ce ne sont pas des signatures électroniques certifiées, et l'outil le dit.
+
+`djet_lettres.py` met en page les lettres et les CV, en PDF ou en ODT. Les modèles sont dans `greffier.json`, un texte complet par langue ; les passages entre crochets restent à remplir et l'outil prévient s'il en reste. `tests/greffe.py` et `tests/lettres.py` tournent dans le système construit.

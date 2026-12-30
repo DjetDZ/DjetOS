@@ -166,6 +166,7 @@ gir1.2-pango-1.0
 gir1.2-polkit-1.0
 gir1.2-poppler-0.18
 gir1.2-rsvg-2.0
+gir1.2-secret-1
 gir1.2-soup-3.0
 gir1.2-webkit2-4.1
 gir1.2-wnck-3.0
@@ -1443,6 +1444,7 @@ python3-openssl
 python3-packaging
 python3-passlib
 python3-pexpect
+python3-pikepdf
 python3-pil
 python3-pkg-resources
 python3-ply
@@ -1451,8 +1453,10 @@ python3-ptyprocess
 python3-pyasn1
 python3-pyasn1-modules
 python3-pycparser
+python3-pykeepass
 python3-pyparsing
 python3-pyqrcode
+python3-pyzbar
 python3-requests
 python3-service-identity
 python3-setuptools
@@ -1477,6 +1481,7 @@ python3-xdg
 python3-xkit
 python3-yaml
 python3-zope.interface
+python3-zxcvbn
 python3.12
 python3.12-minimal
 qml-module-org-kde-kconfig

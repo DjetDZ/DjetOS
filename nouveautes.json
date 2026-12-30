@@ -1,5 +1,71 @@
 [
  {
+  "version": "16.3",
+  "titre": "Le greffier",
+  "notes": {
+   "fr": [
+    "Remplis et signe un PDF sans l'imprimer : cases, texte n'importe où, signature dessinée ou photographiée.",
+    "Assemble, réordonne, tourne ou enlève des pages, et ajoute tes photos de papiers.",
+    "Cache un numéro pour de bon : ce qui est sous le trait noir disparaît du fichier.",
+    "Six lettres prêtes à compléter et trois styles de CV, à enregistrer en PDF."
+   ],
+   "en": [
+    "Fill in and sign a PDF without printing it: boxes, text anywhere, a drawn or photographed signature.",
+    "Combine, reorder, rotate or remove pages, and add your photos of papers.",
+    "Hide a number for good: what is under the black bar is gone from the file.",
+    "Six letters ready to complete and three CV styles, saved as PDF."
+   ],
+   "es": [
+    "Rellena y firma un PDF sin imprimirlo: casillas, texto donde quieras, firma dibujada o fotografiada.",
+    "Une, reordena, gira o quita páginas, y añade fotos de tus papeles.",
+    "Oculta un número de verdad: lo que hay bajo la barra negra desaparece del archivo.",
+    "Seis cartas listas para completar y tres estilos de currículum, en PDF."
+   ],
+   "ar": [
+    "املأ ملف PDF ووقّعه دون طباعته: خانات ونص في أي مكان وتوقيع مرسوم أو مصور.",
+    "اجمع الصفحات أو أعد ترتيبها أو دوّرها أو احذفها، وأضف صور أوراقك.",
+    "أخفِ رقمًا نهائيًا: ما تحت الشريط الأسود يختفي من الملف.",
+    "ست رسائل جاهزة للإكمال وثلاثة أنماط للسيرة الذاتية بصيغة PDF."
+   ],
+   "de": [
+    "PDF ausfüllen und unterschreiben, ohne zu drucken: Felder, Text überall, gezeichnete oder fotografierte Unterschrift.",
+    "Seiten zusammenfügen, umordnen, drehen oder entfernen, und Fotos von Papieren hinzufügen.",
+    "Eine Nummer endgültig schwärzen: was unter dem Balken liegt, ist aus der Datei weg.",
+    "Sechs fertige Briefe zum Ergänzen und drei Lebenslauf-Stile, als PDF."
+   ],
+   "it": [
+    "Compila e firma un PDF senza stamparlo: caselle, testo ovunque, firma disegnata o fotografata.",
+    "Unisci, riordina, ruota o togli pagine, e aggiungi le foto dei tuoi documenti.",
+    "Nascondi davvero un numero: ciò che sta sotto la barra nera sparisce dal file.",
+    "Sei lettere pronte da completare e tre stili di CV, in PDF."
+   ],
+   "pt": [
+    "Preenche e assina um PDF sem o imprimir: campos, texto em qualquer lado, assinatura desenhada ou fotografada.",
+    "Junta, reordena, roda ou tira páginas, e acrescenta fotografias dos teus papéis.",
+    "Esconde um número de vez: o que está sob a barra preta desaparece do ficheiro.",
+    "Seis cartas prontas a completar e três estilos de CV, em PDF."
+   ],
+   "nl": [
+    "Vul een pdf in en onderteken hem zonder te printen: vakken, tekst waar je wilt, getekende of gefotografeerde handtekening.",
+    "Voeg pagina's samen, herschik, draai of verwijder ze, en voeg foto's van papieren toe.",
+    "Verberg een nummer echt: wat onder de zwarte balk zit, is uit het bestand verdwenen.",
+    "Zes brieven om aan te vullen en drie cv-stijlen, als pdf."
+   ],
+   "pl": [
+    "Wypełnij i podpisz PDF bez drukowania: pola, tekst w dowolnym miejscu, podpis narysowany lub ze zdjęcia.",
+    "Łącz, przestawiaj, obracaj lub usuwaj strony i dodawaj zdjęcia dokumentów.",
+    "Ukryj numer na dobre: to, co pod czarnym paskiem, znika z pliku.",
+    "Sześć listów do uzupełnienia i trzy style CV, w PDF."
+   ],
+   "tr": [
+    "PDF'yi yazdırmadan doldur ve imzala: kutular, istediğin yere metin, çizilmiş veya fotoğraflanmış imza.",
+    "Sayfaları birleştir, sırala, döndür veya kaldır; belgelerinin fotoğraflarını ekle.",
+    "Bir numarayı kalıcı olarak gizle: siyah çubuğun altındaki dosyadan silinir.",
+    "Tamamlanmaya hazır altı mektup ve üç özgeçmiş stili, PDF olarak."
+   ]
+  }
+ },
+ {
   "version": "16.2",
   "titre": "La clef",
   "notes": {

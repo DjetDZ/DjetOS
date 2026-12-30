@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Le greffier : remplir, signer et assembler des PDF, écrire une lettre, faire un CV. Rien ne quitte ton PC.
+  djet-greffier                     ouvre la fenêtre
+  djet-greffier fichier.pdf …       ouvre un ou plusieurs PDF ou photos, mis bout à bout
+  djet-greffier --lettre [modèle]   commence une lettre
+  djet-greffier --cv                commence ou reprend un CV"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+if sys.argv[1:2] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+import djet_greffier_fen; djet_greffier_fen.principal(sys.argv[1:])
