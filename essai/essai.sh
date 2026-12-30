@@ -1,4 +1,6 @@
 mkdir -p vues; export DISPLAY=:9 XDG_RUNTIME_DIR=/run/user/$(id -u); sudo mkdir -p $XDG_RUNTIME_DIR; sudo chown $(id -u) $XDG_RUNTIME_DIR; sudo loginctl enable-linger $USER; sleep 2; export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+systemctl --user daemon-reload; systemctl --user start pipewire.socket pipewire-pulse.socket pipewire pipewire-pulse; ls -la $XDG_RUNTIME_DIR $XDG_RUNTIME_DIR/pulse
+export WAYLAND_DISPLAY=djet-monde
 Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2; xfwm4 >/dev/null 2>&1 & sleep 2
 vue() { import -window root vues/$1.png; }
 weston --backend=x11-backend.so --renderer=pixman --shell=kiosk-shell.so --socket=djet-monde --width=480 --height=720 --idle-time=0 --no-config >vues/weston.log 2>&1 & sleep 3
