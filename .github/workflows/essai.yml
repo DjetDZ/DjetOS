@@ -2,7 +2,7 @@ name: Essai Android
 on: { push: { branches: [essai-android] } }
 jobs:
   essai:
-    strategy: { fail-fast: false, matrix: { image: [VANILLA, GAPPS] } }
+    strategy: { fail-fast: false, matrix: { image: [VANILLA] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

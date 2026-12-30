@@ -1,5 +1,5 @@
 """Le passe-mondes, le moteur : Android à côté du reste. Waydroid fait tourner Android, Sway lui donne une fenêtre sur le bureau."""
-import configparser, fcntl, glob, json, os, re, shutil, signal, struct, subprocess, sys, time, zipfile
+import configparser, fcntl, glob, json, os, pwd, re, shutil, signal, struct, subprocess, sys, time, zipfile
 H = os.path.expanduser("~"); RUN = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 DOS = os.environ.get("DJET_PASSE") or H + "/.local/share/djetos/passe"
 VAR = "/var/lib/waydroid"; DATA = H + "/.local/share/waydroid/data"; MENU = H + "/.local/share/applications"; PARTAGE = H + "/Android"
@@ -12,6 +12,7 @@ def empeche():
     if os.uname().machine != "x86_64": return "arm"
     c = lis("/proc/cpuinfo")
     if not re.search(r"\bsse4_2\b", c) or not re.search(r"\bssse3\b", c): return "vieux"
+    if f'user="{pwd.getpwuid(os.getuid()).pw_name}"' in lis("/etc/dbus-1/system.d/djetos-enfants.conf"): return "enfant"
     if "boot=casper" in lis("/proc/cmdline"): return "cle"
     return ""
 def lis(f, d=""):

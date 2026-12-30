@@ -4,7 +4,7 @@ import djet_passe as P
 from djet_langue import tr, CODE
 from djet_fen import Fen, Gtk, GLib, V, ouvrir, couleurs
 from gi.repository import Gdk, GdkPixbuf
-SOUCIS = {"arm": "Android demande un PC avec un processeur Intel ou AMD.", "vieux": "Le processeur de ce PC est trop ancien pour Android.", "cle": "Installe d'abord DjetOS sur ce PC : Android a besoin de place pour se ranger.", "apk": "Ce fichier n'est pas une appli Android, ou il est abîmé.", "morceaux": "Cette appli est découpée en plusieurs morceaux. Cherche-la plutôt dans F-Droid ou le Play Store.", "telephone": "Cette appli est faite seulement pour les téléphones : elle ne peut pas marcher sur un PC.", "recent": "Cette appli demande un Android plus récent.", "refus": "Android a refusé.", "muet": "Android ne répond pas.", "arret": "Android s'est arrêté tout de suite.", "absent": "Android n'est pas installé.", "reseau": "Internet ne répond pas. Vérifie la connexion, puis réessaie.", "empreinte": "Le fichier reçu n'est pas signé par F-Droid. Il a été effacé."}
+SOUCIS = {"enfant": "Android passerait à côté du filtre de ce compte enfant. Un parent peut enlever le filtre dans Les héritiers.", "arm": "Android demande un PC avec un processeur Intel ou AMD.", "vieux": "Le processeur de ce PC est trop ancien pour Android.", "cle": "Installe d'abord DjetOS sur ce PC : Android a besoin de place pour se ranger.", "apk": "Ce fichier n'est pas une appli Android, ou il est abîmé.", "morceaux": "Cette appli est découpée en plusieurs morceaux. Cherche-la plutôt dans F-Droid ou le Play Store.", "telephone": "Cette appli est faite seulement pour les téléphones : elle ne peut pas marcher sur un PC.", "recent": "Cette appli demande un Android plus récent.", "refus": "Android a refusé.", "muet": "Android ne répond pas.", "arret": "Android s'est arrêté tout de suite.", "absent": "Android n'est pas installé.", "reseau": "Internet ne répond pas. Vérifie la connexion, puis réessaie.", "empreinte": "Le fichier reçu n'est pas signé par F-Droid. Il a été effacé."}
 CSS = b""".djet .marche { color: #4ade80; } .attente { background: #0b1030; } .attente label { color: #e6ebff; font-size: 20px; } .attente .petit { font-size: 14px; color: #aab4dc; }"""
 def f(t, *x):
     t = tr(t)
@@ -125,7 +125,7 @@ def principal(a): ouvrir(lambda: Passe(a), CSS)
 def lance(q, brut=None):
     """depuis le menu : ouvre une appli, ou dit pourquoi elle ne s'ouvre pas"""
     try:
-        if not P.pret(): return principal([])
+        if P.empeche() or not P.pret(): return principal([])
         P.ouvre(q)
         if brut: P.attend(); P.w(*brut[0:])
     except P.Souci as x: couleurs(CSS); d = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, text=souci(x), title=tr("Le passe-mondes")); d.add_button(tr("Fermer"), 0); d.run()
