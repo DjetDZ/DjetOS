@@ -63,8 +63,9 @@ def derniere(s, lis=page):
             d = dict(re.findall(r"^\s*(\w+):\s*\"?([^\s\"]+)", m, re.M))
             if d.get("flavor") == s[2] and d.get("file", "").endswith(".iso") and re.fullmatch(r"[0-9a-f]{64}", d.get("sha256", "")): return b + d["file"], d["sha256"], d["file"]
     if k == "haiku":
-        L = re.findall(r"\b([0-9a-f]{64})\b[^0-9a-zA-Z]+(haiku-(r\d+(?:beta\d+)?)-x86_64-anyboot\.iso)\b", re.sub(r"<[^>]+>", " ", lis(u)))
-        if L: h, n, v = L[0]; return f"https://cdn.haiku-os.org/haiku-release/{v}/{n}", h, n
+        t = lis(u); L = re.findall(r"\b([0-9a-f]{64})\b[^0-9a-zA-Z]+(haiku-r\d+(?:beta\d+)?-x86_64-anyboot\.iso)\b", re.sub(r"<[^>]+>", " ", t))
+        m = L and re.search(r"https://[\w./-]+/" + re.escape(L[0][1]) + r"(?![\w.])", t)      # le premier miroir de la page ; la somme vient du site officiel
+        if m: return m[0], *L[0]
     if k == "github":
         try: t = lis(u)
         except Souci as x: raise Souci("pasencore") if str(x) == "introuvable" else x
@@ -119,7 +120,7 @@ def img(*c, t=3600):
     return r.stdout
 def cree(nom, famille="linux", iso="", ram=4096, coeurs=2, disque=30, firmware="uefi", oublie=False, source=""):
     l = {"id": "l-" + secrets.token_hex(4), "nom": nom.strip()[:60] or "Labo", "famille": famille, "iso": iso, "ram": ram, "coeurs": coeurs, "disque": disque, "firmware": firmware, "oublie": oublie, "reseau": True, "presse": False, "pose": False, "vu": int(time.time())}; d = ici(l); os.makedirs(d, 0o700)
-    try: importe(source, d + "/disque.qcow2") if source else img("create", "-q", "-f", "qcow2", d + "/disque.qcow2", f"{disque}G"); vars_(l); garde(l); return l
+    try: importe(source, d + "/disque.qcow2") if source else img("create", "-q", "-f", "qcow2", d + "/disque.qcow2", f"{disque}G"); vars_(l); garde(l); iso and vive(l); return l
     except BaseException: shutil.rmtree(d, True); raise
 def vars_(l): f = ici(l) + "/vars.fd"; l["firmware"] == "bios" or os.path.exists(f) or shutil.copyfile(f"{OVMF}/OVMF_VARS_4M{'.ms' if l['firmware'] == 'uefi-sur' else ''}.fd", f)      # en brut : avec un autre format, QEMU se fige si on l'arrête pendant l'allumage
 FORMATS = {".qcow2": "qcow2", ".vdi": "vdi", ".vmdk": "vmdk", ".vhd": "vpc", ".vhdx": "vhdx", ".img": "raw", ".raw": "raw", ".ova": "ova"}
@@ -156,11 +157,11 @@ def copie(l, nom):
 def prise(l, q="qmp"): return f"{ici(l)}/{q}"
 class Qmp:
     def __init__(self, l):
-        self.s = socket.socket(socket.AF_UNIX); self.s.settimeout(300)
+        self.vive = os.path.exists(ici(l) + "/vive.qcow2"); self.s = socket.socket(socket.AF_UNIX); self.s.settimeout(300)
         try: self.s.connect(prise(l)); self.f = self.s.makefile("rw"); self.f.readline(); self("qmp_capabilities")
         except OSError: self.s.close(); raise Souci("eteint")
     def __enter__(self): return self
-    def __exit__(self, *_): self.s.close()
+    def __exit__(self, *_): self.f.close(); self.s.close()      # sans fermer « f », la prise reste prise et la connexion suivante attend
     def __call__(self, c, **a):
         try:
             self.f.write(json.dumps({"execute": c, **({"arguments": {k.replace("_", "-"): v for k, v in a.items()}} if a else {})}) + "\n"); self.f.flush()
@@ -173,7 +174,7 @@ class Qmp:
         except (OSError, ValueError): raise Souci("eteint")
     def photo(self, quoi, nom):
         """quoi : save, load ou delete ; la mémoire et le disque du labo, sous ce nom"""
-        j = "photo" + secrets.token_hex(3); self("snapshot-" + quoi, **{"job-id": j, "tag": nom, "devices": ["disque"], **({} if quoi == "delete" else {"vmstate": "disque"})})
+        j = "photo" + secrets.token_hex(3); self("snapshot-" + quoi, **{"job-id": j, "tag": nom, "devices": ["disque", *(["image"] if self.vive else [])], **({} if quoi == "delete" else {"vmstate": "disque"})})
         while True:
             x = next(x for x in self("query-jobs") if x["id"] == j)
             if x["status"] == "concluded": break
@@ -184,15 +185,28 @@ def en_marche(l):
     try:
         with Qmp(l) as q: q("query-status"); return True
     except Souci: return False
+def vive(l):
+    """Haiku ne voit pas les lecteurs de CD en USB, et son image veut être une clé où il peut écrire : ce qu'il y écrit va à part, dans le labo"""
+    if "haiku" not in os.path.basename(l["iso"]).lower(): return ""
+    v = ici(l) + "/vive.qcow2"; os.path.exists(v) or img("create", "-q", "-f", "qcow2", "-F", "raw", "-b", l["iso"], v); return v
+def disques(l): return [d for d in (ici(l) + "/disque.qcow2", ici(l) + "/vive.qcow2") if os.path.exists(d)]
+def vierge(d):
+    """rien n'est encore installé sur ce disque : son premier secteur est vide"""
+    s = d + ".debut"
+    try: img("dd", "-f", "qcow2", "-O", "raw", "bs=512", "count=1", "if=" + d, "of=" + s); return not any(open(s, "rb").read(512))
+    except (Souci, OSError): return False
+    finally: os.path.exists(s) and os.remove(s)
 def commande(l, kvm=None, reprise=""):
     """la ligne de commande de QEMU : bac à sable, pas de micro, pas d'accès aux fichiers de DjetOS"""
     d = ici(l); kvm = acceleration() == "ok" if kvm is None else kvm; w, x = l["famille"] == "windows", l["famille"] == "linux"; sur = l["firmware"] == "uefi-sur"; disque = d + ("/oubli.qcow2" if l["oublie"] else "/disque.qcow2")
     c = [QEMU, "-name", l["nom"].replace(",", " "), "-machine", f"q35,accel={'kvm' if kvm else 'tcg'},vmport=off" + (",smm=on" if sur else ""), "-cpu", ("host" + (",hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_time" if w else "")) if kvm else "max", "-smp", str(l["coeurs"]), "-m", str(l["ram"]), "-nodefaults", "-no-user-config", "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny", "-display", "none", "-rtc", "base=localtime" if w else "base=utc", "-global", "ICH9-LPC.disable_s3=1", "-qmp", f"unix:{prise(l)},server=on,wait=off", "-pidfile", d + "/pid"]
     if not kvm: c += ["-accel", "tcg,tb-size=256"]; i = c.index("-machine") + 1; c[i] = c[i].replace(",accel=tcg", "")
     if l["firmware"] != "bios": c += ["-global", "driver=cfi.pflash01,property=secure,value=on"] * sur + ["-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={OVMF}/OVMF_CODE_4M{'.ms' if sur else ''}.fd", "-drive", f"if=pflash,unit=1,format=raw,file={d}/vars.fd"]
-    c += ["-device", "ich9-ahci,id=sata", "-device", "qemu-xhci,id=usb", "-device", "usb-tablet,bus=usb.0", "-device", "virtio-rng-pci", "-blockdev", json.dumps({"driver": "qcow2", "node-name": "disque", "discard": "unmap", "file": {"driver": "file", "filename": disque}}), "-device", ("virtio-blk-pci,drive=disque" if x else "ide-hd,bus=sata.0,drive=disque") + ",bootindex=" + ("2" if l.get("depuis_image") else "1")]
+    c += ["-device", "ich9-ahci,id=sata", "-device", "qemu-xhci,id=usb", "-device", "usb-tablet,bus=usb.0", "-device", "virtio-rng-pci", "-blockdev", json.dumps({"driver": "qcow2", "node-name": "disque", "discard": "unmap", "file": {"driver": "file", "filename": disque}}), "-device", ("virtio-blk-pci,drive=disque" if x else "ide-hd,bus=sata.0,drive=disque") + ",bootindex=2"]
     # le lecteur est en USB : en SATA, QEMU se fige si on met de côté pendant que le système démarre dessus
-    if l["iso"] and os.path.exists(l["iso"]): c += ["-blockdev", json.dumps({"driver": "raw", "node-name": "image", "read-only": True, "file": {"driver": "file", "filename": l["iso"]}}), "-device", "usb-bot,id=lecteur,bus=usb.0", "-device", "scsi-cd,bus=lecteur.0,drive=image,bootindex=" + ("1" if l.get("depuis_image") else "2")]
+    if l["iso"] and os.path.exists(l["iso"]):
+        v = vive(l); c += ["-blockdev", json.dumps({"driver": "qcow2", "node-name": "image", "file": {"driver": "file", "filename": v}} if v else {"driver": "raw", "node-name": "image", "read-only": True, "file": {"driver": "file", "filename": l["iso"]}})]
+        c += ["-device", "usb-storage,bus=usb.0,drive=image"] if v else ["-device", "usb-bot,id=lecteur,bus=usb.0", "-device", "scsi-cd,bus=lecteur.0,drive=image"]; c[-1] += ",bootindex=" + ("1" if l.get("depuis_image") or v and vierge(disque) else "3")      # un vieux PC n'essaie qu'un disque : tant que celui du labo est vierge, la clé passe devant
     c += ["-device", "virtio-vga" if x else "qxl-vga" if w else "VGA", "-spice", f"unix=on,addr={prise(l, 'spice')},disable-ticketing=on,agent-mouse=off,image-compression=off,seamless-migration=off,disable-agent-file-xfer=on", "-device", "virtio-serial-pci", "-chardev", "spicevmc,id=agent,name=vdagent", "-device", "virtserialport,chardev=agent,name=com.redhat.spice.0", "-audiodev", "spice,id=son", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=son"]
     c += ["-netdev", "user,id=net", "-device", ("virtio-net-pci" if x else "e1000e") + ",netdev=net,id=carte" + (",romfile=" if l["firmware"] != "bios" else "")]
     if sur: c += ["-chardev", f"socket,id=puce,path={prise(l, 'tpm')}", "-tpmdev", "emulator,id=tpm,chardev=puce", "-device", "tpm-crb,tpmdev=tpm"]
@@ -232,7 +246,7 @@ def attend_arret(l, s=30):
     return False
 def range_apres(l):
     """après l'extinction : ce qui devait être oublié l'est"""
-    if not en_marche(l) and not l["pose"] and os.path.exists(ici(l) + "/oubli.qcow2"): os.remove(ici(l) + "/oubli.qcow2")
+    if not en_marche(l) and not l["pose"] and os.path.exists(ici(l) + "/oubli.qcow2"): [os.path.exists(x) and os.remove(x) for x in (ici(l) + "/oubli.qcow2", ici(l) + "/vive.qcow2")]
 def bouton(l):
     with Qmp(l) as q: q("system_powerdown")
 def coupe(l):
@@ -273,20 +287,20 @@ def photographie(l):
         with Qmp(l) as q: q.photo("save", n)
         l.setdefault("photos", {})[n] = {k: l.get(k) for k in PUISSANCE}; garde(l)
     else:
-        img("snapshot", "-c", n, ici(l) + "/disque.qcow2"); v = ici(l) + "/vars.fd"; os.path.exists(v) and shutil.copyfile(v, f"{ici(l)}/{n}.fd")
+        [img("snapshot", "-c", n, d) for d in disques(l)]; v = ici(l) + "/vars.fd"; os.path.exists(v) and shutil.copyfile(v, f"{ici(l)}/{n}.fd")
     return n
 def revient(l, n):
     if en_marche(l): raise Souci("marche")
     p = next((p for p in photos(l) if p[0] == n), None)
     if not p: raise Souci("image")
-    l["pose"] and run("qemu-img", "snapshot", "-d", "pose", ici(l) + "/disque.qcow2"); l["pose"] = False; garde(l)
+    l["pose"] and [run("qemu-img", "snapshot", "-d", "pose", d) for d in disques(l)]; l["pose"] = False; garde(l)
     if p[2]: l.update(l.get("photos", {}).get(n, {})); return demarre(l, n)      # une photo prise en marche rend aussi les fenêtres ouvertes
-    img("snapshot", "-a", n, ici(l) + "/disque.qcow2"); v = f"{ici(l)}/{n}.fd"; os.path.exists(v) and shutil.copyfile(v, ici(l) + "/vars.fd")
+    [img("snapshot", "-a", n, d) for d in disques(l)]; v = f"{ici(l)}/{n}.fd"; os.path.exists(v) and shutil.copyfile(v, ici(l) + "/vars.fd")
 def oublie_photo(l, n):
     l.get("photos", {}).pop(n, None) and garde(l)
     if en_marche(l):
         with Qmp(l) as q: q.photo("delete", n)
-    else: run("qemu-img", "snapshot", "-d", n, ici(l) + "/disque.qcow2")
+    else: [run("qemu-img", "snapshot", "-d", n, d) for d in disques(l)]
     os.path.exists(f"{ici(l)}/{n}.fd") and os.remove(f"{ici(l)}/{n}.fd")
 # --- la clé d'échange : une fausse clé USB, que tous les systèmes savent lire
 def nom_fat(n): return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", n).strip(". ")[-120:] or "fichier"
