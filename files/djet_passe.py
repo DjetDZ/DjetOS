@@ -195,19 +195,15 @@ def fdroid(dit=lambda *_: None):
         return installe(f)
     finally: shutil.rmtree(d, True)
 # --- la fenêtre d'Android
-def fenetre():
-    r = subprocess.run(["xdotool", "search", "--onlyvisible", "--class", "^" + ECRAN + "$"], capture_output=True, text=True).stdout.split(); return r[-1] if r else ""
+def fenetre(): n = lis(RUN + "/djet-passe.fen"); return n if n.isdigit() else ""
 def devant(): f = fenetre(); f and subprocess.run(["xdotool", "windowactivate", f], capture_output=True)
-def habille(pid, titre):
-    """le nom et l'image de DjetOS à la place de ceux de Weston"""
+def habille(titre):
+    """le nom et l'image de DjetOS à la place de ceux de Weston ; il écrit le numéro de sa fenêtre dans le journal"""
     import gi; gi.require_version("Gdk", "3.0"); gi.require_version("GdkX11", "3.0"); from gi.repository import Gdk, GdkX11, GdkPixbuf
-    for _ in range(50):
-        r = subprocess.run(["xdotool", "search", "--name", "^Weston Compositor"], capture_output=True, text=True).stdout.split()
-        if r: break
-        time.sleep(.1)
-    else: return
-    subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", ECRAN, "--classname", ECRAN, r[-1]], capture_output=True)
-    try: x = GdkX11.X11Window.foreign_new_for_display(Gdk.Display.get_default(), int(r[-1])); x.set_icon_list([GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", n, n) for n in (16, 32, 48)]); x.set_title(titre); Gdk.Display.get_default().sync()
+    m = re.findall(r"x11 output .*window id (\d+)", lis(DOS + "/ecran"))
+    if not m: return
+    open(RUN + "/djet-passe.fen", "w").write(m[-1]); subprocess.run(["xdotool", "set_window", "--name", titre, "--icon-name", titre, "--class", ECRAN, "--classname", ECRAN, m[-1]], capture_output=True)
+    try: x = GdkX11.X11Window.foreign_new_for_display(Gdk.Display.get_default(), int(m[-1])); x.set_icon_list([GdkPixbuf.Pixbuf.new_from_file_at_size(ICI + "/logo.png", n, n) for n in (16, 32, 48)]); x.set_title(titre); Gdk.Display.get_default().sync()
     except Exception as e: print("image :", e)
 def porte(quoi):
     """reste là tant qu'Android tourne : ouvre sa fenêtre, le démarre, l'arrête quand la fenêtre se ferme"""
@@ -221,12 +217,12 @@ def porte(quoi):
     e = Gdk.Display.get_default(); m = e.get_primary_monitor() or e.get_monitor(0); z = m.get_workarea(); W_, H_ = taille((z.width, z.height)); print("clavier :", ecrit_clavier(), "taille :", W_, H_, flush=True)
     for f in glob.glob(f"{RUN}/{ECRAN}*"): os.remove(f)
     ses = att = None
-    we = subprocess.Popen(["weston", "--backend=x11-backend.so", "--renderer=" + ("pixman" if secours() else "gl"), "--shell=kiosk-shell.so", "--socket=" + ECRAN, f"--width={W_}", f"--height={H_}", "--idle-time=0", "--no-config"], stdin=subprocess.DEVNULL)
+    we = subprocess.Popen(["weston", "--backend=x11-backend.so", "--renderer=" + ("pixman" if secours() else "gl"), "--shell=kiosk-shell.so", "--socket=" + ECRAN, f"--width={W_}", f"--height={H_}", "--idle-time=0", "--no-config"], stdin=subprocess.DEVNULL, stdout=open(DOS + "/ecran", "w"), stderr=subprocess.STDOUT)
     try:
         for _ in range(100):
             if os.path.exists(f"{RUN}/{ECRAN}") or we.poll() is not None or fini: break
             time.sleep(.1)
-        habille(we.pid, "Android"); att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=subprocess.DEVNULL)
+        habille("Android"); att = subprocess.Popen([sys.executable, ICI + "/djet_passe_fen.py", "--patiente"], env={**env(), "GDK_BACKEND": "wayland", "PYTHONPATH": ICI}, stdin=subprocess.DEVNULL)
         j = DOS + "/session"; ses = subprocess.Popen([VRAI, "session", "start"], env={**env(), "PYTHONUNBUFFERED": "1"}, stdin=subprocess.DEVNULL, stdout=open(j, "w"), stderr=subprocess.STDOUT); pret_ = False
         while not fini and we.poll() is None and ses.poll() is None:
             if not pret_ and " is ready" in lis(j):
@@ -249,5 +245,5 @@ def porte(quoi):
                 p.terminate()
                 try: p.wait(5)
                 except subprocess.TimeoutExpired: p.kill()
-        for n in ("etat", "pid"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
+        for n in ("etat", "pid", "fen"): os.path.exists(f"{RUN}/djet-passe.{n}") and os.remove(f"{RUN}/djet-passe.{n}")
 if __name__ == "__main__" and sys.argv[1:2] == ["--porte"]: porte(sys.argv[2] if len(sys.argv) > 2 else "")
