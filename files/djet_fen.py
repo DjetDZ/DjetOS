@@ -1,17 +1,18 @@
 """La fenêtre commune des outils DjetOS : mêmes couleurs, mêmes cartes, mêmes boutons."""
-import sys, threading
+import os, sys, threading
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 from djet_langue import tr, sens
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.06); border-radius: 8px; padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.055); border-radius: 12px; border: 1px solid rgba(160,180,255,.09); padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
 def couleurs(plus=b""):
     p = Gtk.CssProvider(); p.load_from_data(CSS + plus); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+ICONE = os.path.basename(sys.argv[0])
 def V(e=6): return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=e)
 class Fen(Gtk.Window):
     def __init__(self, titre, w=760, h=640):
-        super().__init__(title=tr(titre)); self.set_default_size(w, h); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        super().__init__(title=tr(titre)); self.set_default_size(w, h); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name(ICONE if Gtk.IconTheme.get_default().has_icon(ICONE) else "djet-accueil"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.b = V(14); self.b.set_border_width(20); self.add(self.b); self.p = None
     def lab(self, t, c=None, brut=False, x=0): l = Gtk.Label(label=t if brut else tr(t), xalign=x, wrap=True); l.set_max_width_chars(80); c and [l.get_style_context().add_class(k) for k in c.split()]; return l
     def bouton(self, t, f, l=None, fort=False): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); l and l.add(x); return x

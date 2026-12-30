@@ -169,10 +169,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; }"""
 class Fen(Gtk.Window):
     def __init__(self, t=""):
-        super().__init__(title=tr("Le double"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None
+        super().__init__(title=tr("Le double"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-double"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); b.add(self.lab("Que veux-tu que je fasse ?", "titre")); b.add(self.lab("Par exemple : « range mes téléchargements », « trouve ma facture EDF », « rappelle-moi le four dans 20 minutes ». Je te montre d'abord ce que je vais faire.", "petit"))
         self.e = Gtk.Entry(text=t); self.e.connect("activate", lambda *_: self.go()); b.add(self.e); self.etat = self.lab("", "alerte"); b.add(self.etat); self.z = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); b.add(self.z)
         self.l = Gtk.Box(spacing=8); b.add(self.l); self.montre([(tr("Préparer"), self.go, True)] + ([(tr("Annuler la dernière fois"), self.defaire, False)] if os.path.exists(JOURNAL) else [])); self.show_all()

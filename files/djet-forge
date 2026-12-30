@@ -66,10 +66,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
 PROFILS = [("bureau", "Bureau et études"), ("creation", "Création"), ("jeu", "Jeu"), ("dev", "Développement"), ("ecole", "Enfants et école"), ("windows", "Logiciels Windows")]
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; }"""
 class Fen(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("La forge"), resizable=False); self.set_default_size(640, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        super().__init__(title=tr("La forge"), resizable=False); self.set_default_size(640, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-forge"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); self.b = b; b.add(self.lab("Fabrique ta propre édition", "titre")); b.add(self.lab("Pars de l'image DjetOS, ajoute tes logiciels et ton fond d'écran, puis mets le résultat sur une clé USB. Il faut 14 Go libres.", "petit"))
         g = Gtk.Grid(column_spacing=12, row_spacing=10); b.add(g); self.iso = Gtk.FileChooserButton(title="ISO", action=Gtk.FileChooserAction.OPEN); f = Gtk.FileFilter(); f.add_pattern("*.iso"); self.iso.add_filter(f); self.nom = Gtk.Entry(text="Mon DjetOS", hexpand=True); self.fond = Gtk.FileChooserButton(title=tr("Fond d'écran"), action=Gtk.FileChooserAction.OPEN); f = Gtk.FileFilter(); f.add_pixbuf_formats(); self.fond.add_filter(f); self.plus = Gtk.Entry(placeholder_text="krita, vlc, geany…")
         for i, (n, w) in enumerate((("Image DjetOS (.iso)", self.iso), ("Nom de ton édition", self.nom), ("Fond d'écran (facultatif)", self.fond), ("Autres logiciels (facultatif)", self.plus))): g.attach(self.lab(n), 0, i, 1, 1); g.attach(w, 1, i, 1, 1)

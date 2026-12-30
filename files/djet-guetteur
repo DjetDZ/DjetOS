@@ -92,11 +92,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 10px; padding: 12px; } .n0 { color: #4ade80; font-weight: bold; } .djet .n1 { color: #fbbf24; font-weight: bold; } .djet .n2 { color: #fb7185; font-weight: bold; } .djet .n0 { color: #4ade80; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 10px; padding: 12px; } .n0 { color: #4ade80; font-weight: bold; } .djet .n1 { color: #fbbf24; font-weight: bold; } .djet .n2 { color: #fb7185; font-weight: bold; } .djet .n0 { color: #4ade80; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Santé du PC"), resizable=False); self.set_default_size(620, 0); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.set_icon_name("djet-guetteur"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=22); self.add(b); e = charger(); r = sorted(e["releves"], key=lambda x: -x["niveau"]); pire = r[0]["niveau"] if r else 0
         def lab(t, c=None):
             l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(62); c and l.get_style_context().add_class(c); return l

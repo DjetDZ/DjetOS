@@ -31,11 +31,11 @@ def ouvrir():
     cmd = ["wine", "msiexec", "/i", F] if F.lower().endswith(".msi") else ["wine", F]
     p = subprocess.Popen(cmd, cwd=os.path.dirname(F), env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     return p.wait()
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .djet button { padding: 6px 14px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } .djet button { padding: 6px 14px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Logiciels Windows"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.set_icon_name("djet-windows"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(self.b); self.suite()
     def lab(self, t, c=None, brut=False):
         l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(60)

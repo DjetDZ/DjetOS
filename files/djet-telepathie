@@ -47,11 +47,11 @@ if a == ["--json"]:
 if a and a[0].startswith("-"): sys.exit(__doc__)
 from gi.repository import Gtk, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .carte.vise { background: rgba(34,211,238,.25); } .code { font-family: monospace; font-size: 17px; font-weight: bold; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .carte.vise { background: rgba(34,211,238,.25); } .code { font-family: monospace; font-size: 17px; font-weight: bold; }"""
 IC = {"phone": "phone", "smartphone": "phone", "tablet": "phone", "laptop": "computer-laptop", "desktop": "computer", "tv": "video-display"}
 class Fen(Gtk.Window):
     def __init__(self, fichiers):
-        super().__init__(title=tr("Télépathie"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        super().__init__(title=tr("Télépathie"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-telepathie"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.f = [Gio.File.new_for_path(os.path.abspath(x)).get_uri() for x in fichiers]; self.vu = None
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b); b.add(self.lab("Télépathie", "titre"))
         b.add(self.lab("Choisis à qui envoyer." if self.f else "Copie sur un appareil, colle sur l'autre. Ouvre cette fenêtre sur les deux PC, ou KDE Connect sur ton téléphone, reliés au même réseau. Tu peux aussi déposer un fichier sur un appareil.", "petit"))

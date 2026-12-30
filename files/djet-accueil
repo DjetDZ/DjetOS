@@ -21,7 +21,7 @@ PROFILS = [
     ("ecole", "Enfants et école", "GCompris, Stellarium, GeoGebra"),
 ]
 CSS = b"""
-.djet { background: linear-gradient(160deg, #0b1030, #290c3c); }
+.djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); }
 .djet label { color: #e6ebff; }
 .djet .titre { font-size: 24px; font-weight: bold; }
 .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; }
@@ -34,7 +34,7 @@ class Accueil(Gtk.Window):
         super().__init__(title=tr("Bienvenue dans DjetOS"))
         self.set_default_size(760, 0)
         self.set_position(Gtk.WindowPosition.CENTER_ALWAYS)
-        self.set_icon_from_file("/usr/share/djetos/logo.png")
+        self.set_icon_name("djet-accueil")
         self.get_style_context().add_class("djet")
         self.boutons = []
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=22)
@@ -116,11 +116,12 @@ class Accueil(Gtk.Window):
             ("Fabriquer une petite application", "Dis « noter mes pleins d'essence et voir ce que je dépense » : elle apparaît, prête à servir, dans ton menu.", [("Ouvrir L'étincelle", ["djet-etincelle"])]),
         ))
         page = onglet("apparence", "Apparence")
+        blocs(page, (("Un paysage qui suit le jour", "Aube, plein jour, soir, nuit étoilée : le fond d'écran suit la vraie lumière dehors.", [("Ouvrir L'horizon", ["djet-horizon"])]),))
         page.pack_start(self.label("Ton bureau", "section"), False, False, 0)
         choix = Gtk.Box(spacing=8, homogeneous=True)
         for nom, detail, cle in (("Classique", "Une barre en bas,\ncomme sous Windows", "classique"), ("Dock", "Barre en haut et dock,\ncomme sur Mac", "dock"), ("Minimal", "Une fine barre,\nle reste pour toi", "minimal")):
             b = Gtk.Button(); t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, border_width=8)
-            t.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file(f"/usr/share/djetos/bureau-{cle}.png")))
+            t.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(f"/usr/share/djetos/bureau-{cle}.png", 150, 100)))
             t.add(Gtk.Label(label=tr(nom))); d = Gtk.Label(label=tr(detail), justify=Gtk.Justification.CENTER); d.get_style_context().add_class("petit"); t.add(d)
             b.add(t); b.connect("clicked", lambda _b, c=cle: subprocess.Popen(["djet-style", "bureau", c])); choix.add(b)
         page.pack_start(choix, False, False, 0)

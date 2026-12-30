@@ -5,7 +5,7 @@ cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION);
 cp VERSION "$R/usr/share/djetos/version"
 (cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/keyrings/djetos-archive-keyring.gpg usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
   etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
-  usr/share/fonts/djetos usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
+  usr/share/fonts/djetos usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair usr/share/icons/hicolor/scalable/apps/djet-*.svg usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
 find "$P" -name __pycache__ -prune -exec rm -rf {} +
 cat > "$P/DEBIAN/control" <<O
@@ -43,8 +43,11 @@ if [ -d /run/systemd/system ]; then
   for u in /etc/systemd/system/djet-*.timer; do systemctl start "$(basename "$u")" || true; done
 fi
 command -v update-desktop-database >/dev/null && update-desktop-database -q || true
+# le menu de démarrage lit son thème dans /boot, seul endroit qu'il voit quand le disque est chiffré
+[ ! -d /boot/grub ] || [ "$(dpkg --print-architecture)" = arm64 ] || { mkdir -p /boot/grub/themes/djetos; cp /usr/share/djetos/grub/* /boot/grub/themes/djetos/; }
+command -v fc-cache >/dev/null && fc-cache /usr/share/fonts/djetos || true
 # l'écran de démarrage n'est refait que s'il a changé
-E=$(cat /usr/share/plymouth/themes/djetos/* 2>/dev/null | md5sum); mkdir -p /var/lib/djetos
+E=$(cat /usr/share/plymouth/themes/djetos/* /usr/share/djetos/grub/* 2>/dev/null | md5sum); mkdir -p /var/lib/djetos
 if [ -n "$2" ] && [ "$E" != "$(cat /var/lib/djetos/demarrage 2>/dev/null)" ]; then
   command -v update-initramfs >/dev/null && update-initramfs -u || true
   [ -e /boot/grub/grub.cfg ] && update-grub || true

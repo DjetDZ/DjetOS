@@ -27,12 +27,12 @@ def suivre():
 def mode(on):
     regle("xsettings", "/Xft/DPI", "int", 128 if on else -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 32 if on else 24)
     regle("xfce4-desktop", "/desktop-icons/single-click", "bool", "true" if on else "false"); regle("xfce4-desktop", "/desktop-icons/icon-size", "uint", 64 if on else 48)
-    regle("xfce4-panel", "/panels/panel-1/size", "uint", 56 if on else 40)
+    regle("xfce4-panel", "/panels/panel-1/size", "uint", 56 if on else 44)
     if on:
         open(ETAT, "w").close()
         for a in ("org.gnome.desktop.a11y.applications screen-keyboard-enabled true", "org.onboard.auto-show enabled true", "org.gnome.desktop.interface toolkit-accessibility true"): run("gsettings", "set", *a.split())
         if shutil.which("onboard"): subprocess.Popen(["onboard"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if shutil.which("touchegg"): subprocess.Popen(["touchegg"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if shutil.which("touchegg") and not run("pgrep", "-u", str(os.getuid()), "-x", "touchegg"): subprocess.Popen(["touchegg"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.Popen(["djet-tablette", "--suivre"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
         if os.path.exists(ETAT): os.remove(ETAT)

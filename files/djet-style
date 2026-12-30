@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Apparence de DjetOS.  djet-style bureau classique|dock|minimal   djet-style theme sombre|clair   djet-style acces contraste|normal"""
+"""Apparence de DjetOS.  djet-style bureau classique|dock|minimal   djet-style theme sombre|clair   djet-style acces contraste|normal   djet-style neuf (le nouvel habillage, une seule fois)"""
 import os, shutil, subprocess, sys
 CONF = os.path.expanduser("~/.config"); APPS = "/usr/share/applications"
 FAVORIS = ["thunar.desktop", "org.gnome.Epiphany.desktop", "libreoffice-writer.desktop", "abiword.desktop", "vlc.desktop", "org.gnome.Software.desktop", "djet-accueil.desktop"]
@@ -7,14 +7,13 @@ WHISKER = ("whiskermenu", {"button-icon": ("string", "/usr/share/djetos/logo.png
 VIDE = ("separator", {"expand": ("bool", "true"), "style": ("uint", "0")})
 ESPACE = ("separator", {"style": ("uint", "0")})
 FIN = [("systray", {"square-icons": ("bool", "true")}), ("pulseaudio", {}), ("clock", {"digital-date-format": ("string", "%x")})]
-E = "/usr/share/djetos-edition/wallpaper.png"; FOND = E if os.path.exists(E) else "/usr/share/djetos/wallpaper.png"   # édition fabriquée avec la forge
 def lanceurs(): return [("launcher", {"@": f}) for f in FAVORIS if os.path.exists(f"{APPS}/{f}")]
 # position : p=8 bas pleine largeur, p=6 haut, p=10 bas centré
 BUREAUX = {
-    "classique": [dict(p="p=8;x=0;y=0", long=100, taille=40, plugins=[WHISKER, *lanceurs()[:3], ("tasklist", {}), VIDE, *FIN])],
-    "dock": [dict(p="p=6;x=0;y=0", long=100, taille=28, plugins=[WHISKER, ("windowmenu", {}), VIDE, *FIN]),
+    "classique": [dict(p="p=8;x=0;y=0", long=100, taille=44, plugins=[WHISKER, *lanceurs()[:3], ("tasklist", {}), VIDE, *FIN])],
+    "dock": [dict(p="p=6;x=0;y=0", long=100, taille=30, plugins=[WHISKER, ("windowmenu", {}), VIDE, *FIN]),
              dict(p="p=10;x=0;y=0", long=1, taille=56, plugins=[*lanceurs(), ESPACE, ("tasklist", {"show-labels": ("bool", "false"), "grouping": ("uint", "1")})])],
-    "minimal": [dict(p="p=6;x=0;y=0", long=100, taille=26, plugins=[WHISKER, VIDE, ("clock", {"digital-date-format": ("string", "%x")}), VIDE, *FIN[:2]])],
+    "minimal": [dict(p="p=6;x=0;y=0", long=100, taille=28, plugins=[WHISKER, VIDE, ("clock", {"digital-date-format": ("string", "%x")}), VIDE, *FIN[:2]])],
 }
 def run(*c): return subprocess.run(c, capture_output=True, text=True)
 def regle(canal, prop, typ, *val):
@@ -44,7 +43,7 @@ def bureau(nom):
         regle("xfce4-panel", base + "/length", "uint", b["long"])
         regle("xfce4-panel", base + "/length-adjust", "bool", "true")
         regle("xfce4-panel", base + "/size", "uint", b["taille"])
-        regle("xfce4-panel", base + "/icon-size", "uint", max(16, b["taille"] - 14))
+        regle("xfce4-panel", base + "/icon-size", "uint", max(16, b["taille"] - (20 if b["taille"] > 40 and b["long"] == 100 else 12)))
         regle("xfce4-panel", base + "/plugin-ids", "[]int", *ids)
     subprocess.Popen(["xfce4-panel"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def theme(nom):
@@ -52,9 +51,6 @@ def theme(nom):
     regle("xsettings", "/Net/ThemeName", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
     regle("xsettings", "/Net/IconThemeName", "string", "Papirus-Dark" if s else "Papirus")
     regle("xfwm4", "/general/theme", "string", "DjetOS-Sombre" if s else "DjetOS-Clair")
-    fond = FOND if s else "/usr/share/djetos/wallpaper-clair.png"
-    for l in run("xfconf-query", "-c", "xfce4-desktop", "-l").stdout.split():
-        if l.endswith("/last-image"): regle("xfce4-desktop", l, "string", fond)
     run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-dark" if s else "default")
 def acces(nom):
     if nom == "contraste":
@@ -62,6 +58,15 @@ def acces(nom):
         regle("xsettings", "/Xft/DPI", "int", 132); regle("xsettings", "/Gtk/CursorThemeSize", "int", 48)
     else:
         regle("xsettings", "/Xft/DPI", "int", -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 24); theme("sombre")
+def neuf():
+    """la police et les cadres de l'habillage Horizon ; ce que tu as changé toi-même reste comme tu l'as mis"""
+    lu = lambda canal, p: run("xfconf-query", "-c", canal, "-p", p).stdout.strip()
+    if lu("xsettings", "/Gtk/FontName") in ("", "Sans 10", "DejaVu Sans 10", "Noto Sans 10") and run("fc-list", "Inter").stdout: regle("xsettings", "/Gtk/FontName", "string", "Inter 10")
+    if lu("xfwm4", "/general/title_font") in ("", "Sans Bold 9") and run("fc-list", "Inter").stdout: regle("xfwm4", "/general/title_font", "string", "Inter Semi-Bold 10")
+    if lu("xfwm4", "/general/button_layout") in ("", "O|SHMC"): regle("xfwm4", "/general/button_layout", "string", "O|HMC")
+    for p in ("/panels/panel-1", "/panels/panel-2"):
+        if lu("xfce4-panel", p + "/size") == "40" and lu("xfce4-panel", p + "/length") in ("100", "100.000000"): regle("xfce4-panel", p + "/size", "uint", 44); regle("xfce4-panel", p + "/icon-size", "uint", 24)
 if __name__ == "__main__":
+    if sys.argv[1:] == ["neuf"]: neuf(); sys.exit()
     try: {"bureau": bureau, "theme": theme, "acces": acces}[sys.argv[1]](sys.argv[2])
     except (KeyError, IndexError): sys.exit(__doc__)

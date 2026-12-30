@@ -59,10 +59,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 8px; padding: 8px 12px; } .djet .heure { color: #f472b6; font-weight: bold; } .djet viewport, .djet scrolledwindow { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.055); border-radius: 12px; border: 1px solid rgba(160,180,255,.09); padding: 8px 12px; } .djet .heure { color: #f472b6; font-weight: bold; } .djet viewport, .djet scrolledwindow { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("La plume")); self.set_default_size(700, 620); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        super().__init__(title=tr("La plume")); self.set_default_size(700, 620); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-plume"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=20); self.add(b); self.p = Gtk.Stack(); s = Gtk.StackSwitcher(stack=self.p, halign=Gtk.Align.CENTER); b.add(s); b.pack_start(self.p, True, True, 0)
         self.agenda(); self.contacts(); self.courrier(); self.show_all(); self.e.grab_focus(); GLib.timeout_add_seconds(60, self.maj)
     def lab(self, t, c=None, brut=False):

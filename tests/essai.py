@@ -33,9 +33,9 @@ try:
         except Exception: continue
         w, h = im.size
         im.save(f"essai-{mode}.png")
-        coin = im.getpixel((w - 8, 40)); barre = im.getpixel((w // 2, h - 6))
-        # fond d'écran bleu en haut à droite, barre des tâches gris foncé en bas
-        ok = ok + 1 if coin[2] > 120 and coin[0] < 60 and max(barre) < 80 and max(barre) - min(barre) < 25 and min(barre) > 25 else 0
+        # la barre du bureau : une bande bleu nuit unie en bas, différente du paysage juste au-dessus (qui change avec l'heure)
+        bande = [im.getpixel((int(w * x / 100), h - 8)) for x in range(35, 78, 4)]; dessus = im.getpixel((w // 2, h - 70))
+        ok = ok + 1 if all(abs(a - b) <= t for p in bande for a, b, t in zip(p, (25, 28, 54), (10, 11, 14))) and sum(abs(a - b) for a, b in zip(dessus, bande[4])) > 12 else 0
         if ok >= 3:
             print(f"{mode} : bureau affiché en {time.time() - debut:.0f} s")
             while time.time() - debut < limite + 120:   # le système dit lui-même si le réseau et les services vont bien

@@ -60,7 +60,7 @@ import threading, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Sauvegarder mes fichiers"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)

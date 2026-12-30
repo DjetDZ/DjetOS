@@ -1,14 +1,24 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; I=$PWD/iso; V=$(cat VERSION); [ "${VARIANTE:-complete}" = legere ] && V="$V-legere"
-mkdir -p "$I/casper" "$I/boot/grub"
+mkdir -p "$I/casper" "$I/boot/grub/themes/djetos" "$I/boot/grub/fonts"; cp "$R"/usr/share/djetos/grub/* "$I/boot/grub/themes/djetos/"; cp "$R/usr/share/grub/unicode.pf2" "$I/boot/grub/fonts/"
 rm -f "$I/casper/filesystem.squashfs" DjetOS-$V.iso
 cp "$R"/boot/vmlinuz-* "$I/casper/vmlinuz"; cp "$R"/boot/initrd.img-* "$I/casper/initrd"
 mksquashfs "$R" "$I/casper/filesystem.squashfs" -comp xz -noappend -no-progress
 cat > "$I/boot/grub/grub.cfg" <<O
 set timeout=6
 set menu_color_normal=white/black
-set menu_color_highlight=black/light-cyan
+set menu_color_highlight=white/blue
+if loadfont unicode; then
+  set gfxmode=auto
+  if [ "\$grub_platform" = pc ]; then insmod all_video; fi
+  insmod gfxterm
+  insmod gfxmenu
+  insmod jpeg
+  insmod png
+  terminal_output gfxterm
+  set theme=/boot/grub/themes/djetos/theme.txt
+fi
 menuentry "DjetOS $V" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip quiet splash ---
   initrd /casper/initrd
@@ -16,24 +26,24 @@ menuentry "DjetOS $V" {
 submenu "Other languages / Otros idiomas / Weitere Sprachen" {
   menuentry "English" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=en_US.UTF-8 keyboard-configuration/layoutcode=us quiet splash ---
     initrd /casper/initrd }
-  menuentry "Espanol" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
+  menuentry "Español" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=es_ES.UTF-8 keyboard-configuration/layoutcode=es quiet splash ---
     initrd /casper/initrd }
-  menuentry "Arabic" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
+  menuentry "Arabic / العربية" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=ar_DZ.UTF-8 keyboard-configuration/layoutcode=ara quiet splash ---
     initrd /casper/initrd }
   menuentry "Deutsch" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=de_DE.UTF-8 keyboard-configuration/layoutcode=de quiet splash ---
     initrd /casper/initrd }
   menuentry "Italiano" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=it_IT.UTF-8 keyboard-configuration/layoutcode=it quiet splash ---
     initrd /casper/initrd }
-  menuentry "Portugues" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=pt_PT.UTF-8 keyboard-configuration/layoutcode=pt quiet splash ---
+  menuentry "Português" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=pt_PT.UTF-8 keyboard-configuration/layoutcode=pt quiet splash ---
     initrd /casper/initrd }
   menuentry "Nederlands" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=nl_NL.UTF-8 keyboard-configuration/layoutcode=us quiet splash ---
     initrd /casper/initrd }
   menuentry "Polski" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=pl_PL.UTF-8 keyboard-configuration/layoutcode=pl quiet splash ---
     initrd /casper/initrd }
-  menuentry "Turkce" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=tr_TR.UTF-8 keyboard-configuration/layoutcode=tr quiet splash ---
+  menuentry "Türkçe" { linux /casper/vmlinuz boot=casper fsck.mode=skip locale=tr_TR.UTF-8 keyboard-configuration/layoutcode=tr quiet splash ---
     initrd /casper/initrd }
 }
-menuentry "DjetOS $V (mode sans echec)" {
+menuentry "DjetOS $V (mode sans échec)" {
   linux /casper/vmlinuz boot=casper fsck.mode=skip nomodeset ---
   initrd /casper/initrd
 }

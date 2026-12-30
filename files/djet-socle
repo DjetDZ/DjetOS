@@ -128,11 +128,11 @@ import threading, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .alerte { color: #fbbf24; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .alerte { color: #fbbf24; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Le socle"), resizable=False); self.set_default_size(560, 0); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.page()
+        self.set_icon_name("djet-socle"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.page()
     def lab(self, t, c=None):
         l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(60)
         if c: l.get_style_context().add_class(c)

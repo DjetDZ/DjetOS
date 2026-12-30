@@ -25,11 +25,11 @@ def installes():
     if "apt:steam-installer" in d: d.add("profil:jeu")
     return d
 def plat(t): return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .rayon { font-size: 17px; font-weight: bold; color: #22d3ee; } .nom { font-size: 16px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .rayon { font-size: 17px; font-weight: bold; color: #22d3ee; } .nom { font-size: 16px; font-weight: bold; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Boutique DjetOS")); self.set_default_size(940, 660); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.set_icon_name("djet-boutique"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=20); self.add(b); h = Gtk.Box(spacing=12); b.pack_start(h, False, False, 0)
         h.pack_start(self.lab(tr("Boutique DjetOS"), "titre"), False, False, 0); self.q = Gtk.SearchEntry(placeholder_text=tr("Chercher un logiciel")); self.q.connect("search-changed", lambda *_: self.dessine()); h.pack_end(self.q, False, False, 0)
         if GLib.find_program_in_path("gnome-software"):

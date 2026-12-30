@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+"""L'horizon : l'apparence de DjetOS.  djet-horizon (la fenêtre)  --pas (met le paysage à l'heure)  on|off (suivre le jour)  etat"""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos")
+import djet_horizon as Z
+a = sys.argv[1:]
+if a == ["--pas"]: Z.pas(); sys.exit()
+if a in (["on"], ["off"]): Z.conf(suit=a == ["on"]); Z.pas(); sys.exit()
+if a == ["etat"]: print("on" if Z.conf()["suit"] else "off"); sys.exit()
+if a: sys.exit(__doc__)
+from djet_fen import Fen, Gtk, GLib, V, ouvrir, tr
+from gi.repository import Gdk, GdkPixbuf
+import cairo, math
+NOMS = {"aube": "Aube", "jour": "Jour", "soir": "Soir", "nuit": "Nuit"}
+BUREAUX = (("classique", "Classique", "Une barre en bas,\ncomme sous Windows"), ("dock", "Dock", "Barre en haut et dock,\ncomme sur Mac"), ("minimal", "Minimal", "Une fine barre,\nle reste pour toi"))
+CSS = b""".djet .vue { padding: 5px; border-radius: 14px; border: 2px solid transparent; background: transparent; box-shadow: none; } .djet .vue:hover { background: rgba(255,255,255,.07); } .djet .vue.choisi { border-color: #2ab4ea; background: rgba(42,180,234,.12); }"""
+def ronde(f, w, h, r=10):
+    """une vignette aux coins ronds"""
+    p = GdkPixbuf.Pixbuf.new_from_file_at_scale(f, -1, h * 2, True); x = (p.get_width() - w * 2) / 2; s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w * 2, h * 2); c = cairo.Context(s); r *= 2
+    for cx, cy, a in ((w * 2 - r, r, -90), (w * 2 - r, h * 2 - r, 0), (r, h * 2 - r, 90), (r, r, 180)): c.arc(cx, cy, r, math.radians(a), math.radians(a + 90))
+    c.clip(); Gdk.cairo_set_source_pixbuf(c, p, -x, 0); c.paint(); s.set_device_scale(2, 2); return s
+class Horizon(Fen):
+    def __init__(self):
+        super().__init__("L'horizon", 780, 0); self.set_resizable(False); self.pret = False
+        self.b.add(self.lab("Le paysage", "section")); l = Gtk.Box(spacing=8, homogeneous=True); self.b.add(l); self.v = {}
+        for m in Z.MOMENTS: self.v[m] = self.vue(l, Z.image(m), NOMS[m], lambda m=m: self.fixe(m))
+        self.suit = self.choix("Le paysage suit l'heure du jour", "", lambda on: Z.conf(suit=on)); self.quand = self.suit[1]
+        self.accorde = self.choix("Fenêtres claires le jour, sombres la nuit", "Le changement se fait au lever et au coucher du soleil.", lambda on: Z.conf(accorde=on))
+        self.perso = Gtk.Box(spacing=12); self.perso.set_no_show_all(True); t = self.lab("Tu as choisi ta propre photo : elle reste en place.", "petit"); t.show(); b = self.bouton("Revenir au paysage", self.revient); b.show(); self.perso.pack_start(t, True, True, 0); self.perso.add(b); self.b.add(self.perso)
+        self.b.add(self.lab("Les fenêtres", "section")); l = Gtk.Box(spacing=8); self.b.add(l); self.th = {}
+        for k, n in (("sombre", "Sombre"), ("clair", "Clair")): self.th[k] = self.bouton(n, lambda k=k: self.theme(k), l)
+        self.b.add(self.lab("Ton bureau", "section")); l = Gtk.Box(spacing=8, homogeneous=True); self.b.add(l)
+        for k, n, d in BUREAUX: self.vue(l, f"{Z.ICI}/bureau-{k}.png", n, lambda k=k: subprocess.Popen(["djet-style", "bureau", k]), d, 116)
+        self.b.add(self.bouton("Voir, entendre, bouger autrement", lambda: subprocess.Popen(["djet-egal"])))
+        self.pret = True; self.montre(); GLib.timeout_add_seconds(60, lambda: (self.montre(), True)[1])
+    def vue(self, l, f, nom, fait, detail=None, h=92):
+        b = Gtk.Button(relief=Gtk.ReliefStyle.NONE); b.get_style_context().add_class("vue"); v = V(6); b.add(v); w = 168 if detail is None else 174
+        try: v.add(Gtk.Image.new_from_surface(ronde(f, w, h)))
+        except GLib.Error: pass
+        v.add(Gtk.Label(label=tr(nom)))
+        if detail: d = Gtk.Label(label=tr(detail), justify=Gtk.Justification.CENTER); d.get_style_context().add_class("petit"); v.add(d)
+        b.get_accessible().set_name(tr(nom)); b.connect("clicked", lambda *_: fait()); l.add(b); return b
+    def choix(self, nom, detail, fait):
+        l = Gtk.Box(spacing=12); i = Gtk.Switch(valign=Gtk.Align.CENTER); i.get_accessible().set_name(tr(nom)); t = V(0); t.add(self.lab(nom)); d = self.lab(detail, "petit"); t.add(d); l.add(i); l.pack_start(t, True, True, 0); self.b.add(l)
+        i.connect("notify::active", lambda *_: self.pret and (fait(i.get_active()), Z.pas(), self.montre())); return i, d
+    def fixe(self, m): Z.conf(suit=False, fixe=m); Z.remettre(); self.montre()
+    def revient(self): Z.remettre(); self.montre()
+    def theme(self, k): Z.conf(accorde=False); Z.run("djet-style", "theme", k); self.montre()
+    def montre(self):
+        """remet la fenêtre d'accord avec les réglages, sans les rejouer"""
+        self.pret = False; c = Z.conf(); n, la, lo = Z.lieu(); t = Z.maintenant(); m = Z.voulu(t, c); a, b = Z.lever_coucher(t, la, lo)
+        for k, v in self.v.items(): (v.get_style_context().add_class if k == m else v.get_style_context().remove_class)("choisi")
+        self.suit[0].set_active(c["suit"]); self.accorde[0].set_active(c["accorde"])
+        self.quand.set_text(tr("{0} : le soleil se lève à {1} et se couche à {2}. Rien n'est envoyé.").replace("{0}", n).replace("{1}", f"{a:%H:%M}").replace("{2}", f"{b:%H:%M}") if a and b else tr("{0} : ni lever ni coucher aujourd'hui, le paysage suit la lumière.").replace("{0}", n))
+        th = Z.sombre()
+        for k, x in self.th.items(): (x.get_style_context().add_class if th == "DjetOS-" + k.capitalize() else x.get_style_context().remove_class)("suggested-action")
+        self.perso.set_visible(any(not Z.a_nous(Z.run("xfconf-query", "-c", "xfce4-desktop", "-p", p).stdout.strip()) for p in Z.fonds())); self.pret = True
+if __name__ == "__main__": ouvrir(Horizon, CSS)

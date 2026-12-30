@@ -152,7 +152,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
 from djet_voix import dire
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .dit { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } levelbar block.filled { background: #22d3ee; border: none; } .djet button { padding: 6px 16px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .dit { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } levelbar block.filled { background: #22d3ee; border: none; } .djet button { padding: 6px 16px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Le murmure"), resizable=False, decorated=False); self.set_default_size(560, 0); self.set_keep_above(True); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)

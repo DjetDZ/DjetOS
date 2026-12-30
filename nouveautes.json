@@ -1,5 +1,71 @@
 [
  {
+  "version": "15.5",
+  "titre": "L'horizon",
+  "notes": {
+   "fr": [
+    "Un nouvel habillage : fenêtres arrondies, bleu nuit, et une icône dessinée pour chaque outil.",
+    "Le fond d'écran suit la vraie lumière du jour : aube, plein jour, soir, nuit étoilée.",
+    "Fenêtres claires le jour et sombres la nuit, si tu veux.",
+    "Les nouvelles images partent d'Ubuntu 26.04, suivi jusqu'en 2031."
+   ],
+   "en": [
+    "A new look: rounded windows, midnight blue, and a hand-drawn icon for every tool.",
+    "The wallpaper follows the real daylight: dawn, day, evening, starry night.",
+    "Light windows by day and dark at night, if you like.",
+    "New images start from Ubuntu 26.04, supported until 2031."
+   ],
+   "es": [
+    "Nuevo aspecto: ventanas redondeadas, azul noche y un icono dibujado para cada herramienta.",
+    "El fondo sigue la luz real del día: amanecer, día, atardecer, noche estrellada.",
+    "Ventanas claras de día y oscuras de noche, si quieres.",
+    "Las nuevas imágenes parten de Ubuntu 26.04, con soporte hasta 2031."
+   ],
+   "ar": [
+    "مظهر جديد: نوافذ مستديرة الزوايا وأزرق ليلي وأيقونة مرسومة لكل أداة.",
+    "تتبع الخلفية ضوء النهار الحقيقي: فجر ونهار ومساء وليل مرصّع بالنجوم.",
+    "نوافذ فاتحة نهارًا وداكنة ليلًا إن أردت.",
+    "الصور الجديدة مبنية على Ubuntu 26.04 المدعوم حتى 2031."
+   ],
+   "de": [
+    "Neues Aussehen: abgerundete Fenster, Nachtblau und ein eigenes Symbol für jedes Werkzeug.",
+    "Das Hintergrundbild folgt dem echten Tageslicht: Morgen, Tag, Abend, Sternennacht.",
+    "Helle Fenster am Tag, dunkle in der Nacht, wenn du willst.",
+    "Neue Images basieren auf Ubuntu 26.04, unterstützt bis 2031."
+   ],
+   "it": [
+    "Nuovo aspetto: finestre arrotondate, blu notte e un'icona disegnata per ogni strumento.",
+    "Lo sfondo segue la vera luce del giorno: alba, giorno, sera, notte stellata.",
+    "Finestre chiare di giorno e scure di notte, se vuoi.",
+    "Le nuove immagini partono da Ubuntu 26.04, supportato fino al 2031."
+   ],
+   "pt": [
+    "Novo visual: janelas arredondadas, azul-noite e um ícone desenhado para cada ferramenta.",
+    "O fundo segue a luz real do dia: amanhecer, dia, entardecer, noite estrelada.",
+    "Janelas claras de dia e escuras à noite, se quiseres.",
+    "As novas imagens partem do Ubuntu 26.04, com suporte até 2031."
+   ],
+   "nl": [
+    "Een nieuw uiterlijk: ronde vensters, nachtblauw en een getekend pictogram voor elk hulpmiddel.",
+    "De achtergrond volgt het echte daglicht: dageraad, dag, avond, sterrennacht.",
+    "Overdag lichte vensters en 's nachts donkere, als je wilt.",
+    "Nieuwe images zijn gebaseerd op Ubuntu 26.04, ondersteund tot 2031."
+   ],
+   "pl": [
+    "Nowy wygląd: zaokrąglone okna, granat nocy i narysowana ikona dla każdego narzędzia.",
+    "Tapeta podąża za prawdziwym światłem dnia: świt, dzień, wieczór, gwiaździsta noc.",
+    "Jasne okna w dzień, ciemne w nocy, jeśli chcesz.",
+    "Nowe obrazy bazują na Ubuntu 26.04, wspieranym do 2031 roku."
+   ],
+   "tr": [
+    "Yeni görünüm: yuvarlak pencereler, gece mavisi ve her araç için çizilmiş bir simge.",
+    "Duvar kâğıdı gerçek gün ışığını izler: şafak, gündüz, akşam, yıldızlı gece.",
+    "İstersen gündüz açık, gece koyu pencereler.",
+    "Yeni kalıplar 2031'e kadar desteklenen Ubuntu 26.04 üzerine kurulu."
+   ]
+  }
+ },
+ {
   "version": "15.3",
   "titre": "Le passe-mondes",
   "notes": {

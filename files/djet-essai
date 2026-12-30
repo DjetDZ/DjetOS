@@ -50,7 +50,7 @@ ETAPES = [
  ("Luminosite", "La luminosité", "Essaie les touches de luminosité et de volume du clavier. Marchent-elles ?", None, None, PORTABLE),
 ]
 ETAPES = [e[:5] for e in ETAPES if e[5]]
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 24px; font-weight: bold; }
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 24px; font-weight: bold; }
 .quest { font-size: 17px; } .petit { color: #aab4dc; } .etape { color: #22d3ee; font-weight: bold; } .djet button { padding: 8px 18px; }"""
 class Essai(Gtk.Window):
     def __init__(self):

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """La veille : chaque mois, les services dont DjetOS dépend répondent-ils toujours comme prévu ?
 Rend 1 si l'un d'eux a changé, fermé, ou si la base approche de sa fin."""
-import csv, datetime, json, os, re, socket, ssl, struct, subprocess, sys, urllib.error, urllib.request
+import csv, datetime, json, os, re, socket, ssl, struct, subprocess, sys, urllib.error, urllib.request, lzma
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = R + "/files"; ratés = []
 def lire(f): return open(f, encoding="utf-8").read()
 def ouvre(u, **h): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "DjetOS-veille github.com/DjetDZ/DjetOS", **h}), timeout=40)
@@ -38,9 +38,15 @@ def famille(ip): return lambda: None if dns(ip, "wikipedia.org") else "ne répon
 def strict(nom, ip): return lambda: None if ip in dns("1.1.1.1", nom) else f"{nom} ne vaut plus {ip}"
 def paquets():
     t = lire(F + "/djet-admin"); P = {x for m in re.findall(r'P="([^"]+)"', t) for x in m.split() if ":" not in x and x != "wine32"} | set(re.search(r"--no-install-recommends (retroarch[^;]+?) ;;", t)[1].split()) | set(lire(R + "/dependances.txt").split())
-    M = [p for p in sorted(P) if not re.search(r"Candidat[e]?:\s*[0-9]", subprocess.run(["apt-cache", "policy", p], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout)]; return "introuvables : " + ", ".join(M) if M else None
+    r = []      # les deux Ubuntu en service : celle des images, et celle des PC installés avant
+    for suite in ("resolute", "noble"):
+        N = set()
+        for c in ("main", "restricted", "universe", "multiverse"): t = lzma.decompress(ouvre(f"http://archive.ubuntu.com/ubuntu/dists/{suite}/{c}/binary-amd64/Packages.xz").read()).decode(); N |= set(re.findall(r"^Package: (\S+)", t, re.M)) | {x.split()[0] for l in re.findall(r"^Provides: (.+)", t, re.M) for x in l.split(", ")}
+        M = sorted(P - N); r += [f"{suite} : " + ", ".join(M)] if M else []
+    return "introuvables dans " + " ; ".join(r) if r else None
 def base():
-    c = "noble"; l = next(l for l in csv.DictReader(lire("/usr/share/distro-info/ubuntu.csv").splitlines()) if l["series"] == c); j = (datetime.date.fromisoformat(l["eol-server"]) - datetime.date.today()).days; return None if j > 365 else f"plus que {j} jours de corrections : passer DjetOS à la base suivante"
+    L = {l["series"]: datetime.date.fromisoformat(l["eol-server"]) for l in csv.DictReader(lire("/usr/share/distro-info/ubuntu.csv").splitlines()) if l["series"] in ("noble", "resolute") and l["eol-server"]}; a = datetime.date.today()
+    r = [f"{c} : plus que {(d - a).days} jours de corrections" for c, d in L.items() if (d - a).days < 365]; return " ; ".join(r) + ", passer DjetOS à la base suivante" if r else None
 def depot():
     j = json.load(ouvre("https://raw.githubusercontent.com/DjetDZ/DjetOS/depot/nouveautes.json")); t = ouvre("https://raw.githubusercontent.com/DjetDZ/DjetOS/depot/dists/stable/InRelease").read(); r = subprocess.run(["gpgv", "--keyring", F + "/djetos-archive-keyring.gpg"], input=t, capture_output=True); return None if j and r.returncode == 0 else "signature refusée"
 def boutique(i): return lambda: ouvre(f"https://flathub.org/api/v2/appstream/{i}").read(1) and None

@@ -52,8 +52,8 @@ FICHES = [
  ("J'ai du mal à lire l'écran", "lire gros petit texte vue voir contraste aveugle malvoyant accessibilite police grand",
   "Je peux agrandir le texte et renforcer le contraste, ou lire l'écran à voix haute.",
   [("Grand texte contrasté", "djet-style acces contraste"), ("Affichage normal", "djet-style acces normal"), ("Lecture de l'écran", "orca --replace"), ("Clavier à l'écran", "onboard")], ""),
- ("Changer l'apparence", "theme apparence couleur fond bureau barre style clair sombre windows mac look",
-  "Choisis la disposition et les couleurs qui te plaisent.", [("Ouvrir l'assistant", "djet-accueil")], ""),
+ ("Changer l'apparence", "theme apparence couleur fond ecran paysage photo bureau barre style clair sombre windows mac look horizon",
+  "Choisis la disposition et les couleurs qui te plaisent.", [("Ouvrir L'horizon", "djet-horizon")], ""),
  ("Ouvrir un logiciel Windows", "logiciel programme exe msi windows wine ouvrir office photoshop setup",
   "Double-clique sur le fichier .exe ou .msi. La première fois, DjetOS installe Wine, le traducteur nécessaire. Beaucoup de logiciels marchent, pas tous.",
   [("Ouvrir un logiciel Windows", "djet-windows")], ""),
@@ -114,14 +114,14 @@ if len(sys.argv) > 1 and sys.argv[1] == "--texte":
 import os, threading, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; }
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; }
 .titre { font-size: 22px; font-weight: bold; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 16px; }
 .nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .djet entry { font-size: 17px; padding: 10px; } .diag { color: #fbd38d; }"""
 sens(Gtk)
 class Aide(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("La voix, l'aide de DjetOS")); self.set_default_size(720, 580); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet")
+        self.set_icon_name("djet-aide"); self.get_style_context().add_class("djet")
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
         b.add(self.lab("Que se passe-t-il ?", "titre"))
         h = Gtk.Box(spacing=10); self.q = Gtk.Entry(placeholder_text=tr("Écris comme tu parles : « je n'ai plus de son »"))

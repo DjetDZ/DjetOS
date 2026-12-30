@@ -83,10 +83,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .code { font-family: monospace; font-size: 14px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet .section { font-weight: bold; color: #22d3ee; } .djet .alerte { color: #fbbf24; } .carte { background: rgba(255,255,255,.06); border-radius: 10px; padding: 12px; } .carte.demande { background: rgba(251,191,36,.16); } .code { font-family: monospace; font-size: 14px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("La nuée"), resizable=False); self.set_default_size(620, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.vu = None; self.occupe = False; self.page(); GLib.timeout_add(2500, self.maj)
+        super().__init__(title=tr("La nuée"), resizable=False); self.set_default_size(620, 0); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-nuee"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit); self.b = None; self.vu = None; self.occupe = False; self.page(); GLib.timeout_add(2500, self.maj)
     def lab(self, t, c=None):
         l = Gtk.Label(label=tr(t), xalign=0, wrap=True); l.set_max_width_chars(64); c and l.get_style_context().add_class(c); return l
     def bouton(self, t, f, fort=False, l=None): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); (l or self.b).add(x)

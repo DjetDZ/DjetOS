@@ -10,6 +10,8 @@ if [ ! -e "$c/djetos-fond-ok" ]; then
   done
   touch "$c/djetos-fond-ok"
 fi
+[ -e "$c/djetos-habillage-ok" ] || { djet-style neuf; touch "$c/djetos-habillage-ok"; }
+djet-horizon --pas
 if [ "$USER" = partage ]; then   # compte partagé : rien à verrouiller
   xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
 fi

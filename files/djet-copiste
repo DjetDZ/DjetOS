@@ -114,7 +114,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
 from djet_voix import dire, manque
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet textview text { background: #0a0d22; color: #e6ebff; } .djet textview { font-size: 15px; } .djet .rouge { background: #b91c4a; color: white; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet textview text { background: #0a0d22; color: #e6ebff; } .djet textview { font-size: 15px; } .djet .rouge { background: #b91c4a; color: white; }"""
 CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def lab(t, c=None):
     l = Gtk.Label(label=tr(t), xalign=0, wrap=True); c and l.get_style_context().add_class(c); return l
@@ -137,7 +137,7 @@ class Barre(Gtk.Window):
     def fin(self): self.m.stop(); GLib.timeout_add(700, self.destroy)
 class Fen(Gtk.Window):
     def __init__(self, fichiers=(), capture=False):
-        super().__init__(title=tr("Le copiste")); self.set_default_size(700, 520); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None; self.lecture = None
+        super().__init__(title=tr("Le copiste")); self.set_default_size(700, 520); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name("djet-copiste"); self.get_style_context().add_class("djet"); self.connect("destroy", self.quitte); self.m = None; self.lecture = None
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=20); self.add(b); b.add(lab("Le copiste", "titre")); b.add(lab("Donne-moi une photo, un scan ou un PDF, j'en sors le texte. Ou parle, je l'écris.", "petit"))
         l = Gtk.Box(spacing=8); b.add(l); self.b(l, "Image ou PDF…", self.choisir); self.b(l, "Zone de l'écran", self.zone); self.micro = self.b(l, "Dicter", self.dicter)
         self.v = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=12, right_margin=12, top_margin=10, bottom_margin=10); s = Gtk.ScrolledWindow(); s.add(self.v); b.pack_start(s, True, True, 0); self.t = self.v.get_buffer()

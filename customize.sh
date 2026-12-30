@@ -11,11 +11,16 @@ mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
 # matériel de centres de données ou de téléphones : jamais dans un PC
-EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom/sm* qcom/qcm* qcom/qcs* qcom/qrb* qcom/sa* qcom/sdm* qcom/venus* qcom/vpu*"
-[ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k qcom"
+EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom"
+[ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k"
 [ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
 : > "$R/etc/dpkg/dpkg.cfg.d/djetos"
 for e in $EXCLUS; do echo "path-exclude=/usr/lib/firmware/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -rf "$R"/usr/lib/firmware/$e; done
+# gestes à trois et quatre doigts sur le pavé tactile : Ubuntu 26.04 ne fournit plus Touchégg, son auteur si (GPL-3)
+if [ "$VARIANTE" != pi ] && [ "$BASE" != noble ]; then
+  T=touchegg_2.0.18_amd64.deb; mkdir -p cache; [ -e "cache/$T" ] || curl -fsSL --retry 3 -o "cache/$T" "https://github.com/JoseExposito/touchegg/releases/download/2.0.18/$T"
+  echo "8e76be8b3bcbd62f0710b8686d896aa9abe22de3a81ab8c4013799ca8522ab5c  cache/$T" | sha256sum -c --quiet && cp "cache/$T" "$R/tmp/touchegg.deb"
+fi
 chroot "$R" env VARIANTE="$VARIANTE" BASE="$BASE" bash -euo pipefail <<'C'
 . /tmp/proxy.sh
 export DEBIAN_FRONTEND=noninteractive
@@ -25,7 +30,7 @@ LOURD="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 
 [ "$VARIANTE" = legere ] && LOURD="abiword gnumeric synaptic"
 # spice-vdagent : quand DjetOS est lui-même dans une machine virtuelle, l'écran et le copier-coller suivent
 # quotidien : imprimantes et scanners sans pilote, aperçus, archives, disques, vidéo accélérée
-QUOTIDIEN="alsa-utils spice-vdagent alsa-topology-conf avahi-daemon libnss-mdns ipp-usb cups-browsed sane-utils sane-airscan powermgmt-base earlyoom smartmontools tumbler thunar-archive-plugin 7zip unzip xfce4-taskmanager xfce4-clipman-plugin gnome-disk-utility gnome-calculator catfish plocate bash-completion nano less man-db dnsmasq-base nftables va-driver-all mesa-vulkan-drivers iio-sensor-proxy touchegg usb-modeswitch modemmanager mobile-broadband-provider-info hunspell-fr network-manager-openvpn-gnome smbclient"
+QUOTIDIEN="alsa-utils spice-vdagent alsa-topology-conf avahi-daemon libnss-mdns ipp-usb cups-browsed sane-utils sane-airscan powermgmt-base earlyoom smartmontools tumbler thunar-archive-plugin 7zip unzip xfce4-taskmanager xfce4-clipman-plugin gnome-disk-utility gnome-calculator catfish plocate bash-completion nano less man-db dnsmasq-base nftables va-driver-all mesa-vulkan-drivers iio-sensor-proxy usb-modeswitch modemmanager mobile-broadband-provider-info hunspell-fr network-manager-openvpn-gnome smbclient"
 [ "$VARIANTE" != pi ] && QUOTIDIEN="$QUOTIDIEN thermald fwupd bolt fprintd libpam-fprintd"
 if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN ffmpeg restic steam-devices x11-utils gstreamer1.0-gtk3 evolution gir1.2-ecal-2.0 gir1.2-ebook-1.2 gir1.2-ebookcontacts-1.2 gir1.2-edataserver-1.2 syncthing tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-ara $(for c in deu ita por nld pol tur; do printf "tesseract-ocr-%s " $c; done) $(for c in de it pt nl pl tr; do printf "libreoffice-l10n-%s " $c; done) hunspell-de-de hunspell-it hunspell-pt-pt hunspell-nl hunspell-pl hunspell-tr xdotool gocryptfs xserver-xephyr matchbox-window-manager printer-driver-gutenprint printer-driver-splix printer-driver-brlaser hplip simple-scan heif-gdk-pixbuf libheif-plugin-libde265 webp-pixbuf-loader tumbler-plugins-extra ffmpegthumbnailer fonts-noto-core fonts-noto-cjk fonts-liberation gparted hunspell-es hunspell-ar libreoffice-l10n-es libreoffice-l10n-ar libreoffice-l10n-en-gb nvidia-prime switcheroo-control python3-numpy"; fi
 [ "$VARIANTE" = pi ] && QUOTIDIEN=${QUOTIDIEN/ nvidia-prime switcheroo-control/}
@@ -37,6 +42,7 @@ TOUT="$LOURD $PC $QUOTIDIEN $LANGUES gir1.2-gstreamer-1.0 gstreamer1.0-plugins-g
 VOULUS=""; N=0; for p in $TOUT; do c=$(LC_ALL=C apt-cache policy "$p" | sed -n 's/^ *Candidate: *//p'); if [ -n "$c" ] && [ "$c" != "(none)" ]; then VOULUS="$VOULUS $p"; else echo "ABSENT de $BASE : $p"; N=$((N+1)); fi; done
 [ $N -le 8 ] || { echo "Trop de paquets absents : $N"; exit 1; }
 apt-get install -y --no-install-recommends $VOULUS
+[ ! -e /tmp/touchegg.deb ] || apt-get install -y --no-install-recommends /tmp/touchegg.deb
 # noyau récent pour les PC récents
 if [ "$VARIANTE" != pi ] && [ "$BASE" = noble ] && ! dpkg -s linux-image-generic-hwe-24.04 >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends linux-image-generic-hwe-24.04
@@ -70,9 +76,9 @@ printf 'Section "InputClass"\n  Identifier "Pave tactile DjetOS"\n  MatchIsTouch
 printf 'ALGO=zstd\nPERCENT=50\n' > "$R/etc/default/zramswap"
 
 # --- 2.0 assistant, mode jeu, retour arrière ---
-install -m755 files/djet-admin files/djet-installer files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible files/djet-socle files/djet-eveil files/djet-copiste files/djet-double files/djet-telepathie files/djet-passeur files/djet-nuee files/djet-galaxie files/djet-plume files/djet-tresor files/djet-album files/djet-majordome files/djet-studio files/djet-arcade files/djet-mentor files/djet-etincelle files/djet-egal files/djet-bouee files/djet-refuge files/djet-atlas files/djet-bibliotheque files/djet-scene files/djet-rouages files/djet-ruche files/djet-labo files/djet-passe-mondes files/djet-android files/djet-partage files/djet-phenix files/djet-sentinelle files/djet-miroir "$R/usr/local/bin/"
+install -m755 files/djet-admin files/djet-installer files/djet-jeu files/djet-accueil files/djet-live files/djet-point files/djet-materiel files/djet-reparer files/djet-style files/djet-horizon files/djet-aide files/djet-reglages files/djet-sauvegarde files/djet-essai files/djet-windows files/djet-maj files/djet-guetteur files/djet-console files/djet-famille files/djet-boutique files/djet-forge files/djet-tablette files/djet-ecoute files/djet-dire files/djet-modele files/djet-cerveau files/djet-vitesse files/djet-si files/djet-coffre files/djet-bulle files/djet-invisible files/djet-socle files/djet-eveil files/djet-copiste files/djet-double files/djet-telepathie files/djet-passeur files/djet-nuee files/djet-galaxie files/djet-plume files/djet-tresor files/djet-album files/djet-majordome files/djet-studio files/djet-arcade files/djet-mentor files/djet-etincelle files/djet-egal files/djet-bouee files/djet-refuge files/djet-atlas files/djet-bibliotheque files/djet-scene files/djet-rouages files/djet-ruche files/djet-labo files/djet-passe-mondes files/djet-android files/djet-partage files/djet-phenix files/djet-sentinelle files/djet-miroir "$R/usr/local/bin/"
 install -m644 files/djetos-bulle.apparmor "$R/etc/apparmor.d/djetos-bulle"
-mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/djet_ordres.py files/djet_moteur.py files/djet_dates.py files/djet_agenda.py files/djet_fen.py files/djet_tresor.py files/djet_lieux.py files/villes.gz files/djet_album.py files/djet_meteo.py files/djet_studio.py files/djet_jeux.py files/djet_mentor.py files/mentor.json files/djet_etincelle.py files/rond.svg files/djet_phenix.py files/djet_egal.py files/djet_bouee.py files/djet_refuge.py files/djet_atlas.py files/djet_biblio.py files/djet_scene.py files/djet_scene_fen.py files/djet_rouages.py files/djet_rouages_fen.py files/djet_ruche.py files/djet_ruche_fen.py files/djet_labo.py files/djet_labo_fen.py files/djet_passe.py files/djet_passe_fen.py files/djet_passe_colle.py files/clavier-android.kcm files/waydroid.gpg files/fdroid.gpg files/djet_biblio_fen.py files/lecteur.js files/readability.js files/djet_atlas_fen.py files/djet_carte.py files/cartes.json files/monde.map files/djet_sentinelle.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
+mkdir -p "$R/usr/share/djetos/langues"; install -m644 files/djet_langue.py files/djet_voix.py files/djet_ordres.py files/djet_moteur.py files/djet_dates.py files/djet_agenda.py files/djet_fen.py files/djet_horizon.py files/djet_tresor.py files/djet_lieux.py files/villes.gz files/djet_album.py files/djet_meteo.py files/djet_studio.py files/djet_jeux.py files/djet_mentor.py files/mentor.json files/djet_etincelle.py files/rond.svg files/djet_phenix.py files/djet_egal.py files/djet_bouee.py files/djet_refuge.py files/djet_atlas.py files/djet_biblio.py files/djet_scene.py files/djet_scene_fen.py files/djet_rouages.py files/djet_rouages_fen.py files/djet_ruche.py files/djet_ruche_fen.py files/djet_labo.py files/djet_labo_fen.py files/djet_passe.py files/djet_passe_fen.py files/djet_passe_colle.py files/clavier-android.kcm files/waydroid.gpg files/fdroid.gpg files/djet_biblio_fen.py files/lecteur.js files/readability.js files/djet_atlas_fen.py files/djet_carte.py files/cartes.json files/monde.map files/djet_sentinelle.py files/boutique.json files/modeles.json "$R/usr/share/djetos/"; install -m644 files/langues/*.json "$R/usr/share/djetos/langues/"
 mkdir -p "$R/usr/share/djetos/itineraires"; install -m644 files/itineraires/* "$R/usr/share/djetos/itineraires/"
 mkdir -p "$R/etc/systemd/user/timers.target.wants"
 printf '[Unit]\nDescription=Sauvegarde quotidienne DjetOS\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-sauvegarde --auto\n' > "$R/etc/systemd/user/djet-sauvegarde.service"
@@ -91,6 +97,9 @@ unite system/djet-miroir.service '[Unit]\nDescription=Mise à jour dans le jumea
 unite system/djet-miroir.timer '[Unit]\nDescription=Mise à jour dans le jumeau\n[Timer]\nOnBootSec=25min\nOnUnitActiveSec=1d\n[Install]\nWantedBy=timers.target\n'
 unite user/djet-miroir-avis.service '[Unit]\nDescription=Avis du miroir\nConditionPathExists=/boot/djetos-miroir/etat.json\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-miroir --avis\n'
 unite user/djet-miroir-avis.timer '[Unit]\nDescription=Avis du miroir\n[Timer]\nOnStartupSec=2min\n[Install]\nWantedBy=timers.target\n'
+unite user/djet-horizon.service '[Unit]\nDescription=Le paysage suit la lumière du jour\nConditionPathExists=/usr/bin/xfconf-query\n[Service]\nType=oneshot\nNice=10\nExecStart=/usr/local/bin/djet-horizon --pas\n'
+unite user/djet-horizon.timer '[Unit]\nDescription=Le paysage suit la lumière du jour\n[Timer]\nOnCalendar=*:0/10\nAccuracySec=1min\n[Install]\nWantedBy=timers.target\n'
+ln -sf ../djet-horizon.timer "$R/etc/systemd/user/timers.target.wants/djet-horizon.timer"
 ln -sf ../djet-miroir-avis.timer "$R/etc/systemd/user/timers.target.wants/djet-miroir-avis.timer"
 unite system/djet-sentinelle.service '[Unit]\nDescription=Bilan de sécurité\n[Service]\nType=oneshot\nNice=15\nIOSchedulingClass=idle\nTimeoutStartSec=45min\nExecStart=/usr/local/bin/djet-sentinelle --releve\n'
 unite system/djet-sentinelle.timer '[Unit]\nDescription=Bilan de sécurité\n[Timer]\nOnBootSec=6min\nOnUnitActiveSec=3h\n[Install]\nWantedBy=timers.target\n'
@@ -185,7 +194,7 @@ for x in "blueman bluetooth blueman-applet" "print-applet imprimante system-conf
   [ -e "$R/etc/xdg/autostart/$1.desktop" ] && printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/usr/local/bin/djet-si %s %s\nNoDisplay=true\n' "$1" "$2" "$3" > "$R/etc/xdg/xdg-xfce/autostart/$1.desktop"
 done; true
 # menu de démarrage : court, sauf si Windows est là
-printf "if lsblk -no FSTYPE 2>/dev/null | grep -qiE 'ntfs|bitlocker'; then GRUB_TIMEOUT=8; else GRUB_TIMEOUT=3; fi\n" > "$R/etc/default/grub.d/50-djetos.cfg"
+printf "if lsblk -no FSTYPE 2>/dev/null | grep -qiE 'ntfs|bitlocker'; then GRUB_TIMEOUT=8; else GRUB_TIMEOUT=3; fi\nif [ -e /boot/grub/themes/djetos/theme.txt ]; then GRUB_THEME=/boot/grub/themes/djetos/theme.txt; fi\n" > "$R/etc/default/grub.d/50-djetos.cfg"
 # 7.5 le socle : le passage à l'Ubuntu suivant se fait au redémarrage, sans session ouverte
 cat > "$S/djet-socle.service" <<'O'
 [Unit]
@@ -221,6 +230,7 @@ printf '[Desktop Entry]\nType=Application\nName=Le labo\nComment=Essaie un autre
 [ "$VARIANTE" = pi ] && rm "$R/usr/share/applications/djet-labo.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Le passe-mondes\nComment=Les applis Android à côté de tes logiciels.\nExec=/usr/local/bin/djet-passe-mondes %%f\nIcon=phone\nCategories=Utility;System;Emulator;\nMimeType=application/vnd.android.package-archive;\nKeywords=android;apk;appli;téléphone;play;store;google;fdroid;mobile;\n' > "$R/usr/share/applications/djet-passe-mondes.desktop"
 [ "$VARIANTE" = pi ] && rm "$R/usr/share/applications/djet-passe-mondes.desktop"
+printf '[Desktop Entry]\nType=Application\nName=L’horizon\nComment=Le paysage, les couleurs et la forme de ton bureau\nExec=/usr/local/bin/djet-horizon\nIcon=djet-horizon\nCategories=Settings;\nKeywords=fond;thème;apparence;couleurs;bureau;\n' > "$R/usr/share/applications/djet-horizon.desktop"
 mkdir -p "$R/usr/share/fonts/djetos"; install -m644 files/polices/* "$R/usr/share/fonts/djetos/"; chroot "$R" fc-cache -f >/dev/null 2>&1 || true
 printf '[Desktop Entry]\nType=Application\nName=L’étincelle\nName[en]=The Spark\nName[es]=La Chispa\nName[ar]=الشرارة\nComment=Décris une petite application, DjetOS la fabrique\nExec=/usr/local/bin/djet-etincelle\nIcon=applications-development\nCategories=Utility;\nKeywords=créer;application;carnet;calculatrice;minuteur;compteur;\n' > "$R/usr/share/applications/djet-etincelle.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Le mentor\nName[en]=The Mentor\nName[es]=El Mentor\nName[ar]=المرشد\nComment=Réviser, apprendre à coder, se faire aider pour les devoirs\nExec=/usr/local/bin/djet-mentor %%f\nIcon=accessories-dictionary\nCategories=Education;\nKeywords=école;devoirs;réviser;cartes;python;coder;leçon;\n' > "$R/usr/share/applications/djet-mentor.desktop"
@@ -289,62 +299,15 @@ grep -q digital-date-format "$P" || sed -i 's|<property name="\(plugin-[0-9]*\)"
 
 # --- 0.3 identité ---
 B="$R/usr/share/djetos"; mkdir -p "$B"
-python3 -I - "$B" <<'P'
-import sys
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
-out=sys.argv[1]; F="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-def logo(s):
-    im=Image.new("RGBA",(s*4,s*4),(0,0,0,0)); d=ImageDraw.Draw(im); n=s*4
-    d.ellipse((0,0,n-1,n-1),fill=(34,211,238,255))
-    d.ellipse((n*.07,n*.07,n*.93,n*.93),fill=(16,20,48,255))
-    d.text((n/2,n/2),"D",font=ImageFont.truetype(F,int(n*.6)),fill="white",anchor="mm")
-    d.ellipse((n*.74,n*.10,n*.90,n*.26),fill=(244,114,182,255))
-    return im.resize((s,s),Image.LANCZOS)
-logo(256).save(out+"/logo.png")
-W,H=1920,1080
-im=Image.new("RGB",(W,H)); d=ImageDraw.Draw(im)
-for y in range(H):
-    t=y/H; d.line([(0,y),(W,y)],fill=(int(10+30*t),int(16-4*t),int(42+20*t)))
-g=Image.new("RGB",(W,H)); gd=ImageDraw.Draw(g)
-gd.ellipse((1200,-400,2300,600),fill=(0,90,130)); gd.ellipse((-500,600,700,1500),fill=(110,25,100))
-im=ImageChops.add(im,g.filter(ImageFilter.GaussianBlur(220))); im.save(out+"/connexion.png"); d=ImageDraw.Draw(im)
-d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(235,240,255),anchor="mm")
-im.save(out+"/wallpaper.png")
-# version claire du fond d'écran
-c=Image.new("RGB",(W,H)); d=ImageDraw.Draw(c)
-for y in range(H):
-    t=y/H; d.line([(0,y),(W,y)],fill=(int(226+12*t),int(236-14*t),int(250-2*t)))
-m=Image.new("RGB",(W,H)); md=ImageDraw.Draw(m); md.ellipse((1200,-400,2300,600),fill=(110,40,10)); md.ellipse((-500,600,700,1500),fill=(10,70,30))
-c=ImageChops.subtract(c,m.filter(ImageFilter.GaussianBlur(220))); d=ImageDraw.Draw(c); d.text((W/2,H/2),"DjetOS",font=ImageFont.truetype(F,150),fill=(20,28,66),anchor="mm"); c.save(out+"/wallpaper-clair.png")
-# vignettes des trois bureaux
-for nom,barres in (("classique",[(0,88,150,100)]),("dock",[(0,0,150,8),(35,84,115,96)]),("minimal",[(0,0,150,7)])):
-    v=im.resize((150,100)); d=ImageDraw.Draw(v)
-    for b in barres: d.rounded_rectangle(b,3,fill=(45,47,58))
-    if nom!="minimal":
-        x0,y=(4,94) if nom=="classique" else (43,90)
-        for k in range(4): d.ellipse((x0+k*18,y-4,x0+8+k*18,y+4),fill=[(34,211,238),(244,114,182),(251,191,36),(74,222,128)][k])
-    v.save(out+f"/bureau-{nom}.png")
-# logo animé : l'anneau fixe et le point qui tourne
-S=256; a=Image.new("RGBA",(S*4,S*4)); d=ImageDraw.Draw(a); n=S*4
-d.ellipse((0,0,n-1,n-1),fill=(34,211,238,255)); d.ellipse((n*.07,n*.07,n*.93,n*.93),fill=(16,20,48,255)); d.text((n/2,n/2),"D",font=ImageFont.truetype(F,int(n*.6)),fill="white",anchor="mm")
-a.resize((S,S),Image.LANCZOS).save(out+"/anneau.png")
-a=Image.new("RGBA",(168,168)); ImageDraw.Draw(a).ellipse((2,2,165,165),fill=(244,114,182,255)); a.resize((42,42),Image.LANCZOS).save(out+"/satellite.png")
-# écran de démarrage : demande de la phrase secrète
-f=ImageFont.truetype(F,26); q=Image.new("RGBA",(620,50)); ImageDraw.Draw(q).text((310,25),"Phrase secrète du disque",font=f,fill=(230,235,255),anchor="mm"); q.save(out+"/phrase.png")
-# écran du passage au système suivant : toutes les langues en deux colonnes, car aucune police n'est disponible à ce moment-là
-q=Image.new("RGBA",(1000,206)); d=ImageDraw.Draw(q); f2=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",19)
-for i,t in enumerate(("Mise à niveau en cours. N'éteins pas le PC.","Upgrade in progress. Do not turn off the PC.","Actualización en curso. No apagues el PC.","الترقية جارية. لا تطفئ الحاسوب.","Upgrade läuft. Schalte den PC nicht aus.","Aggiornamento in corso. Non spegnere il PC.","Atualização em curso. Não desligues o PC.","Upgrade bezig. Zet de pc niet uit.","Trwa aktualizacja. Nie wyłączaj komputera.","Yükseltme sürüyor. Bilgisayarı kapatma.")):
-    d.text((250+500*(i%2),22+i//2*40),t,font=f2,fill=(230,235,255) if i==0 else (150,162,205),anchor="mm")
-q.save(out+"/passage.png"); Image.new("RGBA",(4,8),(34,211,238)).save(out+"/plein.png"); Image.new("RGBA",(4,8),(45,50,90)).save(out+"/vide.png")
-q=Image.new("RGBA",(420,54)); ImageDraw.Draw(q).rounded_rectangle((1,1,418,52),12,fill=(10,13,34,230),outline=(34,211,238),width=2); q.save(out+"/champ.png")
-q=Image.new("RGBA",(64,64)); ImageDraw.Draw(q).ellipse((6,6,58,58),fill="white"); q.resize((16,16),Image.LANCZOS).save(out+"/point.png")
-P
+python3 horizon.py "$B"; python3 -W ignore identite.py "$B"
+for l in "wallpaper.png nuit" "wallpaper-clair.png jour" "connexion.png soir"; do set -- $l; ln -sf "horizon-$2.jpg" "$B/$1"; done      # les anciens noms restent : ceux qui mettent à jour voient le nouveau paysage
 mkdir -p "$R/etc/lightdm/lightdm-gtk-greeter.conf.d" "$R/etc/xdg/autostart" "$R/usr/local/bin"
 cat > "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf" <<'O'
 [greeter]
 user-background=false
 background=/usr/share/djetos/connexion.png
-theme-name=Arc-Dark
+theme-name=DjetOS-Sombre
+font-name=Inter 11
 icon-theme-name=Papirus-Dark
 indicators=~host;~spacer;~clock;~spacer;~session;~a11y;~power
 reader=orca
@@ -355,7 +318,7 @@ install -m755 files/djet-session "$R/usr/local/bin/djet-session"
 printf '[Desktop Entry]\nType=Application\nName=DjetOS\nExec=/usr/local/bin/djet-session\n' > "$R/etc/xdg/autostart/djetos.desktop"
 X="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 grep -q button-icon "$X/xfce4-panel.xml" || sed -i 's|<property name="plugin-1" type="string" value="whiskermenu"/>|<property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="/usr/share/djetos/logo.png"/></property>|' "$X/xfce4-panel.xml"
-T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$B/passage.png" "$B/plein.png" "$B/vide.png" "$T/"
+T="$R/usr/share/plymouth/themes/djetos"; mkdir -p "$T"; cp "$B/anneau.png" "$B/satellite.png" "$B/phrase.png" "$B/champ.png" "$B/point.png" "$B/passage.png" "$B/plein.png" "$B/vide.png" "$B/planete.png" "$T/"
 cat > "$T/djetos.plymouth" <<'O'
 [Plymouth Theme]
 Name=DjetOS
@@ -365,8 +328,10 @@ ImageDir=/usr/share/plymouth/themes/djetos
 ScriptFile=/usr/share/plymouth/themes/djetos/djetos.script
 O
 cat > "$T/djetos.script" <<'O'
-Window.SetBackgroundTopColor(0.04, 0.06, 0.16);
-Window.SetBackgroundBottomColor(0.15, 0.05, 0.23);
+Window.SetBackgroundTopColor(0.02, 0.03, 0.09);
+Window.SetBackgroundBottomColor(0.08, 0.11, 0.31);
+terre = Image("planete.png"); terre = terre.Scale(Window.GetWidth(), Math.Int(Window.GetWidth() / 5));
+pl = Sprite(terre); pl.SetPosition(0, Window.GetHeight() - terre.GetHeight(), -5);
 logo = Image("anneau.png");
 s = Sprite(logo);
 s.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
@@ -415,14 +380,13 @@ Plymouth.SetSystemUpdateFunction(passage);
 O
 
 # --- 2.1 thème DjetOS, dérivé d'Arc (GPL-3) avec les couleurs de la marque
-for t in "Arc-Dark DjetOS-Sombre" "Arc DjetOS-Clair"; do set -- $t
+for t in "Arc-Dark DjetOS-Sombre sombre" "Arc-Lighter DjetOS-Clair clair"; do set -- $t
   D="$R/usr/share/themes/$2"; rm -rf "$D"; cp -a "$R/usr/share/themes/$1" "$D"
-  grep -rlIi '#5294e2' "$D" | xargs -r sed -i 's/#5294e2/#1aa3bd/Ig'
   sed -i "s/^Name=.*/Name=$2/; s/^GtkTheme=.*/GtkTheme=$2/; s/^MetacityTheme=.*/MetacityTheme=$2/" "$D/index.theme"
-  python3 -I theme.py "$D"
+  python3 -I theme.py "$D" "$3"
 done
-XX="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; sed -i 's/value="Arc-Dark"/value="DjetOS-Sombre"/' "$XX/xsettings.xml"
-printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="theme" type="string" value="DjetOS-Sombre"/></property></channel>\n' > "$XX/xfwm4.xml"
+XX="$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"; sed -i 's/value="Arc-Dark"/value="DjetOS-Sombre"/' "$XX/xsettings.xml"; grep -q FontName "$XX/xsettings.xml" || sed -i 's|</property></channel>|</property>\n<property name="Gtk" type="empty"><property name="FontName" type="string" value="Inter 10"/></property></channel>|' "$XX/xsettings.xml"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="theme" type="string" value="DjetOS-Sombre"/><property name="title_font" type="string" value="Inter Semi-Bold 10"/><property name="title_alignment" type="string" value="center"/><property name="button_layout" type="string" value="O|HMC"/></property></channel>\n' > "$XX/xfwm4.xml"
 sed -i 's/^theme-name=.*/theme-name=DjetOS-Sombre/' "$R/etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf"
 # le fond par défaut d'XFCE devient celui de DjetOS, même après une mise à jour
 D=/usr/share/backgrounds/xfce; F=$(strings "$R/usr/bin/xfdesktop" | grep -m1 "^$D/" || true)
@@ -434,17 +398,52 @@ cat > "$R/etc/grub.d/06_djetos" <<'O'
 #!/bin/sh
 cat <<'E'
 set color_normal=light-gray/black
-set color_highlight=black/light-cyan
+set color_highlight=white/blue
 set menu_color_normal=white/black
-set menu_color_highlight=black/light-cyan
+set menu_color_highlight=white/blue
 E
 O
 chmod +x "$R/etc/grub.d/06_djetos"
+G="$B/grub"; mkdir -p "$G"; mv "$B/grub-fond.jpg" "$G/fond.jpg"; for x in "$B"/grub-choix_*.png; do mv "$x" "$G/${x##*/grub-}"; done
+cat > "$G/theme.txt" <<'O'
+# le menu de démarrage DjetOS ; aucune police jointe : avec Secure Boot, GRUB n'accepte que la sienne
+title-text: ""
+desktop-image: "fond.jpg"
+desktop-image-scale-method: "crop"
+desktop-color: "#050817"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
++ boot_menu {
+  left = 50%-300
+  top = 42%
+  width = 600
+  height = 40%
+  item_color = "#c3cdf5"
+  selected_item_color = "#ffffff"
+  item_height = 24
+  item_padding = 8
+  item_spacing = 26
+  scrollbar = false
+  selected_item_pixmap_style = "choix_*.png"
+}
++ label {
+  id = "__timeout__"
+  left = 0
+  top = 92%
+  width = 100%
+  align = "center"
+  color = "#8f9bd0"
+  text = "%d s"
+}
+O
 
 if [ "$VARIANTE" != pi ]; then   # pas d'installateur ni de GRUB sur Raspberry Pi
 # --- 0.5 installateur ---
 C="$R/etc/calamares"; mkdir -p "$C/modules" "$C/branding/djetos"
-cp "$B/logo.png" "$B/wallpaper.png" "$C/branding/djetos/"
+cp "$B/logo.png" "$C/branding/djetos/"; cp files/installateur.qss "$C/branding/djetos/stylesheet.qss"; cp files/installateur-bas.png "$C/branding/djetos/bas.png"; python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).resize((1600, 900)).crop((0, 330, 1600, 900)).save(sys.argv[2], quality=90)' "$B/horizon-nuit.jpg" "$C/branding/djetos/fond.jpg"
 cat > "$C/settings.conf" <<'O'
 ---
 modules-search: [ local, /usr/lib/x86_64-linux-gnu/calamares/modules ]
@@ -474,14 +473,14 @@ strings:
 images:
   productLogo: logo.png
   productIcon: logo.png
-  productWelcome: wallpaper.png
+  productWelcome: fond.jpg
 slideshow: show.qml
 slideshowAPI: 2
 style:
-  SidebarBackground: "#101430"
+  SidebarBackground: "#0d1233"
   SidebarText: "#ffffff"
-  SidebarBackgroundCurrent: "#22d3ee"
-  SidebarTextCurrent: "#101430"
+  SidebarBackgroundCurrent: "#2563c9"
+  SidebarTextCurrent: "#ffffff"
 O
 cat > "$C/branding/djetos/show.qml" <<'O'
 import QtQuick 2.0
@@ -489,7 +488,8 @@ import calamares.slideshow 1.0
 Presentation {
     id: p
     Timer { interval: 14000; running: true; repeat: true; onTriggered: p.goToNextSlide() }
-    Rectangle { anchors.fill: parent; z: -1; gradient: Gradient { GradientStop { position: 0; color: "#0b1030" } GradientStop { position: 1; color: "#290c3c" } } }
+    Rectangle { anchors.fill: parent; z: -1; gradient: Gradient { GradientStop { position: 0; color: "#050817" } GradientStop { position: 1; color: "#151c4e" } } }
+    Image { anchors.fill: parent; z: -1; source: "fond.jpg"; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignBottom }
     property var pages: ({
         fr: [["Bienvenue dans DjetOS", "L'installation prend quelques minutes. Laisse-la travailler."], ["Un problème ? Écris-le.", "« Je n'ai plus de son », « mon PC rame » : La voix comprend et propose la réparation."], ["Choisis tes logiciels", "Bureau, création, jeu, développement, école : un clic installe ce qu'il faut."], ["Tes logiciels Windows aussi", "Double-clique sur un .exe, DjetOS s'occupe du reste. Tous ne sont pas compatibles."], ["Jamais coincé", "Un point de retour est créé avant chaque mise à jour."]],
         en: [["Welcome to DjetOS", "Installation takes a few minutes. Just let it work."], ["A problem? Write it down.", "\"I have no sound\", \"my PC is slow\": The Voice understands and offers a fix."], ["Choose your software", "Office, creation, gaming, development, school: one click installs what you need."], ["Your Windows software too", "Double-click an .exe and DjetOS does the rest. Not all are compatible."], ["Never stuck", "A restore point is created before every update."]],
@@ -646,9 +646,12 @@ if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
 fi
 C
 sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
-chroot "$R" dpkg-query -W -f '${Package}\n' | sort -u > "$R/usr/share/djetos/paquets-base.txt"
+chroot "$R" dpkg-query -W -f '${Package}\n' | sort -u - files/paquets-noble.txt > "$R/usr/share/djetos/paquets-base.txt"      # les deux bases : le paquet djetos sert aussi aux PC restés en 24.04
 # les outils appartiennent à un paquet : ils se mettent à jour sans réinstaller
 install -Dm644 files/djetos-archive-keyring.gpg "$R/usr/share/keyrings/djetos-archive-keyring.gpg"
+# chaque outil a son icône
+mkdir -p "$R/usr/share/icons/hicolor/scalable/apps"; install -m644 files/icones/djet-*.svg "$R/usr/share/icons/hicolor/scalable/apps/"
+for f in "$R"/usr/share/applications/djet-*.desktop; do n=$(basename "$f" .desktop); [ ! -e "files/icones/$n.svg" ] || sed -i "s|^Icon=.*|Icon=$n|" "$f"; done
 python3 menus.py "$R"; ./paquet.sh; cp djetos_*_all.deb "$R/tmp/djetos.deb"; chroot "$R" dpkg -i /tmp/djetos.deb; rm -f "$R/var/lib/djetos/histoire"
 rm -rf "$R/tmp/"* "$R/usr/sbin/policy-rc.d"
 ln -sf /run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"

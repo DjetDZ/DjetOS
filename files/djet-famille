@@ -130,11 +130,11 @@ import threading, gi, unicodedata
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(160deg, #0b1030, #290c3c); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 14px; }"""
+CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .nom { font-size: 17px; font-weight: bold; color: #22d3ee; } .petit { color: #aab4dc; } .fiche { background: rgba(255,255,255,.07); border-radius: 12px; padding: 14px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Comptes enfants"), resizable=False); self.set_default_size(660, 0); self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.set_icon_name("djet-famille"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(self.b); self.dessine()
     def lab(self, t, c=None, brut=False):
         l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(68); c and l.get_style_context().add_class(c); return l

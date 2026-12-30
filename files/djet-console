@@ -32,7 +32,7 @@ def rayons():
          (tr("Console"), [(tr("Volume +"), "audio-volume-high", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+10%"]), (tr("Volume −"), "audio-volume-low", ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"]), (tr("Manette Bluetooth"), "bluetooth", ["blueman-manager"]),
            (tr("Retour au bureau") if not SESSION else tr("Fermer la session"), "system-log-out", None), (tr("Mettre en veille"), "system-suspend", ["systemctl", "suspend"]), (tr("Éteindre"), "system-shutdown", ["systemctl", "poweroff"])])]
     return [r for r in R if r[1]]
-CSS = b""".salon { background: linear-gradient(150deg, #0a0f2c, #2a0b3d); } .salon label { color: #e6ebff; } .rayon { font-size: 30px; font-weight: bold; } .tuile { background: rgba(255,255,255,.07); border-radius: 18px; padding: 18px; border: 5px solid transparent; }
+CSS = b""".salon { background: linear-gradient(168deg, #0a0f2c, #1b1c4a); } .salon label { color: #e6ebff; } .rayon { font-size: 30px; font-weight: bold; } .tuile { background: rgba(255,255,255,.07); border-radius: 18px; padding: 18px; border: 5px solid transparent; }
 .tuile.choisie { border-color: #22d3ee; background: rgba(34,211,238,.20); } .nom { font-size: 19px; font-weight: bold; } .heure { font-size: 26px; } .pied { font-size: 17px; color: #aab4dc; }"""
 class Salon(Gtk.Window):
     def __init__(self):

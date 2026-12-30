@@ -4,8 +4,8 @@ cd "$(dirname "$(readlink -f "$0")")"
 R=$PWD/rootfs; I=$PWD/iso
 # VARIANTE : complete (défaut), legere (vieux PC), pi (Raspberry Pi, à lancer sur une machine ARM)
 export VARIANTE=${VARIANTE:-complete}
-# BASE : noble (Ubuntu 24.04, défaut) ou resolute (Ubuntu 26.04)
-export BASE=${BASE:-noble}; HWE=linux-image-generic; [ $BASE = noble ] && HWE=linux-image-generic-hwe-24.04
+# BASE : resolute (Ubuntu 26.04, défaut) ou noble (Ubuntu 24.04)
+export BASE=${BASE:-resolute}; HWE=linux-image-generic; [ $BASE = noble ] && HWE=linux-image-generic-hwe-24.04
 OUTILS="grub-pc-bin grub-efi-amd64-bin grub-common"; NOYAU="$HWE casper"; MIROIR=http://archive.ubuntu.com/ubuntu/; SECU=http://security.ubuntu.com/ubuntu/
 if [ "$VARIANTE" = pi ]; then OUTILS="fdisk xz-utils"; NOYAU=""; MIROIR=http://ports.ubuntu.com/ubuntu-ports/; SECU=$MIROIR; fi
 export DEBIAN_FRONTEND=noninteractive

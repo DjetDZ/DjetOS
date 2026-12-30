@@ -37,10 +37,11 @@ Pour se trouver, les deux PC passent par les serveurs publics de magic-wormhole 
 
 | Quand | Quoi |
 |---|---|
-| Mai 2028 | `veille.py` commence à prévenir : un an avant la fin de la base |
+| Mai 2028 | `veille.py` commence à prévenir : un an avant la fin d'Ubuntu 24.04, encore présent sur les PC installés avant la 15.5 |
 | 31 mai 2029 | Fin des corrections de sécurité d'Ubuntu 24.04 |
+| Avril 2031 | Fin des corrections de sécurité d'Ubuntu 26.04 |
 
-Le passage à Ubuntu 26.04 est déjà prêt : `BASE=resolute ./build.sh` pour les images, `djet-socle` pour les PC installés. Pour la base d'après, ajouter une ligne à `SUITE` dans `files/djet-socle`.
+Les images partent d'Ubuntu 26.04 (`resolute`), et `djet-socle` y amène les PC installés en 24.04 (`noble`). Le même paquet `djetos` sert aux deux : tout ce qu'il contient doit marcher avec Python 3.12 et 3.14. Pour la base d'après, ajouter une ligne à `SUITE` dans `files/djet-socle` et changer `BASE` dans `build.sh`. Touchégg n'est plus dans Ubuntu 26.04 : `customize.sh` prend le paquet de son auteur et vérifie son empreinte.
 
 ## Les cartes de L'atlas
 
@@ -54,3 +55,6 @@ Le moteur (QEMU, SPICE, OVMF, swtpm) s'installe à la première ouverture. Chaqu
 
 ## Le passe-mondes
 Android vient de Waydroid : son dépôt signé (`files/waydroid.gpg`, limité par une règle apt à quatre paquets) et ses images officielles, vérifiées par leur empreinte. La part administrateur est dans `djet-android`. Waydroid demande Wayland : Sway ouvre une seule fenêtre sur le bureau X11, sans décor ni raccourci (`djet_passe.py`, fonction `porte`). Android croit toujours avoir un clavier américain : `carte` lui écrit celui du bureau à chaque démarrage. `djet_passe_colle.py` relie les deux presse-papiers. Le dossier `~/Android` mène à `DjetOS` dans la mémoire d'Android, avec des droits partagés. F-Droid est vérifié avec `files/fdroid.gpg` (empreinte 37D2 C987 89D8 3119 4839 4E3E 41E7 044E 1DBA 2E89, publiée sur f-droid.org). Un nouvel Android dans Waydroid demande de changer `API` dans `djet_passe.py`. Essais : `tests/passe.py`, et `tests/passe_reel.sh` qui installe un vrai Android sur une machine de GitHub.
+
+## L'horizon
+L'habillage est dessiné par le code : `horizon.py` (les quatre paysages), `identite.py` (logo, démarrage, menu GRUB), `icones.py` (une icône par outil, dans `files/icones`), `theme.py` (fenêtres, à partir d'Arc). Un nouvel outil a besoin d'une ligne dans `icones.py`. `djet_horizon.py` calcule la hauteur du soleil à partir de la ville de la météo, ou de celle du fuseau horaire, et une minuterie de session change le fond toutes les dix minutes. Une photo choisie par l'utilisateur n'est jamais remplacée. Le menu GRUB n'a pas de police à lui : avec Secure Boot, seule celle du chargeur signé est acceptée. Essais : `tests/horizon.py`.

@@ -62,7 +62,7 @@ class Vue(Gtk.Window):
     """l'écran de la personne aidée"""
     def __init__(self, qui, m, fd, ferme):
         import gi; gi.require_version("GtkVnc", "2.0"); from gi.repository import GtkVnc
-        super().__init__(title=tr("Écran de {0}").replace("{0}", qui)); self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.m = m; z = Gdk.Display.get_default().get_monitor(0).get_workarea(); self.set_default_size(min(1280, z.width - 60), min(820, z.height - 60)); self.set_position(Gtk.WindowPosition.CENTER)
+        super().__init__(title=tr("Écran de {0}").replace("{0}", qui)); self.set_icon_name("djet-bouee"); self.get_style_context().add_class("djet"); self.m = m; z = Gdk.Display.get_default().get_monitor(0).get_workarea(); self.set_default_size(min(1280, z.width - 60), min(820, z.height - 60)); self.set_position(Gtk.WindowPosition.CENTER)
         b = V(0); self.add(b); l = Gtk.Box(spacing=10); l.set_border_width(8); b.add(l); self.t = Gtk.Label(xalign=0, ellipsize=3); l.pack_start(self.t, True, True, 0)
         self.bs = Gtk.Button(label=tr("Demander la souris")); self.bs.connect("clicked", lambda *_: (m.dis(demande=True), self.t.set_text(tr("Demande envoyée, attends la réponse.")))); l.add(self.bs); x = Gtk.Button(label=tr("Écrire")); l.add(x); f = Gtk.Button(label=tr("Plein écran")); l.add(f); s = Gtk.Button(label=tr("Arrêter")); s.get_style_context().add_class("destructive-action"); s.connect("clicked", lambda *_: self.destroy()); l.add(s)
         h = Gtk.Box(spacing=0); b.pack_start(h, True, True, 0); e = self.e = GtkVnc.Display(); e.set_scaling(True); hasattr(e, "set_keep_aspect_ratio") and e.set_keep_aspect_ratio(True); e.set_lossy_encoding(True); e.set_read_only(True); e.set_pointer_local(True); e.set_keyboard_grab(False); e.set_size_request(320, 200); h.pack_start(e, True, True, 0)
@@ -95,7 +95,7 @@ class Bouee(Fen):
         elif "fin" in o: self.termine(o["fin"])
     def question(self, titre, texte, oui, non, suite, sur=0, secondes=0):
         """sans bloquer le reste : « Arrêter » doit toujours répondre"""
-        d = Gtk.MessageDialog(transient_for=self if self.get_visible() else self.barre, modal=False, title=tr("La bouée"), message_type=Gtk.MessageType.WARNING, text=titre, secondary_text=texte); d.set_keep_above(True); d.set_position(Gtk.WindowPosition.CENTER); d.set_icon_from_file("/usr/share/djetos/logo.png"); d.add_button(non, 0); b = d.add_button(oui, 1); d.set_default_response(0); self.dlg, m = d, self.m
+        d = Gtk.MessageDialog(transient_for=self if self.get_visible() else self.barre, modal=False, title=tr("La bouée"), message_type=Gtk.MessageType.WARNING, text=titre, secondary_text=texte); d.set_keep_above(True); d.set_position(Gtk.WindowPosition.CENTER); d.set_icon_name("djet-bouee"); d.add_button(non, 0); b = d.add_button(oui, 1); d.set_default_response(0); self.dlg, m = d, self.m
         if sur: b.set_sensitive(False); GLib.timeout_add(sur * 1000, lambda: (self.dlg is d and b.set_sensitive(True), False)[1])   # le temps de lire avant de pouvoir dire oui
         if secondes: GLib.timeout_add_seconds(secondes, lambda: (self.dlg is d and d.response(0), False)[1])
         def fini(_, r):

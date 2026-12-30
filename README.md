@@ -14,7 +14,8 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - Le double : demande « range mes téléchargements », il te montre ce qu'il va faire et attend ton accord
 - Le copiste : sort le texte d'une photo ou d'un scan, écrit ce que tu dictes (Super + H)
 - Boutique DjetOS : une sélection de logiciels, un clic pour installer
-- Trois bureaux au choix (classique, dock, minimal), thème clair ou sombre, mode tablette
+- L'horizon : un paysage qui suit la vraie lumière du jour, des fenêtres claires ou sombres, trois bureaux au choix (classique, dock, minimal)
+- Mode tablette, et gestes à trois doigts sur le pavé tactile
 - Dix langues : français, anglais, espagnol, arabe, allemand, italien, portugais, néerlandais, polonais, turc
 
 **Pour chacun**
@@ -60,7 +61,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 **Solide**
 - Le miroir : les mises à jour se font dans une copie du système. Si elle ne démarre pas, l'ancien revient tout seul (nouvelles installations, avec le format de disque proposé)
 - Point de retour avant chaque mise à jour, mises à jour de sécurité automatiques
-- Son propre dépôt signé : DjetOS reçoit ses nouveautés sans réinstaller, et passe à Ubuntu 26.04 de la même façon
+- Son propre dépôt signé : DjetOS reçoit ses nouveautés sans réinstaller, et les PC restés sur Ubuntu 24.04 passent à la 26.04 de la même façon
 - Démarrage rapide, et bureau léger pour les PC anciens
 - Le guetteur prévient avant la panne : disque, batterie, chaleur
 - Installation à côté de Windows, disque chiffré, réparation depuis la clé USB
@@ -82,12 +83,13 @@ Il faut un PC 64 bits (x86-64), 2 Go de mémoire (4 conseillés) et 20 Go de dis
 
 ## Construire l'image
 
-Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec `BASE=resolute`, l'image part d'Ubuntu 26.04 (expérimental).
+Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. L'image part d'Ubuntu 26.04 ; avec `BASE=noble`, d'Ubuntu 24.04.
 
 | Fichier | Rôle |
 |---|---|
 | `build.sh` | système de base |
 | `customize.sh` | logiciels, identité, installateur, assistant |
+| `horizon.py`, `identite.py`, `theme.py`, `icones.py` | paysages, logo, fenêtres et icônes, dessinés par le code |
 | `package.sh`, `package-pi.sh` | image ISO, carte SD Raspberry Pi |
 | `tests/` | démarrage automatique de chaque image |
 | `moteur-ia.sh` | moteur du cerveau (llama.cpp) |
@@ -100,11 +102,13 @@ Sur Ubuntu 24.04 : `sudo ./build.sh`, ou `sudo VARIANTE=legere ./build.sh`. Avec
 
 ## Origine
 
-DjetOS est construit à partir des paquets d'Ubuntu 24.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
+DjetOS est construit à partir des paquets d'Ubuntu 26.04 LTS. Ce projet est indépendant : il n'est ni affilié à Canonical, ni approuvé par Canonical. Chaque logiciel garde sa propre licence.
 
 Les noms de villes viennent de [GeoNames](https://www.geonames.org/) et les prévisions météo de [MET Norway](https://api.met.no/) (licences CC BY 4.0).
 
-Lettres : [Atkinson Hyperlegible](https://brailleinstitute.org/freefont) (Braille Institute) et [OpenDyslexic](https://opendyslexic.org), licence OFL 1.1.
+Fenêtres : thème dérivé d'[Arc](https://github.com/jnsh/arc-theme) (GPL-3.0). Gestes du pavé tactile : [Touchégg](https://github.com/JoseExposito/touchegg) (GPL-3.0).
+
+Lettres : [Inter](https://rsms.me/inter/), [Atkinson Hyperlegible](https://brailleinstitute.org/freefont) (Braille Institute) et [OpenDyslexic](https://opendyslexic.org), licence OFL 1.1.
 
 Cartes : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), préparées par [mapsforge](https://github.com/mapsforge/mapsforge) ; itinéraires calculés par [BRouter](https://github.com/abrensch/brouter) (MIT).
 

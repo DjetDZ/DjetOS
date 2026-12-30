@@ -1,13 +1,15 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-12.5.iso` : la plupart des PC
-- `DjetOS-12.5-legere.iso` : vieux PC 64 bits
-- `DjetOS-12.5-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-15.5.iso` : la plupart des PC
+- `DjetOS-15.5-legere.iso` : vieux PC 64 bits
+- `DjetOS-15.5-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- L'horizon : nouvel habillage, et un paysage qui suit la vraie lumière du jour
+- Ubuntu 26.04 LTS sous le capot, avec des corrections de sécurité jusqu'en 2031
 - L'égal : gros texte, lecteur d'écran, sous-titres en direct, clic sans bouton
 - Babel : DjetOS en allemand, italien, portugais, néerlandais, polonais et turc, en plus du français, de l'anglais, de l'espagnol et de l'arabe
 - La bouée : un proche voit ton écran et te guide à distance, avec un code à usage unique et ton accord
@@ -33,7 +35,7 @@
 - Le double : il prépare, tu donnes ton accord, il range et retrouve tes fichiers
 - Le copiste : texte des photos et des scans, dictée
 - « Dis DjetOS » et commande vocale en français, anglais, espagnol et arabe
-- Passage à Ubuntu 26.04 sans réinstaller
+- Les PC installés en 24.04 passent à la 26.04 sans réinstaller
 - Démarrage plus rapide et bureau léger
 - Le murmure : la commande vocale en français, sans Internet
 - Le cerveau : un assistant qui tourne sur ton PC (téléchargement de 2,7 Go à la demande, 8 Go de mémoire conseillés)
