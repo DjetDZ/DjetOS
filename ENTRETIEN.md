@@ -88,3 +88,12 @@ Les langues sont téléchargées chez Mozilla. `catalogue.json.gz` fige leur adr
 `djet_traduit.py` protège ce qui ne doit pas changer (adresses, IBAN, noms de fichiers) : si un numéro revient différent, la phrase d'origine est rendue. `djet_traduit_doc.py` garde la mise en page en donnant au moteur des balises numérotées, qu'il replace autour des bons mots. `djet_traduit_pdf.py` retire les mots de la page et écrit la traduction à la même place ; une page scannée, ou dont les lettres sont illisibles pour un ordinateur, est lue par Tesseract puis recouverte.
 
 `profils.json.gz` reconnaît la langue d'un texte (99 % sur une phrase, 86 % sur deux mots, mesuré sur neuf langues). `python3 outils/interprete.py profils DOSSIER` le refait à partir des profils de langdetect et de nos propres phrases.
+
+## Le salon
+`djet_salon.py` met les gens en relation, `djet_salon_media.py` filme et joue, `djet_salon_fen.py` montre, `djet_salon_veille.py` écoute quand la fenêtre est fermée (seulement si on l'a demandé). La page `docs/salon/` fait la même chose dans un navigateur, avec le même protocole : les deux doivent évoluer ensemble.
+
+Rien n'est hébergé par DjetOS. Pour se trouver, les PC s'écrivent par des relais publics du réseau Nostr. Le lieu de rencontre et la clé de chiffrement viennent du code (étiré par PBKDF2, 600 000 tours) ou, entre proches, d'un secret échangé pendant un appel ; ce lieu change chaque jour. Un relais voit donc passer des messages chiffrés, avec une adresse IP et une heure, rien d'autre. L'image et le son passent ensuite d'un PC à l'autre en WebRTC ; un serveur STUN public dit seulement à chaque PC son adresse vue d'Internet. Quatre images identiques des deux côtés prouvent que personne n'est au milieu.
+
+Certains réseaux d'entreprise ou d'hôtel, et quelques box, empêchent deux PC de se joindre. Il faudrait alors un serveur qui relaie tout (TURN) : DjetOS n'en fournit pas et le dit à l'écran. Une école ou une association peut mettre les siens dans `/etc/djetos/salon.json` : `{"relais": ["wss://…"], "stun": "stun://…:3478", "turn": "turn://nom:mot@…:3478"}`.
+
+Si un relais ferme, retire-le de `RELAIS` dans `djet_salon.py` et dans `docs/salon/salon.js` : `tests/salon.py --reseau` les essaie chaque mois. Pour voir la fenêtre sans caméra, `DJET_SALON_ESSAI=2 djet-salon`.

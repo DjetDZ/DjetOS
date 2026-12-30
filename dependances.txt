@@ -48,3 +48,8 @@ python3-lxml
 python3-numpy
 iso-codes
 libjavascriptcoregtk-4.1-0
+gstreamer1.0-nice
+gstreamer1.0-gtk3
+gir1.2-gst-plugins-bad-1.0
+gir1.2-gst-plugins-base-1.0
+gir1.2-soup-3.0

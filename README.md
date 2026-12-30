@@ -10,6 +10,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
 - La clef : un seul mot de passe à retenir. Windows + K écrit les autres à ta place, et te prévient si la page est un faux site
 - Le greffier : remplis, signe et assemble tes PDF sans rien imprimer ; des lettres prêtes à compléter et trois styles de CV
+- Le salon : des appels vidéo à six, sans compte. Un code de douze chiffres pour entrer, un clic pour rappeler un proche, l'image et le son chiffrés d'un PC à l'autre
 - L'interprète : surligne un texte ou entoure l'écran, Windows + T, et la traduction s'affiche. Les documents gardent leur mise en page. Une cinquantaine de langues, sans Internet une fois téléchargées
 - La voix : écris ton problème en français simple, elle propose la réparation
 - Le murmure : parle à ton PC (Windows + Espace, ou « Dis DjetOS »), il ouvre, règle et répare, sans Internet

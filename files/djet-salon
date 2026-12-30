@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+"""Le salon : des appels vidéo entre proches, sans compte. L'image et le son vont directement d'un PC à l'autre.
+  djet-salon                      ouvre la fenêtre
+  djet-salon 48 29 13 07 75 21    rejoint un appel
+  djet-salon --appelle PRÉNOM     sonne chez un proche enregistré
+  djet-salon --veille             écoute si un proche appelle (service djet-salon)"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+if sys.argv[1:2] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+if sys.argv[1:2] == ["--veille"]: import djet_salon_veille; djet_salon_veille.veille(); sys.exit()
+import djet_salon_fen; djet_salon_fen.principal(sys.argv[1:])

@@ -71,7 +71,7 @@ def accepter(cle):
     if cle in ("admins", "depots", "altere", "suid"): r[cle] = f[cle]; json.dump(r, open(REPERE, "w")); d["repere"] = r; json.dump(d, open(ETAT, "w"))
 # --- ce qui regarde l'utilisateur seul
 def personnel():
-    H = os.path.expanduser("~"); r = dict(demarrage=sorted(os.path.basename(f) for f in glob.glob(H + "/.config/autostart/*.desktop") if not re.search(r"(?m)^Hidden\s*=\s*true", lire(f)) and not os.path.exists("/etc/xdg/autostart/" + os.path.basename(f))), cles=len([l for l in lire(H + "/.ssh/authorized_keys").splitlines() if l.strip() and not l.startswith("#")]), ouvert=False, copie=None)
+    H = os.path.expanduser("~"); r = dict(demarrage=sorted(os.path.basename(f) for f in glob.glob(H + "/.config/autostart/*.desktop") if not re.search(r"(?m)^Hidden\s*=\s*true|\A(?!(?s:.*^Exec.*^Exec))(?s:.*)^Exec=/usr/local/bin/djet-[a-z-]+( --[a-z]+)?$", lire(f)) and not os.path.exists("/etc/xdg/autostart/" + os.path.basename(f))), cles=len([l for l in lire(H + "/.ssh/authorized_keys").splitlines() if l.strip() and not l.startswith("#")]), ouvert=False, copie=None)
     try: r["ouvert"] = bool(os.stat(H).st_mode & 0o007)
     except OSError: pass
     for f in (H + "/.config/djetos/phenix.json", H + "/.config/djetos-sauvegarde.json"):

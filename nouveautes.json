@@ -1,5 +1,65 @@
 [
  {
+  "version": "17.1",
+  "titre": "Le salon",
+  "notes": {
+   "fr": [
+    "Appelle tes proches en vidéo, sans compte : un code de douze chiffres suffit, et vous pouvez être six.",
+    "L'image et le son vont directement d'un PC à l'autre, chiffrés. Rien n'est enregistré.",
+    "Montre ton écran, écris un message, et garde tes proches : la fois suivante, un clic et ça sonne chez eux.",
+    "Tu peux aussi le dire : « appelle maman »."
+   ],
+   "en": [
+    "Call your close ones on video, with no account: a twelve-digit code is enough, and there can be six of you.",
+    "Picture and sound go straight from one PC to the other, encrypted. Nothing is recorded.",
+    "Show your screen, write a message, and keep your close ones: next time, one click and it rings at their place.",
+    "You can also say it: “call mum”."
+   ],
+   "es": [
+    "Llama a tus allegados por vídeo, sin cuenta: basta un código de doce cifras, y podéis ser seis.",
+    "La imagen y el sonido van directamente de un PC a otro, cifrados. No se graba nada.",
+    "Muestra tu pantalla, escribe un mensaje y guarda a tus allegados: la próxima vez, un clic y suena en su casa.",
+    "También puedes decirlo: «llama a mamá»."
+   ],
+   "ar": [
+    "اتصل بالمقربين منك بالفيديو دون حساب: يكفي رمز من اثني عشر رقمًا، ويمكن أن تكونوا ستة.",
+    "تنتقل الصورة والصوت مباشرة من حاسوب إلى آخر بشكل مشفر. لا يُسجَّل أي شيء.",
+    "اعرض شاشتك واكتب رسالة واحفظ المقربين: في المرة القادمة تكفي نقرة ليرن لديهم.",
+    "يمكنك أيضًا قولها: «اتصل بأمي»."
+   ],
+   "de": [
+    "Ruf deine Liebsten per Video an, ohne Konto: Ein zwölfstelliger Code genügt, und ihr könnt zu sechst sein.",
+    "Bild und Ton gehen verschlüsselt direkt von PC zu PC. Nichts wird aufgezeichnet.",
+    "Zeig deinen Bildschirm, schreib eine Nachricht und behalte deine Liebsten: Beim nächsten Mal genügt ein Klick, und es klingelt bei ihnen."
+   ],
+   "it": [
+    "Chiama i tuoi cari in video, senza account: basta un codice di dodici cifre, e potete essere in sei.",
+    "Immagine e audio vanno direttamente da un PC all'altro, cifrati. Nulla viene registrato.",
+    "Mostra il tuo schermo, scrivi un messaggio e salva i tuoi cari: la prossima volta basta un clic e squilla da loro."
+   ],
+   "pt": [
+    "Liga aos teus próximos por vídeo, sem conta: basta um código de doze algarismos, e podem ser seis.",
+    "A imagem e o som vão diretamente de um PC para o outro, cifrados. Nada é gravado.",
+    "Mostra o teu ecrã, escreve uma mensagem e guarda os teus próximos: da próxima vez, um clique e toca em casa deles."
+   ],
+   "nl": [
+    "Videobel je dierbaren zonder account: een code van twaalf cijfers is genoeg, en jullie kunnen met zes zijn.",
+    "Beeld en geluid gaan versleuteld rechtstreeks van pc naar pc. Niets wordt opgenomen.",
+    "Toon je scherm, schrijf een bericht en bewaar je dierbaren: de volgende keer één klik en het gaat bij hen over."
+   ],
+   "pl": [
+    "Dzwoń do bliskich na wideo, bez konta: wystarczy dwunastocyfrowy kod, a może was być sześcioro.",
+    "Obraz i dźwięk idą zaszyfrowane bezpośrednio z komputera do komputera. Nic nie jest nagrywane.",
+    "Pokaż ekran, napisz wiadomość i zachowaj bliskich: następnym razem jedno kliknięcie i u nich dzwoni."
+   ],
+   "tr": [
+    "Yakınlarını hesapsız, görüntülü ara: on iki haneli bir kod yeter ve altı kişi olabilirsiniz.",
+    "Görüntü ve ses şifreli olarak doğrudan bir bilgisayardan diğerine gider. Hiçbir şey kaydedilmez.",
+    "Ekranını göster, mesaj yaz ve yakınlarını sakla: bir dahaki sefere tek tıkla onlarda çalar."
+   ]
+  }
+ },
+ {
   "version": "16.5",
   "titre": "L'interprète",
   "notes": {

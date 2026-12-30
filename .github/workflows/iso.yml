@@ -38,6 +38,9 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm mtools >/dev/null
           sudo chmod 666 /dev/kvm || true
           /usr/bin/python3 tests/labo_reel.py
+      - name: Le salon sur de vrais relais
+        if: always()
+        run: sudo apt-get install -y -qq --no-install-recommends gstreamer1.0-nice gir1.2-gst-plugins-bad-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-soup-3.0 glib-networking >/dev/null && /usr/bin/python3 tests/salon.py --reseau
   android:
     name: Android pour de vrai
     runs-on: ubuntu-24.04
@@ -81,6 +84,11 @@ jobs:
           sudo rm -f rootfs/etc/resolv.conf; cat /run/systemd/resolve/resolv.conf | sudo tee rootfs/etc/resolv.conf >/dev/null
           r=0; sudo chroot rootfs python3 /tmp/interprete.py --reseau || r=$?
           sudo umount rootfs/proc; sudo rm -f rootfs/tmp/interprete.py; exit $r
+      - name: Essayer Le salon, à trois avec image et son
+        run: |
+          sudo mkdir -p rootfs/tmp && sudo cp tests/salon.py rootfs/tmp/ && sudo mount -t proc proc rootfs/proc
+          r=0; sudo timeout 600 chroot rootfs python3 /tmp/salon.py || r=$?
+          sudo umount rootfs/proc; sudo rm -f rootfs/tmp/salon.py; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py

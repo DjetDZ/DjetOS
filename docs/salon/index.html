@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Le salon — DjetOS</title><meta name="description" content="Rejoindre un appel vidéo DjetOS, sans compte."><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss: ws://127.0.0.1:*; media-src blob: mediastream:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="salon.css"><link rel="icon" href="../logo.png"></head>
+<body><main id="entree"><div class="carte"><div class="marque"><img src="../logo.png" alt="" width="44" height="44"><h1 data-t="titre"></h1></div><p data-t="intro" class="petit"></p><video id="apercu" autoplay muted playsinline></video>
+<label><span data-t="nom"></span><input id="nom" maxlength="40" autocomplete="given-name"></label><label id="lcode"><span data-t="code"></span><input id="code" inputmode="numeric" autocomplete="off" placeholder="48 29 13 07 75 21" maxlength="24"></label>
+<button id="entrer" class="fort" data-t="entrer"></button><button id="creer" data-t="creer"></button><p id="etat" role="status"></p><p class="petit" data-t="prive"></p></div></main>
+<section id="appel" hidden><div id="grille"></div><div id="frappe" role="alert"></div><p id="info" role="status"></p><nav><button id="bmicro" data-a="micro" aria-pressed="true"></button><button id="bcam" data-a="cam" aria-pressed="true"></button><button id="btour" data-a="tour"></button><button id="becran" data-a="ecran"></button><button id="bmot" data-a="mot"></button><button id="bfin" data-a="fin" class="rouge"></button></nav>
+<aside id="mots" hidden><div id="fil" aria-live="polite"></div><form id="fmot"><input id="mot" maxlength="1000" autocomplete="off"><button data-t="envoyer"></button></form></aside></section>
+<script type="module" src="salon.js"></script></body></html>
