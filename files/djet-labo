@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+"""Le labo : essayer un autre système dans une fenêtre, sans toucher au sien.
+djet-labo             fenêtre
+djet-labo IMAGE.iso   prépare un labo avec cette image"""
+import sys
+sys.path.insert(0, "/usr/share/djetos")
+if sys.argv[1:2] in (["-h"], ["--help"]): print(__doc__)
+else: import djet_labo_fen; djet_labo_fen.principal(sys.argv[1:])

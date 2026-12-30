@@ -32,6 +32,12 @@ jobs:
       - name: La ruche, poste principal et PC membres
         if: always()
         run: sudo apt-get install -y -qq --no-install-recommends python3-spake2 python3-cryptography >/dev/null && /usr/bin/python3 tests/ruche.py
+      - name: Le labo, sites officiels et vraie machine virtuelle
+        if: always()
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm mtools >/dev/null
+          sudo chmod 666 /dev/kvm || true
+          /usr/bin/python3 tests/labo_reel.py
   image:
     strategy:
       fail-fast: false
@@ -48,7 +54,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants

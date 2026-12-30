@@ -34,6 +34,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La scène : ta musique, les radios du monde entier et tes podcasts
 - Les rouages : « quand ceci arrive, fais cela », pour que le PC range, prévienne et s'éteigne tout seul
 - La ruche : tous les PC d'une école, d'une association ou d'une famille, gérés depuis un seul
+- Le labo : essayer un autre Linux ou Windows dans une fenêtre, avec des photos pour revenir en arrière
 - L'album : tes photos triées par date et par lieu, sans Internet
 
 **Créer et apprendre**

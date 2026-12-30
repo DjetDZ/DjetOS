@@ -40,6 +40,7 @@ case "${1:-}" in
   retro) point; $APT update && $APT install --no-install-recommends retroarch libretro-core-info libretro-snes9x libretro-nestopia libretro-gambatte libretro-mgba libretro-genesisplusgx libretro-desmume libretro-beetle-psx libretro-beetle-pce-fast ;;
   itineraires) $APT install --no-install-recommends default-jre-headless || { $APT update && $APT install --no-install-recommends default-jre-headless; } ;;   # le moteur d'itinéraires de L'atlas
   ruche) case "${2:-} ${3:-}" in "reseau oui"|"reseau non") exec /usr/local/bin/djet-ruche --reseau "$3" ;; "rejoindre "|"quitter ") exec /usr/local/bin/djet-ruche "--$2" ;; *) exit 2 ;; esac ;;
+  labo) P="qemu-system-x86 qemu-utils qemu-system-modules-spice ovmf swtpm gir1.2-spiceclientgtk-3.0 mtools"; $APT install --no-install-recommends $P || { $APT update && $APT install --no-install-recommends $P; } ;;   # le moteur du labo
   impression) systemctl restart cups ;;
   invisible) case "${2:-} ${3:-}" in "dns on"|"dns off"|"traces on"|"traces off") exec /usr/local/bin/djet-invisible "$2" "$3" ;; *) exit 2 ;; esac ;;
   socle) case "${2:-}" in preparer|annuler|armer) exec /usr/local/bin/djet-socle "--$2" ;; *) exit 2 ;; esac ;;

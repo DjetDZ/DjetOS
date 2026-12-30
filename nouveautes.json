@@ -1,5 +1,71 @@
 [
  {
+  "version": "15.2",
+  "titre": "Le labo",
+  "notes": {
+   "fr": [
+    "Essaie un autre Linux, ou Windows, dans une fenêtre, sans toucher à ton PC.",
+    "DjetOS télécharge l'image sur le site officiel et la vérifie.",
+    "Une photo avant une expérience, et tu reviens en arrière d'un clic.",
+    "Mets un labo de côté : il reprend où tu l'as laissé. Échange des fichiers avec lui."
+   ],
+   "en": [
+    "Try another Linux, or Windows, in a window, without touching your PC.",
+    "DjetOS downloads the image from the official site and checks it.",
+    "A snapshot before an experiment, and you go back in one click.",
+    "Set a lab aside: it resumes where you left it. Exchange files with it."
+   ],
+   "es": [
+    "Prueba otro Linux, o Windows, en una ventana, sin tocar tu PC.",
+    "DjetOS descarga la imagen del sitio oficial y la comprueba.",
+    "Una foto antes de un experimento y vuelves atrás con un clic.",
+    "Aparta un laboratorio: seguirá donde lo dejaste. Intercambia archivos con él."
+   ],
+   "ar": [
+    "جرّب لينكس آخر أو ويندوز في نافذة دون المساس بحاسوبك.",
+    "ينزّل DjetOS الصورة من الموقع الرسمي ويتحقق منها.",
+    "لقطة قبل التجربة، ثم تعود إلى الوراء بنقرة.",
+    "ضع مختبرًا جانبًا فيستأنف من حيث تركته، وتبادل الملفات معه."
+   ],
+   "de": [
+    "Probiere ein anderes Linux oder Windows in einem Fenster, ohne deinen PC anzurühren.",
+    "DjetOS lädt das Abbild von der offiziellen Seite und prüft es.",
+    "Ein Foto vor dem Experiment, und mit einem Klick geht es zurück.",
+    "Leg ein Labor beiseite: Es macht weiter, wo du warst. Tausche Dateien mit ihm."
+   ],
+   "it": [
+    "Prova un altro Linux, o Windows, in una finestra, senza toccare il tuo PC.",
+    "DjetOS scarica l'immagine dal sito ufficiale e la verifica.",
+    "Una foto prima di un esperimento, e torni indietro con un clic.",
+    "Metti da parte un laboratorio: riprende da dove l'hai lasciato. Scambia file con lui."
+   ],
+   "pt": [
+    "Experimenta outro Linux, ou o Windows, numa janela, sem mexer no teu PC.",
+    "O DjetOS descarrega a imagem do site oficial e verifica-a.",
+    "Uma foto antes de uma experiência e voltas atrás com um clique.",
+    "Põe um laboratório de lado: retoma onde o deixaste. Troca ficheiros com ele."
+   ],
+   "nl": [
+    "Probeer een andere Linux of Windows in een venster, zonder je pc aan te raken.",
+    "DjetOS downloadt de image van de officiële site en controleert hem.",
+    "Een foto voor een experiment, en met één klik ga je terug.",
+    "Zet een lab opzij: het gaat verder waar je was. Wissel er bestanden mee uit."
+   ],
+   "pl": [
+    "Wypróbuj innego Linuksa lub Windows w oknie, nie ruszając swojego komputera.",
+    "DjetOS pobiera obraz z oficjalnej strony i go sprawdza.",
+    "Zdjęcie przed eksperymentem i wracasz jednym kliknięciem.",
+    "Odłóż laboratorium: wznowi tam, gdzie skończyłeś. Wymieniaj z nim pliki."
+   ],
+   "tr": [
+    "Bilgisayarına dokunmadan bir pencerede başka bir Linux veya Windows dene.",
+    "DjetOS kalıbı resmî siteden indirir ve denetler.",
+    "Deneyden önce bir fotoğraf, sonra tek tıkla geri dönüş.",
+    "Bir laboratuvarı kenara koy: kaldığın yerden sürer. Onunla dosya alışverişi yap."
+   ]
+  }
+ },
+ {
   "version": "15.1",
   "titre": "La ruche",
   "notes": {

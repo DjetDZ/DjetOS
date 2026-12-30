@@ -48,3 +48,6 @@ Les cartes viennent de mapsforge (miroir d'Esslingen, puis serveur principal) et
 
 ## La ruche
 Le poste principal écoute sur les ports 47800 (ordres) et 47801 (entrée d'un nouveau PC), ouverts seulement au réseau local. Les PC membres l'appellent, jamais l'inverse. Le code d'entrée sert à SPAKE2 : il ne circule pas, et change après 40 essais ratés. Ensuite chaque côté reconnaît l'autre par son certificat (TLS 1.3). Les ordres viennent d'une liste fermée, vérifiée une seconde fois par le PC membre (`djet_ruche.py`, fonction `ordre`). Données : `~/.local/share/djetos/ruche` sur le poste principal, `/var/lib/djetos/ruche` sur un membre. Essais : `tests/ruche.py`.
+
+## Le labo
+Le moteur (QEMU, SPICE, OVMF, swtpm) s'installe à la première ouverture. Chaque labo a son dossier dans `~/.local/share/djetos/labo`, avec son disque qcow2, ses réglages et ses photos. QEMU tourne avec les droits de l'utilisateur, dans son bac à sable, et se pilote par QMP. Le réseau est en mode utilisateur : un labo peut joindre Internet et le réseau local, mais rien ne peut entrer. Pour un système douteux, couper son Internet. Les adresses des images sont lues sur les sites officiels à chaque téléchargement (`CATALOGUE` dans `djet_labo.py`), puis la somme SHA-256 est vérifiée. Si un site change, `tests/labo_reel.py` le dit. Autres essais : `tests/labo.py`.
