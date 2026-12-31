@@ -43,6 +43,8 @@ if [ -d /run/systemd/system ]; then
   for u in /etc/systemd/system/djet-*.timer; do systemctl start "$(basename "$u")" || true; done
 fi
 for f in xfce-wayland labwc; do g=/usr/share/wayland-sessions/$f.desktop; dpkg-divert --quiet --local --rename --divert $g.djetos-orig --add $g || true; done      # L'envol remplace ces sessions-là
+# nos modules préparés d'avance : sans cela, Python les relit et les traduit à chaque ouverture d'un outil
+python3 -m compileall -q -f /usr/share/djetos >/dev/null 2>&1 || true
 command -v update-desktop-database >/dev/null && update-desktop-database -q || true
 # le menu de démarrage lit son thème dans /boot, seul endroit qu'il voit quand le disque est chiffré
 [ ! -d /boot/grub ] || [ "$(dpkg --print-architecture)" = arm64 ] || { mkdir -p /boot/grub/themes/djetos; cp /usr/share/djetos/grub/* /boot/grub/themes/djetos/; }
@@ -56,4 +58,4 @@ elif [ -n "$2" ] && dpkg --compare-versions "$2" lt 7.1 && [ -e /boot/grub/grub.
 fi
 echo "$E" > /var/lib/djetos/demarrage
 O
-chmod 755 "$P/DEBIAN/postinst"; rm -f djetos_*_all.deb; dpkg-deb --root-owner-group -Zxz -b "$P" "djetos_${V}_all.deb"; rm -rf "$P"
+printf '#!/bin/sh\n[ "$1" = remove ] && find /usr/share/djetos -name "*.pyc" -delete\nexit 0\n' > "$P/DEBIAN/prerm"; chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/prerm"; rm -f djetos_*_all.deb; dpkg-deb --root-owner-group -Zxz -b "$P" "djetos_${V}_all.deb"; rm -rf "$P"
