@@ -10,6 +10,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
 - La clef : un seul mot de passe à retenir. Windows + K écrit les autres à ta place, et te prévient si la page est un faux site
 - Le greffier : remplis, signe et assemble tes PDF sans rien imprimer ; des lettres prêtes à compléter et trois styles de CV
+- Le turbo : chaque partie est mesurée, ce qui freine le jeu est trouvé, et le réglage qui marche le mieux est gardé, pour les jeux de Steam, Epic, GOG et Lutris aussi
 - L'orchestre : les fenêtres se rangent d'une touche (Windows + Z) ou toutes seules, et chaque activité a son bureau, ses logiciels et ses réglages (Windows + Tab)
 - Le pinceau : retoucher une photo, enlever un fond d'un clic droit, effacer un objet, cacher une adresse, et faire une affiche à partir de quinze modèles. Tout se calcule sur le PC
 - Le foyer : lampes, prises, chauffage et volets commandés du PC ou à la voix, sans compte ni nuage. Philips Hue, IKEA, Shelly, WiZ, Yeelight, LIFX, Kasa, Tasmota, WLED, Elgato, Nanoleaf, et le reste par Home Assistant

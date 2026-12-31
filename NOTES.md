@@ -1,13 +1,14 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-17.5.1.iso` : la plupart des PC
-- `DjetOS-17.5.1-legere.iso` : vieux PC 64 bits
-- `DjetOS-17.5.1-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-18.1.iso` : la plupart des PC
+- `DjetOS-18.1-legere.iso` : vieux PC 64 bits
+- `DjetOS-18.1-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- Le turbo : chaque jeu trouve son meilleur réglage, et tu sais ce qui le freine
 - L'orchestre : des fenêtres côte à côte d'une touche, un bureau par activité, et les raccourcis de Windows
 - Le pinceau : retoucher une photo, enlever un fond, effacer un objet et faire une affiche, sans envoyer une seule photo sur Internet
 - Le foyer : les lampes, les prises, le chauffage et les volets de la maison, trouvés sur ton réseau et commandés sans passer par Internet, à la souris ou à la voix

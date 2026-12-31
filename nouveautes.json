@@ -1,5 +1,64 @@
 [
  {
+  "version": "18.1",
+  "titre": "Le turbo",
+  "notes": {
+   "fr": [
+    "Le turbo mesure tes parties et trouve ce qui freine chaque jeu : la carte graphique, le processeur, la chaleur ou la mémoire.",
+    "Il essaie un réglage, compare avec la partie d'avant, et ne garde que ce qui marche mieux.",
+    "Tes jeux Steam, Epic, GOG et Lutris se relient d'un clic, même lancés depuis leur propre logiciel, et se délient aussi vite.",
+    "Avant d'installer un jeu Windows, tu peux voir l'avis des autres joueurs et savoir si son anti-triche refuse Linux.",
+    "L'arcade a un bouton pour régler chaque jeu, et la voix comprend « mon jeu rame »."
+   ],
+   "en": [
+    "The Turbo measures your sessions and finds what slows each game down: graphics card, processor, heat or memory.",
+    "It tries a setting, compares with the previous session, and keeps only what works better.",
+    "Your Steam, Epic, GOG and Lutris games are linked in one click, even when started from their own launcher, and unlinked just as fast.",
+    "Before installing a Windows game, you can see what other players say and whether its anti-cheat rejects Linux."
+   ],
+   "es": [
+    "El Turbo mide tus partidas y encuentra lo que frena cada juego: tarjeta gráfica, procesador, calor o memoria.",
+    "Prueba un ajuste, compara con la partida anterior y solo conserva lo que funciona mejor.",
+    "Tus juegos de Steam, Epic, GOG y Lutris se vinculan con un clic, y se desvinculan igual de rápido."
+   ],
+   "ar": [
+    "يقيس التيربو جلسات لعبك ويجد ما يبطئ كل لعبة: بطاقة الرسوميات أو المعالج أو الحرارة أو الذاكرة.",
+    "يجرب إعدادًا ويقارنه بالجلسة السابقة ولا يحتفظ إلا بالأفضل.",
+    "تُربط ألعاب Steam وEpic وGOG وLutris بنقرة واحدة، ويُفك الربط بالسرعة نفسها."
+   ],
+   "de": [
+    "Der Turbo misst deine Partien und findet, was jedes Spiel bremst: Grafikkarte, Prozessor, Hitze oder Speicher.",
+    "Er probiert eine Einstellung, vergleicht mit der vorigen Partie und behält nur, was besser läuft.",
+    "Spiele von Steam, Epic, GOG und Lutris verbindest du mit einem Klick und trennst sie genauso schnell."
+   ],
+   "it": [
+    "Il turbo misura le tue partite e trova cosa rallenta ogni gioco: scheda grafica, processore, calore o memoria.",
+    "Prova una regolazione, confronta con la partita precedente e tiene solo ciò che va meglio.",
+    "I giochi di Steam, Epic, GOG e Lutris si collegano con un clic, e si scollegano altrettanto in fretta."
+   ],
+   "pt": [
+    "O turbo mede as tuas partidas e descobre o que trava cada jogo: placa gráfica, processador, calor ou memória.",
+    "Experimenta um ajuste, compara com a partida anterior e só guarda o que funciona melhor.",
+    "Os jogos do Steam, Epic, GOG e Lutris ligam-se com um clique, e desligam-se com a mesma rapidez."
+   ],
+   "nl": [
+    "De turbo meet je sessies en vindt wat elk spel afremt: grafische kaart, processor, warmte of geheugen.",
+    "Hij probeert een instelling, vergelijkt met de vorige sessie en bewaart alleen wat beter werkt.",
+    "Spellen van Steam, Epic, GOG en Lutris koppel je met één klik, en ontkoppel je net zo snel."
+   ],
+   "pl": [
+    "Turbo mierzy rozgrywki i znajduje to, co spowalnia każdą grę: kartę graficzną, procesor, ciepło lub pamięć.",
+    "Próbuje ustawienia, porównuje z poprzednią rozgrywką i zostawia tylko to, co działa lepiej.",
+    "Gry ze Steama, Epic, GOG i Lutrisa łączysz jednym kliknięciem i równie szybko rozłączasz."
+   ],
+   "tr": [
+    "Turbo oturumlarını ölçer ve her oyunu neyin yavaşlattığını bulur: ekran kartı, işlemci, ısı ya da bellek.",
+    "Bir ayar dener, önceki oturumla karşılaştırır ve yalnızca daha iyi çalışanı saklar.",
+    "Steam, Epic, GOG ve Lutris oyunları tek tıkla bağlanır, aynı hızla ayrılır."
+   ]
+  }
+ },
+ {
   "version": "17.5.1",
   "titre": "L'orchestre",
   "notes": {

@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+"""Le turbo : chaque jeu trouve son meilleur réglage.
+  djet-turbo                          la fenêtre
+  djet-turbo --jeu CLÉ                la fenêtre, sur ce jeu
+  djet-turbo --mode CLÉ auto|beau|fluide|calme|aucun
+  djet-turbo --enveloppe CLÉ -- COMMANDE…   lance un jeu avec ses réglages et le mesure (posé dans Steam, Lutris et Heroic)"""
+import json, os, subprocess, sys
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+import djet_turbo as T
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+if a[:1] == ["--enveloppe"]:
+    if len(a) < 4 or a[2] != "--": sys.exit(__doc__)
+    try: sys.exit(T.joue(a[1], a[3:]))
+    except SystemExit: raise
+    except Exception as e: print("djet-turbo :", e, file=sys.stderr); os.execvp(a[3], a[3:])          # quoi qu'il arrive chez nous, le jeu démarre
+if a[:1] == ["--mode"] and len(a) == 3 and a[2] in T.MODES: T.jeu(a[1], mode=a[2]); sys.exit()
+if a[:1] == ["--annonce"]:
+    import djet_turbo_fen as F; n, t = F.annonce(a[1], a[2], json.loads(a[3])); sys.exit(subprocess.run(["notify-send", "-i", "djet-turbo", "-t", "12000", n, t]).returncode)
+import djet_turbo_fen as F; F.ouvrir(lambda: F.Turbo(a[1] if a[:1] == ["--jeu"] and a[1:] else None), F.CSS4)

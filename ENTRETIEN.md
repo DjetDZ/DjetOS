@@ -128,3 +128,16 @@ Le gestionnaire de fenêtres ne colle pas une fenêtre au bord de l'écran quand
 Tout cela parle à X11. Le passage à Wayland (18.5) demandera une autre façon de lire et de déplacer les fenêtres : la classe `X` et la classe `Chef` sont les seules à changer.
 
 `python3 tests/orchestre.py` vérifie les dispositions ; `--ecran`, dans un écran vide, ouvre de vraies fenêtres et mesure où elles sont.
+
+## Le turbo
+`djet_turbo.py` mesure et décide, sans fenêtre et sans dépendance ; `djet_turbo_boutiques.py` écrit dans les réglages de Steam, Lutris et Heroic ; `djet_turbo_fen.py` montre.
+
+Une partie lancée par `djet-turbo --enveloppe CLÉ -- commande` écrit un relevé MangoHud dans un dossier de passage, effacé à la fin : seul un résumé est gardé dans `~/.config/djetos-turbo.json`. `diagnostic` dit ce qui freine et propose un seul changement ; `apres` compare la partie suivante et garde ou revient en arrière. Un réglage refusé n'est pas réessayé. Si notre code échoue, le jeu démarre quand même, sans nous.
+
+L'image calculée en plus petit passe par gamescope (base 26.04 seulement). S'il refuse de démarrer, DjetOS s'en souvient et change la définition de l'écran le temps de la partie.
+
+Dans Steam, seule l'option de lancement du jeu est touchée, Steam fermé, avec une copie `.avant-djetos` de l'original. « Les délier » remet les options d'avant. Un Steam en Flatpak ne voit pas nos commandes : il n'est pas relié.
+
+ProtonDB et AreWeAntiCheatYet ne sont interrogés qu'après un clic sur « Demander », et l'interrupteur est dans « Mon PC ».
+
+`python3 tests/turbo.py` invente 360 PC et vérifie qu'aucun jeu n'en sort moins fluide ; `--image`, sous un écran, fait une vraie mesure ; `--reseau` interroge les vrais services.

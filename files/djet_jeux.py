@@ -105,10 +105,12 @@ def lancer(j, attente=90):
     if not j.get("cmd"): return 1
     d = lire(); noter(j["cle"], 0); env = {**os.environ, **({"MANGOHUD": "1"} if d["infos"] and shutil.which("mangohud") else {})}; avant = subprocess.run(["djet-jeu", "etat"], capture_output=True, text=True).stdout.strip() if shutil.which("djet-jeu") else "on"
     if avant == "off": subprocess.run(["djet-jeu", "on"], capture_output=True)
-    c = (["gamemoderun"] if shutil.which("gamemoderun") and j["source"] not in ("Steam", "Epic", "GOG", "Lutris") else []) + j["cmd"]; portee = ["systemd-run", "--user", "--scope", "--collect", "-q", "--"] if shutil.which("systemd-run") and subprocess.run(["systemctl", "--user", "show-environment"], capture_output=True).returncode == 0 else []
+    portee = ["systemd-run", "--user", "--scope", "--collect", "-q", "--"] if shutil.which("systemd-run") and os.path.exists(os.environ.get("XDG_RUNTIME_DIR", "/x") + "/systemd/private") and subprocess.run(["systemctl", "--user", "show-environment"], capture_output=True).returncode == 0 else []
     if j["cmd"][0].startswith("/") and not os.access(j["cmd"][0], os.X_OK): os.chmod(j["cmd"][0], 0o755)   # un jeu téléchargé n'a souvent pas ce droit
     try:
-        t = time.time(); p = subprocess.Popen(portee + c, env=env, cwd=os.path.dirname(j["cmd"][0]) if j["cmd"][0].startswith("/") else None)
+        t = time.time(); ou = os.path.dirname(j["cmd"][0]) if j["cmd"][0].startswith("/") else None
+        if j["source"] not in ("Steam", "Epic", "GOG", "Lutris"): import djet_turbo; r = djet_turbo.joue(j["cle"], j["cmd"], True, ou, devant=portee); noter(j["cle"], time.time() - t); return r          # lancé par nous : Le turbo s'en charge directement
+        p = subprocess.Popen(portee + j["cmd"], env=env, cwd=ou)
         if j.get("appid"):
             while time.time() - t < attente and not tourne(j["appid"]): time.sleep(2)
             t = time.time()

@@ -41,6 +41,9 @@ jobs:
       - name: Le salon sur de vrais relais
         if: always()
         run: sudo apt-get install -y -qq --no-install-recommends gstreamer1.0-nice gir1.2-gst-plugins-bad-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-soup-3.0 glib-networking >/dev/null && /usr/bin/python3 tests/salon.py --reseau
+      - name: Le turbo et les avis des joueurs
+        if: always()
+        run: /usr/bin/python3 tests/turbo.py --reseau
   android:
     name: Android pour de vrai
     runs-on: ubuntu-24.04
@@ -107,6 +110,14 @@ jobs:
           (Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac >/dev/null 2>&1 &); sleep 2
           r=0; sudo timeout 400 chroot rootfs env DISPLAY=:77 LANG=fr_FR.UTF-8 python3 /tmp/orchestre.py --ecran || r=$?
           pkill Xvfb; sleep 1; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/proc; sudo rm -rf rootfs/tmp/orchestre.py rootfs/tmp/.X11-unix rootfs/tmp/tmp*; exit $r
+      - name: Essayer Le turbo, avec une vraie mesure
+        if: matrix.variante == 'complete'
+        run: |
+          sudo mkdir -p rootfs/tmp/.X11-unix /tmp/.X11-unix rootfs/tmp/t; sudo cp -r files tests rootfs/tmp/t/; sudo mount -t proc proc rootfs/proc; sudo mount -t sysfs sys rootfs/sys; sudo mount --bind /tmp/.X11-unix rootfs/tmp/.X11-unix
+          sudo chroot rootfs apt-get install -y -qq mesa-utils mangohud >/dev/null 2>&1 || echo "outils absents"
+          (Xvfb :78 -screen 0 1920x1080x24 -nolisten tcp -ac >/dev/null 2>&1 &); sleep 2
+          r=0; sudo timeout 300 chroot rootfs env DISPLAY=:78 python3 /tmp/t/tests/turbo.py --image || r=$?
+          pkill Xvfb; sleep 1; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/sys rootfs/proc; sudo rm -rf rootfs/tmp/t rootfs/tmp/.X11-unix rootfs/tmp/tmp*; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py
