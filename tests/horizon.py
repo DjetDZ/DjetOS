@@ -13,7 +13,7 @@ m = lambda *h, z=P, l=(48.87, 2.33): Z.moment(D.datetime(2026, *h, tzinfo=z), *l
 ok("les quatre moments", [m(10, 1, h, mi) for h, mi in ((3, 0), (7, 50), (13, 0), (19, 20), (23, 0))] == ["nuit", "aube", "jour", "soir", "nuit"]); ok("ailleurs", m(1, 5, 13, 0, z=A, l=(36.75, 3.06)) == "jour" and m(6, 21, 0, 0, l=(78.2, 15.6)) == "jour" and m(12, 21, 12, 0, l=(78.2, 15.6)) == "nuit")
 ok("coordonnées", [round(x, 2) for x in Z.degres("+4852+00220")] == [48.87, 2.33] and [round(x, 2) for x in Z.degres("-335128+1511230")] == [-33.86, 151.21]); ok("lieu du fuseau", Z.lieu("Europe/Paris")[0] == "Paris" and Z.lieu("America/New_York")[0] == "New York" and Z.lieu("Rien/Ici")[0] == "Ici")
 os.makedirs(T + "/.config"); json.dump({"ville": ["Belfort", "FR", 47.64, 6.86, "Europe/Paris"]}, open(T + "/.config/djetos-majordome.json", "w")); ok("la ville de la météo d'abord", Z.lieu() == ("Belfort", 47.64, 6.86))
-ok("réglages par défaut", Z.conf() == {"suit": True, "accorde": False, "fixe": "nuit"}); open(Z.CONF, "w").write("{abîmé"); ok("réglages abîmés", Z.conf()["suit"] is True); Z.conf(suit=False, fixe="soir"); ok("réglages gardés", Z.voulu() == "soir")
+ok("réglages par défaut", Z.conf() == {"suit": True, "accorde": False, "fixe": "nuit", "paysage": ""}); open(Z.CONF, "w").write("{abîmé"); ok("réglages abîmés", Z.conf()["suit"] is True); Z.conf(suit=False, fixe="soir"); ok("réglages gardés", Z.voulu() == "soir")
 X = {"/backdrop/screen0/monitorA/workspace0/last-image": "/usr/share/djetos/wallpaper.png", "/backdrop/screen0/monitorB/workspace0/last-image": "/home/moi/photo.jpg"}; TH = ["DjetOS-Sombre"]; L = []
 class R:
     def __init__(s, t=""): s.stdout = t

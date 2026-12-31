@@ -24,6 +24,8 @@ class Horizon(Fen):
         super().__init__("L'horizon", 780, 0); self.set_resizable(False); self.pret = False
         self.b.add(self.lab("Le paysage", "section")); l = Gtk.Box(spacing=8, homogeneous=True); self.b.add(l); self.v = {}
         for m in Z.MOMENTS: self.v[m] = self.vue(l, Z.image(m), NOMS[m], lambda m=m: self.fixe(m))
+        l = Gtk.Box(spacing=8); self.b.add(l); self.bouton("Plus de paysages…", lambda: subprocess.Popen(["djet-bazar", "--genre", "paysage"], start_new_session=True), l)
+        if Z.conf()["paysage"]: self.bouton("Revenir au paysage de DjetOS", lambda: (Z.conf(paysage=""), Z.remettre(), os.execv(sys.argv[0], sys.argv)), l)
         self.suit = self.choix("Le paysage suit l'heure du jour", "", lambda on: Z.conf(suit=on)); self.quand = self.suit[1]
         self.accorde = self.choix("Fenêtres claires le jour, sombres la nuit", "Le changement se fait au lever et au coucher du soleil.", lambda on: Z.conf(accorde=on))
         self.perso = Gtk.Box(spacing=12); self.perso.set_no_show_all(True); t = self.lab("Tu as choisi ta propre photo : elle reste en place.", "petit"); t.show(); b = self.bouton("Revenir au paysage", self.revient); b.show(); self.perso.pack_start(t, True, True, 0); self.perso.add(b); self.b.add(self.perso)

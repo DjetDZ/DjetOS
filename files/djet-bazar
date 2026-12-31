@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+"""Le bazar : les créations des autres, à ajouter d'un clic.
+  djet-bazar                 la fenêtre
+  djet-bazar FICHIER.djet    regarde une création reçue
+  djet-bazar --genre paysage|affiche|appli|rouage|cartes|activite"""
+import os, sys
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+import djet_bazar_fen as F
+g = a[1] if a[:1] == ["--genre"] and a[1:] else None; f = os.path.abspath(a[0]) if a and not g else None
+F.ouvrir(lambda: F.Bazar(f, g), F.CSS6)

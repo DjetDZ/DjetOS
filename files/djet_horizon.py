@@ -2,13 +2,22 @@
 import datetime as D, json, math, os, re, subprocess
 ICI = os.environ.get("DJET_PARTAGE", "/usr/share/djetos"); ZONES = "/usr/share/zoneinfo"; H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-horizon.json"
 MOMENTS = ("aube", "jour", "soir", "nuit"); EDITION = "/usr/share/djetos-edition/wallpaper.png"
-def image(m): return f"{ICI}/horizon-{m}.jpg"
+PAYS = f"{H}/.local/share/djetos/paysages"
+def image(m):
+    """l'image d'un moment : celle du paysage ajouté depuis Le bazar, sinon celle de DjetOS"""
+    p = conf()["paysage"]
+    if p:
+        i = MOMENTS.index(m)
+        for q in (m, *(MOMENTS[k] for k in ((3, 1, 2), (2, 0, 3), (1, 3, 0), (2, 0, 1))[i])):          # un paysage n'a pas toujours les quatre
+            if os.path.isfile(f"{PAYS}/{p}/{q}.jpg"): return f"{PAYS}/{p}/{q}.jpg"
+    return f"{ICI}/horizon-{m}.jpg"
 def conf(**k):
     """suit : le fond suit l'heure ; accorde : clair le jour, sombre la nuit ; fixe : le paysage choisi à la main"""
     try: c = json.load(open(CONF)); c = c if isinstance(c, dict) else {}
     except (OSError, ValueError): c = {}
-    c = {"suit": True, "accorde": False, "fixe": "nuit", **c}
+    c = {"suit": True, "accorde": False, "fixe": "nuit", "paysage": "", **c}
     if c["fixe"] not in MOMENTS: c["fixe"] = "nuit"
+    if not re.fullmatch(r"[a-z0-9-]{0,60}", str(c["paysage"])): c["paysage"] = ""
     if k: c.update(k); os.makedirs(os.path.dirname(CONF), exist_ok=True); json.dump(c, open(CONF + ".n", "w")); os.replace(CONF + ".n", CONF)
     return c
 # --- où : la ville choisie pour la météo, sinon celle du fuseau horaire
@@ -52,7 +61,7 @@ def lever_coucher(t, la, lo):
 def run(*c): return subprocess.run(c, capture_output=True, text=True)
 def regle(canal, p, typ, v): run("xfconf-query", "-c", canal, "-p", p, "-n", "-t", typ, "-s", v)
 def fonds(): return [l for l in run("xfconf-query", "-c", "xfce4-desktop", "-l").stdout.split() if l.endswith("/last-image")]
-def a_nous(f): return not f or f.startswith((ICI + "/", "/usr/share/djetos/", "/usr/share/backgrounds/xfce/"))
+def a_nous(f): return not f or f.startswith((ICI + "/", PAYS + "/", "/usr/share/djetos/", "/usr/share/backgrounds/xfce/"))
 def poser(f):
     """change le fond partout où il vient de DjetOS ; la photo que tu as choisie reste en place"""
     n = 0

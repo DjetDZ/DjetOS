@@ -1,5 +1,63 @@
 [
  {
+  "version": "18.3",
+  "titre": "Le bazar",
+  "notes": {
+   "fr": [
+    "Le bazar réunit des créations à ajouter d'un clic : paysages, petites applis, rouages, paquets de cartes, affiches et activités.",
+    "Huit paysages ouvrent les étals. Chacun a quatre moments, et le bureau suit toujours la lumière du jour.",
+    "Tu vois ce que fait une création avant de l'ajouter. Aucune ne peut contenir de programme, et tout s'enlève d'un clic.",
+    "Donne les tiennes : un petit fichier à envoyer à un proche, ou à proposer pour tout le monde."
+   ],
+   "en": [
+    "The Bazaar brings together creations to add in one click: landscapes, mini apps, cogs, flashcards, posters and activities.",
+    "Eight landscapes open the stalls. Each has four moments, and the desktop still follows daylight.",
+    "You see what a creation does before adding it. None can contain a program, and everything is removed in one click.",
+    "Give yours: a small file to send to someone, or to offer to everyone."
+   ],
+   "es": [
+    "El Bazar reúne creaciones para añadir con un clic: paisajes, mini aplicaciones, engranajes, tarjetas, carteles y actividades.",
+    "Ocho paisajes abren los puestos, cada uno con cuatro momentos del día.",
+    "Ves lo que hace una creación antes de añadirla. Ninguna puede contener programas."
+   ],
+   "ar": [
+    "يجمع البازار إبداعات تُضاف بنقرة: مناظر وتطبيقات صغيرة وتروس وبطاقات وملصقات وأنشطة.",
+    "ثمانية مناظر لكل منها أربعة أوقات من اليوم.",
+    "ترى ما يفعله الإبداع قبل إضافته، ولا يمكن أن يحتوي أي منها على برنامج."
+   ],
+   "de": [
+    "Der Basar versammelt Kreationen, die du mit einem Klick hinzufügst: Landschaften, Mini-Apps, Zahnräder, Lernkarten, Plakate und Aktivitäten.",
+    "Acht Landschaften eröffnen die Stände, jede mit vier Tageszeiten.",
+    "Du siehst vorher, was eine Kreation tut. Keine kann ein Programm enthalten."
+   ],
+   "it": [
+    "Il bazar riunisce creazioni da aggiungere con un clic: paesaggi, mini app, ingranaggi, carte, manifesti e attività.",
+    "Otto paesaggi aprono le bancarelle, ognuno con quattro momenti del giorno.",
+    "Vedi cosa fa una creazione prima di aggiungerla. Nessuna può contenere programmi."
+   ],
+   "pt": [
+    "O bazar reúne criações para adicionar com um clique: paisagens, mini aplicações, engrenagens, cartões, cartazes e atividades.",
+    "Oito paisagens abrem as bancas, cada uma com quatro momentos do dia.",
+    "Vês o que uma criação faz antes de a adicionar. Nenhuma pode conter programas."
+   ],
+   "nl": [
+    "De bazaar verzamelt creaties die je met één klik toevoegt: landschappen, mini-apps, raderwerken, leerkaarten, posters en activiteiten.",
+    "Acht landschappen openen de kramen, elk met vier momenten van de dag.",
+    "Je ziet wat een creatie doet voor je hem toevoegt. Geen enkele kan een programma bevatten."
+   ],
+   "pl": [
+    "Bazar gromadzi dzieła dodawane jednym kliknięciem: krajobrazy, miniaplikacje, trybiki, fiszki, plakaty i aktywności.",
+    "Stragany otwiera osiem krajobrazów, każdy w czterech porach dnia.",
+    "Przed dodaniem widzisz, co robi dzieło. Żadne nie może zawierać programu."
+   ],
+   "tr": [
+    "Pazar tek tıkla eklenen çalışmaları toplar: manzaralar, küçük uygulamalar, dişliler, kartlar, afişler ve etkinlikler.",
+    "Tezgâhları, her biri günün dört vaktiyle sekiz manzara açıyor.",
+    "Eklemeden önce bir çalışmanın ne yaptığını görürsün. Hiçbiri program içeremez."
+   ]
+  }
+ },
+ {
   "version": "18.2",
   "titre": "L'économe",
   "notes": {

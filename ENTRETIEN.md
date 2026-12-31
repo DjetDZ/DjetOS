@@ -154,3 +154,23 @@ La limite de charge est écrite par `djet-admin charge 80`, retenue dans `/etc/d
 Le réglage de veille « Jamais » n'est pas écrit, il est retiré : il vaut 14 dans xfce4-power-manager 4.18 et 0 dans la 4.20.
 
 `python3 tests/econome.py` invente 400 portables qui doivent tenir jusqu'à une heure donnée ; `--reel` lance le vrai gardien. Pour une fausse batterie dans une machine virtuelle : `modprobe test_power`, puis `/sys/module/test_power/parameters/`.
+
+## Le bazar
+Une création est un fichier `.djet` : du texte JSON, jamais un programme. `djet_bazar.py` ne garde que ce qu'il connaît (`propre`) et refuse le reste ; chaque genre est ensuite confié à l'outil qui le fait vivre (Les rouages, L'étincelle, Le mentor, Le pinceau, L'orchestre, L'horizon). `djet_bazar_fen.py` montre.
+
+Le bazar en ligne est le dossier `bazar/` de la branche `depot` : `catalogue.asc`, signé avec la clé du dépôt, puis `c/` (les créations) et `v/` (les vignettes), dont le catalogue donne les empreintes. Une création échangée en route est refusée, et un catalogue plus ancien que le dernier vu ne le remplace pas.
+
+**Quand quelqu'un propose une création** (une demande avec l'étiquette « création ») :
+
+1. télécharge le fichier `.djet.json` joint ;
+2. `python3 bazar.py voir fichier.djet.json` montre tout ce qu'il contient, et signale une adresse, un numéro, des images ou une action sur les fichiers ;
+3. si elle est bonne, `python3 bazar.py accepter fichier.djet.json` la range dans `bazar/recus/` ;
+4. `./publier-bazar.sh` refait le bazar, le signe et le publie. Le numéro de version de DjetOS ne change pas.
+
+`python3 bazar.py retirer IDENTIFIANT` enlève une création reçue ; il faut ensuite publier de nouveau.
+
+La fabrication dessine les vignettes des affiches : elle se fait dans un DjetOS, pour avoir ses polices. Ailleurs, `bazar.py fabriquer DOSSIER --sans-signer` se lance dans l'image, puis `bazar.py signer DOSSIER` sur le poste qui a la clé, et `BAZAR=DOSSIER ./publier-bazar.sh` publie.
+
+Nos créations sont décrites dans `bazar/creations.py`, leurs textes en dix langues dans `bazar/textes.txt`. Les paysages sont calculés par `bazar/paysages.py` : même relief à toute heure, seuls le ciel et la lumière changent.
+
+`python3 bazar.py verifier` contrôle tout sans rien fabriquer ; `python3 tests/bazar.py` essaie dans une image, et `--reseau` vérifie le bazar en ligne.

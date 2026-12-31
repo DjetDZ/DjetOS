@@ -1,0 +1,18 @@
+name: Une création pour Le bazar
+description: Un rouage, une petite appli, une affiche, un paquet de cartes, une activité ou un paysage que tu as fait et que tu donnes.
+labels: [création]
+body:
+  - type: textarea
+    attributes:
+      label: Ton fichier
+      description: "Glisse ici le fichier .djet.json préparé par Le bazar : onglet Partager, bouton Proposer au bazar."
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Un mot pour l'expliquer, description: "Facultatif : à qui ça peut servir, comment l'utiliser." }
+  - type: checkboxes
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - { label: "C'est moi qui l'ai fait, photos et textes compris.", required: true }
+        - { label: "Je le donne : tout le monde pourra l'utiliser et le modifier librement.", required: true }
+        - { label: "J'ai relu : il ne contient ni nom, ni adresse, ni numéro que je ne veux pas voir en ligne.", required: true }
