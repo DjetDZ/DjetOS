@@ -128,7 +128,12 @@ def relie(cles, oui=True):
     return n, O
 # --- Proton : essayer une autre version pour un jeu Windows qui ne démarre pas
 def base_steam(): return next((os.path.realpath(b) for b in STEAM if os.path.isdir(b + "/steamapps")), None)
-def protons(): b = base_steam(); return sorted((os.path.basename(os.path.dirname(f)) for f in glob.glob(b + "/compatibilitytools.d/*/compatibilitytool.vdf")), reverse=True) if b else []
+def nom_proton(f):
+    """le nom que Steam donne à cet outil : celui écrit dans son fichier, pas toujours celui du dossier"""
+    try: m = re.search(r'"compat_tools"\s*\{(?:\s|//[^\n]*)*"([^"]+)"', open(f, encoding="utf-8", errors="replace").read())
+    except OSError: m = None
+    return m[1] if m else os.path.basename(os.path.dirname(f))
+def protons(): b = base_steam(); return sorted({nom_proton(f) for f in glob.glob(b + "/compatibilitytools.d/*/compatibilitytool.vdf")}, reverse=True) if b else []
 def proton_dernier(ouvre=urllib.request.urlopen):
     """(nom, adresse, adresse de l'empreinte, taille) de la dernière version de GE-Proton"""
     d = json.load(ouvre(urllib.request.Request("https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest", headers=UA), timeout=30)); A = {a["name"]: a for a in d["assets"]}; n = next(x for x in A if re.fullmatch(r"GE-Proton[\w.-]+\.tar\.gz", x) and "aarch64" not in x and "arm64" not in x); s = n[:-7] + ".sha512sum"; return n[:-7], A[n]["browser_download_url"], A[s]["browser_download_url"], A[n]["size"]
@@ -136,7 +141,8 @@ def proton_installe(avance=lambda p: None, ouvre=urllib.request.urlopen):
     b = base_steam()
     if not b: raise RuntimeError("steam")
     n, u, s, t = proton_dernier(ouvre); D = b + "/compatibilitytools.d"; os.makedirs(D, exist_ok=True)
-    if os.path.exists(f"{D}/{n}/proton"): return n
+    deja = next((x for x in protons() if n == x or n.startswith(x + "-x86")), None)
+    if deja: return deja
     if shutil.disk_usage(D).free < t * 5: raise RuntimeError("place")
     attendu = ouvre(urllib.request.Request(s, headers=UA), timeout=30).read().decode().split()[0].lower(); h = hashlib.sha512(); lu = 0
     with tempfile.TemporaryDirectory(dir=D, prefix=".arrive-") as x:
@@ -146,7 +152,8 @@ def proton_installe(avance=lambda p: None, ouvre=urllib.request.urlopen):
         with tarfile.open(x + "/p") as z: z.extractall(x + "/d", filter="tar")
         L = os.listdir(x + "/d")
         if len(L) != 1 or not os.path.exists(f"{x}/d/{L[0]}/proton"): raise RuntimeError("contenu")
-        os.replace(f"{x}/d/{L[0]}", f"{D}/{n}")
+        n = nom_proton(f"{x}/d/{L[0]}/compatibilitytool.vdf"); n = n if re.fullmatch(r"[\w.+-]+", n) and n[0] != "." else L[0]
+        if not os.path.exists(f"{D}/{n}"): os.replace(f"{x}/d/{L[0]}", f"{D}/{n}")
     return n
 PROTON = ["InstallConfigStore", "Software", "Valve", "Steam", "CompatToolMapping"]
 def proton(appid, nom=None):

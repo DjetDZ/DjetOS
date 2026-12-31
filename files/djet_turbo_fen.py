@@ -101,7 +101,7 @@ class Turbo(Fen):
             try: B.proton(j["appid"], c.get_active_id())
             except B.Ouvert: self.dit(rempli("Ferme d'abord {n}, complètement (aussi dans l'icône près de l'heure), puis recommence.", n="Steam")); GLib.idle_add(lambda: (self.montre(j), False)[1])
             except (OSError, ValueError): self.dit(tr("Un fichier de réglages n'a pas pu être lu. Rien n'a été changé dedans."))
-        c.connect("changed", met); ligne("Version de Proton (jeux Windows)", c); h = Gtk.Box(spacing=10); v.add(h); h.pack_start(self.lab("Un jeu Windows qui ne démarre pas marche parfois avec une version faite par d'autres joueurs, GE-Proton (environ 500 Mo).", "petit"), True, True, 0)
+        c.connect("changed", met); ligne("Version de Proton (jeux Windows)", c); h = Gtk.Box(spacing=10); v.add(h); h.pack_start(self.lab("Un jeu Windows qui ne démarre pas marche parfois avec une version faite par d'autres joueurs, GE-Proton (environ 600 Mo).", "petit"), True, True, 0)
         def prend():
             b.set_sensitive(False); f = lambda p: GLib.idle_add(lambda: (b.set_label(f"{p} %"), False)[1])
             def fini(r, e): b.set_label(tr("Télécharger")); b.set_sensitive(True); self.dit(rempli("{n} est installé. Choisis-le ici pour ce jeu, puis relance Steam.", n=r) if r else tr("Il n'y a pas assez de place sur le disque.") if str(e) == "place" else tr("Le téléchargement n'a pas marché. Réessaie plus tard.")); self.j is j and self.montre(j)
