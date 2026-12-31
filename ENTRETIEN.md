@@ -117,3 +117,14 @@ Enlever le fond et effacer un objet demandent un petit moteur (`python3-onnxrunt
 « Cacher » remplace les pixels eux-mêmes. Dès que quelque chose a été caché ou effacé, la copie perd aussi le lieu et la vignette de l'ancienne photo.
 
 Pour ajouter un modèle d'affiche, écris une fonction dans `djet_affiche_modeles.py`, ajoute-la à `MODELES`, et mets ses phrases dans `babel/phrases.txt`. `tests/pinceau.py` vérifie que chaque texte tient, dans la langue du système ; lance-le avec `LANG=de_DE.UTF-8 LANGUAGE=de` pour les mots longs. `--reseau PHOTO` télécharge les vrais réseaux.
+
+## L'orchestre
+`djet_orchestre.py` contient les dispositions et les réglages, sans aucune fenêtre ; `djet_orchestre_fen.py` ce qui se voit ; `djet_orchestre_garde.py` le gardien, lancé avec la session par `djet-session` si `utile()` répond oui (jamais sur un PC en mode léger tant qu'on ne s'en sert pas). Les raccourcis parlent au gardien par le bus de session (`org.djetos.Orchestre`) ; sans gardien, la commande fait le travail elle-même.
+
+Une activité est un bureau virtuel : l'activité numéro 2 est le bureau numéro 2, et ses réglages sont dans `~/.config/djetos-orchestre.json`. Les images des fenêtres restent en mémoire, elles ne sont jamais écrites.
+
+Le gestionnaire de fenêtres ne colle pas une fenêtre au bord de l'écran quand `wrap_windows` est actif, ce qui est son réglage d'origine : DjetOS le coupe.
+
+Tout cela parle à X11. Le passage à Wayland (18.5) demandera une autre façon de lire et de déplacer les fenêtres : la classe `X` et la classe `Chef` sont les seules à changer.
+
+`python3 tests/orchestre.py` vérifie les dispositions ; `--ecran`, dans un écran vide, ouvre de vraies fenêtres et mesure où elles sont.

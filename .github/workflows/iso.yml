@@ -68,7 +68,7 @@ jobs:
       - name: Libérer de la place
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - name: Contrôles rapides
-        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo passe horizon loupe foyer; do python3 tests/$t.py; done
+        run: for t in guetteur murmure murmure_langues dates tresor meteo jeux mentor etincelle sentinelle depot egal bouee refuge atlas biblio scene rouages labo passe horizon loupe foyer orchestre; do python3 tests/$t.py; done
       - name: Construire l'image
         run: sudo VARIANTE=${{ matrix.variante }} ./build.sh
       - name: Essayer le filtre des enfants
@@ -100,6 +100,13 @@ jobs:
             sudo chroot rootfs apt-get update -qq; sudo chroot rootfs /usr/local/bin/djet-admin pinceau >/dev/null; sudo chroot rootfs python3 /tmp/pinceau.py --reseau /tmp/portrait.png || r=$?
           fi
           sudo umount rootfs/proc; sudo rm -f rootfs/tmp/pinceau.py rootfs/tmp/portrait.png; exit $r
+      - name: Essayer L'orchestre, avec de vraies fenêtres
+        if: matrix.variante != 'pi'
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y xvfb; sudo mkdir -p rootfs/tmp/.X11-unix /tmp/.X11-unix; sudo cp tests/orchestre.py rootfs/tmp/; sudo mount -t proc proc rootfs/proc; sudo mount --bind /tmp/.X11-unix rootfs/tmp/.X11-unix
+          (Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac >/dev/null 2>&1 &); sleep 2
+          r=0; sudo timeout 400 chroot rootfs env DISPLAY=:77 LANG=fr_FR.UTF-8 python3 /tmp/orchestre.py --ecran || r=$?
+          pkill Xvfb; sleep 1; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/proc; sudo rm -rf rootfs/tmp/orchestre.py rootfs/tmp/.X11-unix rootfs/tmp/tmp*; exit $r
       - name: Chaque fichier va au bon logiciel
         if: matrix.variante != 'pi'
         run: sudo cp tests/ouvrir.py rootfs/tmp/ && sudo chroot rootfs env XDG_CURRENT_DESKTOP=XFCE python3 /tmp/ouvrir.py ${{ matrix.variante }}; sudo rm -f rootfs/tmp/ouvrir.py

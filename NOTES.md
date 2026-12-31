@@ -1,13 +1,14 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-17.3.iso` : la plupart des PC
-- `DjetOS-17.3-legere.iso` : vieux PC 64 bits
-- `DjetOS-17.3-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-17.5.iso` : la plupart des PC
+- `DjetOS-17.5-legere.iso` : vieux PC 64 bits
+- `DjetOS-17.5-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- L'orchestre : des fenêtres côte à côte d'une touche, un bureau par activité, et les raccourcis de Windows
 - Le pinceau : retoucher une photo, enlever un fond, effacer un objet et faire une affiche, sans envoyer une seule photo sur Internet
 - Le foyer : les lampes, les prises, le chauffage et les volets de la maison, trouvés sur ton réseau et commandés sans passer par Internet, à la souris ou à la voix
 - Le salon : des appels vidéo entre proches, jusqu'à six, sans compte, avec partage d'écran. L'image et le son vont directement d'un PC à l'autre

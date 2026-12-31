@@ -98,6 +98,7 @@ class Accueil(Gtk.Window):
             ("Ta journée, préparée", "La météo de ta ville, ton programme, ce qu'il faut payer et là où tu t'étais arrêté, chaque matin.", [("Ouvrir Le majordome", ["djet-majordome"])]),
             ("Ton agenda et ton courrier", "Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.", [("Ouvrir La plume", ["djet-plume"])]),
             ("Retrouver n'importe quoi", "Un fichier, un mail, un logiciel, un réglage : écris un mot, il sort. Windows + F, la touche au logo entre Ctrl et Alt.", [("Ouvrir La loupe", ["djet-loupe"])]),
+            ("Des fenêtres bien rangées, un bureau par activité", "Windows + Z range tes fenêtres, Windows + Tab montre tes activités : travail, études, jeux, chacune avec ses logiciels.", [("Ouvrir L'orchestre", ["djet-orchestre"])]),
             ("Retoucher ses photos et faire des affiches", "Le pinceau enlève un fond, efface un objet, corrige la lumière, et propose quinze modèles d'affiches. Tout se passe sur ton PC.", [("Ouvrir Le pinceau", ["djet-pinceau"])]),
             ("Les lampes et le chauffage, depuis le PC", "Hue, IKEA, Shelly, WiZ et d'autres : Le foyer les trouve sur ton réseau et les commande sans passer par Internet.", [("Ouvrir Le foyer", ["djet-foyer"])]),
             ("Voir ses proches en vidéo", "Un code de douze chiffres suffit pour se voir et se parler, à six au plus, sans compte ni logiciel à acheter.", [("Ouvrir Le salon", ["djet-salon"])]),
@@ -116,7 +117,7 @@ class Accueil(Gtk.Window):
         ))
         page = onglet("atelier", "Atelier")
         blocs(page, (
-            ("Filmer et monter une vidéo", "Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Super + Maj + R pour filmer tout de suite.", [("Ouvrir Le studio", ["djet-studio"])]),
+            ("Filmer et monter une vidéo", "Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Windows + Maj + R pour filmer tout de suite.", [("Ouvrir Le studio", ["djet-studio"])]),
             ("Tous tes jeux", "Steam, Epic, GOG, consoles rétro et jeux du PC réunis. Branche une manette, teste-la, joue.", [("Ouvrir L'arcade", ["djet-arcade"])]),
             ("Apprendre et réviser", "Des cartes de révision, douze leçons pour apprendre à coder, et une aide aux devoirs qui explique sans donner la réponse.", [("Ouvrir Le mentor", ["djet-mentor"])]),
             ("Fabriquer une petite application", "Dis « noter mes pleins d'essence et voir ce que je dépense » : elle apparaît, prête à servir, dans ton menu.", [("Ouvrir L'étincelle", ["djet-etincelle"])]),
@@ -156,7 +157,7 @@ class Accueil(Gtk.Window):
         b = Gtk.Button(label=tr("Demander à la voix, l'aide de DjetOS"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-aide"]))
         b.get_style_context().add_class("suggested-action"); ligne = Gtk.Box(spacing=8); ligne.pack_start(b, False, False, 0); page.pack_start(ligne, False, False, 0)
         if os.path.isdir("/usr/share/djetos-voix"):
-            for nom, cmd in (("Parler à ton PC (Super + Espace)", "djet-ecoute"), ("Le cerveau, l'IA de DjetOS", "djet-cerveau")):
+            for nom, cmd in (("Parler à ton PC (Windows + Espace)", "djet-ecoute"), ("Le cerveau, l'IA de DjetOS", "djet-cerveau")):
                 b = Gtk.Button(label=tr(nom)); b.connect("clicked", lambda _b, c=cmd: subprocess.Popen([c])); ligne.pack_start(b, False, False, 0)
         if os.path.isdir("/usr/share/djetos-voix"):
             ligne = Gtk.Box(spacing=12); i = Gtk.Switch(valign=Gtk.Align.CENTER); i.set_active(self.sortie("djet-eveil", "etat") == "on"); i.connect("state-set", lambda s, on: subprocess.Popen(["djet-eveil", "on" if on else "off"]) and False)

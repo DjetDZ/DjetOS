@@ -1,5 +1,66 @@
 [
  {
+  "version": "17.5",
+  "titre": "L'orchestre",
+  "notes": {
+   "fr": [
+    "Windows + Z range tes fenêtres : côte à côte, en colonnes, en quatre. Colle une fenêtre à un bord et choisis celle qui ira à côté.",
+    "Windows + Tab montre tes activités : travail, études, jeux… Chacune a son bureau, et tu fais glisser les fenêtres de l'une à l'autre.",
+    "Une activité peut ouvrir ses logiciels à leur place, couper les notifications et ranger les fenêtres toute seule.",
+    "Les raccourcis de Windows marchent : flèches pour coller une fenêtre, D pour le bureau, L pour verrouiller.",
+    "Tirer une fenêtre jusqu'au bord de l'écran la colle enfin : un réglage l'empêchait."
+   ],
+   "en": [
+    "Windows + Z arranges your windows: side by side, in columns, in four. Snap a window to an edge and choose the one to put next to it.",
+    "Windows + Tab shows your activities: work, studies, games… Each has its own desktop, and you drag windows from one to another.",
+    "An activity can open its programs in their place, mute notifications and arrange windows by itself.",
+    "The Windows shortcuts work: arrows to snap a window, D for the desktop, L to lock.",
+    "Dragging a window to the screen edge now snaps it: a setting was preventing it."
+   ],
+   "es": [
+    "Windows + Z ordena tus ventanas: lado a lado, en columnas, en cuatro. Pega una ventana a un borde y elige la que irá al lado.",
+    "Windows + Tab muestra tus actividades: trabajo, estudios, juegos… Cada una tiene su escritorio.",
+    "Una actividad puede abrir sus programas en su sitio, silenciar las notificaciones y ordenar las ventanas sola.",
+    "Funcionan los atajos de Windows: flechas, D y L."
+   ],
+   "ar": [
+    "يرتب Windows + Z نوافذك: جنبًا إلى جنب أو في أعمدة أو في أربعة أقسام.",
+    "يعرض Windows + Tab أنشطتك: عمل ودراسة وألعاب… لكل منها سطح مكتبه.",
+    "يمكن للنشاط أن يفتح برامجه في أماكنها ويكتم الإشعارات ويرتب النوافذ وحده."
+   ],
+   "de": [
+    "Windows + Z ordnet deine Fenster: nebeneinander, in Spalten, in Vierteln. Schieb ein Fenster an den Rand und wähle, was daneben soll.",
+    "Windows + Tab zeigt deine Aktivitäten: Arbeit, Lernen, Spiele… Jede hat ihren eigenen Schreibtisch.",
+    "Eine Aktivität kann ihre Programme an ihrem Platz öffnen, Benachrichtigungen stummschalten und Fenster selbst ordnen."
+   ],
+   "it": [
+    "Windows + Z sistema le finestre: affiancate, in colonne, in quattro. Attacca una finestra a un bordo e scegli quella accanto.",
+    "Windows + Tab mostra le tue attività: lavoro, studio, giochi… Ognuna ha la sua scrivania.",
+    "Un'attività può aprire i suoi programmi al loro posto, silenziare le notifiche e sistemare le finestre da sola."
+   ],
+   "pt": [
+    "Windows + Z arruma as janelas: lado a lado, em colunas, em quatro. Encosta uma janela a uma borda e escolhe a que fica ao lado.",
+    "Windows + Tab mostra as tuas atividades: trabalho, estudos, jogos… Cada uma tem o seu ambiente.",
+    "Uma atividade pode abrir os seus programas no lugar, silenciar as notificações e arrumar as janelas sozinha."
+   ],
+   "nl": [
+    "Windows + Z ordent je vensters: naast elkaar, in kolommen, in vieren. Zet een venster tegen de rand en kies wat ernaast komt.",
+    "Windows + Tab toont je activiteiten: werk, studie, spelletjes… Elk heeft een eigen bureaublad.",
+    "Een activiteit kan haar programma's op hun plek openen, meldingen dempen en vensters zelf ordenen."
+   ],
+   "pl": [
+    "Windows + Z układa okna: obok siebie, w kolumnach, na cztery. Przyciągnij okno do krawędzi i wybierz sąsiednie.",
+    "Windows + Tab pokazuje aktywności: praca, nauka, gry… Każda ma swój pulpit.",
+    "Aktywność może otwierać swoje programy na miejscu, wyciszać powiadomienia i sama układać okna."
+   ],
+   "tr": [
+    "Windows + Z pencerelerini dizer: yan yana, sütunlarda, dörde bölerek. Bir pencereyi kenara yapıştır ve yanına gelecek olanı seç.",
+    "Windows + Tab etkinliklerini gösterir: iş, ders, oyun… Her birinin kendi masaüstü vardır.",
+    "Bir etkinlik programlarını yerlerinde açabilir, bildirimleri susturabilir ve pencereleri kendi dizebilir."
+   ]
+  }
+ },
+ {
   "version": "17.3",
   "titre": "Le pinceau",
   "notes": {

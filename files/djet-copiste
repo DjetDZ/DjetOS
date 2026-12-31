@@ -3,7 +3,7 @@
 djet-copiste [FICHIER…]          fenêtre
 djet-copiste --texte FICHIER     écrit le texte trouvé
 djet-copiste --zone              choisir une zone de l'écran
-djet-copiste --dicter            dictée là où se trouve le curseur (Super + H, comme sous Windows)"""
+djet-copiste --dicter            dictée là où se trouve le curseur (Windows + H, comme sous Windows)"""
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE

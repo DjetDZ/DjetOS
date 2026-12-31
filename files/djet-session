@@ -34,6 +34,13 @@ djet-vitesse leger auto
 [ -e "$c/djetos-clef-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>k' -n -t string -s 'djet-clef --ecrire'; touch "$c/djetos-clef-ok"; }
 [ -e "$c/djetos-interprete-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>t' -n -t string -s 'djet-interprete --ici'; touch "$c/djetos-interprete-ok"; }
 [ -e "$c/djetos-loupe-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>f' -n -t string -s djet-loupe; touch "$c/djetos-loupe-ok"; }
+if [ ! -e "$c/djetos-orchestre-ok" ]; then   # les gestes connus de Windows ; « wrap_windows » empêchait de coller une fenêtre au bord  1 à 5 seulement : sur un clavier français, la touche 6 est déjà le « - » de la loupe
+  k() { xfconf-query -c xfce4-keyboard-shortcuts -p "$1/custom/<Super>$2" -n -t string -s "$3"; }
+  k /xfwm4 Left tile_left_key; k /xfwm4 Right tile_right_key; k /xfwm4 Up maximize_window_key; k /xfwm4 Down hide_window_key; k /xfwm4 d show_desktop_key; k /xfwm4 Tab ""; sleep 1   # Tab : le temps que le gestionnaire de fenêtres la lâche
+  k /commands Tab 'djet-orchestre --vue'; k /commands z 'djet-orchestre --choix'; k /commands l xflock4; for n in 1 2 3 4 5; do k /commands $n "djet-orchestre --va $n"; done
+  xfconf-query -c xfwm4 -p /general/wrap_windows -n -t bool -s false; touch "$c/djetos-orchestre-ok"
+fi
+djet-orchestre --garde &
 [ -e "$c/djetos-refuge-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>c' -n -t string -s 'djet-refuge --calme'; touch "$c/djetos-refuge-ok"; }
 { [ -e "$c/djetos-refuge.json" ] || [ -e "$c/djetos-refuge-silence" ]; } && djet-refuge --garde &
 [ -e "$c/djetos-rouages.json" ] && djet-rouages --garde --session &

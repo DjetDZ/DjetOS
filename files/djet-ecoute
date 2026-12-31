@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Le murmure : parle à ton PC, tout reste sur l'ordinateur.
-djet-ecoute                  écoute une phrase et agit (Super + Espace)
+djet-ecoute                  écoute une phrase et agit (Windows + Espace)
 djet-ecoute --fichier WAV    transcrit un fichier 16 kHz mono et dit ce qui serait fait
 djet-ecoute --phrase TEXTE   dit ce qui serait fait"""
 import difflib, os, re, subprocess, sys, threading, time, unicodedata, wave
@@ -95,6 +95,11 @@ def comprendre(t, liste=None):
     if m and re.search(r"\b(\d{4}|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|a|au|en|de)\b", m[1]): return A("album", ["djet-album", re.sub(r"\bdeux mille((?: [a-z]+){1,3})$", lambda x: str(2000 + (nombre(x[1]) or 0)), re.sub(r"\bphotos?\b", "", m[1]).strip())], "Voilà tes photos.")
     if re.search(r"\b(qu est ce que j ai|qu ai je|mon programme|mes rendez vous|mon agenda|prevu)\b", p) and not re.search(r"\b(ouvre|ouvrir|affiche|montre)\b", p): return A("programme", ["djet-plume", "--dire", "2" if "demain" in p else "1" if re.search(r"aujourd|ce soir|ce matin", p) else "7"], "Voyons voir.")
     if re.search(r"\b(?:signe|signer|remplir|remplis|assemble|assembler|fusionne|fusionner)\b.*\b(?:pdf|documents?|papiers?|formulaires?|contrats?|bail|page|pages)\b", p): return A("greffier", ["djet-greffier"], "Choisis le document.")
+    if re.search(r"\bfenetres?\b.*\b(?:cote a cote|cote)\b", p): return A("fenetres", ["djet-orchestre", "--range", "moitie"], "Voilà.")
+    if re.search(r"\b(?:range|ranger|aligne|organise|ordonne)\b.*\bfenetres?\b", p): return A("fenetres", ["djet-orchestre", "--range"], "C'est rangé.")
+    if re.search(r"\b(?:montre|voir|affiche)\b.*\b(?:mes activites|mes bureaux|toutes les fenetres)\b", p): return A("activites", ["djet-orchestre", "--vue"], "Voilà.")
+    m = re.search(r"^(?:va|passe|ouvre|aller|bascule)(?: moi)?(?: au?| sur| dans)? (?:l |mon |ma |le |la )?(?:activite|bureau) (.+)$", p)
+    if m: return A("activite", ["djet-orchestre", "--va", m[1]], "On y va.")
     if re.search(r"\b(?:fais|faire|cree|creer|prepare|preparer|imprime|imprimer)\b.*\b(?:affiche|invitation|affichette|flyer)\b", p): return A("affiche", ["djet-pinceau"], "Choisis un modèle.")
     if re.search(r"\b(?:retouche|retoucher|ameliore|ameliorer|recadre|recadrer|modifie|modifier|detoure)\b.*\b(?:photo|image)\b|\benleve\w*\b.*\bfond\b", p): return A("retouche", ["djet-pinceau"], "Choisis la photo.")
     if re.search(r"\b(?:fais|faire|ecris|ecrire|prepare|preparer|redige|rediger|cree|creer|commence)\b.*\bcv\b", p): return A("cv", ["djet-greffier", "--cv"], "On s'y met.")

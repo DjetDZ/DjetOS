@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Le refuge : se concentrer, faire des pauses, finir la soirée au calme. Tout reste sur ce PC.
 djet-refuge                    fenêtre
-djet-refuge --calme [MINUTES]  commence à se concentrer, ou arrête si c'est en cours (Super + C)
+djet-refuge --calme [MINUTES]  commence à se concentrer, ou arrête si c'est en cours (Windows + C)
 djet-refuge --garde            le gardien, lancé avec la session s'il sert à quelque chose"""
 import datetime as D, os, signal, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
@@ -20,7 +20,7 @@ def veille(redemarre=True):
 def avis(t, m, icone="weather-clear-night", urgent=False): subprocess.Popen(["notify-send", "-a", "DjetOS", "-i", icone, *(["-u", "critical"] if urgent else ["-t", "20000"]), t, m])
 def commence(mn):
     c = R.conf(); n = time.time(); R.ecrire(R.VIF, {"debut": n, "fin": n + mn * 60, "avant": R.silencieux(), "sauf": {}})
-    avis(tr("Concentration"), tr("C'est parti pour {0} min. Super + C pour arrêter.").replace("{0}", str(mn))); time.sleep(.4)
+    avis(tr("Concentration"), tr("C'est parti pour {0} min. Windows + C pour arrêter.").replace("{0}", str(mn))); time.sleep(.4)
     if c["couper"]: R.silence(True)
     veille()
 def arrete(fini=False):
@@ -155,7 +155,7 @@ class Refuge(Fen):
         else:
             z.add(self.lab("Combien de temps ?", "section")); l = Gtk.Box(spacing=8); z.add(l)
             for m in (15, 25, 45, 60, 90): x = self.bouton("", lambda m=m: (R.conf(duree=m), commence(m), self.concentre()), l, m == self.c["duree"]); x.set_label(tr("{0} min").replace("{0}", str(m))); x.get_style_context().add_class("choix")
-            z.add(self.lab("Super + C commence et arrête, sans ouvrir cette fenêtre.", "petit")); self.regle(z, "couper", "Couper les notifications", "Les rappels de l'agenda et les alertes importantes passent quand même."); z.add(self.lab("Ce qui me distrait", "section")); z.add(self.lab("Sites et logiciels, séparés par des virgules. Si l'un d'eux s'ouvre, le refuge te demande si c'est bien le moment.", "petit")); t = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD, left_margin=8, right_margin=8, top_margin=8, bottom_margin=8); t.get_accessible().set_name(tr("Ce qui me distrait")); t.set_size_request(-1, 70); t.get_buffer().set_text(", ".join(self.c["distractions"])); t.connect("focus-out-event", lambda *_: (self.mots(t), False)[1]); self.connect("destroy", lambda *_: self.mots(t)); z.add(t)
+            z.add(self.lab("Windows + C commence et arrête, sans ouvrir cette fenêtre.", "petit")); self.regle(z, "couper", "Couper les notifications", "Les rappels de l'agenda et les alertes importantes passent quand même."); z.add(self.lab("Ce qui me distrait", "section")); z.add(self.lab("Sites et logiciels, séparés par des virgules. Si l'un d'eux s'ouvre, le refuge te demande si c'est bien le moment.", "petit")); t = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD, left_margin=8, right_margin=8, top_margin=8, bottom_margin=8); t.get_accessible().set_name(tr("Ce qui me distrait")); t.set_size_request(-1, 70); t.get_buffer().set_text(", ".join(self.c["distractions"])); t.connect("focus-out-event", lambda *_: (self.mots(t), False)[1]); self.connect("destroy", lambda *_: self.mots(t)); z.add(t)
         z.show_all()
     def mots(self, t): b = t.get_buffer(); L = [x.strip()[:40] for x in b.get_text(*b.get_bounds(), False).replace("\n", ",").split(",") if x.strip()][:60]; L != self.c["distractions"] and self.met(distractions=L)
     def bat(self):
