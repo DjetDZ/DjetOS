@@ -22,6 +22,7 @@ PROFILS = [
     ("ecole", "Enfants et école", "GCompris, Stellarium, GeoGebra"),
 ]
 CSS = b"""
+.djet button.vignette { background: rgba(255,255,255,.055); border: 1px solid rgba(160,180,255,.09); border-radius: 12px; padding: 10px 12px; box-shadow: none; } .djet button.vignette:hover, .djet button.vignette:focus { background: rgba(255,255,255,.11); } .djet button.vignette .nom { font-weight: bold; } .djet scrolledwindow, .djet viewport { background: transparent; border: none; }
 .djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); }
 .djet label { color: #e6ebff; }
 .djet .titre { font-size: 24px; font-weight: bold; }
@@ -61,8 +62,8 @@ class Accueil(Gtk.Window):
 
         pile = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vhomogeneous=False)
         onglets = Gtk.StackSwitcher(stack=pile, halign=Gtk.Align.CENTER)
-        corps = page
-        corps.pack_start(onglets, False, False, 4); corps.pack_start(pile, False, False, 0)
+        corps = page; self.onglets = onglets
+        corps.pack_start(onglets, False, False, 4); self.defil = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, min_content_height=120); self.defil.add(pile); corps.pack_start(self.defil, True, True, 0)
         def onglet(cle, titre):
             b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); pile.add_titled(b, cle, tr(titre)); return b
         page = onglet("logiciels", "Logiciels")
@@ -84,6 +85,19 @@ class Accueil(Gtk.Window):
             page.pack_start(self.label("Double-clique sur un fichier .exe ou .msi : DjetOS s'occupe du reste. Tous ne sont pas compatibles.", "petit"), False, False, 0)
             b = Gtk.Button(label=tr("Ouvrir un logiciel Windows"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-windows"])); page.pack_start(b, False, False, 0)
 
+        GROUPES = (("Ta journée", "majordome plume loupe refuge"), ("Tes papiers", "greffier tresor interprete"), ("Tes loisirs", "album pinceau scene bibliotheque atlas"), ("Ta maison", "foyer salon ruche"), ("Ton PC", "orchestre rouages econome turbo bazar envol labo passe-mondes"))
+        def vignettes(page, liste):
+            """les outils de tous les jours, par thème, deux par ligne : l'icône, à quoi ça sert, et un clic ouvre"""
+            R = {b[0][1][0][5:]: (t, d, b[0][0], b[0][1]) for t, d, b in liste if GLib.find_program_in_path(b[0][1][0])}; assert set(R) <= {x for _g, o in GROUPES for x in o.split()}
+            for groupe, noms in GROUPES:
+                noms = [n for n in noms.split() if n in R]
+                if not noms: continue
+                page.pack_start(self.label(groupe, "section"), False, False, 0); g = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True); page.pack_start(g, False, False, 0)
+                for i, n in enumerate(noms):
+                    titre, detail, nom, a = R[n]; b = Gtk.Button(tooltip_text=tr(nom)); b.get_style_context().add_class("vignette"); b.get_accessible().set_name(tr(nom)); b.connect("clicked", lambda _b, a=a: subprocess.Popen(a))
+                    l = Gtk.Box(spacing=12); b.add(l); l.pack_start(Gtk.Image(icon_name="djet-" + n, pixel_size=36, valign=Gtk.Align.START), False, False, 0); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); l.pack_start(v, True, True, 0)
+                    for x, c in ((titre, "nom"), (detail, "petit")): w = self.label(x, c); w.set_max_width_chars(30); w.set_width_chars(16); v.pack_start(w, False, False, 0)
+                    g.attach(b, i % 2, i // 2, 1, 1)
         def blocs(page, liste):
             for titre, texte, boutons in liste:
                 page.pack_start(self.label(titre, "section"), False, False, 0)
@@ -95,7 +109,7 @@ class Accueil(Gtk.Window):
                     ligne.pack_start(b, False, False, 0)
                 page.pack_start(ligne, False, False, 0)
         page = onglet("quotidien", "Quotidien")
-        blocs(page, (
+        vignettes(page, (
             ("Ta journée, préparée", "La météo de ta ville, ton programme, ce qu'il faut payer et là où tu t'étais arrêté, chaque matin.", [("Ouvrir Le majordome", ["djet-majordome"])]),
             ("Ton agenda et ton courrier", "Écris « dentiste demain à 14h30 », c'est noté. Contacts et boîte mail au même endroit.", [("Ouvrir La plume", ["djet-plume"])]),
             ("Retrouver n'importe quoi", "Un fichier, un mail, un logiciel, un réglage : écris un mot, il sort. Windows + F, la touche au logo entre Ctrl et Alt.", [("Ouvrir La loupe", ["djet-loupe"])]),
@@ -214,7 +228,10 @@ class Accueil(Gtk.Window):
         page.pack_end(auto, False, False, 0)
         self.connect("destroy", Gtk.main_quit)
         for w in (self.barre, defile): w.show_all(); w.hide(); w.set_no_show_all(True)   # n'apparaissent que pendant un travail
-        pile.connect("notify::visible-child", lambda *_: GLib.idle_add(lambda: self.resize(760, 1) and False))
+        self.pile = pile; self.large = self.haut = 760; pile.connect("notify::visible-child", lambda *_: GLib.idle_add(self.ajuste)); [w.connect(x, lambda *_: GLib.idle_add(self.ajuste)) for w in (defile, self.barre) for x in ("show", "hide")]
+    def ajuste(self):          # la fenêtre prend la hauteur de l'onglet, sans dépasser l'écran : au-delà, il défile
+        self.defil.set_min_content_height(100); h = max(100, self.haut - sum(w.get_preferred_height()[1] + 14 for w in (self.barre, self.defile) if w.get_visible())); self.defil.set_max_content_height(h)          # pendant une installation, son journal prend de la place
+        self.defil.set_min_content_height(max(100, min(h, self.pile.get_visible_child().get_preferred_height_for_width(self.large - 44)[1]))); self.resize(self.large, 1); return False
 
     def label(self, texte, classe=None):
         l = Gtk.Label(label=tr(texte), xalign=0, wrap=True)
@@ -284,5 +301,11 @@ class Accueil(Gtk.Window):
 style = Gtk.CssProvider(); style.load_from_data(teintes.teint(CSS))
 teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-Accueil().show_all()
+fen = Accueil(); fen.show_all()
+from djet_fen import place
+large = fen.get_preferred_width()[1]
+for b in fen.onglets.get_children():          # en très gros texte, sept onglets ne tiennent plus : leurs noms se raccourcissent au lieu de sortir de l'écran
+    for l in (b.get_children() if hasattr(b, "get_children") else []): isinstance(l, Gtk.Label) and (l.set_ellipsize(3), b.set_tooltip_text(l.get_text()))
+fen.haut = max(160, min(620, place()[1] - (fen.get_preferred_height()[1] - fen.defil.get_preferred_height()[1]) - 45))
+fen.large = max(760, min(large, place()[0])); fen.ajuste()
 Gtk.main()

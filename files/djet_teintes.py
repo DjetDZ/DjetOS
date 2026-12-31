@@ -14,9 +14,10 @@ def mode():
     return MODE
 def teint(css):
     """une feuille de style écrite pour le sombre, dans les couleurs du moment"""
-    m = mode()
-    if m == "sombre": return css
-    t = css.decode() if isinstance(css, bytes) else css; C = CONTRASTE if m == "contraste" else CLAIR
+    m = mode(); t = css.decode() if isinstance(css, bytes) else css
+    t = re.sub(r"font-size:\s*([\d.]+)px", lambda x: f"font-size: {float(x[1]) * .75:g}pt", t)          # en points, les titres grandissent avec la taille de texte choisie ; en pixels, ils restaient minuscules
+    if m == "sombre": return t.encode() if isinstance(css, bytes) else t
+    C = CONTRASTE if m == "contraste" else CLAIR
     def regle(r):          # le texte blanc posé sur un bouton de couleur reste blanc
         return re.sub(r"#([0-9a-fA-F]{6})\b", lambda x: "#" + C.get(x[1].lower(), x[1]), r)
     t = regle(t); f = lambda c, k: lambda x: f"rgba({c},{min(1, float(x[1]) * k):.3f})"

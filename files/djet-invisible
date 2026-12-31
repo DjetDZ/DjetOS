@@ -6,6 +6,7 @@ djet-invisible vpn liste | importer FICHIER | on NOM | off NOM | oublier NOM
 djet-invisible nettoyer FICHIER…        copie sans infos cachées (lieu, appareil, auteur)"""
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, "/usr/share/djetos")
+from djet_fen import Borne
 from djet_langue import tr, sens
 import djet_teintes as teintes
 F = {"dns": "/etc/systemd/resolved.conf.d/djetos-invisible.conf", "traces": "/etc/NetworkManager/conf.d/60-djetos-invisible.conf"}
@@ -100,7 +101,7 @@ class Fen(Gtk.Window):
     def __init__(self):
         super().__init__(title=tr("Invisible"), resizable=False); self.set_default_size(600, 0); self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("djet-invisible"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
-        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(Borne(b, 600))
         b.add(self.lab("Invisible", "titre"))
         b.add(self.lab("Le navigateur bloque déjà les traqueurs et la publicité. Voici de quoi laisser encore moins de traces.", "petit"))
         for q, nom, texte in (("dns", "Chiffrer le nom des sites visités", "Ton fournisseur ne les lit plus au passage, sauf si le réseau empêche le chiffrement. Le service suisse Quad9 les reçoit à sa place et bloque les sites dangereux connus."),

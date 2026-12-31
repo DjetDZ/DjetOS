@@ -2,7 +2,7 @@
 import datetime as D, json, os, re, subprocess, time
 import djet_greffe as G, djet_lettres as L, cairo
 from djet_greffe import Dossier, Erreur, Secret
-from djet_fen import Gtk, GLib, Gdk, V, Fen, couleurs, tr
+from djet_fen import Gtk, GLib, Gdk, V, Fen, couleurs, place, tr
 from djet_langue import date_dite
 from gi.repository import Gio, Pango
 CSS = b""".djet .bureau { background: #2a2f55; } .djet .outil { padding: 5px 10px; } .djet .outil label { font-size: 12px; } .djet list { background: transparent; } .djet row.vignette { border-radius: 10px; margin: 3px 6px; padding: 6px; } .djet row.vignette:selected { background: rgba(47,111,228,.6); } .djet .choix { padding: 16px; } .djet .choix .nom, .djet .nom { font-weight: bold; } .djet .choix .nom { font-size: 17px; } .djet .champ { font-size: 12px; color: #8f9bd0; } .djet textview.saisie, .djet textview.saisie text { background: #fffbe6; color: #101a5c; font-size: 13px; caret-color: #101a5c; border-radius: 0; } .djet textview.saisie { border: 1px solid #2f6fe4; }
@@ -289,7 +289,7 @@ class Greffier(Fen):
     def extrait(self): self.valide(); self.enregistre(self.rangs())
     # --- lettre et CV : à gauche les mots, à droite la page
     def deux(self, titre, peint):
-        h = self.tete(titre); self.boutons = Gtk.Box(spacing=8, halign=Gtk.Align.END); h.pack_start(self.boutons, True, True, 0); self.info = V(0); self.b.add(self.info); p = Gtk.Box(spacing=14); self.b.pack_start(p, True, True, 0); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.set_size_request(470, -1); self.g = V(6); self.g.set_margin_end(10); s.add(self.g); p.pack_start(s, True, True, 0); v = V(4); p.pack_start(v, False, False, 0); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.get_style_context().add_class("bureau"); s.set_size_request(478, -1); self.f = Feuille(peint); s.add(self.f); v.pack_start(s, True, True, 0); q = Gtk.Box(halign=Gtk.Align.CENTER); v.add(q)
+        h = self.tete(titre); self.boutons = Gtk.Box(spacing=8, halign=Gtk.Align.END); h.pack_start(self.boutons, True, True, 0); self.info = V(0); self.b.add(self.info); p = Gtk.Box(spacing=14); self.b.pack_start(p, True, True, 0); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); s.set_size_request(470, -1); self.g = V(6); self.g.set_margin_end(10); s.add(self.g); p.pack_start(s, True, True, 0); v = V(4); p.pack_start(v, False, False, 0); l = min(478, place()[0] - 580); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER if l == 478 else Gtk.PolicyType.AUTOMATIC); s.get_style_context().add_class("bureau"); s.set_size_request(l, -1); self.f = Feuille(peint, l - 48); s.add(self.f); v.pack_start(s, True, True, 0); q = Gtk.Box(halign=Gtk.Align.CENTER); v.add(q)
         def page(d): self.f.n = max(0, min(self.f.total - 1, self.f.n + d)); self.f.queue_draw()
         q.add(self.icone("go-previous-symbolic", "Page d'avant", lambda: page(-1))); q.add(self.icone("go-next-symbolic", "Page d'après", lambda: page(1)))
     def ligne(self, z, t, d, k, change, lignes=0, aide=""):

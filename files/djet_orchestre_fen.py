@@ -242,7 +242,7 @@ class Reglages(Fen):
     def regle(s, i, neuve=False):
         c = s.chef; A = c.activites()
         if i >= len(A): return
-        a = copy.deepcopy(A[i]); w, z = s.dialogue("Régler cette activité"); w.set_default_size(620, 600); z.set_spacing(10); r = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); v = V(12); r.add(v); z.pack_start(r, True, True, 0); h = Gtk.Box(spacing=12); v.add(h); im = Gtk.Image.new_from_pixbuf(pastille(a, 44)); h.add(im); n = Gtk.Entry(text=a["nom"], activates_default=True, max_length=40); n.get_accessible().set_name(tr("Nom")); h.pack_start(n, True, True, 0); f = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=8, column_spacing=2, row_spacing=2); v.add(f)
+        a = copy.deepcopy(A[i]); w, z = s.dialogue("Régler cette activité"); w.set_default_size(620, min(600, place()[1])); z.set_spacing(10); r = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); v = V(12); r.add(v); z.pack_start(r, True, True, 0); h = Gtk.Box(spacing=12); v.add(h); im = Gtk.Image.new_from_pixbuf(pastille(a, 44)); h.add(im); n = Gtk.Entry(text=a["nom"], activates_default=True, max_length=40); n.get_accessible().set_name(tr("Nom")); h.pack_start(n, True, True, 0); f = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=12, min_children_per_line=8, column_spacing=2, row_spacing=2); v.add(f)
         def aspect(**k): a.update(k); im.set_from_pixbuf(pastille(a, 44))
         for k, ic in O.SYMBOLES.items(): b = Gtk.Button.new_from_icon_name(ic, Gtk.IconSize.BUTTON); b.set_relief(Gtk.ReliefStyle.NONE); b.get_accessible().set_name(k); b.connect("clicked", lambda _b, k=k: aspect(icone=k)); f.add(b)
         h = Gtk.Box(spacing=6); v.add(h)

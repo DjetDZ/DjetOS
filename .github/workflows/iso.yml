@@ -123,6 +123,9 @@ jobs:
           r=0; sudo timeout 700 chroot rootfs env DISPLAY=:79 python3 /tmp/petit_ecran.py 1024 600 || r=$?
           sudo cp tests/sesame.py rootfs/tmp/petit_sesame.py; sudo timeout 90 chroot rootfs env DISPLAY=:79 python3 /tmp/petit_sesame.py || r=$?
           pkill Xvfb || true; sudo pkill gvfsd-fuse || true; sleep 1; sudo umount -l rootfs/tmp/petit-ecran/gvfs 2>/dev/null || true; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/dev rootfs/proc; sudo rm -rf rootfs/tmp/petit* rootfs/tmp/.X11-unix; exit $r
+      - name: Appuyer sur tous les boutons
+        if: matrix.variante == 'complete'
+        run: sudo RACINE=rootfs timeout 900 bash outils/singe/juge.sh 18
       - name: Essayer L'envol, dans une vraie session Wayland
         run: sudo VUES=$PWD/essai-verrou.png bash tests/envol_session.sh rootfs
       - name: Essayer Le turbo, avec une vraie mesure

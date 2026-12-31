@@ -170,7 +170,7 @@ class Aide(Gtk.Window):
         self.vide(); self.zone.add(self.lab("Ou choisis un problème courant :"))
         g = Gtk.FlowBox(max_children_per_line=2, min_children_per_line=2, selection_mode=Gtk.SelectionMode.NONE, row_spacing=4, column_spacing=4)
         for f in FICHES:
-            x = Gtk.Button(label=tr(f[0])); x.connect("clicked", lambda _b, f=f: self.montre([f])); g.add(x)
+            x = Gtk.Button(label=tr(f[0])); x.connect("clicked", lambda _b, f=f: self.montre([f])); x.get_child().set_line_wrap(True); x.get_child().set_justify(Gtk.Justification.CENTER); g.add(x)
         self.zone.add(g); self.zone.show_all()
     def repond(self, *_):
         t = self.q.get_text().strip()

@@ -2227,3 +2227,5 @@ aucun|none|ninguno|لا يوجد|keins|nessuno|nenhum|geen|brak|yok
 Enregistré sur le bureau : {0}|Saved on the desktop: {0}|Guardado en el escritorio: {0}|حُفظ على سطح المكتب: {0}|Auf dem Schreibtisch gespeichert: {0}|Salvato sulla scrivania: {0}|Guardado no ambiente de trabalho: {0}|Opgeslagen op het bureaublad: {0}|Zapisano na pulpicie: {0}|Masaüstüne kaydedildi: {0}
 Ce fichier n'est pas un export DjetOS.|This file is not a DjetOS export.|Este archivo no es una exportación de DjetOS.|هذا الملف ليس تصديرًا من DjetOS.|Diese Datei ist kein DjetOS-Export.|Questo file non è un'esportazione di DjetOS.|Este ficheiro não é uma exportação do DjetOS.|Dit bestand is geen DjetOS-export.|Ten plik nie jest eksportem DjetOS.|Bu dosya bir DjetOS dışa aktarımı değil.
 Plus|More|Más|المزيد|Mehr|Altro|Mais|Meer|Więcej|Daha fazla
+Tes loisirs|Your free time|Tu tiempo libre|أوقات فراغك|Deine Freizeit|Il tuo tempo libero|Os teus tempos livres|Je vrije tijd|Twój wolny czas|Boş zamanların
+Ta maison|Your home|Tu casa|منزلك|Dein Zuhause|La tua casa|A tua casa|Je huis|Twój dom|Evin
