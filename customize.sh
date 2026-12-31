@@ -275,7 +275,8 @@ printf '[Desktop Entry]\nType=Application\nName=Le studio\nName[en]=The Studio\n
 printf '[Desktop Entry]\nType=Application\nName=Le majordome\nName[en]=The Butler\nName[es]=El Mayordomo\nName[ar]=كبير الخدم\nComment=Ta journée préparée : météo, programme, échéances\nExec=/usr/local/bin/djet-majordome\nIcon=weather-few-clouds\nCategories=Office;\nKeywords=meteo;météo;journée;matin;programme;\n' > "$R/usr/share/applications/djet-majordome.desktop"
 printf '[Desktop Entry]\nType=Application\nName=L’album\nName[en]=The Album\nName[es]=El Álbum\nName[ar]=الألبوم\nComment=Photos par date et par lieu, sans doublons\nExec=/usr/local/bin/djet-album\nIcon=multimedia-photo-manager\nCategories=Graphics;Photography;\nKeywords=photo;image;souvenir;doublon;importer;carte;\n' > "$R/usr/share/applications/djet-album.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Le trésor\nName[en]=The Treasure\nName[es]=El Tesoro\nName[ar]=الكنز\nComment=Factures classées et budget\nExec=/usr/local/bin/djet-tresor %%F\nIcon=wallet-open\nCategories=Office;Finance;\nMimeType=application/pdf;image/jpeg;image/png;\nKeywords=facture;budget;banque;compte;garantie;papiers;abonnement;\n' > "$R/usr/share/applications/djet-tresor.desktop"
-[ -e "$R/usr/share/glib-2.0/schemas/org.gnome.evolution-data-server.calendar.gschema.xml" ] && { printf '[org.gnome.evolution-data-server.calendar]\nnotify-enable-display=false\nnotify-enable-audio=false\n' > "$R/usr/share/glib-2.0/schemas/95_djetos.gschema.override"; chroot "$R" glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null; }
+[ -e "$R/usr/share/glib-2.0/schemas/org.gnome.evolution-data-server.calendar.gschema.xml" ] && { printf '[org.gnome.evolution-data-server.calendar]\nnotify-enable-display=false\nnotify-enable-audio=false\n' > "$R/usr/share/glib-2.0/schemas/95_djetos.gschema.override"; }
+printf '[org.gnome.desktop.interface]\ncolor-scheme='"'prefer-dark'"'\n' > "$R/usr/share/glib-2.0/schemas/96_djetos-sombre.gschema.override"; chroot "$R" glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null
 # alertes de l'agenda : celles d'Evolution garderaient 120 Mo en mémoire toute la journée
 printf '[Desktop Entry]\nType=Application\nName=Evolution\nHidden=true\n' > "$R/etc/xdg/xdg-xfce/autostart/org.gnome.Evolution-alarm-notify.desktop"
 printf '[Unit]\nDescription=Alertes de l’agenda\nConditionPathExists=%%h/.config/djetos-agenda\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/djet-plume --alertes\n' > "$R/etc/systemd/user/djet-plume.service"
@@ -625,7 +626,7 @@ cat > "$C/modules/shellprocess-djet.conf" <<'O'
 dontChroot: false
 timeout: 600
 script:
-  - "rm -f /etc/skel/Desktop/installer.desktop /etc/resolv.conf"
+  - "rm -rf /etc/skel/Desktop /etc/resolv.conf"
   - "ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf"
   - "DEBIAN_FRONTEND=noninteractive apt-get purge -y casper calamares"
   - "update-initramfs -c -k all"

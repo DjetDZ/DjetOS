@@ -42,6 +42,9 @@ notebook > header tab {{ border-radius: 8px 8px 0 0; }}
 frame > border, .frame {{ border-radius: 6px; }}
 check:not(:checked):not(:indeterminate), radio:not(:checked):not(:indeterminate) {{ -gtk-icon-source: none; background-image: none; background-color: alpha({'#ffffff' if SOMBRE else '#1c2250'}, .05); border: 1px solid alpha({'#b9c4ff' if SOMBRE else '#1c2250'}, .42); min-width: 13px; min-height: 13px; border-radius: 4px; }}
 radio:not(:checked):not(:indeterminate) {{ border-radius: 99px; }}
+checkbutton check:dir(ltr), radiobutton radio:dir(ltr) {{ margin-right: 7px; }}
+checkbutton check:dir(rtl), radiobutton radio:dir(rtl) {{ margin-left: 7px; }}
+checkbutton label:not(:only-child):first-child, checkbutton label:not(:only-child):last-child, radiobutton label:not(:only-child):first-child, radiobutton label:not(:only-child):last-child {{ margin-left: 0; margin-right: 0; }}
 menu check:not(:checked), menu radio:not(:checked), menuitem check:not(:checked), menuitem radio:not(:checked) {{ border-color: alpha({'#b9c4ff' if SOMBRE else '#1c2250'}, .30); }}
 .xfce4-panel.panel.background {{ background-color: alpha(#171932, .94); color: #dfe4ff; border: none; box-shadow: inset 0 1px alpha(#8ea2ff, .16); }}
 .xfce4-panel.panel.background button {{ border-radius: 8px; border: none; margin: 3px 1px; padding: 0 6px; background-color: transparent; background-image: none; box-shadow: none; color: #dfe4ff; }}

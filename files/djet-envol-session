@@ -2,6 +2,8 @@
 # La session de L'envol : labwc montre l'écran, Xfce fait le bureau. Si elle ne tient pas, l'ancien affichage revient tout seul.
 D="$HOME/.config/djetos-envol"; mkdir -p "$D"; rm -f "$D/arrive"; : > "$D/en-cours"
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce DESKTOP_SESSION=djetos-envol GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM="wayland;xcb" CLUTTER_BACKEND=gdk MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto _JAVA_AWT_WM_NONREPARENTING=1 LABWC_FALLBACK_OUTPUT=NOOP-1
+# comme l'ancienne session : le menu d'Xfce, et les programmes lancés seulement s'ils servent (téléphone, Bluetooth, imprimante, agenda)
+export XDG_MENU_PREFIX=xfce- XDG_CONFIG_DIRS="/etc/xdg/xdg-xfce:/etc/xdg" XDG_DATA_DIRS="/usr/share/xfce4:$(printf %s "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | sed 's|/usr/share/djetos-envol:||')"
 export PATH="/usr/share/djetos/envol:$PATH"
 if [ -z "$WLR_BACKENDS" ]; then
   # sans carte graphique capable de dessiner, le processeur s'en charge ; dans une machine virtuelle, la flèche de la souris aussi
