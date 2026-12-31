@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+"""L'envol : le nouvel affichage de DjetOS (Wayland), au choix.
+  djet-envol                    la fenêtre
+  djet-envol --etat             ce que ce PC peut faire, en texte
+  djet-envol --garde            le gardien, lancé avec la session Wayland
+  djet-envol --bureau           montre le bureau, puis remet les fenêtres
+  djet-envol --verrou           verrouille l'écran
+  djet-envol --son +|-|muet|micro      --lumiere +|-      --lecture PlayPause|Next|Previous|Stop"""
+import os, sys
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+if a[:1] == ["--garde"]: import djet_vol_garde as G; G.garde(); sys.exit()
+import djet_vol as V
+if a[:1] == ["--bureau"]: V.demande("bureau-vide"); sys.exit()
+import djet_envol as E
+if a[:1] == ["--prepare"]:          # avant labwc : ses réglages, d'après ceux de Xfce
+    import djet_vol_reglages as R; from djet_langue import tr; R.ecris(tr)
+elif a[:1] == ["--ouvre"]:          # la session est là : le gardien, le verrou, et la question de la première fois
+    import subprocess, time
+    muet = dict(start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); subprocess.Popen(E.veille(), **muet)
+    for _ in range(100):
+        if V.demande("bureaux") is not None: break
+        time.sleep(.1)
+    else: print("envol : pas de gardien", file=sys.stderr)
+    time.sleep(6); open(E.DOS + "/arrive", "w").close(); E.lire().get("session") == E.NOUVEAU and not E.lire().get("confirme") and __import__("djet_envol_fen").confirme()
+elif a[:1] == ["--retour"]: E.revient(a[1] if a[1:] else "")
+elif a[:1] == ["--verrou"]: E.verrou()
+elif a[:1] == ["--son"] and a[1:]: E.son(a[1])
+elif a[:1] == ["--lumiere"] and a[1:]: E.lumiere(a[1])
+elif a[:1] == ["--lecture"] and a[1:]: E.lecture(a[1])
+elif a[:1] == ["--etat"]: print("wayland" if V.VOL else "x11", *[k + ("!" if b else "") for k, b in E.pret()])
+elif not a: import djet_envol_fen as F; F.fenetre()
+else: sys.exit(__doc__)

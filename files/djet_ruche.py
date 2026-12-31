@@ -321,12 +321,20 @@ PARTAGE = "partage"      # le compte remis à neuf à chaque fermeture
 def sh(*c, t=60, **k):
     try: return subprocess.run(c, capture_output=True, text=True, timeout=t, **k)
     except (OSError, subprocess.SubprocessError) as x: return subprocess.CompletedProcess(c, 127, "", str(x))
+def wayland(u):
+    """l'environnement de la session Wayland de cette personne, lu chez son bureau"""
+    p = sh("pgrep", "-n", "-u", str(u), "-x", "xfce4-session").stdout.strip()
+    try: E = dict(x.split("=", 1) for x in open(f"/proc/{p}/environ", errors="replace").read().split("\0") if "=" in x)
+    except OSError: return {}
+    return {k: E[k] for k in ("DISPLAY", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "GDK_BACKEND", "QT_QPA_PLATFORM") if k in E} if "WAYLAND_DISPLAY" in E else {}
 def session():
     """(personne, numéro, écran) de la session ouverte devant ce PC, ou None"""
     if os.environ.get("DJET_SESSION"): n, u, d = os.environ["DJET_SESSION"].split("/"); return n, int(u), d
     for l in sh("loginctl", "list-sessions", "--no-legend").stdout.splitlines():
         p = dict(x.split("=", 1) for x in sh("loginctl", "show-session", l.split()[0], "-p", "Active", "-p", "Class", "-p", "Name", "-p", "User", "-p", "Display", "-p", "Remote").stdout.splitlines() if "=" in x)
-        if p.get("Active") == "yes" and p.get("Class") == "user" and p.get("Display") and p.get("Remote") != "yes": return p["Name"], int(p["User"]), p["Display"]
+        if p.get("Active") == "yes" and p.get("Class") == "user" and p.get("Remote") != "yes":
+            if p.get("Display"): return p["Name"], int(p["User"]), p["Display"]
+            if wayland(p["User"]): return p["Name"], int(p["User"]), "wayland"
     return None
 class Membre:
     """tourne en administrateur, seulement sur un PC entré dans une ruche"""
@@ -340,6 +348,7 @@ class Membre:
         if not s: return None
         n, u, d = s; import pwd; h = pwd.getpwnam(n).pw_dir; L = next((l[5:].strip().strip('"') for l in open("/etc/default/locale") if l.startswith("LANG=")), "C.UTF-8") if os.path.exists("/etc/default/locale") else "C.UTF-8"
         E = ["env", "-i", f"HOME={h}", f"USER={n}", f"LOGNAME={n}", f"LANG={os.environ.get('LANG') or L}", "PATH=/usr/local/bin:/usr/bin:/bin:/usr/games", f"DISPLAY={d}", f"XAUTHORITY={h}/.Xauthority", f"XDG_RUNTIME_DIR=/run/user/{u}", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{u}/bus", "XDG_CURRENT_DESKTOP=XFCE"]
+        if d == "wayland": E = [x for x in E if not x.startswith(("DISPLAY=", "XAUTHORITY="))]; E[E.index("PATH=/usr/local/bin:/usr/bin:/bin:/usr/games")] = "PATH=/usr/share/djetos/envol:/usr/local/bin:/usr/bin:/bin:/usr/games"; E += [f"{k}={v}" for k, v in wayland(u).items()]
         p = subprocess.Popen(["runuser", "-u", n, "--", *E, *c], stdin=subprocess.PIPE if entree else subprocess.DEVNULL, stdout=subprocess.PIPE if attend else subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd="/")
         if entree:
             try: shutil.copyfileobj(entree, p.stdin); p.stdin.close(); p.stdin = None

@@ -113,7 +113,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
-import djet_clavier; from djet_voix import dire, manque
+import djet_clavier, djet_vol; from djet_voix import dire, manque
 CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .titre { font-size: 22px; font-weight: bold; } .djet .petit { color: #aab4dc; } .djet textview text { background: #0a0d22; color: #e6ebff; } .djet textview { font-size: 15px; } .djet .rouge { background: #b91c4a; color: white; }"""
 CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def lab(t, c=None):
@@ -121,10 +121,10 @@ def lab(t, c=None):
 class Barre(Gtk.Window):
     """petite barre qui ne prend pas le curseur : le texte s'écrit dans la fenêtre de l'utilisateur"""
     def __init__(self):
-        super().__init__(title=tr("Dictée"), decorated=False, resizable=False); self.set_accept_focus(False); self.set_keep_above(True); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.get_style_context().add_class("djet")
+        super().__init__(title=tr("Dictée"), decorated=False, resizable=False); self.set_accept_focus(False); djet_vol.flotte(self, clavier=False); self.set_keep_above(True); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.get_style_context().add_class("djet")
         b = Gtk.Box(spacing=14, border_width=12); self.add(b); self.t = lab("Parle, j'écris là où est ton curseur."); self.t.set_max_width_chars(60); self.t.set_size_request(480, -1); b.add(self.t)
         x = Gtk.Button(label=tr("Arrêter")); x.connect("clicked", lambda *_: self.fin()); b.add(x); self.connect("destroy", Gtk.main_quit); self.show_all()
-        g = Gdk.Display.get_default().get_primary_monitor().get_geometry(); w = self.get_preferred_width()[1]; self.move(g.x + (g.width - w) // 2, g.y + g.height - 130); self.debut = True
+        g = (Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0)).get_geometry(); w = self.get_preferred_width()[1]; self.move(g.x + (g.width - w) // 2, g.y + g.height - 130); self.debut = True
         self.m = Micro(lambda t, d: GLib.idle_add(self.dit, t, d), lambda: GLib.idle_add(self.t.set_text, tr("Je n'arrive pas à écouter. Vérifie ton micro.")))
     def dit(self, t, d):
         if not d: t and self.t.set_text(t[-90:]); return

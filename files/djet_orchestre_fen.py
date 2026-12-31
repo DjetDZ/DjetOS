@@ -1,11 +1,12 @@
 """L'orchestre, ce qu'on voit : le choix d'une disposition, la vue des activités, la proposition à côté d'une fenêtre collée, les réglages."""
 import copy, math, os, subprocess, time
 import djet_orchestre as O
+from djet_vol import VOL, flotte
 from djet_fen import *
 gi.require_version("Wnck", "3.0"); gi.require_version("GdkX11", "3.0")
 from gi.repository import Wnck, GdkX11, GdkPixbuf, Pango
 import cairo
-Wnck.set_client_type(Wnck.ClientType.PAGER)
+VOL or Wnck.set_client_type(Wnck.ClientType.PAGER)
 CSS3 = b""".voile { background: rgba(8,10,32,.93); } .panneau { background: rgba(16,20,56,.97); border-radius: 18px; border: 1px solid rgba(160,180,255,.18); } .panneau label, .voile label { color: #e6ebff; } .scene { background: rgba(255,255,255,.05); border-radius: 14px; border: 2px solid rgba(160,180,255,.10); } .scene.ici { border-color: #22d3ee; } .scene.cible { border-color: #fbbf24; background: rgba(251,191,36,.12); } button.nue, button.vignette { background: transparent; border: none; box-shadow: none; padding: 0; min-height: 0; min-width: 0; } button.vignette { border-radius: 7px; border: 2px solid transparent; } button.vignette:hover, button.vignette:focus { border-color: #22d3ee; } .voile button.titre, .panneau button.titre { background: rgba(255,255,255,.07); border: 1px solid rgba(160,180,255,.10); border-radius: 10px; color: #e6ebff; padding: 5px 12px; box-shadow: none; } .voile button.titre:hover, .voile button.titre:focus, .panneau button.titre:hover { background: rgba(255,255,255,.18); } button.forme { background: rgba(255,255,255,.05); border: 2px solid transparent; border-radius: 12px; padding: 10px; box-shadow: none; } button.forme:hover, button.forme:focus { border-color: #22d3ee; background: rgba(255,255,255,.11); } .nom { font-size: 17px; font-weight: bold; } .petit { color: #aab4dc; } .touche { background: rgba(255,255,255,.12); border-radius: 6px; padding: 1px 7px; font-weight: bold; }"""
 NOMS = {"moitie": "Côte à côte", "deuxtiers": "Une large, une étroite", "trois": "Trois colonnes", "principal": "Une grande, deux petites", "quatre": "En quatre", "bandes": "Une au-dessus de l'autre"}
 def classe(w, *k): [w.get_style_context().add_class(x) for x in k]; return w
@@ -67,8 +68,8 @@ class Chef:
         n = n if forme != "auto" else min(n, len(L)); r = O.convient(forme, n, z, 2 / 3 if forme == "deuxtiers" else .5, s.c["marge"], [s.x.minimum(w.get_xid())[0] for w in L]); D = O.boites(forme, n, z, r, s.c["marge"])[:len(L)]
         P = list(zip(L, D)); [s.pose(w, b) for w, b in reversed(P)]; L[0].activate(s.heure())
         def encore():          # une fenêtre qui sortait du plein écran a pu manquer l'ordre
-            V = s.e.get_windows(); [s.pose(w, b) for w, b in P if w in V and ("MAXIMIZED_VERT" in s.x.etat(w.get_xid()) or abs(s.boite(w)[0] - b[0]) + abs(s.boite(w)[1] - b[1]) > 40)]; return False
-        GLib.timeout_add(350, encore)
+            V = s.e.get_windows(); [s.pose(w, b) for w, b in P if w in V and ("MAXIMIZED_VERT" in s.x.etat(w.get_xid()) or sum(abs(x - y) for x, y in zip(s.boite(w), b)) > 40)]; return False
+        [GLib.timeout_add(d, encore) for d in (350, 900)]
         return min(len(L), len(D))
     def defait(s):
         for w in s.e.get_windows():
@@ -144,12 +145,15 @@ class Surface(Gtk.Window):
     """une fenêtre passagère, sans cadre, au-dessus de tout ; Échap ou un clic ailleurs la ferme"""
     vivante = None
     def __init__(s, chef, plein=False):
-        super().__init__(type_hint=Gdk.WindowTypeHint.DIALOG, decorated=False, skip_taskbar_hint=True, skip_pager_hint=True, app_paintable=True); s.set_wmclass("djet-voile", "djet-voile"); s.chef = chef; s.set_keep_above(True); s.set_role("voile"); v = s.get_screen().get_rgba_visual(); v and s.set_visual(v); s.connect("draw", lambda _w, cr: (cr.set_operator(cairo.OPERATOR_SOURCE), cr.set_source_rgba(0, 0, 0, 0), cr.paint(), cr.set_operator(cairo.OPERATOR_OVER), False)[-1]); s.stick()
+        super().__init__(type_hint=Gdk.WindowTypeHint.DIALOG, decorated=False, skip_taskbar_hint=True, skip_pager_hint=True, app_paintable=True); s.set_wmclass("djet-voile", "djet-voile"); s.chef = chef; flotte(s, plein=plein); s.set_keep_above(True); s.set_role("voile"); v = s.get_screen().get_rgba_visual(); v and s.set_visual(v); s.connect("draw", lambda _w, cr: (cr.set_operator(cairo.OPERATOR_SOURCE), cr.set_source_rgba(0, 0, 0, 0), cr.paint(), cr.set_operator(cairo.OPERATOR_OVER), False)[-1]); s.stick()
         if Surface.vivante: Surface.vivante.ferme()
         Surface.vivante = s; s.connect("key-press-event", s.touche); s.connect("focus-out-event", lambda *_: (GLib.timeout_add(150, s.perdu), False)[1]); s.connect("destroy", lambda *_: setattr(Surface, "vivante", None) if Surface.vivante is s else None); s.garde_ouvert = False; s.fini = None
     def perdu(s): Surface.vivante is s and not s.is_active() and not s.garde_ouvert and s.ferme(); return False
     premier = None
-    def montre(s): s.show_all(); s.premier and s.premier.grab_focus(); s.get_window().focus(s.chef.heure()); s.present_with_time(s.chef.heure()); GLib.timeout_add(120, lambda: (Surface.vivante is s and not s.is_active() and s.present_with_time(s.chef.heure()), False)[1])
+    def montre(s):
+        s.show_all(); s.premier and s.premier.grab_focus()
+        if VOL: return
+        s.get_window().focus(s.chef.heure()); s.present_with_time(s.chef.heure()); GLib.timeout_add(120, lambda: (Surface.vivante is s and not s.is_active() and s.present_with_time(s.chef.heure()), False)[1])
     def ferme(s): f = s.fini; s.fini = None; s.destroy(); f and f()
     def touche(s, _w, e):
         if e.keyval == Gdk.KEY_Escape: s.ferme(); return True
@@ -185,7 +189,7 @@ class Vue(Surface):
     """Windows + Tab : toutes les activités, avec leurs fenêtres. On clique, on glisse d'une activité à l'autre"""
     CIBLE = [Gtk.TargetEntry.new("application/x-djet-fenetre", Gtk.TargetFlags.SAME_APP, 0)]
     def __init__(s, chef, regle=None):
-        super().__init__(chef); s.regle = regle; s.garde_ouvert = False; d = Gdk.Display.get_default(); x, y, _b = chef.x.souris(); k = s.get_scale_factor(); m = d.get_monitor_at_point(x // k, y // k).get_geometry(); s.m = m; s.set_default_size(m.width, m.height); s.move(m.x, m.y); s.fullscreen_on_monitor(s.get_screen(), next(i for i in range(d.get_n_monitors()) if d.get_monitor(i).get_geometry().x == m.x and d.get_monitor(i).get_geometry().y == m.y)); [chef.photo(w, True) for w in chef.fenetres(chef.ici())]; e = classe(Gtk.EventBox(), "voile"); s.add(e); s.e = e; e.connect("button-press-event", lambda *_: (s.ferme(), True)[1]); s.remplit()
+        super().__init__(chef, True); s.regle = regle; s.garde_ouvert = False; d = Gdk.Display.get_default(); x, y, _b = chef.x.souris(); k = s.get_scale_factor(); m = d.get_monitor_at_point(x // k, y // k).get_geometry(); s.m = m; s.set_default_size(m.width, m.height); s.move(m.x, m.y); VOL or s.fullscreen_on_monitor(s.get_screen(), next(i for i in range(d.get_n_monitors()) if d.get_monitor(i).get_geometry().x == m.x and d.get_monitor(i).get_geometry().y == m.y)); [chef.photo(w, True) for w in chef.fenetres(chef.ici())]; e = classe(Gtk.EventBox(), "voile"); s.add(e); s.e = e; e.connect("button-press-event", lambda *_: (s.ferme(), True)[1]); s.remplit()
     def remplit(s):
         c = s.chef; w = s.e.get_child(); w and s.e.remove(w); A = c.activites(); m = s.m; n = len(A) + (len(A) < O.MAX); col = min(n, 2 if n == 4 or m.width < m.height else 3 if n <= 6 else 4); lig = math.ceil(n / col); Z = c.zones(); W, Ht = max(z[0] + z[2] for z in Z), max(z[1] + z[3] for z in Z); l = min((m.width - 80 - 24 * (col - 1)) / col, ((m.height - 90 - 24 * (lig - 1)) / lig - 50) * W / Ht, 620); h = l * Ht / W; k = l / W
         g = Gtk.Grid(row_spacing=24, column_spacing=24, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER); s.e.add(g); s.cartes = []

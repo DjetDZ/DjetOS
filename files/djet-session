@@ -1,6 +1,11 @@
 #!/bin/sh
 # réglages de session DjetOS
 c="$HOME/.config"; mkdir -p "$c"
+if [ "$XDG_SESSION_TYPE" = wayland ]; then   # L'envol : le gardien voit les fenêtres pour tous les autres ; s'il tombe, il repart
+  (while :; do djet-envol --garde; pgrep -u "$(id -u)" -x labwc >/dev/null || break; sleep 1; done) &
+  djet-envol --ouvre &
+  pkill -u "$(id -u)" -x touchegg
+fi
 sleep 3
 if [ ! -e "$c/djetos-fond-ok" ]; then
   djet-style bureau classique
@@ -27,7 +32,7 @@ if [ -d /usr/share/djetos-voix ] && [ ! -e "$c/djetos-murmure-ok" ]; then
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>space' -n -t string -s djet-ecoute; touch "$c/djetos-murmure-ok"
 fi
 djet-vitesse leger auto
-[ -e "$c/djetos-eveil" ] && { systemctl --user import-environment DISPLAY XAUTHORITY LANG; systemctl --user start djet-eveil.service; }
+[ -e "$c/djetos-eveil" ] && { systemctl --user import-environment DISPLAY XAUTHORITY LANG WAYLAND_DISPLAY XDG_SESSION_TYPE PATH 2>/dev/null; systemctl --user start djet-eveil.service; }
 [ -x /usr/bin/xdotool ] && [ ! -e "$c/djetos-dictee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>h' -n -t string -s 'djet-copiste --dicter'; touch "$c/djetos-dictee-ok"; }
 [ -x /usr/bin/ffmpeg ] && [ ! -e "$c/djetos-studio-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super><Shift>r' -n -t string -s 'djet-studio --filmer'; touch "$c/djetos-studio-ok"; }
 [ -x /usr/bin/x11vnc ] && [ ! -e "$c/djetos-bouee-ok" ] && { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>Escape' -n -t string -s 'djet-bouee --stop'; touch "$c/djetos-bouee-ok"; }
@@ -41,6 +46,7 @@ if [ ! -e "$c/djetos-orchestre-ok" ]; then   # les gestes connus de Windows ; «
   k /commands Tab 'djet-orchestre --vue'; k /commands z 'djet-orchestre --choix'; k /commands l xflock4; for n in 1 2 3 4 5; do k /commands $n "djet-orchestre --va $n"; done
   xfconf-query -c xfwm4 -p /general/wrap_windows -n -t bool -s false; touch "$c/djetos-orchestre-ok"
 fi
+[ -e "$c/djetos-menu-ok" ] || { case "$(xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary>Escape' 2>/dev/null)" in ""|"xfdesktop --menu") xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary>Escape' -n -t string -s xfce4-popup-whiskermenu ;; esac; touch "$c/djetos-menu-ok"; }   # la touche Windows, par djet-egal
 djet-orchestre --garde &
 djet-econome --garde &
 [ -e "$c/djetos-refuge-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>c' -n -t string -s 'djet-refuge --calme'; touch "$c/djetos-refuge-ok"; }

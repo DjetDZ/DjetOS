@@ -95,6 +95,7 @@ def comprendre(t, liste=None):
     if m and re.search(r"\b(\d{4}|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|a|au|en|de)\b", m[1]): return A("album", ["djet-album", re.sub(r"\bdeux mille((?: [a-z]+){1,3})$", lambda x: str(2000 + (nombre(x[1]) or 0)), re.sub(r"\bphotos?\b", "", m[1]).strip())], "Voilà tes photos.")
     if re.search(r"\b(qu est ce que j ai|qu ai je|mon programme|mes rendez vous|mon agenda|prevu)\b", p) and not re.search(r"\b(ouvre|ouvrir|affiche|montre)\b", p): return A("programme", ["djet-plume", "--dire", "2" if "demain" in p else "1" if re.search(r"aujourd|ce soir|ce matin", p) else "7"], "Voyons voir.")
     if re.search(r"\b(?:signe|signer|remplir|remplis|assemble|assembler|fusionne|fusionner)\b.*\b(?:pdf|documents?|papiers?|formulaires?|contrats?|bail|page|pages)\b", p): return A("greffier", ["djet-greffier"], "Choisis le document.")
+    if re.search(r"\bwayland\b|\bnouvel affichage\b|\bancien affichage\b|\benvol\b", p): return A("envol", ["djet-envol"], "J'ouvre L'envol.")
     if re.search(r"\bbazar\b|\bcreations? des autres\b|\b(?:change|trouve|cherche|d autres|nouveaux?)\b.*\bpaysages?\b", p): return A("bazar", ["djet-bazar", *(["--genre", "paysage"] if "paysage" in p else [])], "J'ouvre le bazar.")
     if re.search(r"\bjeux?\b.*\b(?:ram(?:e|ent)|lag(?:ue|uent|gue)?|saccad(?:e|ent)|lents?|fluides?)\b|\b(?:regle|optimise|accelere|ameliore)\b.*\bjeux?\b|\bouvre (?:le )?turbo\b", p): return A("turbo", ["djet-turbo"], "On regarde ce qui freine.")
     if re.search(r"\bfenetres?\b.*\b(?:cote a cote|cote)\b", p): return A("fenetres", ["djet-orchestre", "--range", "moitie"], "Voilà.")
@@ -180,14 +181,15 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 sens(Gtk)
 from djet_voix import dire
+import djet_vol
 CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .dit { font-size: 22px; font-weight: bold; } .petit { color: #aab4dc; } levelbar block.filled { background: #22d3ee; border: none; } .djet button { padding: 6px 16px; }"""
 class Fen(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("Le murmure"), resizable=False, decorated=False); self.set_default_size(560, 0); self.set_keep_above(True); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        super().__init__(title=tr("Le murmure"), resizable=False, decorated=False); self.set_default_size(560, 0); djet_vol.flotte(self); self.set_keep_above(True); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and self.destroy())
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=22); self.add(b); self.b = b
         self.dit = self.lab(tr("Je t'écoute…"), "dit"); self.sous = self.lab(tr("Par exemple : « ouvre internet », « monte le son », « je n'ai plus de Wi-Fi »"), "petit"); self.niv = Gtk.LevelBar(max_value=1); b.add(self.niv)
-        self.p = None; self.fini = False; self.show_all(); g = Gdk.Display.get_default().get_primary_monitor().get_geometry(); self.move(g.x + (g.width - 560) // 2, g.y + g.height - 260)
+        self.p = None; self.fini = False; self.show_all(); g = (Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0)).get_geometry(); self.move(g.x + (g.width - 560) // 2, g.y + g.height - 260)
         if modele(): threading.Thread(target=self.sur, daemon=True).start()
         else: self.absent()
     def lab(self, t, c): l = Gtk.Label(label=t, xalign=0, wrap=True); l.set_max_width_chars(48); l.get_style_context().add_class(c); self.b.add(l); return l

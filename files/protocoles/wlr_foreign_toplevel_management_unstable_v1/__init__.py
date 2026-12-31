@@ -1,0 +1,2 @@
+from .zwlr_foreign_toplevel_handle_v1 import ZwlrForeignToplevelHandleV1
+from .zwlr_foreign_toplevel_manager_v1 import ZwlrForeignToplevelManagerV1

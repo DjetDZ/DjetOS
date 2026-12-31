@@ -6,7 +6,7 @@ djet-rouages --pause      met tout en pause, ou remet en route"""
 import os, queue, signal, subprocess, sys, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr
-import djet_rouages as R
+import djet_rouages as R, djet_vol
 a = sys.argv[1:]
 def avis(t, m, icone="preferences-system-time"): subprocess.Popen(["notify-send", "-a", "DjetOS", "-i", icone, "-t", "15000", t, m], stderr=subprocess.DEVNULL)
 def garde(debut):
@@ -59,8 +59,9 @@ def garde(debut):
     def applis():
         L = de("logiciel")
         if L or any(s["t"] == "logiciel" for r in etat["R"] for s in r["si"]):
-            gi.require_version("Wnck", "3.0"); from gi.repository import Wnck
-            P = R.processus(); ecran = Wnck.Screen.get_default(); ecran and ecran.force_update(); R.FENETRES = {(x or "").lower() for w in (ecran.get_windows() if ecran else []) for x in (w.get_class_instance_name(), w.get_class_group_name())}
+            P = R.processus()
+            if djet_vol.VOL: ecran = None; R.FENETRES = {f["app"].lower() for f in djet_vol.fenetres()}
+            else: gi.require_version("Wnck", "3.0"); from gi.repository import Wnck; ecran = Wnck.Screen.get_default(); ecran and ecran.force_update(); R.FENETRES = {(x or "").lower() for w in (ecran.get_windows() if ecran else []) for x in (w.get_class_instance_name(), w.get_class_group_name())}
             for r in L:
                 k = "app" + r["id"]; o = R.tourne(r["quand"]["app"], P); v = vu.get(k); vu[k] = o
                 if v is not None and v != o and o == (r["quand"]["etat"] == "ouvre"): lance(r)
@@ -170,6 +171,7 @@ def compte(quoi):
     w.connect("key-press-event", lambda _, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit()); GLib.timeout_add_seconds(1, tic); w.show_all(); x.grab_focus(); Gtk.main(); sys.exit(r[0])
 def ferme(app):
     """demande poliment aux fenêtres de ce logiciel de se fermer : il peut proposer d'enregistrer"""
+    if djet_vol.VOL: N = R.noms(app); [djet_vol.demande("ferme", f["id"]) for f in djet_vol.fenetres() if f["app"].lower() in N]; return
     import gi; gi.require_version("Wnck", "3.0"); gi.require_version("Gtk", "3.0"); from gi.repository import Wnck, Gtk
     p = R.programme(app); N = R.noms(app); s = Wnck.Screen.get_default(); s.force_update(); F = s.get_windows(); C = lambda w: {(w.get_class_instance_name() or "").lower(), (w.get_class_group_name() or "").lower()}; L = [w for w in F if C(w) & N]
     if not L and not R.par_fenetre(p): P = {n for k, v in R.processus().items() if k == p or k.startswith((p + "-bin", p + ".bin", p + ".real")) for n in v}; L = [w for w in F if w.get_pid() in P]

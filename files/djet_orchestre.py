@@ -74,7 +74,7 @@ def leger():
     except (OSError, StopIteration): m = 8
     try: return open(f"{H}/.config/djetos-leger").read().strip() == "on"
     except OSError: return m < 2.6
-def utile(c=None): c = c or lire(); return c["propose"] and not leger() or any(a["seules"] or a["calme"] or a["toujours"] or a["lance"] or a["places"] for a in c["activites"]) or len(c["activites"]) > 1
+def utile(c=None): c = c or lire(); return os.environ.get("XDG_SESSION_TYPE") == "wayland" or c["propose"] and not leger() or any(a["seules"] or a["calme"] or a["toujours"] or a["lance"] or a["places"] for a in c["activites"]) or len(c["activites"]) > 1
 def noms_bureaux(A):
     """dit au gestionnaire de fenêtres combien de bureaux il y a, et comment ils s'appellent"""
     q = ["xfconf-query", "-c", "xfwm4", "-p"]; subprocess.run([*q, "/general/workspace_count", "-n", "-t", "int", "-s", str(max(1, len(A)))], capture_output=True)

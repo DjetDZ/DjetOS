@@ -4,6 +4,8 @@ djet_bouee.py aide|aidant NOM CODE [FD]   ordres et nouvelles en JSON, une ligne
 Le code sert à la fois d'adresse de rencontre et de mot de passe (magic-wormhole, SPAKE2) : le relais ne voit ni l'écran ni le clavier,
 et une seule tentative est possible par code. L'écran passe par x11vnc sans ouvrir de port. Le Filtre, sur le PC aidé, jette souris et clavier tant que l'accord n'est pas donné."""
 import json, os, re, secrets, socket, struct, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from djet_vol import VOL
 APPLI = "djetos.github.io/bouee-1"
 CONF = "/etc/djetos/bouee.json"   # pour une association ou une école qui a son propre relais
 def relais():
@@ -19,9 +21,59 @@ MARQUE = {"json": b"\0", "ecran": b"\1"}
 def commande(display):
     return ["x11vnc", "-inetd", "-display", display, "-noremote", "-noxrecord", "-noclipboard", "-nosetclipboard", "-noprimary", "-nosetprimary", "-nobell", "-nodpms", "-q", "-norc", "-cursor", "arrow", "-defer", "30", "-wait", "30", "-o", "/dev/null"]
 class Triche(Exception): pass
+# --- sous Wayland : wayvnc, par un fichier de liaison que personne d'autre ne peut ouvrir
+CONNUS = {16: "zrle", 0: "brut", -223: "taille"}          # les seules façons d'envoyer l'image que Retour sait lire
+def encodages(m):
+    """ne demande au serveur que celles-là, pour pouvoir retirer le presse-papiers de ce qu'il renvoie"""
+    n = struct.unpack(">H", m[2:4])[0]; L = [e for e in struct.unpack(f">{n}i", m[4:4 + 4 * n]) if e in CONNUS]; L = L or [0]; return b"\2\0" + struct.pack(f">H{len(L)}i", len(L), *L)
+class Retour:
+    """lit ce que le serveur envoie et en retire le presse-papiers. Un message inconnu coupe tout"""
+    def __init__(self): self.b, self.etape, self.octets, self.rects = b"", 0, 4, 0
+    def passe(self, d):
+        self.b += d; r = b""
+        while True:
+            n, garde = self.suivant()
+            if n is None or len(self.b) < n: return r
+            m, self.b = self.b[:n], self.b[n:]
+            if garde: r += m
+            self.lu(m)
+    def suivant(self):
+        b = self.b; u = lambda i: struct.unpack(">I", b[i:i + 4])[0]
+        if not b: return None, True
+        if self.etape == 0: return 12, True
+        if self.etape == 1: return 1 + b[0], True
+        if self.etape == 2: return 4, True
+        if self.etape == 3: return (24 + u(20) if len(b) >= 24 else None), True
+        if self.rects:
+            if len(b) < 12: return None, True
+            l, h, e = struct.unpack(">HHi", b[4:12])
+            if e == 16: return (16 + u(12) if len(b) >= 16 else None), True
+            if e == 0: return 12 + l * h * self.octets, True
+            if e == -223: return 12, True
+            raise Triche
+        if b[0] == 0: return 4, True
+        if b[0] == 2: return 1, True
+        if b[0] == 3: return (8 + u(4) if len(b) >= 8 else None), False
+        raise Triche
+    def lu(self, m):
+        if self.etape < 4:
+            if self.etape == 3: self.octets = m[4] // 8
+            self.etape += 1
+        elif self.rects: self.rects -= 1
+        elif m[0] == 0: self.rects = struct.unpack(">H", m[2:4])[0]
+def partage_wayland():
+    """(le programme, une prise reliée à lui)"""
+    import tempfile, time; d = tempfile.mkdtemp(prefix="djet-bouee-", dir=os.environ.get("XDG_RUNTIME_DIR")); f = d + "/ecran"; open(d + "/vide", "w").close()
+    p = subprocess.Popen(["wayvnc", "-C", d + "/vide", "-u", "-r", "-R", "-f", "20", "-S", d + "/ordres", f], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        s = socket.socket(socket.AF_UNIX)
+        try: s.connect(f); break
+        except OSError: s.close(); time.sleep(.05)
+    else: p.kill(); raise OSError("wayvnc ne répond pas")
+    import shutil; shutil.rmtree(d, True); return p, s
 class Filtre:
     """lit ce que l'aidant envoie (protocole RFB 3.8) et ne laisse passer la souris et le clavier que si « main » est vrai"""
-    def __init__(self): self.b, self.etape, self.main, self.bas, self.ou = b"", 0, False, set(), (0, 0)
+    def __init__(self, vol=False): self.vol = vol; self.b, self.etape, self.main, self.bas, self.ou = b"", 0, False, set(), (0, 0)
     def passe(self, d):
         self.b += d; r = b""
         while self.b:
@@ -41,11 +93,13 @@ class Filtre:
             if self.etape < 3:
                 if self.etape == 0 and m != b"RFB 003.008\n" or self.etape == 1 and m != b"\1": raise Triche
                 self.etape += 1; r += m
-            elif t in (0, 2, 3): r += m
+            elif t == 2 and self.vol: r += encodages(m)
+            elif t in (0, 2, 3): t == 0 and self.vol and self.format and self.format(m[8] // 8); r += m
             elif t == 4 and self.main: k = m[4:]; (self.bas.add if m[1] else self.bas.discard)(k); r += m
             elif t == 5 and self.main: self.ou = m[2:]; r += m
             # t == 6 : le presse-papiers ne traverse jamais
         return r
+    format = None
     def donne(self, oui):
         """rend ce qu'il faut envoyer pour relâcher les touches et les boutons restés enfoncés"""
         self.main, avant = oui, self.main
@@ -55,7 +109,8 @@ def moteur(role, nom, code, fd):
     from twisted.internet import reactor, protocol, defer, stdio, task
     from twisted.protocols import basic
     from wormhole import wormhole, transit, errors
-    R, T = relais(); ici = {"fini": False, "canal": None, "vnc": None, "local": None, "vu": reactor.seconds(), "enfant": None, "accord": defer.Deferred(), "filtre": Filtre()}
+    R, T = relais(); ici = {"fini": False, "canal": None, "vnc": None, "local": None, "vu": reactor.seconds(), "enfant": None, "accord": defer.Deferred(), "filtre": Filtre(VOL), "retour": Retour() if VOL and role == "aide" else None}
+    if ici["retour"]: ici["filtre"].format = lambda n: setattr(ici["retour"], "octets", n)
     def dit(**k): sys.stdout.write(json.dumps(k, ensure_ascii=False) + "\n"); sys.stdout.flush()
     w = wormhole.create(APPLI, R, reactor)
     def fin(raison, **k):
@@ -88,6 +143,9 @@ def moteur(role, nom, code, fd):
     class Pont(protocol.Protocol):
         def connectionMade(self): ici["local"] = self; ici["canal"].registerProducer(self.transport, True)
         def dataReceived(self, d):
+            if ici["retour"]:
+                try: d = ici["retour"].passe(d)
+                except Triche: return fin("perdue", detail="message inattendu du serveur")
             for i in range(0, len(d), 60000): ici["canal"].send_record(MARQUE["ecran"] + d[i:i + 60000])
         def connectionLost(self, r=None): ici["local"] = None; reactor.callLater(.4, fin, "ici" if role == "aidant" else "perdue")   # si c'est l'autre côté qui est parti, la boucle le dit avant
     def recu(b):
@@ -133,7 +191,8 @@ def moteur(role, nom, code, fd):
                 t.add_connection_hints(b.get("H", []))
             c = ici["canal"] = yield t.connect(); ici["vu"] = reactor.seconds()
             if role == "aide":
-                x, y = socket.socketpair(); ici["enfant"] = subprocess.Popen(commande(os.environ["DISPLAY"]), stdin=y, stdout=y, stderr=subprocess.DEVNULL); y.close()
+                if VOL: ici["enfant"], x = partage_wayland()
+                else: x, y = socket.socketpair(); ici["enfant"] = subprocess.Popen(commande(os.environ["DISPLAY"]), stdin=y, stdout=y, stderr=subprocess.DEVNULL); y.close()
             else: x = socket.socket(fileno=fd)
             x.setblocking(False); F = protocol.Factory(); F.protocol = Pont; F.noisy = False; reactor.adoptStreamConnection(x.fileno(), socket.AF_UNIX, F); x.close()
             dit(connecte=qui, direct="relay" not in c.describe()); task.LoopingCall(pouls).start(10); boucle()

@@ -2,6 +2,7 @@
 """Mode tablette : grandes touches, clavier à l'écran, rotation automatique, gestes.
 djet-tablette on|off|etat     djet-tablette tourner normal|gauche|droite|inverse     djet-tablette --suivre"""
 import os, re, shutil, subprocess, sys
+VOL = os.environ.get("XDG_SESSION_TYPE") == "wayland"
 ETAT = os.path.expanduser("~/.config/djetos-tablette")
 SENS = {"normal": ("normal", "1 0 0 0 1 0 0 0 1"), "gauche": ("left", "0 -1 1 1 0 0 0 0 1"), "droite": ("right", "0 1 0 -1 0 1 0 0 1"), "inverse": ("inverted", "-1 0 1 0 -1 1 0 0 1")}
 CAPTEUR = {"normal": "normal", "left-up": "gauche", "right-up": "droite", "bottom-up": "inverse"}
@@ -31,6 +32,7 @@ def mode(on):
     if on:
         open(ETAT, "w").close()
         for a in ("org.gnome.desktop.a11y.applications screen-keyboard-enabled true", "org.onboard.auto-show enabled true", "org.gnome.desktop.interface toolkit-accessibility true"): run("gsettings", "set", *a.split())
+        if VOL: return subprocess.Popen(["djet-tablette", "--suivre"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)          # onboard et Touchégg ne parlent que X11
         if shutil.which("onboard"): subprocess.Popen(["onboard"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if shutil.which("touchegg") and not run("pgrep", "-u", str(os.getuid()), "-x", "touchegg"): subprocess.Popen(["touchegg"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.Popen(["djet-tablette", "--suivre"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

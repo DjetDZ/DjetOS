@@ -11,7 +11,7 @@ djet-egal --visuel | --sejour | --session   lancés par le système"""
 import os, re, signal, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, CODE, NOMS
-import djet_egal as E
+import djet_egal as E, djet_vol
 RAC = {"<Super><Alt>s": "djet-egal --lecteur", "<Super>j": "djet-egal --lire", "<Super>plus": "djet-egal --loupe +", "<Super>equal": "djet-egal --loupe +", "<Super>KP_Add": "djet-egal --loupe +", "<Super>minus": "djet-egal --loupe -", "<Super>KP_Subtract": "djet-egal --loupe -", "<Super>g": "djet-egal --grille", "<Super>t": "djet-egal --basculer soustitres"}
 def notifie(t, d=""): subprocess.run(["notify-send", "-a", "DjetOS", "-i", "preferences-desktop-accessibility", "-h", "string:x-canonical-private-synchronous:egal", t, d])
 def selection():
@@ -31,6 +31,7 @@ def lire():
     open(p, "w").write(str(dire(t[:6000], CODE if CODE in NOMS else "en").pid))
 def loupe(sens):
     if not E.lire()["zoom"]: E.changer("zoom", True)
+    if djet_vol.VOL: djet_vol.geste("loupe" + sens); return
     subprocess.run(["xdotool", "keyup", "Super_L", "keyup", "Super_R", "keydown", "Alt_L", "click", "--repeat", "2", "--delay", "15", "4" if sens == "+" else "5", "keyup", "Alt_L"])
 # ---------- ce qui se dessine par-dessus l'écran
 def dessus():
@@ -39,12 +40,12 @@ def dessus():
     class Voile(Gtk.Window):
         """fenêtre transparente, au-dessus de tout, que la souris traverse"""
         def __init__(s, x, y, l, h, traverse=True):
-            super().__init__(type=Gtk.WindowType.POPUP); s.set_app_paintable(True); v = s.get_screen().get_rgba_visual(); s.clair = bool(v) and s.get_screen().is_composited(); v and s.set_visual(v); s.move(int(x), int(y)); s.set_default_size(int(l), int(h)); s.resize(int(l), int(h)); s.set_accept_focus(not traverse)
+            super().__init__(type=Gtk.WindowType.TOPLEVEL if djet_vol.VOL else Gtk.WindowType.POPUP); djet_vol.flotte(s, "seul" if not traverse else False); s.set_app_paintable(True); v = s.get_screen().get_rgba_visual(); s.clair = bool(v) and s.get_screen().is_composited(); v and s.set_visual(v); s.move(int(x), int(y)); s.set_default_size(int(l), int(h)); s.resize(int(l), int(h)); djet_vol.VOL and s.set_size_request(int(l), int(h)); s.set_accept_focus(not traverse)
             s.connect("draw", s._d)
             if traverse: s.connect("realize", lambda *_: s.input_shape_combine_region(cairo.Region()))
         def _d(s, w, c): c.set_operator(cairo.OPERATOR_SOURCE); c.set_source_rgba(0, 0, 0, 0); c.paint(); c.set_operator(cairo.OPERATOR_OVER); s.dessine(c, s.get_allocated_width(), s.get_allocated_height()); return False
         def dessine(s, c, l, h): pass
-    signal.signal(signal.SIGTERM, lambda *_: os._exit(0)); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, Gtk.main_quit)
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0)); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, Gtk.main_quit)
 def ecran():
     d = Gdk.Display.get_default(); _, x, y = d.get_default_seat().get_pointer().get_position(); g = d.get_monitor_at_point(x, y).get_geometry(); return g.x, g.y, g.width, g.height
 def grille(voix=False):
@@ -53,6 +54,7 @@ def grille(voix=False):
     class Grille(Voile):
         def __init__(s): super().__init__(*plein, traverse=False); s.r = plein; s.connect("key-press-event", s.touche); s.connect("map-event", s.prend); s.faites = []
         def prend(s, *_):
+            if djet_vol.VOL: return          # cette fenêtre-là reçoit déjà tout le clavier
             s.present(); s.essais = 0
             def essai():   # la touche Super du raccourci peut encore tenir le clavier
                 s.essais += 1
@@ -212,7 +214,8 @@ def fenetre():
         def __init__(self):
             super().__init__("L'égal", 760, 640); self.c = E.lire(); self.voir(); self.entendre(); self.bouger()
         def inter(self, b, cle, titre, texte, touche=""):
-            l = Gtk.Box(spacing=14); i = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(self.c[cle])); i.get_accessible().set_name(tr(titre)); i.connect("state-set", lambda s, on: self.fond(lambda: E.changer(cle, on), lambda *_: None) and False); l.pack_start(i, False, False, 0); t = V(2); t.add(self.lab(titre)); t.add(self.lab(texte, "petit")); l.pack_start(t, True, True, 0); touche and l.pack_end(self.lab(touche, "heure"), False, False, 0); b.add(l); return i
+            tot = cle in E.PAS_ENCORE; texte = "Pas encore possible avec le nouvel affichage. L'envol permet de revenir à l'ancien." if tot else texte
+            l = Gtk.Box(spacing=14); l.set_sensitive(not tot); i = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(self.c[cle])); i.get_accessible().set_name(tr(titre)); i.connect("state-set", lambda s, on: self.fond(lambda: E.changer(cle, on), lambda *_: None) and False); l.pack_start(i, False, False, 0); t = V(2); t.add(self.lab(titre)); t.add(self.lab(texte, "petit")); l.pack_start(t, True, True, 0); touche and l.pack_end(self.lab(touche, "heure"), False, False, 0); b.add(l); return i
         def choix(self, b, cle, titre, V_):
             b.add(self.lab(titre, "section")); l = Gtk.Box(spacing=8); b.add(l); g = None
             for v, n in V_:

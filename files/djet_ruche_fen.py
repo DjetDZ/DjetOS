@@ -1,7 +1,7 @@
 """La ruche, les fenêtres : le poste principal, un PC membre, et ce qui s'affiche chez les membres."""
 import json, os, re, socket, subprocess, sys, time
 import datetime as D
-import djet_ruche as R
+import djet_ruche as R, djet_vol
 from djet_langue import tr, date_dite
 from djet_fen import Fen, Gtk, Gdk, GLib, V, ouvrir, couleurs
 from gi.repository import Pango
@@ -202,7 +202,7 @@ def regarde(ruche, texte):
     """un grand écran calme ; il s'en va tout seul au bout de 30 minutes, ou si le poste principal disparaît"""
     couleurs(CSS); E = Gdk.Screen.get_default(); W = []
     for i in range(E.get_display().get_n_monitors()):
-        g = E.get_display().get_monitor(i).get_geometry(); w = Gtk.Window(type=Gtk.WindowType.POPUP); w.get_style_context().add_class("djet"); w.move(g.x, g.y); w.set_default_size(g.width, g.height); v = V(24); v.set_valign(Gtk.Align.CENTER); v.set_halign(Gtk.Align.CENTER); w.add(v)
+        g = E.get_display().get_monitor(i).get_geometry(); w = Gtk.Window(type=Gtk.WindowType.POPUP); w.get_style_context().add_class("djet"); djet_vol.flotte(w, "seul", plein=True); w.move(g.x, g.y); w.set_default_size(g.width, g.height); v = V(24); v.set_valign(Gtk.Align.CENTER); v.set_halign(Gtk.Align.CENTER); w.add(v)
         for t, c in ((texte or tr("Regardez par ici, s'il vous plaît"), "geant"), (f("Écran mis en pause par {0}. Ton travail est toujours là.", ruche), "petit")): l = Gtk.Label(label=t, wrap=True, justify=Gtk.Justification.CENTER); l.set_max_width_chars(30 if c == "geant" else 80); l.get_style_context().add_class(c); v.add(l)
         w.show_all(); W.append(w)
     n = [0]

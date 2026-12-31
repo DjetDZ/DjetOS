@@ -1,0 +1,92 @@
+#!/usr/bin/python3
+"""Sous Wayland, les vieux outils de X11 ne voient plus rien. Celui-ci répond à leur place, avec les mêmes mots : xdotool, xrandr, xwininfo, xclip, xset, setxkbmap, xprop, xflock4, xfce4-screenshooter.
+Il est mis devant les vrais dans la session de L'envol seulement ; ce qu'il ne connaît pas leur est confié."""
+import os, re, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos"); import djet_vol as V
+nom, a = os.path.basename(sys.argv[0]), sys.argv[1:]; ICI = os.path.dirname(os.path.abspath(sys.argv[0]))
+def vrai():
+    """le vrai programme, s'il est là"""
+    for d in os.environ.get("PATH", "").split(":"):
+        f = os.path.join(d, nom)
+        if os.path.abspath(d) != ICI and not os.path.realpath(f).startswith("/usr/share/djetos/envol") and os.access(f, os.X_OK): os.execv(f, [nom, *a])
+    sys.exit(f"{nom} : absent")
+if not V.VOL: vrai()
+def xdotool():
+    A = [x for x in a if x not in ("--sync", "--clearmodifiers")]; o = A[0] if A else ""; ID = lambda k=1: int(A[k]) if len(A) > k and A[k].isdigit() else 0
+    f = lambda i: next((x for x in V.fenetres() if x["id"] == i), None)
+    if ID() >= 0x200000: vrai()          # une fenêtre X11, par Xwayland
+    if o == "getactivewindow": w = V.active(); print(w["id"] if w else ""); return 0 if w else 1
+    if o == "getwindowname": w = f(ID()); print(w["titre"] if w else ""); return 0 if w else 1
+    if o == "getwindowpid":
+        w = f(ID()); n = (w or {}).get("app", "").split(".")[-1].lower()          # Wayland ne donne pas le numéro du programme : on le cherche par son nom
+        r = subprocess.run(["pgrep", "-n", "-u", str(os.getuid()), "-i", n[:15]], capture_output=True, text=True).stdout.strip() if n else ""; print(r); return 0 if r else 1
+    if o in ("windowactivate", "windowfocus", "windowraise"): return 0 if V.demande("devant", ID()) else 1
+    if o == "windowminimize": V.demande("reduit", ID()); return 0
+    if o == "windowclose": V.demande("ferme", ID()); return 0
+    if o == "type":
+        if "--file" in A: f = A[A.index("--file") + 1]; t = sys.stdin.buffer.read().decode() if f == "-" else open(f).read()
+        else: t = A[-1]
+        V.tape(t); return 0
+    if o == "key":
+        for k in A[1:]:
+            *m, t = k.split("+"); M = [{"ctrl": "ctrl", "control": "ctrl", "alt": "alt", "shift": "shift", "super": "logo"}.get(x.lower(), x) for x in m]; V.appuie(*(y for x in M for y in ("-M", x)), "-k", t, *(y for x in M for y in ("-m", x)))
+        return 0
+    if o in ("keyup", "keydown"): return 0
+    if o == "mousemove" and len(A) > 2: V.Souris().va(int(A[1]), int(A[2])); return 0
+    if o == "click": V.Souris().clic(int(A[-1])); return 0
+    return 1
+SENS = {"normal": "normal", "left": "90", "right": "270", "inverted": "180"}
+def xrandr():
+    O = V.sorties()
+    if "--output" in a:
+        c = []; i = 0; rate = a[a.index("--rate") + 1] if "--rate" in a else None
+        while i < len(a):
+            x = a[i]; v = a[i + 1] if i + 1 < len(a) else ""
+            if x == "--output": c += ["--output", v]; i += 1
+            elif x == "--mode":
+                M = [m for o in O if o["nom"] == a[a.index("--output") + 1] for m in o["modes"] if f"{m[0]}x{m[1]}" == v]; m = min(M, key=lambda m: abs(m[2] - float(rate)) if rate else -m[2]) if M else None; c += ["--mode", f"{v}@{m[2]:.3f}Hz"] if m else ["--custom-mode", v]; i += 1
+            elif x == "--rotate": c += ["--transform", SENS.get(v, "normal")]; i += 1
+            elif x == "--off": c += ["--off"]
+            elif x == "--auto": c += ["--on"]
+            i += 1
+        return subprocess.run(["wlr-randr", *c]).returncode
+    L, H = V.etendue(); print(f"Screen 0: minimum 320 x 200, current {L} x {H}, maximum 16384 x 16384")
+    for k, o in enumerate(O):
+        print(f"{o['nom']} connected {'primary ' if k == 0 else ''}{o['l']}x{o['h']}+{o['x']}+{o['y']} (normal left inverted right x axis y axis) 0mm x 0mm"); D = {}
+        for l, h, hz in o["modes"]: D.setdefault((l, h), []).append(hz)
+        for (l, h), Z in D.items(): print(f"   {l}x{h}     " + "  ".join(f"{z:.2f}" + ("*" if (l, h) == (o["l"], o["h"]) and abs(z - o["hz"]) < .01 else " ") + ("+" if i == 0 else " ") for i, z in enumerate(Z)))
+    return 0
+def xwininfo():
+    if a: vrai()
+    z = V.choisis()
+    if not z: return 1
+    print(f"  Absolute upper-left X:  {z[0]}\n  Absolute upper-left Y:  {z[1]}\n  Width: {z[2]}\n  Height: {z[3]}"); return 0
+def xclip():
+    P = "primary" if any(x.startswith("p") for x in a[a.index("-selection") + 1:][:1]) else "clip" if "-selection" in a else "primary"; t = a[a.index("-t") + 1] if "-t" in a else None
+    if "-o" in a: sys.stdout.write(V.colle(P == "primary")); return 0
+    subprocess.run(["wl-copy", *(["-p"] if P == "primary" else []), *(["-t", t] if t else [])], input=sys.stdin.buffer.read(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return 0
+def setxkbmap():
+    X = ["xfconf-query", "-c", "keyboard-layout"]
+    if "-query" in a: import djet_vol_reglages as R; k = R.clavier(); print(f"rules:      evdev\nmodel:      {k['XKB_DEFAULT_MODEL']}\nlayout:     {k['XKB_DEFAULT_LAYOUT']}\nvariant:    {k['XKB_DEFAULT_VARIANT']}"); return 0
+    L = [x for x in a if not x.startswith("-")]
+    if L: subprocess.run([*X, "-p", "/Default/XkbDisable", "-n", "-t", "bool", "-s", "false"]); subprocess.run([*X, "-p", "/Default/XkbVariant", "-n", "-t", "string", "-s", L[1] if len(L) > 1 else ""]); subprocess.run([*X, "-p", "/Default/XkbLayout", "-n", "-t", "string", "-s", L[0]])
+    return 0
+def screenshooter():
+    """-f tout l'écran, -r une zone, -w la fenêtre ; -s fichier ou dossier, -c dans le presse-papiers. Sans rien : on demande"""
+    s = a[a.index("-s") + 1] if "-s" in a else None; z = None
+    if not a: a.append("-r")
+    if "-w" in a or "-r" in a:
+        z = V.choisis()
+        if not z: return 1
+        time.sleep(.15)          # le cadre du choix disparaît avant la photo
+    if "-c" in a: V.copie(V.photo(z) or b"", "image/png"); return 0
+    if not s: s = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip() or os.path.expanduser("~"); dit = True
+    else: dit = False
+    if os.path.isdir(s): s = os.path.join(s, time.strftime("Capture %Y-%m-%d %H.%M.%S.png"))
+    r = V.photo(z, s)
+    if r and dit: from djet_langue import tr; V.copie(open(s, "rb").read(), "image/png"); subprocess.Popen(["notify-send", "-a", "DjetOS", "-i", s, tr("Capture enregistrée"), os.path.basename(s)])
+    return 0 if r else 1
+if nom == "xflock4": os.execvp("djet-envol", ["djet-envol", "--verrou"])
+if nom in ("xset", "xprop") and not (nom == "xprop" and a[:1] == ["-id"]): sys.exit(0)
+f = {"xdotool": xdotool, "xrandr": xrandr, "xwininfo": xwininfo, "xclip": xclip, "setxkbmap": setxkbmap, "xfce4-screenshooter": screenshooter}.get(nom)
+sys.exit(f()) if f else vrai()

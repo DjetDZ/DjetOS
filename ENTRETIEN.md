@@ -174,3 +174,19 @@ La fabrication dessine les vignettes des affiches : elle se fait dans un DjetOS,
 Nos créations sont décrites dans `bazar/creations.py`, leurs textes en dix langues dans `bazar/textes.txt`. Les paysages sont calculés par `bazar/paysages.py` : même relief à toute heure, seuls le ciel et la lumière changent.
 
 `python3 bazar.py verifier` contrôle tout sans rien fabriquer ; `python3 tests/bazar.py` essaie dans une image, et `--reseau` vérifie le bazar en ligne.
+
+## L'envol
+Deux affichages vivent côte à côte : X11 avec xfwm4, celui de départ, et Wayland avec labwc, dans la session `djetos-envol`. Xfce fait le bureau dans les deux. Les sessions Wayland d'Xfce et de labwc sont mises de côté (`.djetos-orig`) pour qu'il n'y en ait qu'une.
+
+- `djet-envol-session` ouvre labwc. S'il n'arrive pas jusqu'au bureau, ou si la personne ne répond pas à « Tu vois bien ton bureau ? » en une minute, `djet_envol.py` remet l'ancien.
+- `djet_vol_reglages.py` écrit la configuration de labwc (`~/.config/djetos-envol/`) d'après les réglages d'Xfce. Elle est refaite à chaque changement : pour y ajouter quelque chose, `en-plus.xml` dans le même dossier.
+- `djet_vol_garde.py`, le gardien, suit les fenêtres, les bureaux, l'inactivité et la teinte de l'écran, et répond par D-Bus (`org.djetos.Envol`).
+- Les gestes : labwc ne laisse pas un programme déplacer une fenêtre. Chaque geste est donc un raccourci posé sur une touche de braille, qu'aucun clavier ne porte, et que le gardien « appuie ».
+- `djet_vol.py` est ce que nos outils appellent. Il suffit de lui demander `VOL` pour savoir où l'on est.
+- `envol/outil` se fait passer pour xdotool, xrandr, xclip, xprop et les autres, qui ne voient rien sous Wayland.
+- `protocoles/` contient les protocoles traduits en Python par pywayland. Ils ne se modifient pas à la main.
+- `outils/verrou.py` traduit l'écran verrouillé.
+
+`python3 tests/envol.py` vérifie sans écran ; `sudo tests/envol_session.sh rootfs` ouvre une vraie session dans l'image, en mémoire, et s'en sert : fenêtres, activités, espion de touches, film, partage, verrou.
+
+La touche Windows seule vaut Ctrl + Échap, qui ouvre le menu : par labwc sous Wayland, par `xcape` sous X11. « Une touche à la fois » la coupe.

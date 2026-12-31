@@ -2,7 +2,7 @@
 import json, os, subprocess, sys, tempfile, threading, time
 from djet_fen import *
 gi.require_version("PangoCairo", "1.0"); from gi.repository import GdkPixbuf, Pango, PangoCairo
-import djet_traduit as T
+import djet_traduit as T, djet_vol
 from djet_langue import CODE as LANGUE
 from djet_voix import dire
 CONF = os.path.expanduser("~/.config/djetos-interprete.json"); X = T.Traducteur()
@@ -152,13 +152,13 @@ class Interprete(Fen):
 # --- une petite fenêtre près de la souris, pour un texte sélectionné
 class Bulle(Fen):
     def __init__(self, t, vers=None, parle=False):
-        super().__init__("L'interprète", 460, 120); self.t = t.strip()[:6000]; self.lecture = None; self.b.set_border_width(16); self.b.set_spacing(10); self.get_style_context().add_class("bulle"); self.set_type_hint(Gdk.WindowTypeHint.UTILITY); self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.parle = parle; self.voulue = vers; self.pret_a_fermer = False
+        super().__init__("L'interprète", 460, 120); self.t = t.strip()[:6000]; self.lecture = None; self.b.set_border_width(16); self.b.set_spacing(10); self.get_style_context().add_class("bulle"); self.set_type_hint(Gdk.WindowTypeHint.UTILITY); self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.parle = parle; self.voulue = vers; self.pret_a_fermer = False; djet_vol.flotte(self)
         h = Gtk.Box(spacing=8); self.b.add(h); self.qui = self.lab("", "petit", True); h.pack_start(self.qui, True, True, 0); self.a = Choix(T.vers()); h.add(self.a); h.add(self.icone("window-close-symbolic", "Fermer", self.destroy)); self.r = self.lab("", None, True); self.r.set_selectable(True); self.r.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR); self.r.set_max_width_chars(52); self.r.modify_font(Pango.FontDescription.from_string("Inter 13")); s = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=360); s.add(self.r); self.b.add(s); self.bande = Gtk.Box(spacing=12); self.bande.get_style_context().add_class("carte"); self.b.add(self.bande); self.lang = Langues(self, self.bande)
         p = Gtk.Box(spacing=8); self.b.add(p); self.bouton("Copier", self.copier, p, True); self.bouton("Écouter", self.parler, p); self.bouton("Ouvrir dans L'interprète", self.grand, p)
         self.de = T.reconnait(self.t, souvent())[0]; self.a.set_active_id(cible(self.de, vers)); self.a.connect("changed", lambda *_: self.va()); self.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and (self.destroy() or True)); self.connect("destroy", lambda *_: (self.lang.arret.set(), self.lecture and self.lecture.poll() is None and self.lecture.terminate()))
         self.connect("size-allocate", lambda *_: self.place()); GLib.idle_add(lambda: (self.lang.cache(), self.va()) and False)
     def place(self):
-        if getattr(self, "pose", None) is None: d = Gdk.Display.get_default(); _s, x, y = d.get_default_seat().get_pointer().get_position(); self.pose = (x, y, d.get_monitor_at_point(x, y).get_workarea())
+        if getattr(self, "pose", None) is None: d = Gdk.Display.get_default(); _s, x, y = d.get_default_seat().get_pointer().get_position(); z = d.get_monitor_at_point(x, y).get_workarea(); self.pose = (x, y, z) if not djet_vol.VOL else (z.x + z.width // 2 - 240, z.y + z.height // 5, z)          # sous Wayland, personne ne sait où est la souris
         x, y, z = self.pose; w, h = self.get_size(); self.move(max(z.x + 8, min(x + 12, z.x + z.width - w - 8)), max(z.y + 8, min(y + 16, z.y + z.height - h - 8)))
     def va(self):
         a = self.a.get_active_id(); de = self.de
@@ -174,10 +174,11 @@ class Bulle(Fen):
         self.lecture = dire(self.r.get_text()[:6000], self.a.get_active_id().split("_")[0])
     def grand(self): f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, dir=os.environ.get("XDG_RUNTIME_DIR"), encoding="utf8"); f.write(self.t); f.close(); subprocess.Popen(["djet-interprete", "--vers", self.a.get_active_id(), "--lire", f.name], start_new_session=True); self.destroy()
 # --- l'écran figé : on entoure une zone, la traduction s'écrit par-dessus
+def photo(g): from gi.repository import GdkPixbuf; l = GdkPixbuf.PixbufLoader(); l.write(djet_vol.photo((g.x, g.y, g.width, g.height)) or b""); l.close(); return l.get_pixbuf()
 class Ecran(Gtk.Window):
     def __init__(self, vers=None):
         super().__init__(type=Gtk.WindowType.TOPLEVEL, title=tr("L'interprète")); self.vers = vers; self.z = None; self.B = None; self.dep = None; self.info = tr("Entoure ce que tu veux traduire. Échap pour quitter."); self.occupe = False; d = Gdk.Display.get_default(); _s, x, y = d.get_default_seat().get_pointer().get_position(); m = d.get_monitor_at_point(x, y); self.g = m.get_geometry(); self.k = m.get_scale_factor()
-        self.pb = Gdk.pixbuf_get_from_window(Gdk.get_default_root_window(), self.g.x, self.g.y, self.g.width, self.g.height); self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.move(self.g.x, self.g.y); self.set_default_size(self.g.width, self.g.height); self.get_style_context().add_class("djet"); self.fullscreen()
+        self.pb = Gdk.pixbuf_get_from_window(Gdk.get_default_root_window(), self.g.x, self.g.y, self.g.width, self.g.height) if not djet_vol.VOL else photo(self.g); djet_vol.flotte(self, "seul", plein=True); self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.move(self.g.x, self.g.y); self.set_default_size(self.g.width, self.g.height); self.get_style_context().add_class("djet"); djet_vol.VOL or self.fullscreen()
         o = Gtk.Overlay(); self.add(o); self.a = Gtk.DrawingArea(); self.a.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.POINTER_MOTION_MASK); o.add(self.a); self.a.get_accessible().set_name(self.info); self.fx = Gtk.Fixed(); o.add_overlay(self.fx); o.set_overlay_pass_through(self.fx, True)
         self.p = Gtk.Box(spacing=8); self.p.get_style_context().add_class("carte"); self.p.get_style_context().add_class("flottant"); self.ch = Choix(T.vers()); self.p.add(self.ch); self.w = Outils(self); self.w.bouton("Copier", self.copier, self.p, True); self.w.bouton("Recommencer", self.encore, self.p); self.w.bouton("Fermer", self.destroy, self.p); self.fx.put(self.p, 0, 0); self.bande = Gtk.Box(spacing=12); self.bande.get_style_context().add_class("carte"); self.bande.get_style_context().add_class("flottant"); self.bande.set_size_request(560, -1); self.fx.put(self.bande, 0, 0); self.lang = Langues(self.w, self.bande)
         self.a.connect("draw", self.peint); self.a.connect("button-press-event", self.appuie); self.a.connect("motion-notify-event", self.bouge); self.a.connect("button-release-event", self.lache); self.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and (self.destroy() or True)); self.connect("destroy", Gtk.main_quit); self.ch.connect("changed", lambda *_: self.B and self.traduit()); self.connect("realize", lambda *_: self.a.get_window() and self.a.get_window().set_cursor(Gdk.Cursor.new_from_name(d, "crosshair")))
@@ -247,6 +248,7 @@ class Outils:
     def __init__(s, w): s.w = w
 def selection():
     """le texte surligné à l'instant (moins d'une minute), sinon rien : une vieille sélection ne doit pas surprendre"""
+    if djet_vol.VOL: q = djet_vol.demande("choix"); t = djet_vol.colle(True) if q is not None and q < 60 else ""; return t if t and T.lettres(t) else None
     c = Gtk.Clipboard.get(Gdk.SELECTION_PRIMARY); t = c.wait_for_text()
     if not t or not T.lettres(t): return None
     d = c.wait_for_contents(Gdk.atom_intern("TIMESTAMP", False))

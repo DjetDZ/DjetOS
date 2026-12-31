@@ -1,0 +1,2 @@
+from .zwlr_virtual_pointer_manager_v1 import ZwlrVirtualPointerManagerV1
+from .zwlr_virtual_pointer_v1 import ZwlrVirtualPointerV1

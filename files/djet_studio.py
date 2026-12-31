@@ -1,5 +1,6 @@
 """Le studio : filmer l'écran, couper, coller, ajouter sa voix. Les vidéos d'origine ne sont jamais modifiées."""
 import json, os, re, signal, subprocess, tempfile, time
+from djet_vol import VOL, film
 class Erreur(Exception): pass
 def sonde(f):
     """durée, taille et présence de son d'une vidéo"""
@@ -23,8 +24,9 @@ def ecran():
 def dans(z, e):
     """la zone, ramenée dans l'écran et à des tailles paires (le codec l'exige)"""
     x, y, l, h = z; X, Y = max(0, x), max(0, y); l, h = min(x + l, e[2]) - X, min(y + h, e[3]) - Y; return (X, Y, l // 2 * 2, h // 2 * 2) if l >= 32 and h >= 32 else None
+TUYAU = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-studio.image"
 def commande(zone, sortie, micro=True, son=True, camera=None, ips=30):
-    x, y, l, h = zone; c = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-thread_queue_size", "512", "-f", "x11grab", "-framerate", str(ips), "-video_size", f"{l}x{h}", "-i", f"{os.environ.get('DISPLAY', ':0')}+{x},{y}"]; n = 1; f = []; A = []; v = "0:v"
+    x, y, l, h = zone; c = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-thread_queue_size", "4" if VOL else "512", *(["-f", "rawvideo", "-use_wallclock_as_timestamps", "1", "-pix_fmt", "bgr0", "-framerate", str(ips), "-video_size", f"{l}x{h}", "-i", TUYAU] if VOL else ["-f", "x11grab", "-framerate", str(ips), "-video_size", f"{l}x{h}", "-i", f"{os.environ.get('DISPLAY', ':0')}+{x},{y}"])]; n = 1; f = []; A = []; v = "0:v"
     if camera: c += ["-thread_queue_size", "512", "-f", "v4l2", "-video_size", "640x480", "-i", camera]; k = max(120, l // 5) // 2 * 2; f.append(f"[{n}:v]crop=ih:ih,scale={k}:{k}[c];[0:v][c]overlay=W-w-24:H-h-24[v]"); v = "[v]"; n += 1
     if micro: c += ["-thread_queue_size", "1024", "-f", "pulse", "-i", "default"]; A.append(n); n += 1
     if son: c += ["-thread_queue_size", "1024", "-f", "pulse", "-i", "@DEFAULT_MONITOR@"]; A.append(n); n += 1
@@ -36,13 +38,14 @@ def commande(zone, sortie, micro=True, son=True, camera=None, ips=30):
 class Film:
     """un enregistrement en cours. Il s'écrit en mkv : lisible même si le PC s'éteint d'un coup"""
     def __init__(self, zone, sortie, **k):
-        self.f = sortie; self.debut = time.time(); self.p = subprocess.Popen(commande(zone, sortie, **k), stdin=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True); time.sleep(.7)
+        self.f = sortie; self.debut = time.time(); self.v = film(zone, k.get("ips", 30), TUYAU) if VOL else None; self.p = subprocess.Popen(commande(zone, sortie, **k), stdin=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True); time.sleep(.7)
         if self.p.poll() is not None: raise Erreur(self.p.stderr.read().decode("utf-8", "replace")[-300:])
     def finir(self):
         try: self.p.stdin.write(b"q"); self.p.stdin.close()
         except OSError: pass
         try: self.p.wait(20)
         except subprocess.TimeoutExpired: os.killpg(self.p.pid, signal.SIGKILL); self.p.wait()
+        self.v and self.v.kill()
         o = os.path.splitext(self.f)[0] + ".mp4"   # un mp4 se lit partout
         if subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", self.f, "-c", "copy", "-movflags", "+faststart", o]).returncode == 0 and os.path.getsize(o) > 1000: os.remove(self.f); return o
         return self.f

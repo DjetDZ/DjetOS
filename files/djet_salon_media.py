@@ -1,5 +1,6 @@
 """Le salon, l'image et le son. Le Studio filme et encode une seule fois ; chaque Lien l'envoie à une personne et joue ce qu'elle renvoie (WebRTC, chiffré de bout en bout)."""
 import json, os, re, subprocess, time
+from djet_vol import VOL, film
 import gi
 for m in ("Gst", "GstWebRTC", "GstSdp", "GstApp"): gi.require_version(m, "1.0")
 from gi.repository import GLib, Gst, GstApp, GstSdp, GstWebRTC
@@ -47,6 +48,7 @@ class Studio:
         ecran = genre == "ecran"
         if ESSAI and os.environ.get("DJET_SALON_IMAGE") and not ecran: src = f'filesrc location="{os.environ["DJET_SALON_IMAGE"]}" ! decodebin ! imagefreeze is-live=true ! videoconvert ! videoscale ! video/x-raw,width=1280,height=720,framerate=25/1'
         elif ESSAI: src = f"videotestsrc is-live=true pattern={'smpte' if ecran else 'ball'} ! video/x-raw,width=1280,height=720,framerate=25/1"
+        elif ecran and VOL: x, y, w, h = (v // 2 * 2 for v in zone); T = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-salon.image"; s.tire = film((x, y, w, h), 10, T); src = f"filesrc location={T} ! rawvideoparse format=bgrx width={w} height={h} framerate=10/1"
         elif ecran: x, y, w, h = zone; src = f"ximagesrc use-damage=false show-pointer=true startx={x} starty={y} endx={x + w - 1} endy={y + h - 1} ! video/x-raw,framerate=10/1"
         else: src = f'v4l2src device="{ou}" ! {s._format(ou)}'
         s.v = s._pipeline(f"{src} ! queue max-size-buffers=2 leaky=downstream ! videoconvert ! tee name=t  t. ! queue max-size-buffers=1 leaky=downstream ! videoscale ! videorate drop-only=true ! capsfilter name=f ! videoconvert ! vp8enc name=e deadline=1 cpu-used=8 threads=4 end-usage=cbr lag-in-frames=0 keyframe-max-dist=250 error-resilient=default buffer-size=600 buffer-initial-size=400 buffer-optimal-size=500 undershoot=95 max-intra-bitrate=900 {'static-threshold=100 max-quantizer=48' if ecran else ''} ! appsink name=s sync=false max-buffers=4  t. ! queue max-size-buffers=1 leaky=downstream ! videoscale ! video/x-raw,height=480,pixel-aspect-ratio=1/1 ! {'' if ecran else 'videoflip method=horizontal-flip ! '}videoconvert ! {'gtksink name=vue sync=false' if VOIR else 'fakesink'}", genre)
@@ -76,7 +78,8 @@ class Studio:
         if bas != s.palier: s.palier = bas; s._regle()
     def arrete(s):
         if s.v: s.v.get_bus().remove_signal_watch(); s.v.set_state(Gst.State.NULL)
-        s.v = s.enc = s.apercu = None; s.genre = None
+        s.v = s.enc = s.apercu = None; s.genre = None; s.tire and s.tire.kill(); s.tire = None
+    tire = None
     def ferme(s): s.arrete(); s.a and (s.a.get_bus().remove_signal_watch(), s.a.set_state(Gst.State.NULL)); s.a = None
 class Lien:
     """la liaison avec une personne. envoie(t, …) passe par le lieu de rencontre ; dit(quoi, valeur) prévient la fenêtre"""

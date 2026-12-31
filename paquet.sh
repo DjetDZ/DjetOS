@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION); P=$(mktemp -d); mkdir "$P/DEBIAN"; chmod 755 "$P"
 cp VERSION "$R/usr/share/djetos/version"
 (cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/keyrings/djetos-archive-keyring.gpg usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list usr/share/mime/packages/djetos-*.xml etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
-  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
+  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop usr/share/wayland-sessions/djetos-envol.desktop usr/share/locale-langpack/*/LC_MESSAGES/gtklock.mo etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
   usr/share/fonts/djetos usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair usr/share/icons/hicolor/scalable/apps/djet-*.svg usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
 find "$P" -name __pycache__ -prune -exec rm -rf {} +
@@ -42,6 +42,7 @@ if [ -d /run/systemd/system ]; then
   systemctl daemon-reload || true
   for u in /etc/systemd/system/djet-*.timer; do systemctl start "$(basename "$u")" || true; done
 fi
+for f in xfce-wayland labwc; do g=/usr/share/wayland-sessions/$f.desktop; dpkg-divert --quiet --local --rename --divert $g.djetos-orig --add $g || true; done      # L'envol remplace ces sessions-là
 command -v update-desktop-database >/dev/null && update-desktop-database -q || true
 # le menu de démarrage lit son thème dans /boot, seul endroit qu'il voit quand le disque est chiffré
 [ ! -d /boot/grub ] || [ "$(dpkg --print-architecture)" = arm64 ] || { mkdir -p /boot/grub/themes/djetos; cp /usr/share/djetos/grub/* /boot/grub/themes/djetos/; }

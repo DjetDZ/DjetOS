@@ -1,5 +1,6 @@
 """L'économe : mesure ce que le PC consomme, prévoit combien de temps la batterie tient, et fait des économies quand il le faut. Aucune fenêtre ici."""
 import datetime as D, glob, json, os, re, shutil, subprocess, time
+from djet_vol import VOL
 SYS = os.environ.get("DJET_ENERGIE", "/sys"); PROC = os.environ.get("DJET_PROC", "/proc"); H = os.path.expanduser("~"); CONF = H + "/.config/djetos-econome.json"; DOS = H + "/.local/share/djetos/econome"; VIF = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "djetos-econome.json"); PID = VIF[:-5] + ".pid"; COMPTEUR = os.environ.get("DJET_COMPTEUR", "/run/djetos-energie/watts")
 MODES = ("auto", "economie", "equilibre", "force"); MAX = 4; PAUSES = ("djet-loupe.timer", "djet-phenix.timer", "djet-sauvegarde.timer")
 def _lit(f, d=""):
@@ -186,6 +187,7 @@ class Bureau:
             if "*" in l: H = [float(x) for x in re.findall(r"\d+\.\d+", l)]; a = re.search(r"(\d+\.\d+)\*", l); s.calme = min((h for h in H if 47 <= h <= 61), key=lambda h: abs(h - 60), default=None); return [m[1], l.split()[0], float(a[1])] if a else None
     calme = None
     def effets(s, v=None):
+        if VOL: return False          # sous Wayland, il n'y a pas d'effets à couper
         if v is None: return (_cmd("xfconf-query", "-c", "xfwm4", "-p", "/general/use_compositing") or "").strip() == "true"
         _cmd("xfconf-query", "-c", "xfwm4", "-p", "/general/use_compositing", "-n", "-t", "bool", "-s", "true" if v else "false")
     def bluetooth(s, v=None):

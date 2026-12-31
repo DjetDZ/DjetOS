@@ -1,5 +1,6 @@
 """Le refuge, le moteur : concentration, pauses, soirées calmes, temps passé. Rien ne sort du PC."""
 import ctypes as C, datetime as D, json, math, os, re, subprocess, time, unicodedata
+import djet_vol
 H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-refuge.json"; DATA = f"{H}/.local/share/djetos/refuge.json"; VIF = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/djet-refuge.json"
 DEFAUT = {"distractions": ["YouTube", "TikTok", "Instagram", "Facebook", "Netflix", "Twitch", "Reddit", "Discord", "Steam"], "couper": True, "duree": 25, "pauses": False, "travail": 50, "repos": 5, "yeux": False, "soir": False, "soleil": True, "debut": "20:00", "fin": "07:00", "chaleur": 3600, "silence": False, "coucher": "", "temps": False}
 def lire(f, d):
@@ -53,8 +54,15 @@ class Rythme:
     def plus_tard(self, s=300): self.attente = s
     def pris(self): self.fait = 0; self.attente = 0
     def reprend(self): self.fait = self.travail; self.plus_tard()
+# --- l'écran sous Wayland : le gardien de L'envol répond
+class Vol:
+    def active(self): w = djet_vol.active(); return (w["id"], w["titre"], w["app"], w["plein"]) if w else (0, "", "", False)
+    def inactif(self): return djet_vol.demande("inactif") or 0
+    def teinte(self, k): self.teint = k; return djet_vol.demande("teinte", round(k)) or 0
+    teint = None
+def Ecran(): return Vol() if djet_vol.VOL else X11()
 # --- l'écran (X11, sans programme en plus)
-class Ecran:
+class X11:
     def __init__(self):
         x = self.x = C.CDLL("libX11.so.6"); P, U, I = C.c_void_p, C.c_ulong, C.c_int; x.XOpenDisplay.restype = P; x.XOpenDisplay.argtypes = [C.c_char_p]; x.XDefaultRootWindow.restype = U; x.XDefaultRootWindow.argtypes = [P]; x.XInternAtom.restype = U; x.XInternAtom.argtypes = [P, C.c_char_p, I]; x.XFree.argtypes = [P]; x.XSync.argtypes = [P, I]
         x.XGetWindowProperty.argtypes = [P, U, U, C.c_long, C.c_long, I, U, C.POINTER(U), C.POINTER(I), C.POINTER(U), C.POINTER(U), C.POINTER(P)]

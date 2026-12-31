@@ -17,6 +17,7 @@ r = O.appelle(a[0][2:], *([" ".join(a[1:])] if a[0] == "--va" else a[1:])) if a[
 if r is not None: sys.exit(0 if r else 1)
 if a[:1] == ["--garde"] and not O.utile(): sys.exit()
 import djet_orchestre_garde as G
+if G.VOL: import djet_orchestre_vol; G.Chef = djet_orchestre_vol.Chef
 def reveille(): subprocess.Popen([sys.executable, os.path.abspath(__file__), "--garde"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 if a[:1] == ["--garde"]: G.garde(); sys.exit()
 if a[:1] and a[0] in ACTIONS:

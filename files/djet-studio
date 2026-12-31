@@ -7,6 +7,7 @@ import datetime as D, glob, os, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr
 import djet_studio as S
+from djet_vol import VOL, choisis, flotte
 PID = f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/djet-studio.pid"
 def videos():
     d = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True).stdout.strip(); H = os.path.expanduser("~"); d = d if d and os.path.realpath(d) != os.path.realpath(H) else f"{H}/" + tr("Vidéos"); os.makedirs(d, exist_ok=True); return d
@@ -35,7 +36,7 @@ def filmer(zone, fini, **k):
     except S.Erreur:
         try: film = S.Film(z, f, micro=False, son=False); note(tr("Pas de son trouvé : je filme sans."))
         except S.Erreur as x: return fini(None, tr("Impossible de filmer : ") + str(x))
-    open(PID, "w").write(str(os.getpid())); i = Gtk.StatusIcon(file="/usr/share/djetos/rond.svg", tooltip_text=tr("Je filme. Clique pour arrêter.")); fait = []
+    open(PID, "w").write(str(os.getpid())); i = temoin() if VOL else Gtk.StatusIcon(file="/usr/share/djetos/rond.svg", tooltip_text=tr("Je filme. Clique pour arrêter.")); fait = []
     def stop(*_):
         if fait: return False
         fait.append(1); i.set_visible(False)
@@ -43,7 +44,7 @@ def filmer(zone, fini, **k):
         try: os.remove(PID)
         except OSError: pass
         fini(film.finir(), None); return False
-    i.connect("activate", stop); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR1, stop); GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, stop)
+    i.menu.get_children()[0].connect("activate", stop) if VOL else i.connect("activate", stop); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, stop); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
     def veille():
         if fait: return False
         i.set_tooltip_text(tr("Je filme. Clique pour arrêter.") + " " + mn(time.time() - film.debut)[:-2])
@@ -52,6 +53,7 @@ def filmer(zone, fini, **k):
         if s.f_bavail * s.f_frsize < 5e8: note(tr("Le disque est presque plein : j'arrête de filmer.")); stop(); return False
         return True
     GLib.timeout_add(1000, veille)
+def temoin(): from djet_vol import Icone; m = Gtk.Menu(); m.append(Gtk.MenuItem(label=tr("Arrêter"))); return Icone("djet-studio", "/usr/share/djetos/rond.svg", tr("Je filme. Clique pour arrêter."), m)
 class Cadre(Gtk.Window):
     """dessine un rectangle à la souris sur une photo de l'écran ; rend (x, y, l, h) ou None"""
     def __init__(self, fini):
@@ -71,12 +73,13 @@ class Studio(Fen):
     # --- filmer
     def page_film(self):
         b = self.onglet("filmer", "Filmer l'écran"); b.add(self.lab("Que veux-tu filmer ?", "section")); g = None; self.quoi = {}
-        for k, t in (("ecran", "Tout l'écran"), ("fenetre", "Une fenêtre, que tu cliqueras"), ("zone", "Une zone, que tu dessineras")): g = Gtk.RadioButton.new_with_label_from_widget(g, tr(t)); b.add(g); self.quoi[k] = g
+        for k, t in (("ecran", "Tout l'écran"), *(() if VOL else (("fenetre", "Une fenêtre, que tu cliqueras"),)), ("zone", "Une zone, que tu dessineras")): g = Gtk.RadioButton.new_with_label_from_widget(g, tr(t)); b.add(g); self.quoi[k] = g
         b.add(self.lab("Avec", "section")); self.mic = Gtk.CheckButton(label=tr("Ta voix (micro)"), active=True); self.sons = Gtk.CheckButton(label=tr("Le son du PC"), active=True); C = sorted(glob.glob("/dev/video[0-9]")); self.cam = Gtk.CheckButton(label=tr("Ton visage dans un coin (caméra)"), sensitive=bool(C)); self.dev = C[0] if C else None; [b.add(x) for x in (self.mic, self.sons, self.cam)]
         self.bf = self.bouton("Filmer dans 3 secondes", self.lance, b, True); self.ef = self.lab("La fenêtre se cache. Pour arrêter : le point rouge près de l'horloge, ou Windows + Maj + R. Le film arrive dans ton dossier Vidéos.", "petit"); b.add(self.ef)
     def lance(self):
         q = next(k for k, r in self.quoi.items() if r.get_active()); self.hide(); GLib.timeout_add(300, lambda: (self.choisit(q), False)[1])
     def choisit(self, q):
+        if VOL and q != "ecran": z = choisis(); return self.compte(z) if z else self.show()
         if q == "zone": return Cadre(lambda z: self.compte(z) if z else self.show())
         z = None
         if q == "fenetre":
@@ -84,7 +87,7 @@ class Studio(Fen):
             if not z: return self.show()
         self.compte(z)
     def compte(self, z):
-        n = [3]; w = Gtk.Window(type=Gtk.WindowType.POPUP, window_position=Gtk.WindowPosition.CENTER); w.get_style_context().add_class("djet"); l = self.lab("3", "compte", True, .5); w.add(l); w.show_all()
+        n = [3]; w = Gtk.Window(type=Gtk.WindowType.POPUP, window_position=Gtk.WindowPosition.CENTER); w.get_style_context().add_class("djet"); flotte(w, clavier=False); l = self.lab("3", "compte", True, .5); w.add(l); w.show_all()
         def t():
             n[0] -= 1
             if n[0]: l.set_text(str(n[0])); return True

@@ -1,5 +1,7 @@
 """L'égal : réglages d'accessibilité et outils à l'écran (loupe, clic sans appuyer, grille, sous-titres, alertes visibles)."""
 import ctypes, json, os, shutil, subprocess, time
+import djet_vol
+PAS_ENCORE = ("lecteur", "sejour", "collantes", "lentes", "rebond", "souris", "clavier") if djet_vol.VOL else ()          # ce que le nouvel affichage ne sait pas encore faire
 CONF = os.path.expanduser("~/.config/djetos-egal.json")
 DEFAUT = {"texte": 100, "curseur": 24, "police": "", "contraste": False, "lecteur": False, "zoom": True, "visuel": False, "mono": False, "soustitres": False, "sejour": False, "delai": 1.2, "collantes": False, "lentes": False, "rebond": False, "souris": False, "clavier": False}
 POLICES = {"": ("Sans 10", "Sans Bold 9"), "lisible": ("Atkinson Hyperlegible 11", "Atkinson Hyperlegible Bold 11"), "dyslexie": ("OpenDyslexic 10", "OpenDyslexic Bold 10")}
@@ -32,6 +34,7 @@ def appliquer(cle, v):
         run("gsettings", "set", "org.gnome.desktop.interface", "toolkit-accessibility", "true" if v else "false"); run("gsettings", "set", "org.gnome.desktop.a11y.applications", "screen-reader-enabled", "true" if v else "false")
         if v and not tourne("bin/orca"): lance("orca", "--replace")
         if not v: run("pkill", "-u", str(os.getuid()), "-f", "bin/orca")
+    elif cle == "zoom" and djet_vol.VOL: v or djet_vol.geste(*["loupe-"] * 20)
     elif cle == "zoom": regle("xfwm4", "/general/zoom_desktop", "bool", v); v and regle("xfwm4", "/general/use_compositing", "bool", True)
     elif cle == "visuel": service("visuel", v)
     elif cle == "sejour": service("sejour", v)
@@ -39,6 +42,7 @@ def appliquer(cle, v):
     elif cle == "mono": mono(v)
     elif cle in ("collantes", "lentes", "rebond", "souris"):
         n = {"collantes": "StickyKeys", "lentes": "SlowKeys", "rebond": "BounceKeys", "souris": "MouseKeys"}[cle]; regle("accessibility", "/" + n, "bool", v)
+        if cle == "collantes": touche_menu(v)
         if cle == "lentes" and v: regle("accessibility", "/SlowKeys/Delay", "int", 250)
         if cle == "rebond" and v: regle("accessibility", "/BounceKeys/Delay", "int", 300)
     elif cle == "clavier":
@@ -46,11 +50,15 @@ def appliquer(cle, v):
         if v and shutil.which("onboard") and not tourne("bin/onboard"): lance("onboard")
         if not v: run("pkill", "-u", str(os.getuid()), "-f", "bin/onboard")
 def changer(cle, v): ecrire(**{cle: v}); appliquer(cle, v)
+def touche_menu(collantes):
+    """la touche Windows seule ouvre le menu : relâchée sans rien d'autre, elle vaut Ctrl + Échap. Pas avec « une touche à la fois », où elle attend la suivante"""
+    if djet_vol.VOL or not shutil.which("xcape"): return
+    run("pkill", "-u", str(os.getuid()), "-x", "xcape"); collantes or run("xcape", "-t", "450", "-e", "Super_L=Control_L|Escape;Super_R=Control_L|Escape")
 def session():
     """à l'ouverture de session : remet ce qui ne survit pas à un redémarrage"""
-    c = lire()
+    c = lire(); touche_menu(c["collantes"])
     for k in ("lecteur", "visuel", "sejour", "soustitres", "mono", "clavier"):
-        if c[k]: appliquer(k, True)
+        if c[k] and k not in PAS_ENCORE: appliquer(k, True)
 def mono(on):
     """une seule oreille : les deux côtés sont mélangés"""
     for l in run("pactl", "list", "short", "modules").stdout.splitlines():
@@ -58,7 +66,8 @@ def mono(on):
     if on:
         m = run("pactl", "get-default-sink").stdout.strip()
         if m and m != "djetos_mono": run("pactl", "load-module", "module-remap-sink", "sink_name=djetos_mono", f"master={m}", "channels=2", "channel_map=mono,mono", "master_channel_map=front-left,front-right", "sink_properties=device.description=Mono"); run("pactl", "set-default-sink", "djetos_mono")
-class Souris:
+def Souris(): return djet_vol.Souris() if djet_vol.VOL else SourisX()
+class SourisX:
     """le pointeur, lu et déplacé sans programme extérieur"""
     def __init__(s):
         s.x = ctypes.CDLL("libX11.so.6"); s.t = ctypes.CDLL("libXtst.so.6"); P, I, U = ctypes.c_void_p, ctypes.c_int, ctypes.c_uint

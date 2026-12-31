@@ -6,7 +6,7 @@ djet-refuge --garde            le gardien, lancé avec la session s'il sert à q
 import datetime as D, os, signal, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, JOURS, grand
-import djet_refuge as R
+import djet_refuge as R, djet_vol
 a = sys.argv[1:]; MOI = os.path.abspath(__file__); PID = R.VIF.replace(".json", ".pid")
 def gardien():
     try: p = int(open(PID).read()); return p if b"djet-refuge" in open(f"/proc/{p}/cmdline", "rb").read() else None
@@ -89,7 +89,7 @@ def duree(s): m = round(s / 60); return tr("{0} min").replace("{0}", str(m)) if 
 class Voile(Gtk.Window):
     """un écran calme par-dessus le reste, qu'on peut toujours refermer"""
     def __init__(self):
-        super().__init__(title=tr("Le refuge")); self.set_keep_above(True); self.set_skip_taskbar_hint(True); v = self.get_screen().get_rgba_visual(); v and self.set_visual(v); self.set_app_paintable(True); self.connect("draw", self.fond_); self.get_style_context().add_class("voile"); self.fullscreen(); self.b = V(22); self.b.set_halign(Gtk.Align.CENTER); self.b.set_valign(Gtk.Align.CENTER); self.add(self.b); self.connect("destroy", Gtk.main_quit); self.connect("key-press-event", lambda _, k: k.keyval == Gdk.KEY_Escape and (self.echap(), True)[1])
+        super().__init__(title=tr("Le refuge")); djet_vol.flotte(self, "seul", plein=True); self.set_keep_above(True); self.set_skip_taskbar_hint(True); v = self.get_screen().get_rgba_visual(); v and self.set_visual(v); self.set_app_paintable(True); self.connect("draw", self.fond_); self.get_style_context().add_class("voile"); djet_vol.VOL or self.fullscreen(); self.b = V(22); self.b.set_halign(Gtk.Align.CENTER); self.b.set_valign(Gtk.Align.CENTER); self.add(self.b); self.connect("destroy", Gtk.main_quit); self.connect("key-press-event", lambda _, k: k.keyval == Gdk.KEY_Escape and (self.echap(), True)[1])
     def fond_(self, _, c):
         import cairo; w, h = self.get_size(); g = cairo.LinearGradient(0, 0, w, h); g.add_color_stop_rgba(0, .03, .05, .17, .95); g.add_color_stop_rgba(1, .15, .04, .23, .95); c.set_operator(cairo.OPERATOR_SOURCE); c.set_source(g); c.paint(); c.set_operator(cairo.OPERATOR_OVER); return False
     def dis(self, t, c="", brut=False): l = Gtk.Label(label=t if brut else tr(t), wrap=True, justify=Gtk.Justification.CENTER); l.set_max_width_chars(48); [l.get_style_context().add_class(x) for x in c.split()]; self.b.add(l); return l

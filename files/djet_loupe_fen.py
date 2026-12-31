@@ -1,6 +1,6 @@
 """La fenêtre de La loupe : une barre, des réponses, un aperçu. Tout se fait au clavier."""
 import datetime as D, os, shutil, socket, subprocess, threading, time, urllib.parse
-import djet_loupe as L
+import djet_loupe as L, djet_vol
 from djet_fen import Gtk, GLib, Gdk, V, couleurs, tr
 from djet_langue import CODE, date_dite, grand
 from gi.repository import Gio, GdkPixbuf, Pango
@@ -39,7 +39,7 @@ class Logiciels:
         return sorted(R, key=lambda x: (-x[0], x[1].get_name()))[:5]
 class Loupe(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("La loupe"), decorated=False, resizable=False, skip_taskbar_hint=True, skip_pager_hint=True); self.set_icon_name("djet-loupe"); self.set_keep_above(True); self.set_role("djet-loupe"); v = self.get_screen().get_rgba_visual(); v and self.set_visual(v); self.set_app_paintable(True)
+        super().__init__(title=tr("La loupe"), decorated=False, resizable=False, skip_taskbar_hint=True, skip_pager_hint=True); self.set_icon_name("djet-loupe"); djet_vol.flotte(self); self.set_keep_above(True); self.set_role("djet-loupe"); v = self.get_screen().get_rgba_visual(); v and self.set_visual(v); self.set_app_paintable(True)
         self.connect("draw", self.fond); self.num = 0; self.dialogue = False; self.vu = 0; self.apps = Logiciels(); self.c = V(0); self.c.get_style_context().add_class("loupe"); self.add(self.c)
         h = Gtk.Box(spacing=6, border_width=6, margin_start=10, margin_end=8); self.c.add(h); h.add(Gtk.Image(icon_name="edit-find-symbolic", pixel_size=22)); self.e = Gtk.Entry(placeholder_text=tr("Un fichier, un logiciel, un mail, un calcul…"), has_frame=False); o = Gtk.Overlay(); o.add(self.e); self.invite = Gtk.Label(label=self.e.get_placeholder_text(), xalign=0, margin_start=9, ellipsize=Pango.EllipsizeMode.END); self.invite.get_style_context().add_class("invite"); o.add_overlay(self.invite); o.set_overlay_pass_through(self.invite, True); self.e.set_placeholder_text(""); self.e.get_accessible().set_name(self.invite.get_text()); h.pack_start(o, True, True, 0)
         self.g = Gtk.Button.new_from_icon_name("emblem-system-symbolic", Gtk.IconSize.BUTTON); self.g.set_relief(Gtk.ReliefStyle.NONE); self.g.set_tooltip_text(tr("Réglages")); self.g.set_valign(Gtk.Align.CENTER); self.g.connect("clicked", lambda *_: self.reglages()); h.add(self.g)
@@ -50,7 +50,7 @@ class Loupe(Gtk.Window):
     def fond(self, w, c): c.set_source_rgba(0, 0, 0, 0); c.set_operator(1); c.paint(); c.set_operator(2); return False
     # --- montrer et cacher
     def montre(self, q=""):
-        self.vu += 1; s = Gdk.Display.get_default(); p = s.get_default_seat().get_pointer().get_position(); z = s.get_monitor_at_point(p[1], p[2]).get_workarea(); self.c.show_all(); self.g.show(); self.e.set_text(q); self.e.set_position(-1); not q and self.cherche(); self.present_with_time(Gtk.get_current_event_time() or Gdk.CURRENT_TIME); w = 820
+        self.vu += 1; s = Gdk.Display.get_default(); p = s.get_default_seat().get_pointer().get_position(); z = s.get_monitor_at_point(p[1], p[2]).get_workarea(); djet_vol.VOL and self.move(z.x + max(0, (z.width - 820) // 2), z.y + max(8, int(z.height * .14))); self.c.show_all(); self.g.show(); self.e.set_text(q); self.e.set_position(-1); not q and self.cherche(); self.present_with_time(Gtk.get_current_event_time() or Gdk.CURRENT_TIME); w = 820
         self.move(z.x + max(0, (z.width - w) // 2), z.y + max(8, int(z.height * .14))); self.e.grab_focus_without_selecting(); GLib.timeout_add(60, lambda: (self.get_window() and self.get_window().focus(Gdk.CURRENT_TIME), self.e.grab_focus_without_selecting(), False)[2])
         threading.Thread(target=self.rafraichit, daemon=True).start()
     def rafraichit(self):

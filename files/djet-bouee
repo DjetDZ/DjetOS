@@ -13,7 +13,7 @@ if a[:1] == ["--stop"]:
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, date_dite
 from djet_fen import Fen, Gtk, GLib, Gdk, V, ouvrir
-import djet_bouee as B
+import djet_bouee as B, djet_vol
 H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-bouee.json"; JOURNAL = f"{H}/.local/share/djetos/bouee.json"
 FINS = {"code": "Le code ne correspond pas. Il en faut un nouveau.", "refus": "La demande a été refusée.", "expire": "Personne n'est venu. Le code n'est plus valable.", "role": "Vous êtes tous les deux du même côté : l'un doit choisir « On m'aide », l'autre « J'aide quelqu'un ».", "reseau": "Impossible de joindre le service de mise en relation. Vérifie ta connexion à Internet.", "perdue": "La connexion s'est coupée.", "autre": "C'est terminé.", "ici": "C'est terminé."}
 def lire(f, d):
@@ -50,7 +50,7 @@ class Discussion(Gtk.Box):
 class Barre(Gtk.Window):
     """toujours visible pendant qu'on regarde l'écran : qui regarde, et comment l'arrêter"""
     def __init__(self, qui, m, arrete):
-        super().__init__(title=tr("La bouée"), decorated=False, skip_taskbar_hint=True, resizable=False); self.qui, self.m, self.main = qui, m, False; self.set_keep_above(True); self.stick(); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.set_accept_focus(True); v = self.get_screen().get_rgba_visual(); v and self.get_screen().is_composited() and self.set_visual(v); self.get_style_context().add_class("djet"); self.get_style_context().add_class("bouee")
+        super().__init__(title=tr("La bouée"), decorated=False, skip_taskbar_hint=True, resizable=False); self.qui, self.m, self.main = qui, m, False; self.set_keep_above(True); self.stick(); self.set_type_hint(Gdk.WindowTypeHint.DOCK); self.set_accept_focus(True); v = self.get_screen().get_rgba_visual(); v and self.get_screen().is_composited() and self.set_visual(v); self.get_style_context().add_class("djet"); self.get_style_context().add_class("bouee"); djet_vol.flotte(self)
         b = V(8); b.set_border_width(10); self.add(b); l = Gtk.Box(spacing=12); b.add(l); self.t = Gtk.Label(xalign=0); l.pack_start(self.t, True, True, 0); self.bs = Gtk.Button(); self.bs.connect("clicked", lambda *_: self.souris(not self.main)); l.add(self.bs)
         x = Gtk.Button(label=tr("Écrire")); l.add(x); s = Gtk.Button(label=tr("Arrêter")); s.get_style_context().add_class("destructive-action"); s.connect("clicked", lambda *_: arrete()); s.set_tooltip_text("Windows + Échap"); l.add(s)
         self.d = Discussion(lambda t: m.dis(message=t)); self.d.set_no_show_all(True); b.add(self.d); x.connect("clicked", lambda *_: self.montre(not self.d.get_visible())); self.etat(); self.show_all(); self.place(); self.connect("size-allocate", lambda *_: self.place()); self.connect("delete-event", lambda *_: (arrete(), True)[1])

@@ -53,6 +53,6 @@ if __name__ == "__main__":
     a = sys.argv[1:]; U = ["systemctl", "--user"]
     if a == ["--veille"]: veille()
     elif a == ["etat"]: print("on" if os.path.exists(CONF) else "off")
-    elif a == ["on"]: open(CONF, "w").close(); subprocess.run(U + ["import-environment", "DISPLAY", "XAUTHORITY", "LANG"]); subprocess.run(U + ["restart", "djet-eveil.service"])
+    elif a == ["on"]: open(CONF, "w").close(); subprocess.run(U + ["import-environment", *(v for v in ("DISPLAY", "XAUTHORITY", "LANG", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "PATH") if v in os.environ)]); subprocess.run(U + ["restart", "djet-eveil.service"])
     elif a == ["off"]: os.path.exists(CONF) and os.remove(CONF); subprocess.run(U + ["stop", "djet-eveil.service"])
     else: sys.exit(__doc__)
