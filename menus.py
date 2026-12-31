@@ -4,17 +4,20 @@ R = sys.argv[1]; L = "en es ar de it pt nl pl tr".split(); cle = lambda s: s.rep
 for x in open("babel/menus.txt"):
     f, *v = x.rstrip("\n").split("|")
     for l, t in zip(L, v): T[l][cle(f)] = t
+MOTL = {x.split("|")[0]: dict(zip(L, x.rstrip("\n").split("|")[1:])) for x in open("babel/mots.txt")}; assert all(len(v) == len(L) for v in MOTL.values())          # les mots simples, langue par langue
+def mots(*t): return ";".join(dict.fromkeys(m for x in t for m in (x or "").split(";") if m)) + ";"
 PROPRES = {"DjetOS", "Evolution"}
 for p in glob.glob(R + "/usr/share/applications/djet-*.desktop") + glob.glob(R + "/usr/share/xsessions/djetos*.desktop") + glob.glob(R + "/etc/skel/Desktop/installer.desktop"):
     o = []; S = open(p, encoding="utf8").read().split("\n")
     for l in S:
-        if re.match(r"(Name|GenericName|Comment)\[\w+\]=", l) and l[l.index("[") + 1:l.index("]")] in L: continue
+        if re.match(r"(Name|GenericName|Comment|Keywords)\[\w+\]=", l) and l[l.index("[") + 1:l.index("]")] in L: continue
         o.append(l); m = re.match(r"(Name|GenericName|Comment)=(.+)", l)
         if m and m[2] not in PROPRES:
             for g in L:
                 t = T[g].get(cle(m[2]))
                 if t: o.append(f"{m[1]}[{g}]={t}")
                 else: manque.add((p.split("/")[-1], m[2]))
+        if l.startswith("Keywords=") and (w := MOTL.get(p.split("/")[-1][:-8])): o += [f"Keywords[{g}]={mots(l[9:], w[g])}" for g in L]
     open(p, "w", encoding="utf8").write("\n".join(o))
 for a, b in sorted(manque): print("menu sans traduction :", a, "|", b)
 # actions du clic droit dans les fichiers
@@ -59,7 +62,8 @@ for p in sorted(glob.glob(R + "/usr/share/applications/*.desktop")):
             v = MIEUX.get(i, {}).get(l) if k == "Name" else None; v = v or (t and d.get(k) and t._catalog.get(d[k]))
             if v: d[f"{k}[{l}]"] = v
     if i in MOTS:
-        for k in ("Keywords", "Keywords[fr]"): d[k] = ";".join(dict.fromkeys([*filter(None, (d.get(k) or "").split(";")), *MOTS[i].split(";")])) + ";"
+        for k in ("Keywords", "Keywords[fr]"): d[k] = mots(d.get(k), MOTS[i])
+        for g, w in MOTL.get(i, {}).items(): d[f"Keywords[{g}]"] = mots(d.get(f"Keywords[{g}]") or d["Keywords"], w)
     if v := MIEUX.get(i, {}).get("en"): d["Name"] = v
     for k in ("X-Ubuntu-Gettext-Domain", "X-GNOME-Gettext-Domain"): d.pop(k, None)          # sinon le menu retraduit à sa façon, et garde l'anglais quand le nom est de nous
     with open(f"{O}/{i}.desktop", "w", encoding="utf8") as f: c.write(f, space_around_delimiters=False)

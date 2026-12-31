@@ -54,7 +54,7 @@ CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet
 .quest { font-size: 17px; } .petit { color: #aab4dc; } .etape { color: #22d3ee; font-weight: bold; } .djet button { padding: 8px 18px; }"""
 class Essai(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("Tester mon PC")); self.set_default_size(860, 600); self.set_position(Gtk.WindowPosition.CENTER)
+        super().__init__(title=tr("Tester mon PC")); from djet_fen import place; l, m = place(); self.set_default_size(min(860, l), min(600, m)); self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_from_file("/usr/share/djetos/logo.png"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
         self.b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, border_width=26); self.add(self.b)
         self.r = {}; self.auto = {}; self.bilan = ""; self.i = -1

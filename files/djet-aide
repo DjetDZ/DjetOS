@@ -146,7 +146,7 @@ CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet
 sens(Gtk)
 class Aide(Gtk.Window):
     def __init__(self):
-        super().__init__(title=tr("La voix, l'aide de DjetOS")); self.set_default_size(720, 580); self.set_position(Gtk.WindowPosition.CENTER)
+        super().__init__(title=tr("La voix, l'aide de DjetOS")); from djet_fen import place; l, m = place(); self.set_default_size(min(720, l), min(580, m)); self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("djet-aide"); self.get_style_context().add_class("djet")
         b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=22); self.add(b)
         b.add(self.lab("Que se passe-t-il ?", "titre"))

@@ -115,6 +115,13 @@ jobs:
           (Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac >/dev/null 2>&1 &); sleep 2
           r=0; sudo timeout 400 chroot rootfs env DISPLAY=:77 LANG=fr_FR.UTF-8 python3 /tmp/orchestre.py --ecran || r=$?
           pkill Xvfb; sleep 1; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/proc; sudo rm -rf rootfs/tmp/orchestre.py rootfs/tmp/.X11-unix rootfs/tmp/tmp*; exit $r
+      - name: Chaque fenêtre tient sur un petit écran
+        if: matrix.variante == 'complete'
+        run: |
+          sudo mkdir -p rootfs/tmp/.X11-unix /tmp/.X11-unix; sudo cp tests/petit_ecran.py rootfs/tmp/; sudo mount -t proc proc rootfs/proc; sudo mount --bind /dev rootfs/dev; sudo mount --bind /tmp/.X11-unix rootfs/tmp/.X11-unix
+          (Xvfb :79 -screen 0 1024x600x24 -nolisten tcp -ac >/dev/null 2>&1 &); sleep 2
+          r=0; sudo timeout 700 chroot rootfs env DISPLAY=:79 python3 /tmp/petit_ecran.py 1024 600 || r=$?
+          pkill Xvfb; sudo pkill gvfsd-fuse; sleep 1; sudo umount -l rootfs/tmp/petit-ecran/gvfs 2>/dev/null; sudo umount rootfs/tmp/.X11-unix; sudo umount -l rootfs/dev rootfs/proc; sudo rm -rf rootfs/tmp/petit* rootfs/tmp/.X11-unix; exit $r
       - name: Essayer L'envol, dans une vraie session Wayland
         run: sudo VUES=$PWD/essai-verrou.png bash tests/envol_session.sh rootfs
       - name: Essayer Le turbo, avec une vraie mesure

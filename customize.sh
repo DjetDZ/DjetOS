@@ -142,6 +142,7 @@ mkdir -p "$R/usr/share/xsessions"
 printf '[Desktop Entry]\nName=DjetOS Grand écran\nComment=Comme une console, pour la télé\nExec=/usr/local/bin/djet-console --session\nType=Application\n' > "$R/usr/share/xsessions/djetos-grand-ecran.desktop"
 for x in "djet-console|Grand écran|Big Screen|Jouer sur la télé à la manette|applications-games|Game;" "djet-famille|Comptes enfants|Child accounts|Temps d’écran et sites filtrés|system-users|Settings;System;" "djet-boutique|Boutique DjetOS|DjetOS Store|Une sélection de logiciels|system-software-install|System;PackageManager;" "djet-forge|La forge|The Forge|Fabrique ta propre édition de DjetOS|package-x-generic|System;" "djet-guetteur|Santé du PC|PC Health|Disque, batterie, chaleur|utilities-system-monitor|System;"; do IFS='|' read -r e n en co ic ca <<< "$x"
   printf '[Desktop Entry]\nType=Application\nName=%s\nName[en]=%s\nComment=%s\nExec=/usr/local/bin/%s\nIcon=%s\nCategories=%s\n' "$n" "$en" "$co" "$e" "$ic" "$ca" > "$R/usr/share/applications/$e.desktop"; done
+[ -e "$R/usr/share/applications/djet-famille.desktop" ] && echo 'Keywords=enfant;famille;contrôle parental;filtre;' >> "$R/usr/share/applications/djet-famille.desktop"
 # --- 5.1 voix et 5.2 moteur d'IA, dans la version complète
 if [ "$VARIANTE" = complete ]; then
   PY=$(ls "$R/usr/lib" | sed -n 's/^python\(3\.[0-9]*\)$/\1/p' | sort -V | tail -1); [ -e "cache/voix-$PY/djetos-voix/siwis.onnx" ] || DJET_MODELES=files/modeles.json python3 files/djet-modele voix --dans "cache/voix-$PY" --python "$PY" | tail -1

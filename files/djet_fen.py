@@ -5,15 +5,26 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 from djet_langue import tr, sens
 sens(Gtk)
-CSS = b""".djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.055); border-radius: 12px; border: 1px solid rgba(160,180,255,.09); padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
+CSS = b""".djet > scrolledwindow, .djet > scrolledwindow > viewport { background: transparent; border: none; } .djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.055); border-radius: 12px; border: 1px solid rgba(160,180,255,.09); padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
 def couleurs(plus=b""):
     p = Gtk.CssProvider(); p.load_from_data(CSS + plus); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 ICONE = os.path.basename(sys.argv[0])
 def V(e=6): return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=e)
+def place():
+    """la place libre sur l'écran, barre et bords de fenêtre déduits"""
+    m = Gdk.Display.get_default().get_monitor(0); z = m.get_workarea(); g = m.get_geometry(); return z.width - 12, min(z.height, g.height - 45) - 36
+class Borne(Gtk.ScrolledWindow):
+    """le contenu d'une fenêtre : tant qu'il tient à l'écran, rien ne change ; sinon il défile au lieu de dépasser"""
+    def __init__(self, b, large):
+        self.large = large; super().__init__(hscrollbar_policy=Gtk.PolicyType.NEVER, vscrollbar_policy=Gtk.PolicyType.AUTOMATIC, can_focus=False); self.add(b); b.set_focus_vadjustment(self.get_vadjustment()); self.haut = place()[1]
+    def do_get_request_mode(self): return self.get_child().get_request_mode()
+    def _borne(self, r): return min(r[0], self.haut), min(r[1], self.haut)
+    def do_get_preferred_height(self): b = self.get_child(); return self._borne(b.get_preferred_height_for_width(max(self.large, b.get_preferred_width()[0])))          # à la largeur prévue : pour la plus étroite possible, les textes repliés demandaient une fenêtre immense et vide
+    def do_get_preferred_height_for_width(self, w): return self._borne(self.get_child().get_preferred_height_for_width(w))
 class Fen(Gtk.Window):
     def __init__(self, titre, w=760, h=640):
-        super().__init__(title=tr(titre)); self.set_default_size(w, h); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name(ICONE if Gtk.IconTheme.get_default().has_icon(ICONE) else "djet-accueil"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
-        self.b = V(14); self.b.set_border_width(20); self.add(self.b); self.p = None
+        super().__init__(title=tr(titre)); l, m = place(); self.set_default_size(min(w, l), min(h, m)); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name(ICONE if Gtk.IconTheme.get_default().has_icon(ICONE) else "djet-accueil"); self.get_style_context().add_class("djet"); self.connect("destroy", Gtk.main_quit)
+        self.b = V(14); self.b.set_border_width(20); self.add(Borne(self.b, min(w, l))); self.p = None
     def lab(self, t, c=None, brut=False, x=0): l = Gtk.Label(label=t if brut else tr(t), xalign=x, wrap=True); l.set_max_width_chars(80); c and [l.get_style_context().add_class(k) for k in c.split()]; return l
     def bouton(self, t, f, l=None, fort=False): x = Gtk.Button(label=tr(t), halign=Gtk.Align.START, valign=Gtk.Align.CENTER); x.connect("clicked", lambda *_: f()); fort and x.get_style_context().add_class("suggested-action"); l and l.add(x); return x
     def icone(self, i, t, f): x = Gtk.Button.new_from_icon_name(i, Gtk.IconSize.BUTTON); x.set_relief(Gtk.ReliefStyle.NONE); x.set_valign(Gtk.Align.CENTER); x.set_tooltip_text(tr(t)); x.get_accessible().set_name(tr(t)); x.connect("clicked", lambda *_: f()); return x
