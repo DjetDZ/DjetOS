@@ -17,7 +17,12 @@ def dossier(q="MUSIC"):
     except (OSError, subprocess.SubprocessError): d = ""
     return d if d and d.rstrip("/") != H else H + "/Music"
 def web(u, max=20 << 20, delai=20):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=delai) as r: return r.read(max)
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=delai) as r:
+        b = []; n = 0; fin = time.monotonic() + delai * 6          # un site qui répond au goutte-à-goutte ne nous retient pas
+        while n < max and (x := r.read1(min(1 << 16, max - n))):
+            b.append(x); n += len(x)
+            if time.monotonic() > fin: raise TimeoutError(u)
+        return b"".join(b)
 # --- la musique du PC
 def _un(v):
     """la première valeur d'une étiquette, quel que soit son emballage"""
