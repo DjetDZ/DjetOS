@@ -2182,3 +2182,48 @@ Mot de passe demandé|Password needed|Se pide la contraseña|كلمة المرو
 Compte|Account|Cuenta|الحساب|Konto|Account|Conta|Account|Konto|Hesap
 Mot de passe de {0}|Password of {0}|Contraseña de {0}|كلمة مرور {0}|Passwort von {0}|Password di {0}|Palavra-passe de {0}|Wachtwoord van {0}|Hasło użytkownika {0}|{0} hesabının parolası
 Aucun compte administrateur ne peut répondre.|No administrator account can answer.|Ninguna cuenta de administrador puede responder.|لا يوجد حساب مدير يمكنه الرد.|Kein Administratorkonto kann antworten.|Nessun account amministratore può rispondere.|Nenhuma conta de administrador pode responder.|Geen enkel beheerdersaccount kan antwoorden.|Żadne konto administratora nie może odpowiedzieć.|Yanıt verebilecek yönetici hesabı yok.
+Ton nom, qu'il verra|Your name, which they will see|Tu nombre, que verá|اسمك الذي سيراه|Dein Name, den er sieht|Il tuo nome, che vedrà|O teu nome, que ele verá|Je naam, die hij ziet|Twoje imię, które zobaczy|Göreceği adın
+Quoi|What|Qué|ماذا|Was|Cosa|O quê|Wat|Co|Ne
+Total|Total|Total|المجموع|Summe|Totale|Total|Totaal|Razem|Toplam
+Personnes|People|Personas|الأشخاص|Personen|Persone|Pessoas|Personen|Osoby|Kişi sayısı
+Chacun paie|Each pays|Cada uno paga|يدفع كل واحد|Jeder zahlt|Ognuno paga|Cada um paga|Ieder betaalt|Każdy płaci|Kişi başı
+Équipe A|Team A|Equipo A|الفريق أ|Team A|Squadra A|Equipa A|Team A|Drużyna A|A takımı
+Équipe B|Team B|Equipo B|الفريق ب|Team B|Squadra B|Equipa B|Team B|Drużyna B|B takımı
+Pile|Tails|Cruz|كتابة|Zahl|Croce|Coroa|Munt|Reszka|Yazı
+Face|Heads|Cara|صورة|Kopf|Testa|Cara|Kop|Orzeł|Tura
+Brosse à dents|Toothbrush|Cepillo de dientes|فرشاة أسنان|Zahnbürste|Spazzolino|Escova de dentes|Tandenborstel|Szczoteczka do zębów|Diş fırçası
+Chargeur|Charger|Cargador|شاحن|Ladegerät|Caricatore|Carregador|Oplader|Ładowarka|Şarj aleti
+Pull|Jumper|Jersey|سترة|Pullover|Maglione|Camisola|Trui|Sweter|Kazak
+✔ OK      |✔ OK      |✔ BIEN    |✔ جيد     |✔ OK      |✔ OK      |✔ OK      |✔ OK      |✔ OK      |✔ TAMAM   
+✘ À VOIR  |✘ CHECK   |✘ REVISAR |✘ للمراجعة |✘ PRÜFEN  |✘ GUARDA  |✘ A VER   |✘ NAKIJKEN|✘ SPRAWDŹ |✘ BAK     
+–  ABSENT |–  NONE   |–  NO HAY |–  غير موجود|–  FEHLT  |–  ASSENTE|–  NÃO HÁ |–  GEEN   |–  BRAK   |–  YOK    
+BILAN DU MATÉRIEL|HARDWARE REPORT|INFORME DEL EQUIPO|تقرير العتاد|HARDWARE-BERICHT|RAPPORTO SULL'HARDWARE|RELATÓRIO DO EQUIPAMENTO|HARDWAREOVERZICHT|RAPORT O SPRZĘCIE|DONANIM RAPORU
+Ordinateur : {0}|Computer: {0}|Ordenador: {0}|الحاسوب: {0}|Computer: {0}|Computer: {0}|Computador: {0}|Computer: {0}|Komputer: {0}|Bilgisayar: {0}
+Processeur : {0}|Processor: {0}|Procesador: {0}|المعالج: {0}|Prozessor: {0}|Processore: {0}|Processador: {0}|Processor: {0}|Procesor: {0}|İşlemci: {0}
+Mémoire : {0} Go|Memory: {0} GB|Memoria: {0} GB|الذاكرة: {0} غ.ب|Speicher: {0} GB|Memoria: {0} GB|Memória: {0} GB|Geheugen: {0} GB|Pamięć: {0} GB|Bellek: {0} GB
+Noyau : {0}, démarrage {1}|Kernel: {0}, {1} boot|Núcleo: {0}, arranque {1}|النواة: {0}، الإقلاع {1}|Kernel: {0}, Start über {1}|Kernel: {0}, avvio {1}|Núcleo: {0}, arranque {1}|Kernel: {0}, start via {1}|Jądro: {0}, rozruch {1}|Çekirdek: {0}, {1} açılışı
+inconnu|unknown|desconocido|غير معروف|unbekannt|sconosciuto|desconhecido|onbekend|nieznany|bilinmiyor
+{0}, pilote libre. Clique sur « Installer les pilotes »|{0}, open driver. Click “Install drivers”|{0}, controlador libre. Haz clic en «Instalar controladores»|{0}، تعريف حر. انقر «تثبيت التعريفات»|{0}, freier Treiber. Klicke auf „Treiber installieren“|{0}, driver libero. Fai clic su «Installa i driver»|{0}, controlador livre. Clica em «Instalar os controladores»|{0}, vrij stuurprogramma. Klik op ‘Stuurprogramma's installeren’|{0}, wolny sterownik. Kliknij „Zainstaluj sterowniki”|{0}, özgür sürücü. “Sürücüleri kur” düğmesine tıkla
+{0}, sans pilote actif. Clique sur « Installer les pilotes »|{0}, no active driver. Click “Install drivers”|{0}, sin controlador activo. Haz clic en «Instalar controladores»|{0}، بلا تعريف نشط. انقر «تثبيت التعريفات»|{0}, kein aktiver Treiber. Klicke auf „Treiber installieren“|{0}, nessun driver attivo. Fai clic su «Installa i driver»|{0}, sem controlador ativo. Clica em «Instalar os controladores»|{0}, geen actief stuurprogramma. Klik op ‘Stuurprogramma's installeren’|{0}, brak aktywnego sterownika. Kliknij „Zainstaluj sterowniki”|{0}, etkin sürücü yok. “Sürücüleri kur” düğmesine tıkla
+aucun pilote|no driver|sin controlador|بلا تعريف|kein Treiber|nessun driver|sem controlador|geen stuurprogramma|brak sterownika|sürücü yok
+{0} réseaux visibles|{0} networks in range|{0} redes visibles|{0} شبكات ظاهرة|{0} Netze sichtbar|{0} reti visibili|{0} redes visíveis|{0} zichtbare netwerken|widoczne sieci: {0}|{0} ağ görünüyor
+Réseau câblé|Wired network|Red por cable|شبكة سلكية|Kabelnetz|Rete cablata|Rede por cabo|Bekabeld netwerk|Sieć przewodowa|Kablolu ağ
+{0} sortie(s)|{0} output(s)|{0} salida(s)|المخارج: {0}|{0} Ausgang/Ausgänge|{0} uscita/e|{0} saída(s)|{0} uitgang(en)|wyjścia: {0}|{0} çıkış
+Batterie|Battery|Batería|البطارية|Akku|Batteria|Bateria|Accu|Bateria|Pil
+Réglage de la luminosité|Brightness control|Ajuste del brillo|ضبط السطوع|Helligkeitsregelung|Regolazione della luminosità|Ajuste do brilho|Helderheidsregeling|Regulacja jasności|Parlaklık ayarı
+Pavé tactile|Touchpad|Panel táctil|لوحة اللمس|Touchpad|Touchpad|Painel tátil|Touchpad|Gładzik|Dokunmatik yüzey
+Sans pilote|No driver|Sin controlador|بلا تعريف|Ohne Treiber|Senza driver|Sem controlador|Zonder stuurprogramma|Bez sterownika|Sürücüsüz
+mécanique|mechanical|mecánico|ميكانيكي|mechanisch|meccanico|mecânico|mechanisch|mechaniczny|mekanik
+Stockage en mode RAID ou Intel RST|Storage in RAID or Intel RST mode|Almacenamiento en modo RAID o Intel RST|التخزين بوضع RAID أو Intel RST|Speicher im RAID- oder Intel-RST-Modus|Archiviazione in modalità RAID o Intel RST|Armazenamento em modo RAID ou Intel RST|Opslag in RAID- of Intel RST-modus|Dyski w trybie RAID lub Intel RST|Depolama RAID veya Intel RST kipinde
+le disque peut rester invisible, passe en AHCI|the disk may stay invisible, switch to AHCI|el disco puede no verse, cambia a AHCI|قد لا يظهر القرص، انتقل إلى AHCI|die Festplatte kann unsichtbar bleiben, stelle auf AHCI um|il disco può restare invisibile, passa ad AHCI|o disco pode não aparecer, muda para AHCI|de schijf kan onzichtbaar blijven, zet hem op AHCI|dysk może być niewidoczny, przełącz na AHCI|disk görünmeyebilir, AHCI'ye geç
+Windows chiffré par BitLocker|Windows encrypted by BitLocker|Windows cifrado con BitLocker|ويندوز مشفّر بـ BitLocker|Windows mit BitLocker verschlüsselt|Windows cifrato con BitLocker|Windows cifrado com BitLocker|Windows versleuteld met BitLocker|Windows zaszyfrowany BitLockerem|BitLocker ile şifrelenmiş Windows
+note ta clé de récupération avant toute installation|write down your recovery key before installing|apunta tu clave de recuperación antes de instalar|دوّن مفتاح الاسترداد قبل أي تثبيت|notiere deinen Wiederherstellungsschlüssel vor der Installation|annota la chiave di ripristino prima di installare|anota a tua chave de recuperação antes de instalar|noteer je herstelsleutel voordat je installeert|zapisz klucz odzyskiwania przed instalacją|kurulumdan önce kurtarma anahtarını not et
+Windows présent|Windows found|Windows presente|ويندوز موجود|Windows vorhanden|Windows presente|Windows presente|Windows aanwezig|Znaleziono Windows|Windows var
+Fichiers de pilote manquants|Missing driver files|Faltan archivos de controlador|ملفات تعريف ناقصة|Fehlende Treiberdateien|File dei driver mancanti|Ficheiros de controlador em falta|Ontbrekende stuurprogrammabestanden|Brakujące pliki sterowników|Eksik sürücü dosyaları
+Internet : {0}|Internet: {0}|Internet: {0}|الإنترنت: {0}|Internet: {0}|Internet: {0}|Internet: {0}|Internet: {0}|Internet: {0}|İnternet: {0}
+connecté|connected|conectado|متصل|verbunden|connesso|ligado|verbonden|połączono|bağlı
+limité|limited|limitado|محدود|eingeschränkt|limitato|limitado|beperkt|ograniczony|sınırlı
+aucun|none|ninguno|لا يوجد|keins|nessuno|nenhum|geen|brak|yok
+Enregistré sur le bureau : {0}|Saved on the desktop: {0}|Guardado en el escritorio: {0}|حُفظ على سطح المكتب: {0}|Auf dem Schreibtisch gespeichert: {0}|Salvato sulla scrivania: {0}|Guardado no ambiente de trabalho: {0}|Opgeslagen op het bureaublad: {0}|Zapisano na pulpicie: {0}|Masaüstüne kaydedildi: {0}
+Ce fichier n'est pas un export DjetOS.|This file is not a DjetOS export.|Este archivo no es una exportación de DjetOS.|هذا الملف ليس تصديرًا من DjetOS.|Diese Datei ist kein DjetOS-Export.|Questo file non è un'esportazione di DjetOS.|Este ficheiro não é uma exportação do DjetOS.|Dit bestand is geen DjetOS-export.|Ten plik nie jest eksportem DjetOS.|Bu dosya bir DjetOS dışa aktarımı değil.
+Plus|More|Más|المزيد|Mehr|Altro|Mais|Meer|Więcej|Daha fazla

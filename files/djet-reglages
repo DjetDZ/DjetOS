@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Emporte ou rapporte les réglages du bureau.  djet-reglages exporter|importer FICHIER"""
 import os, subprocess, sys, tarfile, time
+sys.path.insert(0, "/usr/share/djetos")
+from djet_langue import tr
 H = os.path.expanduser("~"); D = ".config/xfce4"
 def attendu(m):   # seuls des fichiers ordinaires de ce dossier sont acceptés
     n = os.path.normpath(m.name); return (m.isfile() or m.isdir()) and (n == D or n.startswith(D + "/"))
@@ -12,7 +14,7 @@ def exporter(f):
 def importer(f):
     with tarfile.open(f) as t:
         membres = t.getmembers()
-        if not membres or not all(attendu(m) for m in membres): sys.exit("Ce fichier n'est pas un export DjetOS.")
+        if not membres or not all(attendu(m) for m in membres): sys.exit(tr("Ce fichier n'est pas un export DjetOS."))
         subprocess.run(["xfce4-panel", "--quit"], capture_output=True); ferme_xfconf()
         t.extractall(H, members=membres, filter="data")
     subprocess.Popen(["xfce4-panel"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

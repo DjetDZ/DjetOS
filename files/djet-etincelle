@@ -117,7 +117,7 @@ class Atelier(Fen):
         self.et = self.lab("Carnets, calculatrices, compteurs, minuteurs, tirages et listes à cocher. Tout reste sur ce PC.", "petit"); b.add(self.et); self.ge = Gtk.Box(spacing=6); b.add(self.ge); self.vu = V(12); self.vu.get_style_context().add_class("carte"); b.pack_start(self.vu, True, True, 0); self.bas = Gtk.Box(spacing=8); b.add(self.bas); self.page = b; self.za = self.liste(self.onglet("miennes", "Mes applications")); self.modeles(); self.miennes(); self.show_all(); t and GLib.idle_add(self.fabrique)
     def modeles(self):
         self.vide(self.vu); self.vide(self.ge); self.vide(self.bas); self.s = None; self.vu.add(self.lab("Ou pars d'un modèle :", "petit")); g = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3, min_children_per_line=2, column_spacing=8, row_spacing=8, homogeneous=True); self.vu.add(g)
-        for m in E.MODELES: x = Gtk.Button(label=tr(m["titre"]), image=Gtk.Image(icon_name=E.ICONES[m["genre"]], pixel_size=32), always_show_image=True, image_position=Gtk.PositionType.TOP); x.connect("clicked", lambda _, m=m: self.montre(E.verifie({**m, "titre": tr(m["titre"])}))); g.add(x)
+        for m in E.MODELES: x = Gtk.Button(label=tr(m["titre"]), image=Gtk.Image(icon_name=E.ICONES[m["genre"]], pixel_size=32), always_show_image=True, image_position=Gtk.PositionType.TOP); x.connect("clicked", lambda _, m=m: self.montre(E.verifie(E.dans_la_langue(m, tr)))); g.add(x)
         self.vu.show_all()
     def moteur(self, suite):
         if not os.path.exists(IA.MOTEUR) or not IA.modele(): self.et.set_text(tr("Il faut d'abord installer le cerveau de DjetOS. En attendant, pars d'un modèle.")); subprocess.Popen(["djet-cerveau"], start_new_session=True); return

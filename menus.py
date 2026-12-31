@@ -36,14 +36,14 @@ for p in glob.glob(R + "/etc/xdg/xdg-xfce/Thunar/uca.xml"):
 # les logiciels d'Ubuntu dont les traductions sont rangées ailleurs que dans leur fiche : le menu les trouve, mais ni la voix ni nos outils. Une copie traduite passe devant (/usr/local d'abord). Et on cache ce qui double nos outils
 import configparser, gettext, os
 CACHES = ("syncthing-start", "syncthing-ui", "x11vnc", "gammastep-indicator", "org.kde.kdeconnect.nonplasma"); FR = ["fr", *L]
-MIEUX = {"org.gnome.FileRoller": dict(zip(FR, "Gestionnaire d’archives|Archive Manager|Gestor de archivos comprimidos|مدير الأرشيفات|Archivverwaltung|Gestore di archivi|Gestor de arquivos|Archiefbeheer|Menedżer archiwów|Arşiv Yöneticisi".split("|"))),
+MIEUX = {"transmission-gtk": dict.fromkeys(FR, "Transmission (torrents)"), "org.gnome.FileRoller": dict(zip(FR, "Gestionnaire d’archives|Archive Manager|Gestor de archivos comprimidos|مدير الأرشيفات|Archivverwaltung|Gestore di archivi|Gestor de arquivos|Archiefbeheer|Menedżer archiwów|Arşiv Yöneticisi".split("|"))),
          "simple-scan": dict(zip(FR, "Scanner de documents|Document Scanner|Escáner de documentos|ماسح المستندات|Dokument-Scanner|Scanner di documenti|Digitalizador de documentos|Documentenscanner|Skaner dokumentów|Belge Tarayıcı".split("|"))),
          "onboard": dict(zip(FR, "Clavier à l’écran|On-Screen Keyboard|Teclado en pantalla|لوحة مفاتيح الشاشة|Bildschirmtastatur|Tastiera su schermo|Teclado no ecrã|Schermtoetsenbord|Klawiatura ekranowa|Ekran Klavyesi".split("|"))),
          "onboard-settings": dict(zip(FR, "Réglages du clavier à l’écran|On-Screen Keyboard Settings|Ajustes del teclado en pantalla|إعدادات لوحة مفاتيح الشاشة|Bildschirmtastatur einrichten|Impostazioni della tastiera su schermo|Definições do teclado no ecrã|Instellingen schermtoetsenbord|Ustawienia klawiatury ekranowej|Ekran Klavyesi Ayarları".split("|")))}
 # les mots simples que les gens tapent, en français et en anglais ; les autres langues gardent ceux du logiciel
 MOTS = {"nm-connection-editor": "wifi;wi-fi;réseau;internet;vpn;network", "org.gnome.DiskUtility": "clé usb;formater;disque;partition;effacer;format;usb", "org.gnome.Calculator": "calculer;calcul;maths",
         "libreoffice-calc": "tableur;excel;feuille de calcul;tableau;spreadsheet;xlsx;budget", "libreoffice-writer": "traitement de texte;word;document;courrier;docx;texte", "libreoffice-impress": "présentation;powerpoint;diaporama;exposé;slides;pptx",
-        "org.xfce.mousepad": "note;notes;bloc-notes;texte;notepad;txt", "org.pulseaudio.pavucontrol": "son;volume;micro;casque;haut-parleur;sound", "org.xfce.ristretto": "photo;image;voir;picture", "atril": "pdf;lire;document"}
+        "org.xfce.mousepad": "note;notes;bloc-notes;texte;notepad;txt", "org.pulseaudio.pavucontrol": "son;volume;micro;casque;haut-parleur;sound", "org.xfce.ristretto": "photo;image;voir;picture", "atril": "pdf;lire;document", "transmission-gtk": "torrent;télécharger;magnet;partage;download", "org.gnome.font-viewer": "police;typographie;ttf;otf;écriture;font"}
 def traductions(d, l):
     for b in ("locale-langpack", "locale"):
         for x in (l, l + "_BR"):

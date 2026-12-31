@@ -16,7 +16,7 @@ Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
 Section: misc
 Priority: optional
 Depends: $(tr '\n' ' ' < dependances.txt | sed 's/ *$//; s/ /, /g')
-Recommends: xfce-polkit, wsdd, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Recommends: xfce-polkit, wsdd, gnome-font-viewer, transmission-gtk, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
 Homepage: https://github.com/DjetDZ/DjetOS
 Description: Outils et identité de DjetOS
  Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.

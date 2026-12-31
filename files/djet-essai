@@ -60,7 +60,7 @@ class Essai(Gtk.Window):
         self.r = {}; self.auto = {}; self.bilan = ""; self.i = -1
         threading.Thread(target=self.composants, daemon=True).start(); self.debut()
     def composants(self):
-        self.bilan = run("djet-materiel", 90) or "bilan indisponible"
+        self.bilan = run("LC_ALL=fr_FR.UTF-8 djet-materiel", 90) or "bilan indisponible"
     def lab(self, t, c=None, brut=False):
         l = Gtk.Label(label=t if brut else tr(t), xalign=0, wrap=True); l.set_max_width_chars(64)
         if c: l.get_style_context().add_class(c)

@@ -152,6 +152,10 @@ def a_vider(remise, jour, auj=None):
     a = auj or D.date.today()
     if remise == "jamais" or not jour: return False
     j = D.date.fromisoformat(jour); return j != a if remise == "chaque_jour" else j.isocalendar()[:2] != a.isocalendar()[:2]
+def dans_la_langue(m, tr):
+    """un modèle avec ses noms traduits ; les identifiants et les formules ne bougent pas"""
+    f = lambda x: {k: tr(v) if k in ("nom", "titre") else [tr(e) if isinstance(e, str) else f(e) for e in v] if isinstance(v, list) else v for k, v in x.items()}
+    return f(m)
 MODELES = [dict(genre="suivi", titre="Mes dépenses", champs=[dict(id="jour", nom="Date", type="date"), dict(id="quoi", nom="Quoi", type="texte"), dict(id="montant", nom="Montant", type="nombre", unite="€")], bilans=[dict(nom="Total", operation="somme", champ="montant")]),
  dict(genre="calcul", titre="Partage de l'addition", champs=[dict(id="total", nom="Total", unite="€", depart=60), dict(id="personnes", nom="Personnes", unite="", depart=4)], resultats=[dict(nom="Chacun paie", formule="total / personnes", unite="€")]),
  dict(genre="minuteur", titre="Travail et pauses", etapes=[dict(nom="Travail", secondes=1500), dict(nom="Pause", secondes=300)], tours=4), dict(genre="compteur", titre="Scores", compteurs=[dict(nom="Équipe A", pas=1), dict(nom="Équipe B", pas=1)]),
