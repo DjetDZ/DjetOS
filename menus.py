@@ -37,6 +37,10 @@ MIEUX = {"org.gnome.FileRoller": dict(zip(FR, "Gestionnaire d’archives|Archive
          "simple-scan": dict(zip(FR, "Scanner de documents|Document Scanner|Escáner de documentos|ماسح المستندات|Dokument-Scanner|Scanner di documenti|Digitalizador de documentos|Documentenscanner|Skaner dokumentów|Belge Tarayıcı".split("|"))),
          "onboard": dict(zip(FR, "Clavier à l’écran|On-Screen Keyboard|Teclado en pantalla|لوحة مفاتيح الشاشة|Bildschirmtastatur|Tastiera su schermo|Teclado no ecrã|Schermtoetsenbord|Klawiatura ekranowa|Ekran Klavyesi".split("|"))),
          "onboard-settings": dict(zip(FR, "Réglages du clavier à l’écran|On-Screen Keyboard Settings|Ajustes del teclado en pantalla|إعدادات لوحة مفاتيح الشاشة|Bildschirmtastatur einrichten|Impostazioni della tastiera su schermo|Definições do teclado no ecrã|Instellingen schermtoetsenbord|Ustawienia klawiatury ekranowej|Ekran Klavyesi Ayarları".split("|")))}
+# les mots simples que les gens tapent, en français et en anglais ; les autres langues gardent ceux du logiciel
+MOTS = {"nm-connection-editor": "wifi;wi-fi;réseau;internet;vpn;network", "org.gnome.DiskUtility": "clé usb;formater;disque;partition;effacer;format;usb", "org.gnome.Calculator": "calculer;calcul;maths",
+        "libreoffice-calc": "tableur;excel;feuille de calcul;tableau;spreadsheet;xlsx;budget", "libreoffice-writer": "traitement de texte;word;document;courrier;docx;texte", "libreoffice-impress": "présentation;powerpoint;diaporama;exposé;slides;pptx",
+        "org.xfce.mousepad": "note;notes;bloc-notes;texte;notepad;txt", "org.pulseaudio.pavucontrol": "son;volume;micro;casque;haut-parleur;sound", "org.xfce.ristretto": "photo;image;voir;picture", "atril": "pdf;lire;document"}
 def traductions(d, l):
     for b in ("locale-langpack", "locale"):
         for x in (l, l + "_BR"):
@@ -47,13 +51,15 @@ for p in sorted(glob.glob(R + "/usr/share/applications/*.desktop")):
     i = os.path.basename(p)[:-8]
     if i in CACHES: open(f"{O}/{i}.desktop", "w").write(f"[Desktop Entry]\nType=Application\nName={i}\nExec=true\nNoDisplay=true\n"); continue
     c = configparser.RawConfigParser(strict=False, interpolation=None); c.optionxform = str; c.read(p, encoding="utf8"); d = c["Desktop Entry"]; g = d.get("X-Ubuntu-Gettext-Domain") or d.get("X-GNOME-Gettext-Domain")
-    if i.startswith("djet-") or d.get("NoDisplay", "").lower() == "true" or d.get("Name[fr]") or not (g or i in MIEUX): continue
+    if i.startswith("djet-") or d.get("NoDisplay", "").lower() == "true" or not (i in MOTS or i in MIEUX or g and not d.get("Name[fr]")): continue
     if "TryExec" not in d and d.get("Exec"): d["TryExec"] = d["Exec"].split()[0]
     for l in FR:
         t = g and traductions(g, l)
         for k in ("Name", "GenericName", "Comment", "Keywords"):
             v = MIEUX.get(i, {}).get(l) if k == "Name" else None; v = v or (t and d.get(k) and t._catalog.get(d[k]))
             if v: d[f"{k}[{l}]"] = v
+    if i in MOTS:
+        for k in ("Keywords", "Keywords[fr]"): d[k] = ";".join(dict.fromkeys([*filter(None, (d.get(k) or "").split(";")), *MOTS[i].split(";")])) + ";"
     if v := MIEUX.get(i, {}).get("en"): d["Name"] = v
     for k in ("X-Ubuntu-Gettext-Domain", "X-GNOME-Gettext-Domain"): d.pop(k, None)          # sinon le menu retraduit à sa façon, et garde l'anglais quand le nom est de nous
     with open(f"{O}/{i}.desktop", "w", encoding="utf8") as f: c.write(f, space_around_delimiters=False)

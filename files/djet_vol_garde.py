@@ -27,7 +27,7 @@ class Gardien:
     # --- le serveur annonce ce qu'il sait faire
     def _global(s, r, i, n, v):
         if n == WlSeat.name and not s.seat: s.seat = r.bind(i, WlSeat, min(v, 5)); s._assis()
-        elif n == WlOutput.name: o = r.bind(i, WlOutput, min(v, 4)); s.sorties[i] = {"o": o, "nom": str(i)}; Oreille(o)["name"] = lambda _o, t, i=i: s.sorties[i].__setitem__("nom", t); s.kelvin != 6500 and GLib.idle_add(lambda: (s.teinte(s.kelvin), False)[1])
+        elif n == WlOutput.name: o = r.bind(i, WlOutput, min(v, 4)); s.sorties[i] = {"o": o, "nom": str(i)}; Oreille(o)["name"] = lambda _o, t, i=i: s.sorties[i].__setitem__("nom", t); Oreille(o)["mode"] = lambda _o, k, l, h, _r, i=i: s._definition(i, k, l, h); s.kelvin != 6500 and GLib.idle_add(lambda: (s.teinte(s.kelvin), False)[1])
         elif n == ZwlrForeignToplevelManagerV1.name: s.tl = r.bind(i, ZwlrForeignToplevelManagerV1, min(v, 3)); Oreille(s.tl)["toplevel"] = s._fenetre
         elif n == ExtWorkspaceManagerV1.name: s.ws = r.bind(i, ExtWorkspaceManagerV1, 1); Oreille(s.ws)["workspace"] = s._bureau
         elif n == ZwlrGammaControlManagerV1.name: s.gam = r.bind(i, ZwlrGammaControlManagerV1, 1)
@@ -44,6 +44,11 @@ class Gardien:
                 s.choix = time.monotonic() if offre is not None else 0
                 offre is not None and s.offres.append(offre); [o.destroy() for o in s.offres[:-1]]; s.offres = s.offres[-1:]
             Oreille(s.appareil)["data_offer"] = lambda _a, o: None; Oreille(s.appareil)["selection"] = lambda _a, o: o is not None and o.destroy(); Oreille(s.appareil)["primary_selection"] = choisi
+    def _definition(s, i, courant, l, h):
+        """xfdesktop ne redessine pas le fond quand seule la hauteur de l'écran change : on le relance"""
+        if not courant & 1 or i not in s.sorties: return
+        a = s.sorties[i].get("taille"); s.sorties[i]["taille"] = (l, h)
+        if a and a[0] == l and a[1] != h: GLib.timeout_add(900, lambda: (subprocess.Popen("pkill -x -u $(id -u) xfdesktop && sleep .3 && exec xfdesktop", shell=True, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), False)[1])
     def _parti(s, _r, i): s.sorties.pop(i, None); s.teintes.pop(i, None)
     # --- les fenêtres
     def _fenetre(s, _m, h):
