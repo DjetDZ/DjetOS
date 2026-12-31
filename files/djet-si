@@ -3,6 +3,7 @@
 q=$1; shift
 if [ "$q" = mot-de-passe ]; then          # la fenêtre qui demande le mot de passe : celle de l'ancien affichage plante sous Wayland
   g=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1; [ "$XDG_SESSION_TYPE" = wayland ] || exec $g
+  [ -x /usr/local/bin/djet-sesame ] && exec /usr/local/bin/djet-sesame
   [ -x /usr/libexec/xfce-polkit ] && exec /usr/libexec/xfce-polkit; GDK_BACKEND=x11 exec $g
 fi
 case $q in

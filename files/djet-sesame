@@ -1,0 +1,102 @@
+#!/usr/bin/python3
+"""La demande de mot de passe d'administrateur du nouvel affichage, pour cette session. Si elle ne peut pas s'enregistrer, xfce-polkit prend le relais.
+La vérification reste celle de polkit : cette fenêtre ne fait que lui transmettre ce qui est tapé."""
+import os, pwd, sys, time
+import gi
+from gi.repository import Gio, GLib
+NOM, IFACE, OBJET = "org.freedesktop.PolicyKit1", "org.freedesktop.PolicyKit1.AuthenticationAgent", "/org/djetos/Sesame"
+XML = """<node><interface name="org.freedesktop.PolicyKit1.AuthenticationAgent"><method name="BeginAuthentication"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="a{ss}" direction="in"/><arg type="s" direction="in"/><arg type="a(sa{sv})" direction="in"/></method><method name="CancelAuthentication"><arg type="s" direction="in"/></method></interface></node>"""
+ESSAIS, REPOS = 3, 60
+def repli():
+    for x in ("/usr/libexec/xfce-polkit",):
+        if os.access(x, os.X_OK): os.execv(x, [x])
+    sys.exit(1)
+def noms(ids):          # les comptes qui peuvent répondre, celui de la personne d'abord : [(uid, nom affiché)]
+    r = []
+    for genre, d in ids:
+        if genre != "unix-user": continue
+        try: p = pwd.getpwuid(d["uid"])
+        except KeyError: continue
+        r.append((d["uid"], p.pw_gecos.split(",")[0].strip() or p.pw_name))
+    return sorted(r, key=lambda x: (x[0] != os.getuid(), x[0] == 0, x[1]))
+class Demande:
+    def __init__(self, message, cookie, ids, fini):
+        gi.require_version("Polkit", "1.0"); gi.require_version("PolkitAgent", "1.0"); from gi.repository import Polkit, PolkitAgent; self.P, self.A = Polkit, PolkitAgent
+        sys.path.insert(0, "/usr/share/djetos"); import djet_fen as F          # GTK n'est chargé qu'à la première demande
+        self.F, self.Gtk = F, F.Gtk; self.cookie, self.ids, self.fini, self.s, self.reste, self.attend, self.clos = cookie, noms(ids), fini, None, ESSAIS, False, False
+        F.couleurs(); f = self.f = F.Fen("Mot de passe demandé", 480, 1); f.b.set_size_request(480, -1); f.set_resizable(False); f.set_position(F.Gtk.WindowPosition.CENTER_ALWAYS); f.set_keep_above(True); f.set_skip_taskbar_hint(False)
+        f.connect("delete-event", lambda *_: (self.annule(), True)[1]); f.connect("key-press-event", lambda _w, e: e.keyval == F.Gdk.KEY_Escape and self.annule())
+        try: f.disconnect_by_func(F.Gtk.main_quit)          # fermer la fenêtre n'arrête pas l'agent
+        except TypeError: pass
+        f.set_icon_name("djet-clef")
+        f.b.add(f.lab("Mot de passe demandé", "grand")); f.b.add(f.lab(message, None, True)); self.qui = None
+        if len(self.ids) > 1:
+            l = F.Gtk.Box(spacing=10); l.add(f.lab("Compte")); self.qui = F.Gtk.ComboBoxText(); [self.qui.append_text(n) for _u, n in self.ids]; self.qui.set_active(0); self.qui.connect("changed", lambda *_: self.ouvre()); l.add(self.qui); f.b.add(l)
+        elif self.ids and self.ids[0][0] != os.getuid(): f.b.add(f.lab(F.tr("Mot de passe de {0}").format(self.ids[0][1]), "petit", True))
+        self.e = F.Gtk.Entry(visibility=False, input_purpose=F.Gtk.InputPurpose.PASSWORD, caps_lock_warning=True, activates_default=False); self.e.get_accessible().set_name(F.tr("Mot de passe")); self.e.connect("activate", lambda *_: self.envoie()); f.b.add(self.e)
+        self.m = f.lab("", "alerte", True); self.m.set_no_show_all(True); f.b.add(self.m)
+        l = F.Gtk.Box(spacing=10); self.ok = f.bouton("Continuer", self.envoie, l, True); f.bouton("Annuler", self.annule, l); f.b.add(l)
+        f.show_all(); f.present(); self.e.grab_focus(); self.ouvre()
+    def ouvre(self):
+        self.ferme_session()
+        if not self.ids: return self.dit(self.F.tr("Aucun compte administrateur ne peut répondre."))
+        self.attend = False; self.pret(False); s = self.s = self.A.Session.new(self.P.UnixUser.new(self.ids[max(0, self.qui.get_active()) if self.qui else 0][0]), self.cookie)
+        self.liens = [s.connect("request", self.demande), s.connect("completed", self.resultat), s.connect("show-error", lambda _s, t: self.dit(t)), s.connect("show-info", lambda _s, t: self.dit(t))]; s.initiate()
+    def ferme_session(self):
+        if self.s: [self.s.disconnect(i) for i in self.liens]; self.s.cancel(); self.lache()
+    def lache(self): s, self.s = self.s, None; GLib.timeout_add(3000, lambda: (s, False)[1])          # polkit écrit encore dedans juste après « completed » : la rendre tout de suite faisait planter
+    def pret(self, oui): self.ok.set_sensitive(oui); self.e.set_editable(oui or not self.attend)
+    def demande(self, _s, question, visible):          # d'ordinaire « Password: » ; autre chose (code, empreinte) s'affiche tel quel
+        self.attend = True; self.e.set_visibility(visible); self.pret(True); self.e.grab_focus()
+        if visible or "assword" not in question and "passe" not in question: self.dit(question)
+    def envoie(self):
+        if self.s and self.attend and self.e.get_text(): t = self.e.get_text(); self.e.set_text(""); self.attend = False; self.ok.set_sensitive(False); self.s.response(t)
+    def dit(self, t): self.m.set_text(t.strip()); self.m.set_visible(bool(t.strip()))
+    def resultat(self, _s, gagne):
+        if self.clos: return
+        [self.s.disconnect(i) for i in self.liens]; self.lache()
+        if gagne: return self.fin()
+        self.reste -= 1
+        if self.reste <= 0: return self.fin()
+        self.ouvre(); self.dit(self.F.tr("Ce n'est pas le bon mot de passe."))
+    def annule(self): self.ferme_session(); self.fin()
+    def fin(self):
+        if self.clos: return
+        self.clos = True; self.e.set_text(""); self.f.destroy(); GLib.idle_add(lambda: (self.fini(), False)[1])
+class Agent:
+    """parle à polkit par D-Bus : la classe Listener de libpolkit-agent, elle, perd le rappel en Python et plante"""
+    def __init__(self):
+        self.d = {}; self.c = Gio.bus_get_sync(Gio.BusType.SYSTEM, None); self.maitre = None
+        i = self.c.register_object(OBJET, Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], self.appel, None, None); self.session = os.environ.get("XDG_SESSION_ID") or self.cherche()
+        try: self.inscrit()
+        except GLib.Error: self.c.unregister_object(i); raise
+        Gio.bus_watch_name_on_connection(self.c, NOM, Gio.BusNameWatcherFlags.NONE, self.revenu, None)
+    def cherche(self): gi.require_version("Polkit", "1.0"); from gi.repository import Polkit; return Polkit.UnixSession.new_for_process_sync(os.getpid(), None).get_session_id()
+    def inscrit(self):
+        v = GLib.Variant("((sa{sv})ss)", (("unix-session", {"session-id": GLib.Variant("s", self.session)}), os.environ.get("LANG", "C"), OBJET))
+        self.c.call_sync(NOM, "/org/freedesktop/PolicyKit1/Authority", "org.freedesktop.PolicyKit1.Authority", "RegisterAuthenticationAgent", v, None, Gio.DBusCallFlags.NONE, 20000, None)
+        self.maitre = self.c.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner", GLib.Variant("(s)", (NOM,)), None, Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+    def revenu(self, _c, _n, qui):          # polkit a redémarré (mise à jour) : il a oublié cette fenêtre
+        if qui == self.maitre: return
+        try: self.inscrit()
+        except GLib.Error as e: print("djet-sesame :", e.message, file=sys.stderr)
+    def appel(self, _c, de, _o, _i, methode, arg, r):
+        if de != self.maitre: return r.return_dbus_error("org.freedesktop.PolicyKit1.Error.NotAuthorized", "polkit seulement")
+        if methode == "CancelAuthentication":
+            x = self.d.get(arg.unpack()[0]); r.return_value(None); return x and x.annule()
+        _a, message, _ic, _det, cookie, ids = arg.unpack()
+        def fini(): self.d.pop(cookie, None); r.return_value(None); GLib.timeout_add_seconds(REPOS, self.allege)
+        try: self.d[cookie] = Demande(message, cookie, ids, fini)
+        except Exception as e: print("djet-sesame :", repr(e), file=sys.stderr); r.return_dbus_error("org.freedesktop.PolicyKit1.Error.Failed", "fenetre"); GLib.timeout_add(500, repli)
+        return None
+    def allege(self):          # après usage, il repart à neuf : GTK et le mot de passe tapé quittent la mémoire
+        if not self.d: os.execv("/usr/bin/python3", ["/usr/bin/python3", os.path.abspath(__file__)])
+        return False
+def main():
+    for essai in range(4):
+        try: a = Agent(); assert a.maitre; break
+        except GLib.Error as e:          # polkit ne répond pas, ou une autre fenêtre s'en charge déjà : xfce-polkit ne ferait pas mieux, et ouvrirait une fenêtre d'erreur vide
+            print("djet-sesame :", e.message, file=sys.stderr); essai == 3 and sys.exit(1); time.sleep(5)
+        except Exception as e: print("djet-sesame :", e, file=sys.stderr); repli()
+    GLib.MainLoop().run()
+if __name__ == "__main__": main()
