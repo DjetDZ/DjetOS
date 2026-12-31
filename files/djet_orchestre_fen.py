@@ -66,12 +66,15 @@ class Chef:
         if not L: return 0
         k = ecran if ecran is not None else s.ecran(w if w in L else L[0]); L = [w for w in L if s.ecran(w) == k and s.souple(w)]; z = s.zones()[k]; n = O.PLACES.get(forme, len(L)) if forme != "auto" else O.capacite(z); s.retient(L)
         n = n if forme != "auto" else min(n, len(L)); r = O.convient(forme, n, z, 2 / 3 if forme == "deuxtiers" else .5, s.c["marge"], [s.x.minimum(w.get_xid())[0] for w in L]); D = O.boites(forme, n, z, r, s.c["marge"])[:len(L)]
-        P = list(zip(L, D)); [s.pose(w, b) for w, b in reversed(P)]; L[0].activate(s.heure())
-        def encore():          # une fenêtre qui sortait du plein écran a pu manquer l'ordre
+        P = list(zip(L, D)); G = {w for w in L if w.is_maximized()}; [s.pose(w, b) for w, b in reversed(P)]; L[0].activate(s.heure())
+        s.tour = t = getattr(s, "tour", 0) + 1
+        def encore(P=P):          # une fenêtre qui sortait du plein écran a pu manquer l'ordre
+            if s.tour != t: return False          # un autre ordre est venu depuis : « remettre comme avant » ne doit pas être défait
             V = s.e.get_windows(); [s.pose(w, b) for w, b in P if w in V and ("MAXIMIZED_VERT" in s.x.etat(w.get_xid()) or sum(abs(x - y) for x, y in zip(s.boite(w), b)) > 40)]; return False
-        [GLib.timeout_add(d, encore) for d in (350, 900)]
+        [GLib.timeout_add(d, encore) for d in (350, 900)]; T = [(w, b) for w, b in P if w in G]; T and [GLib.timeout_add(d, encore, T) for d in (2000, 3600)]          # sur un PC chargé, sortir du plein écran prend parfois plus d'une seconde
         return min(len(L), len(D))
     def defait(s):
+        s.tour = getattr(s, "tour", 0) + 1
         for w in s.e.get_windows():
             if w.get_xid() in s.avant: b, m, r = s.avant[w.get_xid()]; s.pose(w, b); m and w.maximize(); r and w.minimize()
         s.avant = {}
