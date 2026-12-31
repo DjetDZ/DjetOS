@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION); P=$(mktemp -d); mkdir "$P/DEBIAN"; chmod 755 "$P"
 cp VERSION "$R/usr/share/djetos/version"
 (cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/keyrings/djetos-archive-keyring.gpg usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop usr/local/share/applications/*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list usr/share/mime/packages/djetos-*.xml etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
-  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop usr/share/wayland-sessions/djetos-envol.desktop usr/share/locale-langpack/*/LC_MESSAGES/gtklock.mo etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
+  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop usr/share/wayland-sessions/djetos-envol.desktop usr/share/locale-langpack/*/LC_MESSAGES/gtklock.mo usr/share/xfce4/backdrops/xubuntu-wallpaper.png etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
   usr/share/fonts/djetos usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair usr/share/icons/hicolor/scalable/apps/djet-*.svg usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
 find "$P" -name __pycache__ -prune -exec rm -rf {} +
@@ -16,7 +16,7 @@ Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
 Section: misc
 Priority: optional
 Depends: $(tr '\n' ' ' < dependances.txt | sed 's/ *$//; s/ /, /g')
-Recommends: x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Recommends: rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
 Homepage: https://github.com/DjetDZ/DjetOS
 Description: Outils et identité de DjetOS
  Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.
