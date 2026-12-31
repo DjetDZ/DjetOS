@@ -243,6 +243,7 @@ def agit(a, ctx, avis=lambda titre, texte: None):
     elif t == "concentre": lance("djet-refuge", "--calme", str(a["n"]))
     elif t == "theme": lance("djet-style", "theme", a["etat"], attend=True)
     elif t == "luminosite": lumiere(a["n"])
+    elif t == "energie" and __import__("djet_econome").utile(): lance("djet-econome", "--mode", {"economie": "economie", "equilibre": "auto", "puissance": "force"}[a["etat"]], attend=True).returncode and _rate("energie")
     elif t == "energie": lance("powerprofilesctl", "set", {"economie": "power-saver", "equilibre": "balanced", "puissance": "performance"}[a["etat"]], attend=True).returncode and _rate("energie")
     elif t == "sauvegarde": lance("djet-sauvegarde", "--auto", attend=True).returncode and _rate("sauvegarde")
     elif t == "capture": d = chemin("@PICTURES"); os.makedirs(d, exist_ok=True); b = libre(d, time.strftime("Capture %Y-%m-%d %H.%M.%S.png")); lance("xfce4-screenshooter", "-f", "-s", b, attend=True); ctx.setdefault("faits", set()).add(b); return ["efface", b]

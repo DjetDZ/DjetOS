@@ -1,13 +1,14 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-18.1.1.iso` : la plupart des PC
-- `DjetOS-18.1.1-legere.iso` : vieux PC 64 bits
-- `DjetOS-18.1.1-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-18.2.iso` : la plupart des PC
+- `DjetOS-18.2-legere.iso` : vieux PC 64 bits
+- `DjetOS-18.2-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
+- L'économe : la batterie tient jusqu'à l'heure que tu demandes, et la consommation du PC se lit en kWh et en argent
 - Le turbo : chaque jeu trouve son meilleur réglage, et tu sais ce qui le freine
 - L'orchestre : des fenêtres côte à côte d'une touche, un bureau par activité, et les raccourcis de Windows
 - Le pinceau : retoucher une photo, enlever un fond, effacer un objet et faire une affiche, sans envoyer une seule photo sur Internet

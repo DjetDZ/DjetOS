@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""L'économe : ce que le PC consomme, combien de temps la batterie tient, et des économies au bon moment.
+  djet-econome                    la fenêtre
+  djet-econome --dire             le dit à voix haute
+  djet-econome --texte            l'écrit
+  djet-econome --tenir 18:00|2h30|non   la batterie doit tenir jusque-là
+  djet-econome --tenir-dit PHRASE   comprend l'heure dans une phrase, et répond à voix haute
+  djet-econome --mode auto|economie|equilibre|force
+  djet-econome --garde            le gardien (lancé avec la session)"""
+import datetime as D, os, re, subprocess, sys, time
+sys.path.insert(0, "/usr/share/djetos"); a = sys.argv[1:]
+import djet_econome as E
+if a[:1] == ["--garde"]:
+    if E.utile(): import djet_econome_garde as G; G.tourne()
+    sys.exit()
+if a[:1] == ["--limite-refaire"] and os.geteuid() == 0:          # au démarrage : certains pilotes n'ajoutent ce réglage que quelques secondes après la batterie
+    n = E._lit("/etc/djetos/charge")
+    for _ in range(30):
+        if not n.isdigit() or E.limite() and E.pose_limite(int(n)): sys.exit()
+        time.sleep(1)
+    sys.exit()
+if a[:1] == ["--limite"] and os.geteuid() == 0: sys.exit(0 if a[1:2] and a[1].isdigit() and E.pose_limite(int(a[1])) else 1)          # appelé par djet-admin
+if a[:1] in (["-h"], ["--help"]): print(__doc__); sys.exit()
+if a and a[0] != "--page":
+    import djet_econome_garde as G
+    def reveille(): E.utile() and not G.previens() and subprocess.Popen([sys.executable, os.path.abspath(__file__), "--garde"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if a[0] == "--mode" and a[1:2] and a[1] in E.MODES: E.change(mode=a[1], tenir=0); reveille(); sys.exit()
+    if a[0] == "--tenir" and a[1:]:
+        t = E.vise(a[1])
+        if t is None: sys.exit(__doc__)
+        E.change(tenir=t, **({"mode": "auto"} if t else {})); reveille(); print(G.promesse(t)); sys.exit()
+    if a[0] in ("--dire", "--texte", "--tenir-dit"):
+        from djet_langue import CODE, tr
+        if a[0] == "--tenir-dit":
+            v = E.vise_dit(" ".join(a[1:])); v and E.change(tenir=v, mode="auto"); reveille(); t = G.promesse(v) if v else tr("Je n'ai pas compris l'heure. Dis par exemple : tiens jusqu'à 18 heures.")
+        else: t = G.resume()
+        print(t); a[0] != "--texte" and subprocess.run(["djet-dire", "--langue", CODE if CODE in ("fr", "en", "es", "ar") else "en", t], stderr=subprocess.DEVNULL); sys.exit()
+    sys.exit(__doc__)
+import djet_econome_fen as F; F.ouvrir(lambda: F.Econome(a[1] if a[1:] else None), F.CSS5)

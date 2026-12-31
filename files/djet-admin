@@ -18,6 +18,8 @@ case "${1:-}" in
     esac
     G=""; [ "$2" = jeu ] && apt-cache show gamescope >/dev/null 2>&1 && G=gamescope   # absent de la base 24.04
     point; $APT update && $APT install $P $G ;;
+  charge) [[ ${2:-} =~ ^(80|100)$ ]] || exit 2; exec /usr/local/bin/djet-econome --limite "$2" ;;   # la charge s'arrête à 80 %
+  compteur) case "${2:-}" in oui) python3 -I /usr/share/djetos/djet_energie.py --possible || exit 1; mkdir -p /etc/djetos; touch /etc/djetos/compteur; systemctl restart djet-energie.service ;; non) rm -f /etc/djetos/compteur; systemctl stop djet-energie.service ;; *) exit 2 ;; esac ;;   # le compteur du processeur, pour L'économe
   turbo) $APT update || exit 4; apt-cache show gamescope >/dev/null 2>&1 || exit 3; $APT install gamescope mangohud gamemode ;;   # les outils de Le turbo ; gamescope n'est pas dans la base 24.04
   maj) if /usr/local/bin/djet-miroir --possible; then /usr/local/bin/djet-miroir --preparer; exit $?; fi; point; $APT update && $APT full-upgrade ;;   # DjetOS a son dépôt : ses nouveautés suivent
   djetos) /usr/local/bin/djet-miroir --possible || point; exec /usr/local/bin/djet-maj --installer ;;

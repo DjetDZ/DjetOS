@@ -1,5 +1,64 @@
 [
  {
+  "version": "18.2",
+  "titre": "L'économe",
+  "notes": {
+   "fr": [
+    "L'économe dit combien de temps ta batterie tient, à l'heure près, et ce que le PC consomme en watts, en kWh et en argent.",
+    "Donne-lui une heure, par exemple 18:00 : il réduit juste ce qu'il faut pour tenir, et te prévient si ce n'est pas possible.",
+    "Quand la batterie baisse, le PC se calme tout seul. Dès que tu branches, tout redevient comme avant.",
+    "La charge peut s'arrêter à 80 % pour que la batterie vieillisse moins vite, si ton PC sait le faire.",
+    "Il montre quel logiciel fait travailler le PC, ce que la veille a pris la nuit, et la santé de la batterie."
+   ],
+   "en": [
+    "The Saver tells you how long your battery will last, and what the PC uses in watts, kWh and money.",
+    "Give it a time, for example 18:00: it cuts back just enough to last, and warns you if it isn't possible.",
+    "When the battery drops, the PC calms down by itself. As soon as you plug in, everything goes back to how it was.",
+    "Charging can stop at 80% so the battery ages more slowly, if your PC supports it."
+   ],
+   "es": [
+    "El Ahorrador te dice cuánto durará la batería y lo que consume el PC en vatios, kWh y dinero.",
+    "Dale una hora, por ejemplo las 18:00: reduce lo justo para aguantar, y te avisa si no es posible.",
+    "La carga puede parar al 80 % para que la batería envejezca más despacio, si tu PC lo permite."
+   ],
+   "ar": [
+    "يخبرك المقتصد كم ستدوم البطارية وكم يستهلك الحاسوب بالواط والكيلوواط ساعة والمال.",
+    "أعطه وقتًا، مثل 18:00: يخفض ما يلزم فقط ليصمد، وينبهك إن لم يكن ممكنًا.",
+    "يمكن إيقاف الشحن عند 80% لتشيخ البطارية ببطء، إذا كان حاسوبك يدعم ذلك."
+   ],
+   "de": [
+    "Der Sparsame sagt, wie lange der Akku hält und was der PC in Watt, kWh und Geld verbraucht.",
+    "Nenn ihm eine Uhrzeit, etwa 18:00: Er spart gerade genug und warnt dich, wenn es nicht reicht.",
+    "Das Laden kann bei 80 % enden, damit der Akku langsamer altert, wenn dein PC das kann."
+   ],
+   "it": [
+    "L'economo dice quanto dura la batteria e quanto consuma il PC in watt, kWh e denaro.",
+    "Dagli un'ora, per esempio le 18:00: riduce quanto basta per arrivarci, e ti avvisa se non è possibile.",
+    "La carica può fermarsi all'80% perché la batteria invecchi più lentamente, se il PC lo permette."
+   ],
+   "pt": [
+    "O poupador diz quanto tempo dura a bateria e quanto consome o PC em watts, kWh e dinheiro.",
+    "Dá-lhe uma hora, por exemplo as 18:00: reduz só o necessário para lá chegar, e avisa-te se não for possível.",
+    "A carga pode parar nos 80% para a bateria envelhecer mais devagar, se o PC o permitir."
+   ],
+   "nl": [
+    "De spaarder zegt hoelang de accu meegaat en wat de pc verbruikt in watt, kWh en geld.",
+    "Geef een tijdstip, bijvoorbeeld 18:00: hij bespaart net genoeg en waarschuwt je als het niet kan.",
+    "Het laden kan bij 80% stoppen zodat de accu langzamer veroudert, als je pc dat kan."
+   ],
+   "pl": [
+    "Oszczędny mówi, jak długo wytrzyma bateria i ile komputer zużywa w watach, kWh i pieniądzach.",
+    "Podaj godzinę, na przykład 18:00: ograniczy tylko tyle, ile trzeba, i ostrzeże, gdy się nie da.",
+    "Ładowanie może zatrzymać się na 80%, by bateria wolniej się starzała, jeśli komputer to potrafi."
+   ],
+   "tr": [
+    "Tutumlu pilin ne kadar dayanacağını ve bilgisayarın watt, kWh ve para olarak ne tükettiğini söyler.",
+    "Ona bir saat ver, örneğin 18:00: yalnızca gerektiği kadar kısar, mümkün değilse seni uyarır.",
+    "Bilgisayarın destekliyorsa şarj %80'de durabilir, böylece pil daha yavaş yaşlanır."
+   ]
+  }
+ },
+ {
   "version": "18.1.1",
   "titre": "Le turbo",
   "notes": {

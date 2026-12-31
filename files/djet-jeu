@@ -5,12 +5,12 @@ case "${1:-etat}" in
   on)
     xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false
     xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true
-    powerprofilesctl set performance 2>/dev/null
+    [ -e "$etat" ] || powerprofilesctl get 2>/dev/null > "$etat.avant"; powerprofilesctl set performance 2>/dev/null
     touch "$etat" ;;
   off)
     xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s $([ "$(djet-vitesse leger etat 2>/dev/null)" = on ] && echo false || echo true)
     xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false
-    powerprofilesctl set balanced 2>/dev/null
+    p=$(cat "$etat.avant" 2>/dev/null); powerprofilesctl set "${p:-balanced}" 2>/dev/null; rm -f "$etat.avant"
     rm -f "$etat" ;;
 esac
 [ -e "$etat" ] && echo on || echo off

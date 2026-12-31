@@ -141,3 +141,16 @@ Dans Steam, seule l'option de lancement du jeu est touchée, Steam fermé, avec 
 ProtonDB et AreWeAntiCheatYet ne sont interrogés qu'après un clic sur « Demander », et l'interrupteur est dans « Mon PC ».
 
 `python3 tests/turbo.py` invente 360 PC et vérifie qu'aucun jeu n'en sort moins fluide ; `--image`, sous un écran, fait une vraie mesure ; `--reseau` interroge les vrais services.
+
+## L'économe
+`djet_econome.py` lit les capteurs, prévoit et décide, sans fenêtre ni dépendance ; `djet_econome_garde.py` est le gardien lancé avec la session (une dizaine de Mo, un relevé par minute, réveillé par le noyau quand on branche) ; `djet_econome_fen.py` montre. Sur un PC sans batterie, le gardien ne tourne que si on a demandé à suivre la consommation.
+
+Il y a cinq niveaux d'économie, de 0 à 4 (`voulu`). Tout ce qui est changé est noté avant dans `~/.config/djetos-econome.json`, à la clé `avant`, et rendu quand on branche, même après un arrêt brutal. Une luminosité changée à la main n'est plus touchée.
+
+Sur batterie, la puissance est mesurée. Sur secteur, elle vient, dans l'ordre : d'une prise connectée du Foyer, du compteur de la carte mère, ou du compteur du processeur auquel s'ajoute une moyenne pour le reste, apprise sur batterie. La fenêtre dit toujours laquelle. Le compteur du processeur est réservé à l'administrateur (il peut trahir ce que fait un logiciel) : le service `djet-energie` n'en donne qu'une moyenne par minute, et seulement si `/etc/djetos/compteur` existe.
+
+La limite de charge est écrite par `djet-admin charge 80`, retenue dans `/etc/djetos/charge` et refaite au démarrage par `djet-charge.service`.
+
+Le réglage de veille « Jamais » n'est pas écrit, il est retiré : il vaut 14 dans xfce4-power-manager 4.18 et 0 dans la 4.20.
+
+`python3 tests/econome.py` invente 400 portables qui doivent tenir jusqu'à une heure donnée ; `--reel` lance le vrai gardien. Pour une fausse batterie dans une machine virtuelle : `modprobe test_power`, puis `/sys/module/test_power/parameters/`.

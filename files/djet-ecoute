@@ -116,6 +116,10 @@ def comprendre(t, liste=None):
     if re.search(r"\bmode (?:de )?jeu\b", p): v = "off" if re.search(r"\b(coupe|desactive|arrete|quitte|enleve)\b", p) else "on"; return A("jeu-" + v, ["djet-jeu", v], "Mode jeu activé." if v == "on" else "Mode jeu coupé.")
     if re.search(r"\b(theme|mode|bureau|fond)\b.*\b(clair|sombre)\b", p): v = "clair" if "clair" in p else "sombre"; return A("theme-" + v, ["djet-style", "theme", v], f"Thème {v}.")
     if re.search(r"\b(sauvegarde|sauvegarder)\b", p): return A("sauvegarde", ["djet-sauvegarde"], "J'ouvre la sauvegarde.")
+    if re.search(r"\b(?:tiens|tenir|tienne|dure|durer|tient)\b.*\bjusqu|\bfais (?:durer|tenir)\b.*\bbatterie\b", p) and re.search(r"\d|heure|midi|minuit", p): return A("tenir", ["djet-econome", "--tenir-dit", t], "Je m'en occupe.")
+    if re.search(r"\b(?:arrete|stop|fini)\b.*\beconom|\bmode normal\b", p): return A("economie-non", ["djet-econome", "--mode", "auto"], "C'est remis comme avant.")
+    if re.search(r"\beconomise[rz]?\b.*\b(?:batterie|energie|courant|electricite)\b|\bmode econom|\beconomie d energie\b", p): return A("economie", ["djet-econome", "--mode", "economie"], "J'économise.")
+    if re.search(r"\b(?:combien|quel\w*|reste|tient|tiendra|niveau)\b.*\b(?:batterie|autonomie)\b|\bbatterie\b.*\b(?:reste|combien|tient|tiendra)\b|\bcombien\b.*\bconsomme\b", p): return A("batterie", ["djet-econome", "--dire"], "Je regarde.")
     if re.search(r"\b(sante|etat)\b.*\b(pc|ordinateur|ordi|disque|batterie)\b", p): return A("sante", ["djet-guetteur"], "Voici l'état de ton ordinateur.")
     if re.search(r"\bmets? a jour\b|\bmise a jour\b", p) and not re.search(r"echoue|marche|erreur", p): return A("maj", ["djet-maj"], "Je regarde s'il y a du nouveau.")
     m = re.search(r"\b(?:cherche|recherche|trouve)(?: moi)?(?: sur (?:internet|le web|google))? (.+)", p) if not re.search(r"\b(ne|n) (?:me |le |la )?(?:cherche|trouve)|\btrouve (?:pas|plus)\b", p) else None

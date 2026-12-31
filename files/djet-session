@@ -42,6 +42,7 @@ if [ ! -e "$c/djetos-orchestre-ok" ]; then   # les gestes connus de Windows ; «
   xfconf-query -c xfwm4 -p /general/wrap_windows -n -t bool -s false; touch "$c/djetos-orchestre-ok"
 fi
 djet-orchestre --garde &
+djet-econome --garde &
 [ -e "$c/djetos-refuge-ok" ] || { xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>c' -n -t string -s 'djet-refuge --calme'; touch "$c/djetos-refuge-ok"; }
 { [ -e "$c/djetos-refuge.json" ] || [ -e "$c/djetos-refuge-silence" ]; } && djet-refuge --garde &
 [ -e "$c/djetos-rouages.json" ] && djet-rouages --garde --session &
