@@ -4,7 +4,7 @@ import json, os, random, subprocess, sys, tempfile, time
 VRAI = "--ecran" in sys.argv; T = tempfile.mkdtemp(); os.environ.update(HOME=T, XDG_CONFIG_HOME=T + "/.config", XDG_RUNTIME_DIR=T); os.chmod(T, 0o700); ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ICI + "/files", "/usr/share/djetos"]
 import djet_orchestre as O
 nb = 0
-def ok(t, v): global nb; nb += 1; print(("OK   " if v else "NON  ") + t, flush=True); v or "C" in globals() and print("où en sont les fenêtres :", [(w.get_name(), C.boite(w), C.x.etat(w.get_xid()), C.x.minimum(w.get_xid()), C.x.bords(w.get_xid()), str(w.get_actions())) for w in C.fenetres(reduites=True)], "écrans :", C.zones(), "erreurs :", open(T + "/garde.log").read()[-2000:] if os.path.exists(T + "/garde.log") else ""); v or fin(1)
+def ok(t, v): global nb; nb += 1; print(("OK   " if v else "NON  ") + t, flush=True); v or "C" in globals() and print("où en sont les fenêtres :", [(w.get_name(), C.boite(w), C.x.etat(w.get_xid()), C.x.minimum(w.get_xid()), C.x.bords(w.get_xid()), str(w.get_actions())) for w in C.fenetres(reduites=True)], "écrans :", C.zones(), "erreurs :", open(T + "/garde.log").read()[-2000:] if os.path.exists(T + "/garde.log") else "", flush=True); v or fin(1)
 def fin(c): [p.terminate() for p in PROC]; os._exit(c)
 PROC = []
 def croise(a, b): return min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > 0 and min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > 0
