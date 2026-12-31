@@ -158,7 +158,10 @@ menuentry 'DjetOS (mise à jour)' --id {ID} {{
   initrd /djetos-miroir/initrd.img
 }}
 """
-def pannes(): return sorted(x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain", ok=False).splitlines() if x.strip())
+def pannes():
+    """sans les tâches à heure fixe : la recherche de microcode, par exemple, échoue dès qu'Internet manque, et une mise à jour saine serait annulée pour rien"""
+    U = [x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain", ok=False).splitlines() if x.strip()]
+    return sorted(u for u in U if ".timer" not in run("systemctl", "show", "-p", "TriggeredBy", "--value", u, ok=False))
 def arret():
     """à l'extinction : le jumeau rattrape les derniers changements et passe devant, pour un essai"""
     e = lire()

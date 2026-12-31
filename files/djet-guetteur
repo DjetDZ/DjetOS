@@ -60,7 +60,7 @@ def releve():
     e = len(re.findall(r"(?:I/O error, dev (?!sr|fd|loop)|EXT4-fs error)", j))
     if e: note("lecture", 2, "Erreurs de lecture du disque depuis hier : {0}. Sauvegarde tes fichiers aujourd'hui.", e)
     if "Out of memory: Killed process" in j: note("memoire", 1, "La mémoire a été saturée : un programme a été fermé de force. Ferme des onglets ou des logiciels.")
-    f = [x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain").splitlines() if x.strip()]
+    f = [x.split()[0] for x in run("systemctl", "--failed", "--no-legend", "--plain").splitlines() if x.strip()]; f = [x for x in f if x.startswith(("apt-", "djet-")) or ".timer" not in run("systemctl", "show", "-p", "TriggeredBy", "--value", x)]          # une tâche à heure fixe qui échoue sans Internet n'est pas une panne
     if f: note("services", 1, "Un service du système ne démarre plus : {0}.", ", ".join(f[:3]))
     return {"date": time.time(), "releves": r}
 def phrase(x): return tr(x["phrase"]).format(*x["v"])

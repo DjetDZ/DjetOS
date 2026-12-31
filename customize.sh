@@ -45,7 +45,7 @@ if [ "$VARIANTE" != legere ]; then QUOTIDIEN="$QUOTIDIEN ffmpeg restic steam-dev
 PC="btrfs-progs plymouth plymouth-themes calamares qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 grub-pc-bin grub-efi-amd64-bin grub2-common grub-common efibootmgr shim-signed grub-efi-amd64-signed mokutil firmware-sof-signed os-prober cryptsetup cryptsetup-initramfs timeshift"
 [ "$VARIANTE" = pi ] && PC="linux-raspi linux-firmware-raspi flash-kernel cloud-guest-utils"
 # conseillés par d'autres paquets, donc absents d'une image construite sans les « recommandés » : son sans craquement (rtkit), téléphones en USB, imprimantes, clés 4G et ADSL, vidéos du navigateur, BIOS, réglages des portables, équations
-OUBLIS="rtkit libmtp-runtime usbmuxd system-config-printer-udev cups-pk-helper avahi-utils ppp gstreamer1.0-gl gstreamer1.0-x systemd-hwe-hwdb linux-sysctl-defaults qt6-wayland libfuse2t64 printer-driver-escpr foomatic-db-compressed-ppds openprinting-ppds pipewire-libcamera libcamera-ipa"
+OUBLIS="rtkit libmtp-runtime usbmuxd system-config-printer-udev cups-pk-helper avahi-utils ppp gstreamer1.0-gl gstreamer1.0-x systemd-hwe-hwdb linux-sysctl-defaults qt6-wayland libfuse2t64 printer-driver-escpr foomatic-db-compressed-ppds openprinting-ppds pipewire-libcamera libcamera-ipa wsdd"
 [ "$VARIANTE" = pi ] || OUBLIS="$OUBLIS fwupd-signed"; [ "$VARIANTE" = legere ] || OUBLIS="$OUBLIS libreoffice-math"
 LANGUES=$(for c in es ar de it pt nl pl tr; do printf "language-pack-%s language-pack-gnome-%s " $c $c; done)
 VOL=""; [ "$BASE" = noble ] || VOL="labwc xfce-polkit xwayland grim slurp wl-clipboard wtype wlr-randr gtklock swayidle wf-recorder wayvnc xdg-desktop-portal-wlr gir1.2-gtklayershell-0.1 python3-pywayland gir1.2-ayatanaappindicator3-0.1"          # L'envol
@@ -156,11 +156,15 @@ if [ "$VARIANTE" = complete ]; then
   printf '[Desktop Entry]\nType=Application\nName=Le cerveau\nName[en]=The Brain\nComment=Une IA sur ton ordinateur, sans Internet\nExec=/usr/local/bin/djet-cerveau %%f\nIcon=applications-science\nCategories=Utility;Office;\n' > "$R/usr/share/applications/djet-cerveau.desktop"
 fi
 # KDE Connect à travers le pare-feu, sur le réseau local seulement
+# 3702 : les PC Windows du réseau, dans le gestionnaire de fichiers
 # 1714-1764 : Télépathie ; 22000 et 21027 : La nuée ; 8910 et 8911 : Galaxie, vers la télé
-for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for x in tcp:1714:1764 udp:1714:1764 tcp:22000 udp:22000 udp:21027 tcp:8910 udp:8911; do pr=${x%%:*}; po=${x#*:}
+for n in "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"; do for x in tcp:1714:1764 udp:1714:1764 tcp:22000 udp:22000 udp:21027 tcp:8910 udp:8911 udp:3702; do pr=${x%%:*}; po=${x#*:}
   L="### tuple ### allow $pr $po 0.0.0.0/0 any $n in"; case $po in *:*) M="-m multiport --dports $po" ;; *) M="--dport $po" ;; esac
   grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p $pr $M -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"
-done; done
+done
+  L="### tuple ### allow udp 32768:60999 0.0.0.0/0 3702 $n in"          # leurs réponses, qui reviennent sur un port au hasard
+  grep -qF "$L" "$R/etc/ufw/user.rules" || sed -i "s|^### RULES ###|### RULES ###\n\n$L\n-A ufw-user-input -p udp -m multiport --dports 32768:60999 -m multiport --sports 3702 -s $n -j ACCEPT|" "$R/etc/ufw/user.rules"
+done
 install -m644 files/org.djetos.admin.policy "$R/usr/share/polkit-1/actions/"
 mkdir -p "$R/usr/share/applications" "$R/etc/xdg/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Bienvenue dans DjetOS\nName[en]=Welcome to DjetOS\nName[es]=Bienvenido a DjetOS\nName[ar]=مرحبًا بك في DjetOS\nComment=Logiciels, mode jeu, sauvegarde\nExec=/usr/local/bin/djet-accueil\nIcon=/usr/share/djetos/logo.png\nCategories=Settings;System;\n' > "$R/usr/share/applications/djet-accueil.desktop"
@@ -687,6 +691,11 @@ update-alternatives --install /usr/share/plymouth/themes/default.plymouth defaul
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/djetos/djetos.plymouth
 update-initramfs -u
 fi
+# l'inventaire des lecteurs audio et vidéo, fait d'avance : sur un disque lent, la première musique attendait dix secondes. Ce qui dépend de la carte graphique ou d'une caméra reste à découvrir sur place
+I=/tmp/inventaire; mkdir -p $I; G=$(echo /usr/lib/*/gstreamer-1.0); mkdir -p $I/apart
+for p in nvcodec qsv va msdk vulkan v4l2codecs video4linux2 kms decklink uvcgadget uvch264 opengl; do [ ! -e $G/libgst$p.so ] || mv $G/libgst$p.so $I/apart/; done
+HOME=$I python3 -c 'import gi; gi.require_version("Gst", "1.0"); from gi.repository import Gst; Gst.init(None)' >/dev/null 2>&1 || true
+mv $I/apart/* $G/; mkdir -p /etc/skel/.cache; rm -rf /etc/skel/.cache/gstreamer-1.0; [ ! -d $I/.cache/gstreamer-1.0 ] || mv $I/.cache/gstreamer-1.0 /etc/skel/.cache/; chmod 700 /etc/skel/.cache; chmod -R a+rX /etc/skel/.cache/gstreamer-1.0 2>/dev/null || true; rm -rf /tmp/inventaire
 apt-get clean
 if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
   appstreamcli refresh --force || true

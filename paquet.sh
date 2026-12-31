@@ -16,7 +16,7 @@ Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
 Section: misc
 Priority: optional
 Depends: $(tr '\n' ' ' < dependances.txt | sed 's/ *$//; s/ /, /g')
-Recommends: xfce-polkit, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Recommends: xfce-polkit, wsdd, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
 Homepage: https://github.com/DjetDZ/DjetOS
 Description: Outils et identité de DjetOS
  Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.
@@ -36,6 +36,9 @@ mkdir -p /var/lib/djetos; H=/var/lib/djetos/histoire
 [ -e $H ] || [ -z "$2" ] || printf '%s\t%s\n' "$(stat -c %Y /var/lib/djetos-premier 2>/dev/null || date +%s)" "$2" > $H
 [ "$(tail -n1 $H 2>/dev/null | cut -f2)" = "$V" ] || printf '%s\t%s\n' "$(date +%s)" "$V" >> $H
 [ -e /sys/kernel/security/apparmor ] && apparmor_parser -r /etc/apparmor.d/djetos-bulle /etc/apparmor.d/djetos-appimage 2>/dev/null || true
+if [ -n "$2" ] && dpkg --compare-versions "$2" lt 18.5.11 && command -v ufw >/dev/null; then          # voir les PC Windows du réseau de la maison
+  for n in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do ufw allow proto udp from $n to any port 3702 >/dev/null 2>&1 || true; ufw allow proto udp from $n port 3702 to any port 32768:60999 >/dev/null 2>&1 || true; done
+fi
 mkdir -p /etc/systemd/user/default.target.wants; ln -sf ../djet-nuee.service /etc/systemd/user/default.target.wants/
 for t in /etc/systemd/user/djet-*.timer; do mkdir -p /etc/systemd/user/timers.target.wants; ln -sf "../$(basename "$t")" /etc/systemd/user/timers.target.wants/; done
 if [ -d /run/systemd/system ]; then
