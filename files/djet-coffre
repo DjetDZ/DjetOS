@@ -8,6 +8,7 @@ djet-coffre fermer"""
 import os, re, subprocess, sys, tempfile
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 H = os.path.expanduser("~"); DOSSIER = f"{H}/.local/share/djetos/coffre"; OUVERT = f"{H}/" + tr("Coffre-fort"); INACTIF = "20m"
 class Erreur(Exception): pass
 def run(c, entree=None):
@@ -169,7 +170,7 @@ class Fen(Gtk.Window):
             if a.get_text() != c.get_text(): return self.rate(tr("Les deux mots de passe sont différents."))
             x, m = k.get_text(), a.get_text(); self.fait(lambda: changer(x, m), self.page)
         self.bouton("Changer le mot de passe", go, True, l); self.bouton("Retour", self.page, ligne=l); self.b.show_all()
-p = Gtk.CssProvider(); p.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

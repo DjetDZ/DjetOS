@@ -7,6 +7,7 @@ djet-plume --dire [JOURS]        le dit à voix haute"""
 import datetime as D, os, subprocess, sys
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
+import djet_teintes as teintes
 import djet_agenda as A
 from djet_dates import Incompris, lire
 from djet_langue import JOURS as J, MOIS as M, date_dite, grand, LD as L
@@ -144,6 +145,6 @@ def prochain(n):
         try: d = n.replace(year=a)
         except ValueError: d = D.date(a, 3, 1)
         if d >= t: return d
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen(); Gtk.main()

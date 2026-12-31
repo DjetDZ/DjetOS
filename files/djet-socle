@@ -8,6 +8,7 @@ djet-socle --passer     appelé au redémarrage, hors session"""
 import glob, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 SUITE = {"noble": ("resolute", "26.04", "3.14")}   # base installée → base suivante, son numéro, son Python
 D = "/var/lib/djetos/socle"; SOURCES = "/etc/apt/sources.list.d/ubuntu.sources"; LIEN = "/system-update"; ETAT = f"{D}/etat.json"
 APT = ["-o", "Dir::Etc::sourcelist=/dev/null", "-o", f"Dir::Etc::sourceparts={D}/sources", "-o", f"Dir::State::lists={D}/listes", "-o", f"Dir::Cache::archives={D}/paquets", "-o", "Dir::Cache::pkgcache=", "-o", "Dir::Cache::srcpkgcache=",
@@ -167,7 +168,7 @@ class Fen(Gtk.Window):
             e = p.stderr.read().strip(); c = p.wait(); GLib.idle_add(lambda: (apres() if apres and c == 0 else self.page("" if c == 0 else tr(e) if e and c == 1 else tr("Rien n'a été changé."))) and False)
         threading.Thread(target=t, daemon=True).start()
     def go(self): self.admin("armer", lambda: subprocess.run(["systemctl", "reboot"]))
-p = Gtk.CssProvider(); p.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

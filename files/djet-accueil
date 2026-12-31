@@ -3,6 +3,7 @@
 import os, subprocess, sys, threading
 import sys as _s; _s.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
@@ -280,8 +281,8 @@ class Accueil(Gtk.Window):
             f = os.path.join(self.sortie("xdg-user-dir", "DESKTOP"), "bilan-materiel.txt")
             if os.path.exists(f): subprocess.Popen(["mousepad", f])
 
-style = Gtk.CssProvider(); style.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre
+style = Gtk.CssProvider(); style.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 Accueil().show_all()
 Gtk.main()

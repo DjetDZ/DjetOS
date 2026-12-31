@@ -6,6 +6,7 @@ djet-nuee --servir       lancé par la session"""
 import http.client, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 H = os.path.expanduser("~"); D = f"{H}/.local/share/djetos/nuee"; ACTIF = f"{H}/.config/djetos-nuee"; DOSSIER = f"{H}/" + tr("Nuée"); ID = "djetos-nuee"
 class Erreur(Exception): pass
 def conf():
@@ -144,6 +145,6 @@ class Fen(Gtk.Window):
         self.base("Entrer un code", "Le code de l'autre appareil : 8 groupes de 7 signes. Il est dans La nuée, « Relier un téléphone », ou dans l'application du téléphone."); e = Gtk.Entry(width_chars=66); self.b.add(e); self.b.add(self.etat); l = Gtk.Box(spacing=8); self.b.add(l)
         def go(): k = e.get_text().strip().upper(); self.fond(lambda: ajouter(k), self.page)
         self.bouton("Relier", go, True, l); self.bouton("Retour", self.page, l=l); self.b.show_all()
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

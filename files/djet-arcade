@@ -85,18 +85,18 @@ class Arcade(Fen):
     def dessine(self, w, c):
         if not self.vus: return
         import math
-        l, h = w.get_allocated_width(), w.get_allocated_height(); k = min(l / 620, h / 300); c.translate((l - 620 * k) / 2, (h - 300 * k) / 2); c.scale(k, k); clair = lambda on: c.set_source_rgba(.13, .83, .93, 1) if on else c.set_source_rgba(1, 1, 1, .16)
+        l, h = w.get_allocated_width(), w.get_allocated_height(); k = min(l / 620, h / 300); c.translate((l - 620 * k) / 2, (h - 300 * k) / 2); c.scale(k, k); clair = lambda on: c.set_source_rgba(*teintes.rvb(.13, .83, .93, 1)) if on else c.set_source_rgba(*teintes.rvb(1, 1, 1, .16))
         def rond(x, y, r, on, t=""):
             clair(on); c.new_path(); c.arc(x, y, r, 0, 7); c.fill()
             if t: c.set_source_rgb(*((.04, .06, .19) if on else (.9, .92, 1))); c.set_font_size(15); e = c.text_extents(t); c.move_to(x - e.width / 2 - e.x_bearing, y + 5); c.show_text(t); c.new_path()
-        c.set_source_rgba(1, 1, 1, .06); c.move_to(150, 60); c.line_to(470, 60); c.curve_to(570, 60, 600, 250, 560, 280); c.curve_to(510, 300, 470, 210, 420, 205); c.line_to(200, 205); c.curve_to(150, 210, 110, 300, 60, 280); c.curve_to(20, 250, 50, 60, 150, 60); c.fill(); A = self.axes; B = self.boutons
+        c.set_source_rgba(*teintes.rvb(1, 1, 1, .06)); c.move_to(150, 60); c.line_to(470, 60); c.curve_to(570, 60, 600, 250, 560, 280); c.curve_to(510, 300, 470, 210, 420, 205); c.line_to(200, 205); c.curve_to(150, 210, 110, 300, 60, 280); c.curve_to(20, 250, 50, 60, 150, 60); c.fill(); A = self.axes; B = self.boutons
         for n, t, x, y in ((0, "A", 470, 155), (1, "B", 500, 125), (2, "X", 440, 125), (3, "Y", 470, 95)): rond(x, y, 15, n in B, t)
         for n, x in ((6, 275), (8, 310), (7, 345)): rond(x, 115, 9, n in B)
-        for n, ax, x in ((4, 2, 150), (5, 5, 470)): clair(n in B); c.rectangle(x - 40, 44, 80, 12); c.fill(); g = (A.get(ax, -1) + 1) / 2; c.set_source_rgba(1, 1, 1, .1); c.rectangle(x - 40, 26, 80, 12); c.fill(); clair(True); c.rectangle(x - 40, 26, 80 * max(0, min(1, g)), 12); c.fill()
-        for (ax, ay), n, x, y in (((0, 1), 9, 150, 120), ((3, 4), 10, 390, 180)): c.set_source_rgba(1, 1, 1, .1); c.arc(x, y, 34, 0, 7); c.fill(); rond(x + A.get(ax, 0) * 18, y + A.get(ay, 0) * 18, 18, n in B or abs(A.get(ax, 0)) > .2 or abs(A.get(ay, 0)) > .2)
+        for n, ax, x in ((4, 2, 150), (5, 5, 470)): clair(n in B); c.rectangle(x - 40, 44, 80, 12); c.fill(); g = (A.get(ax, -1) + 1) / 2; c.set_source_rgba(*teintes.rvb(1, 1, 1, .1)); c.rectangle(x - 40, 26, 80, 12); c.fill(); clair(True); c.rectangle(x - 40, 26, 80 * max(0, min(1, g)), 12); c.fill()
+        for (ax, ay), n, x, y in (((0, 1), 9, 150, 120), ((3, 4), 10, 390, 180)): c.set_source_rgba(*teintes.rvb(1, 1, 1, .1)); c.arc(x, y, 34, 0, 7); c.fill(); rond(x + A.get(ax, 0) * 18, y + A.get(ay, 0) * 18, 18, n in B or abs(A.get(ax, 0)) > .2 or abs(A.get(ay, 0)) > .2)
         for dx, dy, on in ((-1, 0, A.get(6, 0) < -.5), (1, 0, A.get(6, 0) > .5), (0, -1, A.get(7, 0) < -.5), (0, 1, A.get(7, 0) > .5)): clair(on); c.rectangle(230 + dx * 20 - 9, 180 + dy * 20 - 9, 18, 18); c.fill()
         X = [n for n in sorted(B) if n > 10]
-        if X: c.set_source_rgb(.13, .83, .93); c.set_font_size(15); c.move_to(250, 285); c.show_text(tr("Boutons : ") + ", ".join(map(str, X)))
+        if X: c.set_source_rgb(*teintes.rvb(.13, .83, .93)); c.set_font_size(15); c.move_to(250, 285); c.show_text(tr("Boutons : ") + ", ".join(map(str, X)))
     # --- options
     def options(self):
         b = self.onglet("options", "Options"); d = J.lire(); b.add(self.lab("Pendant une partie", "section")); b.add(self.lab("Le mode jeu s'allume tout seul et s'éteint à la fin : pas de notification, performances au maximum."))

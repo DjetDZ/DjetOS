@@ -6,6 +6,7 @@ djet-passeur --prendre DOSSIER NOM   reprend tout pour l'utilisateur Windows NOM
 import glob, html, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, threading
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 H = os.path.expanduser("~")
 CLASSES = [("Documents", "DOCUMENTS", "Documents"), ("Desktop", "DESKTOP", "Bureau"), ("Pictures", "PICTURES", "Images"), ("Music", "MUSIC", "Musique"), ("Videos", "VIDEOS", "Vidéos"), ("Downloads", "DOWNLOAD", "Téléchargements")]
 EXCLUS = ["desktop.ini", "Thumbs.db", "*.lnk", "*.url", "~$*", "*.tmp", "My Music", "My Pictures", "My Videos", "Ma musique", "Mes images", "Mes vidéos"]
@@ -207,6 +208,6 @@ class Fen(Gtk.Window):
         if r[0]: self.b.add(self.lab(tr("{0} fichiers illisibles n'ont pas pu être copiés.").replace("{0}", str(r[0])), "alerte"))
         if r[1]: self.b.add(self.lab(tr("Tes favoris sont dans ") + r[1].replace(H, "~") + tr(". Pour les retrouver dans le navigateur : menu, Importer et exporter, Importer les favoris.")))
         self.bouton("Fermer", self.destroy, True); self.b.show_all(); self.resize(600, 1)
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

@@ -6,6 +6,7 @@ djet-sauvegarde --copier DOSSIER | --recuperer DOSSIER"""
 import json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 H = os.path.expanduser("~"); CONF = f"{H}/.config/djetos-sauvegarde.json"; NOM = "Sauvegarde DjetOS"; COFFRE = f"{H}/.local/share/djetos/coffre"
 def dossiers():
     vus = []
@@ -93,7 +94,7 @@ class Fen(Gtk.Window):
             GLib.idle_add(self.fin, r)
         threading.Thread(target=t, daemon=True).start()
     def fin(self, r): self.etat.set_text(r); self.b1.set_sensitive(True); self.b2.set_sensitive(True)
-p = Gtk.CssProvider(); p.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

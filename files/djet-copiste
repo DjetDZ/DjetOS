@@ -7,6 +7,7 @@ djet-copiste --dicter            dictée là où se trouve le curseur (Windows +
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
+import djet_teintes as teintes
 LG = {"fr": "fra", "en": "eng", "es": "spa", "ar": "ara", "de": "deu", "it": "ita", "pt": "por", "nl": "nld", "pl": "pol", "tr": "tur"}; LANGUE = CODE if CODE in LG else "en"
 class Erreur(Exception): pass
 def langues():
@@ -197,7 +198,7 @@ class Fen(Gtk.Window):
             GLib.idle_add(lambda: ((self.t.begin_user_action(), self.t.set_text(c), self.etat.set_text(tr("Corrigé par le cerveau. Vérifie : il peut se tromper."))) if c and not r.returncode else self.etat.set_text(tr("Je n'ai pas pu répondre. Réessaie avec une question plus courte."))) and False)
         threading.Thread(target=f, daemon=True).start()
     def quitte(self, *_): self.m and self.m.stop(); self.lecture and self.lecture.poll() is None and self.lecture.terminate(); Gtk.main_quit()
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 if a == ["--dicter"]:
     if manque(LANGUE): subprocess.Popen(["djet-ecoute"]); sys.exit()

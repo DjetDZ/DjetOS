@@ -262,7 +262,7 @@ class Fenetre(Fen):
             for m, t in A[:5]: r = Gtk.Box(spacing=8); w = self.lab(m, "secret", brut=True); self.gauche_droite(w); w.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR); r.pack_start(w, True, True, 0); w.set_selectable(True); r.add(self.lab(date_dite(D.datetime.fromtimestamp(t), jour=False, annee=True), "petit", brut=True)); g.add(r)
         f["modif"] and z.add(self.lab(tr("Modifié le {d}").format(d=date_dite(D.datetime.fromtimestamp(f["modif"]), jour=False, annee=True)), "petit", brut=True)); z.show_all()
     def cadran(self, w, x, o):
-        r = K.code(o)[1] / o["duree"]; x.set_line_width(4); x.set_source_rgba(1, 1, 1, .12); x.arc(17, 17, 13, 0, 6.2832); x.stroke(); x.set_source_rgb(*((.98, .75, .14) if r < .2 else (.49, .83, .99))); x.arc(17, 17, 13, -1.5708, -1.5708 + 6.2832 * r); x.stroke()
+        r = K.code(o)[1] / o["duree"]; x.set_line_width(4); x.set_source_rgba(*teintes.rvb(1, 1, 1, .12)); x.arc(17, 17, 13, 0, 6.2832); x.stroke(); x.set_source_rgb(*((.98, .75, .14) if r < .2 else (.49, .83, .99))); x.arc(17, 17, 13, -1.5708, -1.5708 + 6.2832 * r); x.stroke()
     def tictac(self):
         for o, l, a in getattr(self, "codes", []):
             c, r = K.code(o); m = len(c) // 2; l.set_text(c if o["steam"] else c[:m] + " " + c[m:]); (l.get_style_context().add_class if r < o["duree"] * .2 else l.get_style_context().remove_class)("fin"); a.queue_draw()

@@ -57,7 +57,7 @@ def acces(nom):
         regle("xsettings", "/Net/ThemeName", "string", "HighContrast"); regle("xsettings", "/Net/IconThemeName", "string", "HighContrast")
         regle("xsettings", "/Xft/DPI", "int", 132); regle("xsettings", "/Gtk/CursorThemeSize", "int", 48)
     else:
-        regle("xsettings", "/Xft/DPI", "int", -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 24); theme("sombre")
+        regle("xsettings", "/Xft/DPI", "int", -1); regle("xsettings", "/Gtk/CursorThemeSize", "int", 24); theme("clair" if "Clair" in run("xfconf-query", "-c", "xfwm4", "-p", "/general/theme").stdout else "sombre")          # le cadre des fenêtres, lui, n'a pas changé : il dit le thème d'avant
 def neuf():
     """la police et les cadres de l'habillage Horizon ; ce que tu as changé toi-même reste comme tu l'as mis"""
     lu = lambda canal, p: run("xfconf-query", "-c", canal, "-p", p).stdout.strip()

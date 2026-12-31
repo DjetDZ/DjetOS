@@ -137,7 +137,7 @@ class Gardien:
         s.tout()
 def garde():
     if appelle("rien") is not None: return
-    couleurs(CSS3)
+    couleurs(CSS3, True)
     if VOL: import djet_orchestre_vol as W; g = W.Gardien(W.Chef(), session)
     else: g = Gardien(Chef())
     def recoit(_c, _q, _o, _i, _m, p, r): L = p.unpack()[0]; r.return_value(GLib.Variant("(b)", (True,))) if L[:1] in (["vue"], ["choix"]) else None; v = g.fais(L); L[:1] in (["vue"], ["choix"]) or r.return_value(GLib.Variant("(b)", (bool(v),)))

@@ -24,7 +24,7 @@ if a[:1] and a[0] in ACTIONS:
     # pas de gardien (PC léger) : on fait le travail soi-même
     if a[0] == "--seules": c = G.Chef(); q = c.activites()[c.ici()]; q["seules"] = a[1:] == ["on"] or a[1:] != ["off"] and not q["seules"]; c.enregistre(False); O.utile() and reveille(); r = True
     else:
-        G.couleurs(G.CSS3); c = G.Chef(); c.activites()
+        G.couleurs(G.CSS3, True); c = G.Chef(); c.activites()
         if a[0] in ("--vue", "--choix"): v = G.Vue(c, lambda i, n=False: os.execvp("djet-orchestre", ["djet-orchestre", "--regle", str(i), *(["--neuve"] if n else [])])) if a[0] == "--vue" else G.Choix(c); v.connect("destroy", lambda *_: G.GLib.timeout_add(600, G.Gtk.main_quit)); v.montre(); G.Gtk.main(); r = True
         elif a[0] == "--va": i = O.trouve(" ".join(a[1:]), c.activites()); r = i is not None and (c.va(i), True)[1]
         else: c.range(a[1] if a[1:] and a[1] in O.FORMES else "auto") if a[0] == "--range" else c.defait(); r = True; G.GLib.timeout_add(600, G.Gtk.main_quit); G.Gtk.main()

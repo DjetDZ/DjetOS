@@ -7,6 +7,7 @@ import html, http.server, mimetypes, os, re, secrets, socket, subprocess, sys, t
 import xml.etree.ElementTree as X
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 WEB, SSDP = 8910, 8911   # ports ouverts au réseau local seulement
 AV = "urn:schemas-upnp-org:service:AVTransport:1"; RC = "urn:schemas-upnp-org:service:RenderingControl:1"
 class Erreur(Exception): pass
@@ -181,6 +182,6 @@ class Fen(Gtk.Window):
             except Erreur: pass
             self.tele.ferme()
         Gtk.main_quit()
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

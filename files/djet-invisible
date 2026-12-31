@@ -7,6 +7,7 @@ djet-invisible nettoyer FICHIER…        copie sans infos cachées (lieu, appar
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 F = {"dns": "/etc/systemd/resolved.conf.d/djetos-invisible.conf", "traces": "/etc/NetworkManager/conf.d/60-djetos-invisible.conf"}
 T = {"dns": """# Quad9, fondation suisse à but non lucratif. Chiffré dès que le réseau le permet : un portail de gare ou d'hôtel marche encore.
 [Resolve]
@@ -148,7 +149,7 @@ class Fen(Gtk.Window):
     def nettoie(self):
         f = self.choisir("Fichiers à nettoyer", True)
         if f: self.fond(lambda: nettoyer(f), lambda r: tr("Copie créée à côté de l'original : ") + ", ".join(map(os.path.basename, r)))
-p = Gtk.CssProvider(); p.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

@@ -40,11 +40,11 @@ class Econome(Fen):
         else: self.gros.set_text(tr("Ce PC est branché en permanence")); self.sous.set_text(tr("Le premier relevé arrive dans une minute.") if self.c["suivre"] else "")
         D_ = {"batterie": "Mesuré par la batterie", "prise": "Mesuré par ta prise connectée", "compteur": "Mesuré par la carte mère, écran non compris", "processeur": "Estimé : le processeur est mesuré, le reste est une moyenne"}; self.petit.set_text(((rempli("{w} watts", w=fr(w)) + " · " if b else "") + tr(D_[src])) if w and src in D_ else ""); self.cadran.queue_draw()
     def dessine(self, cr, L, H):
-        r = min(L, H) / 2 - 11; b = self.pile; br = E.branche(); w = (self.v or {}).get("watts"); p = b["pct"] / 100 if b and b["pct"] is not None else min(1, (w or 0) / 250); cr.translate(L / 2, H / 2); cr.set_line_width(14); cr.set_line_cap(1); cr.set_source_rgba(1, 1, 1, .09); cr.arc(0, 0, r, 0, 7); cr.stroke(); c = (.13, .83, .93) if not b else (.29, .87, .50) if p > .5 or br else (.98, .75, .14) if p > .2 else (.98, .44, .52); cr.set_source_rgb(*c)
+        r = min(L, H) / 2 - 11; b = self.pile; br = E.branche(); w = (self.v or {}).get("watts"); p = b["pct"] / 100 if b and b["pct"] is not None else min(1, (w or 0) / 250); cr.translate(L / 2, H / 2); cr.set_line_width(14); cr.set_line_cap(1); cr.set_source_rgba(*teintes.rvb(1, 1, 1, .09)); cr.arc(0, 0, r, 0, 7); cr.stroke(); c = (.13, .83, .93) if not b else (.29, .87, .50) if p > .5 or br else (.98, .75, .14) if p > .2 else (.98, .44, .52); cr.set_source_rgb(*teintes.rvb(*c))
         if p > .005: cr.arc(0, 0, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * p); cr.stroke()
         l = (self.c["tenir"] - time.time()) if b and self.c["tenir"] > time.time() and not br else 0; v = (self.v or {}).get("reste")
-        if l and v: a = -math.pi / 2 + 2 * math.pi * max(0, p - (p - .04) * l / v) if v > l else -math.pi / 2; cr.set_source_rgba(1, 1, 1, .9); cr.arc(r * math.cos(a), r * math.sin(a), 4, 0, 7); cr.fill()          # ce qu'il restera à l'heure dite
-        cr.set_source_rgba(.9, .92, 1, .95)
+        if l and v: a = -math.pi / 2 + 2 * math.pi * max(0, p - (p - .04) * l / v) if v > l else -math.pi / 2; cr.set_source_rgba(*teintes.rvb(1, 1, 1, .9)); cr.arc(r * math.cos(a), r * math.sin(a), 4, 0, 7); cr.fill()          # ce qu'il restera à l'heure dite
+        cr.set_source_rgba(*teintes.rvb(.9, .92, 1, .95))
         if br or not b: P = ((3, -34), (-17, 5), (-3, 5), (-6, 34), (17, -7), (3, -7)); cr.move_to(*P[0]); [cr.line_to(*q) for q in P[1:]]; cr.close_path(); cr.set_line_width(4); cr.set_line_join(1); cr.stroke_preserve(); cr.fill()
         else: cr.set_line_width(4); cr.rectangle(-17, -26, 34, 56); cr.stroke(); cr.rectangle(-7, -35, 14, 6); cr.fill(); cr.rectangle(-11, 24 - 44 * p, 22, 44 * p); cr.fill()
     def tenir(self, z):
@@ -77,7 +77,7 @@ class Econome(Fen):
         for i, (n, s) in enumerate(L):
             if s / T < .02: break
             nom, ic = self.appli(n); im = Gtk.Image.new_from_gicon(ic or Gio.ThemedIcon.new("computer" if n in ("systeme", "bureau") else "application-x-executable"), Gtk.IconSize.LARGE_TOOLBAR); im.set_pixel_size(24); g.attach(im, 0, i, 1, 1); l = self.lab(nom, None, True); l.set_line_wrap(False); l.set_ellipsize(Pango.EllipsizeMode.END); l.set_width_chars(20); l.set_max_width_chars(20); g.attach(l, 1, i, 1, 1); p = s / T
-            def barre(cr, W, h, p=p, max_=L[0][1] / T): rtl = self.get_direction() == Gtk.TextDirection.RTL; x = max(5, W * p / max_); cr.set_source_rgba(.29, .87, .50, .75); cr.rectangle(W - x if rtl else 0, h / 2 - 5, x, 10); cr.fill()
+            def barre(cr, W, h, p=p, max_=L[0][1] / T): rtl = self.get_direction() == Gtk.TextDirection.RTL; x = max(5, W * p / max_); cr.set_source_rgba(*teintes.rvb(.29, .87, .50, .75)); cr.rectangle(W - x if rtl else 0, h / 2 - 5, x, 10); cr.fill()
             d = tracer(barre); d.set_hexpand(True); d.set_size_request(-1, 18); g.attach(d, 2, i, 1, 1); g.attach(self.lab(f"{round(100 * p)} %", "petit", True, 1), 3, i, 1, 1)
     # --- les journées
     def page_jours(self):
@@ -100,21 +100,21 @@ class Econome(Fen):
         z.show_all()
     def niveau(self, cr, L, H, P):
         t1 = time.time(); t0 = t1 - 86400; H -= 16; X = lambda t: (t - t0) / 86400 * L; Y = lambda p: 24 + (H - 24) * (1 - p / 100); cr.set_font_size(10)
-        for p in (0, 50, 100): cr.set_source_rgba(1, 1, 1, .12); cr.set_line_width(1); cr.move_to(0, Y(p)); cr.line_to(L, Y(p)); cr.stroke(); cr.set_source_rgba(.9, .92, 1, .6); cr.move_to(2, Y(p) + (11 if p else -3)); cr.show_text(f"{p} %")
+        for p in (0, 50, 100): cr.set_source_rgba(*teintes.rvb(1, 1, 1, .12)); cr.set_line_width(1); cr.move_to(0, Y(p)); cr.line_to(L, Y(p)); cr.stroke(); cr.set_source_rgba(*teintes.rvb(.9, .92, 1, .6)); cr.move_to(2, Y(p) + (11 if p else -3)); cr.show_text(f"{p} %")
         d = D.datetime.fromtimestamp(t0).replace(minute=0, second=0, microsecond=0)
         for i in range(1, 25):
             q = d + D.timedelta(hours=i)
-            if q.hour % 6 == 0: x = X(q.timestamp()); cr.set_source_rgba(.9, .92, 1, .6); cr.move_to(x - 13, H + 13); cr.show_text(q.strftime("%H:%M")); cr.set_source_rgba(1, 1, 1, .10); cr.move_to(x, 24); cr.line_to(x, H); cr.stroke()
+            if q.hour % 6 == 0: x = X(q.timestamp()); cr.set_source_rgba(*teintes.rvb(.9, .92, 1, .6)); cr.move_to(x - 13, H + 13); cr.show_text(q.strftime("%H:%M")); cr.set_source_rgba(*teintes.rvb(1, 1, 1, .10)); cr.move_to(x, 24); cr.line_to(x, H); cr.stroke()
         for a, b in zip(P, P[1:]):
             vide = b[0] - a[0] > 1500; c = (.13, .83, .93) if b[1] else (.29, .87, .50); xa, xb = X(a[0]), X(b[0])
-            if not vide: cr.set_source_rgba(*c, .20); cr.move_to(xa, Y(a[2])); cr.line_to(xb, Y(b[2])); cr.line_to(xb, H); cr.line_to(xa, H); cr.close_path(); cr.fill()
-            cr.set_source_rgba(*c, .35 if vide else 1); cr.set_dash([3, 4] if vide else []); cr.set_line_width(2.4); cr.move_to(xa, Y(a[2])); cr.line_to(xb, Y(b[2])); cr.stroke()
+            if not vide: cr.set_source_rgba(*teintes.rvb(*c, .20)); cr.move_to(xa, Y(a[2])); cr.line_to(xb, Y(b[2])); cr.line_to(xb, H); cr.line_to(xa, H); cr.close_path(); cr.fill()
+            cr.set_source_rgba(*teintes.rvb(*c, .35 if vide else 1)); cr.set_dash([3, 4] if vide else []); cr.set_line_width(2.4); cr.move_to(xa, Y(a[2])); cr.line_to(xb, Y(b[2])); cr.stroke()
         cr.set_dash([]); x = L - sum(cr.text_extents(tr(t)).x_advance + 32 for t in ("Sur batterie", "Branché")) + 12
-        for c, t in (((.29, .87, .50), tr("Sur batterie")), ((.13, .83, .93), tr("Branché"))): cr.set_source_rgb(*c); cr.rectangle(x, 3, 9, 9); cr.fill(); cr.set_source_rgba(.9, .92, 1, .8); cr.move_to(x + 13, 11); cr.show_text(t); x += cr.text_extents(t).x_advance + 32
+        for c, t in (((.29, .87, .50), tr("Sur batterie")), ((.13, .83, .93), tr("Branché"))): cr.set_source_rgb(*teintes.rvb(*c)); cr.rectangle(x, 3, 9, 9); cr.fill(); cr.set_source_rgba(*teintes.rvb(.9, .92, 1, .8)); cr.move_to(x + 13, 11); cr.show_text(t); x += cr.text_extents(t).x_advance + 32
     def barres(self, cr, W, H, L, K):
         e = W / len(L); l = min(38, e * .62); h = H - 34; m = max(K) or 1; cr.set_font_size(10)
         for i, (d, k) in enumerate(zip(L, K)):
-            x = i * e + (e - l) / 2; y = h * k / m; cr.set_source_rgba(.29, .87, .50, 1 if d == D.date.today() else .6); cr.rectangle(x, 18 + h - y, l, y); cr.fill(); cr.set_source_rgba(.9, .92, 1, .75)
+            x = i * e + (e - l) / 2; y = h * k / m; cr.set_source_rgba(.29, .87, .50, 1 if d == D.date.today() else .6); cr.rectangle(x, 18 + h - y, l, y); cr.fill(); cr.set_source_rgba(*teintes.rvb(.9, .92, 1, .75))
             for t, Y in ((f"{d.day}/{d.month}", H - 3), (fr(k, 2) if k >= .005 else "", 14 + h - y)): q = cr.text_extents(t); cr.move_to(x + (l - q.width) / 2, Y); cr.show_text(t)
     # --- les réglages
     def page_regl(self):

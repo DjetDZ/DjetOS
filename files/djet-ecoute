@@ -6,6 +6,7 @@ djet-ecoute --phrase TEXTE   dit ce qui serait fait"""
 import difflib, os, re, subprocess, sys, threading, time, unicodedata, wave
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, CODE
+import djet_teintes as teintes
 LANGUE = CODE if CODE in ("en", "es", "ar") else "fr" if CODE == "fr" else "en"
 CERVEAU = os.path.exists("/usr/lib/djetos/ia/llama-server") and any(os.path.exists(os.path.expanduser(d) + f"/{n}.gguf") for d in ("~/.local/share/djetos-ia", "/usr/share/djetos-ia") for n in ("petit", "grand"))
 def plat(t):
@@ -232,7 +233,7 @@ class Fen(Gtk.Window):
         if sur: return self.boutons(("Oui", lambda: (subprocess.Popen(cmd), self.destroy())), ("Annuler", self.destroy))
         if cmd: subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         GLib.timeout_add(2600, self.destroy)
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 f = Fen(); GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, lambda: f.destroy()); Gtk.main()
 f.p and f.p.poll() is None and f.p.terminate()

@@ -4,10 +4,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
 from djet_langue import tr, sens
+import djet_teintes as teintes
 sens(Gtk)
 CSS = b""".djet > scrolledwindow, .djet > scrolledwindow > viewport { background: transparent; border: none; } .djet { background: linear-gradient(168deg, #0d1233, #1b1c4a); } .djet label { color: #e6ebff; } .djet .petit { color: #aab4dc; } .djet .section { font-size: 15px; font-weight: bold; color: #22d3ee; } .djet .grand { font-size: 22px; font-weight: bold; } .djet .alerte { color: #fbbf24; } .djet .bien { color: #4ade80; } .djet .heure { color: #f472b6; font-weight: bold; } .carte { background: rgba(255,255,255,.055); border-radius: 12px; border: 1px solid rgba(160,180,255,.09); padding: 8px 12px; } .djet viewport, .djet scrolledwindow, .djet flowbox, .djet flowboxchild { background: transparent; } .djet entry.grand { font-size: 16px; padding: 8px 12px; } .djet progressbar trough { min-height: 8px; background: rgba(255,255,255,.08); border: none; border-radius: 4px; } .djet progressbar progress { min-height: 8px; background: linear-gradient(90deg, #22d3ee, #d946ef); border: none; border-radius: 4px; }"""
-def couleurs(plus=b""):
-    p = Gtk.CssProvider(); p.load_from_data(CSS + plus); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+def couleurs(plus=b"", voile=False):
+    if voile: teintes.MODE = "sombre"          # un écran posé sur le bureau garde son fond de nuit
+    p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS + plus)); teintes.pose(); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 ICONE = os.path.basename(sys.argv[0])
 def V(e=6): return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=e)
 def place():
@@ -49,4 +51,4 @@ class Fen(Gtk.Window):
             except Exception as x: r, e = None, x
             GLib.idle_add(lambda: (fini(r, e), False)[1])
         threading.Thread(target=t, daemon=True).start()
-def ouvrir(f, plus=b""): couleurs(plus); w = f(); w.show_all(); Gtk.main()
+def ouvrir(f, plus=b"", voile=False): couleurs(plus, voile); w = f(); w.show_all(); Gtk.main()

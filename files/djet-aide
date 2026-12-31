@@ -3,6 +3,7 @@
 import re, subprocess, sys, unicodedata
 import sys as _s; _s.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens, T, CODE
+import djet_teintes as teintes
 from djet_voix import dire
 # (titre, mots reconnus, explication, [(bouton, commande)], commande de diagnostic)
 A = "pkexec /usr/local/bin/djet-admin "
@@ -199,8 +200,8 @@ class Aide(Gtk.Window):
             p = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
             GLib.idle_add(self.etat.set_text, f"{tr(nom)} : " + (tr("c'est fait.") if p.returncode == 0 else tr("ça n'a pas marché. ") + (p.stderr.strip().splitlines() or [""])[-1][:140]))
         threading.Thread(target=t, daemon=True).start()
-p = Gtk.CssProvider(); p.load_from_data(CSS)
-Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")   # fenêtre toujours sombre
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS))
+teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 f = Aide()
 if "--dire" in sys.argv: f.lire.set_active(True); sys.argv.remove("--dire")

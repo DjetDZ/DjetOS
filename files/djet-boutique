@@ -4,6 +4,7 @@ djet-boutique | djet-boutique --cible CIBLE installer|enlever   (administrateur,
 import json, os, subprocess, sys, threading, unicodedata
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 CATALOGUE = json.load(open("/usr/share/djetos/boutique.json"))
 CIBLES = {a[3] for _, l in CATALOGUE for a in l}
 if len(sys.argv) == 4 and sys.argv[1] == "--cible":
@@ -75,6 +76,6 @@ class Fen(Gtk.Window):
                 if self.attente: self.travaille(*self.attente.pop(0))
             GLib.idle_add(f)
         threading.Thread(target=t, daemon=True).start()
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre"); Gtk.Settings.get_default().set_property("gtk-icon-theme-name", "Papirus-Dark")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose(); Gtk.Settings.get_default().set_property("gtk-icon-theme-name", "Papirus-Dark" if teintes.mode() == "sombre" else "Papirus")
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen().show_all(); Gtk.main()

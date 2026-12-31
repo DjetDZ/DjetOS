@@ -6,6 +6,7 @@ djet-telepathie FICHIER…           choisir à qui envoyer"""
 import os, subprocess, sys
 sys.path.insert(0, "/usr/share/djetos")
 from djet_langue import tr, sens
+import djet_teintes as teintes
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gio, GLib
@@ -103,6 +104,6 @@ class Fen(Gtk.Window):
         t = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() or ""; w = Gtk.Dialog(title=tr("Envoyer un lien…"), transient_for=self, modal=True); w.get_style_context().add_class("djet"); w.add_button(tr("Annuler"), 0); w.add_button(tr("Envoyer"), 1); w.set_default_response(1)
         e = Gtk.Entry(text=t.strip() if t.strip().startswith(("http://", "https://")) else "", activates_default=True, width_chars=44); g = w.get_content_area(); g.set_border_width(16); g.set_spacing(10); g.add(self.lab("La page s'ouvrira sur l'autre appareil :")); g.add(e); w.show_all(); r, u = w.run(), e.get_text().strip(); w.destroy()
         if r == 1 and u: u = u if u.startswith(("http://", "https://")) else "https://" + u; self.essai(lambda: envoyer(d, u), tr("Envoyé à ") + n)
-p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.Settings.get_default().set_property("gtk-theme-name", "DjetOS-Sombre")
+p = Gtk.CssProvider(); p.load_from_data(teintes.teint(CSS)); teintes.pose()
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
 Fen(a); Gtk.main()
