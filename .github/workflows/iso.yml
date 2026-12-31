@@ -46,7 +46,7 @@ jobs:
         run: /usr/bin/python3 tests/turbo.py --reseau
       - name: Le bazar en ligne, signature et fichiers
         if: always()
-        run: /usr/bin/python3 tests/bazar.py --reseau
+        run: sudo apt-get install -y -qq --no-install-recommends python3-gi python3-gi-cairo gir1.2-pango-1.0 python3-pil >/dev/null && /usr/bin/python3 tests/bazar.py --reseau
   android:
     name: Android pour de vrai
     runs-on: ubuntu-24.04

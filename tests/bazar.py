@@ -4,7 +4,8 @@ import base64, http.server, io, json, os, random, shutil, subprocess, sys, tempf
 T = tempfile.mkdtemp(); os.environ.update(HOME=T, GNUPGHOME=T + "/g", XDG_RUNTIME_DIR=T); ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.makedirs(T + "/g", mode=0o700); os.makedirs(T + "/s"); RESEAU = "--reseau" in sys.argv
 S_ = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("Q", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None, "__init__": lambda s, *a, **k: http.server.SimpleHTTPRequestHandler.__init__(s, *a, directory=T + "/s", **k)})); threading.Thread(target=S_.serve_forever, daemon=True).start()
 RESEAU or os.environ.update(DJET_BAZAR=f"http://127.0.0.1:{S_.server_port}", DJET_CLE=T + "/cle.gpg"); RESEAU and os.environ.setdefault("DJET_CLE", ICI + "/files/djetos-archive-keyring.gpg"); os.environ["no_proxy"] = "127.0.0.1"; sys.path[:0] = [ICI, ICI + "/files", ICI + "/bazar", "/usr/share/djetos"]; sys.argv = [sys.argv[0]]
-import djet_bazar as B, bazar as Z, creations as C, djet_rouages as R, djet_etincelle as E, djet_mentor as M, djet_orchestre as O, djet_affiche as A, djet_horizon as H
+import djet_bazar as B
+if not RESEAU: import bazar as Z, creations as C, djet_rouages as R, djet_etincelle as E, djet_mentor as M, djet_orchestre as O, djet_affiche as A, djet_horizon as H
 from PIL import Image
 nb = 0
 def ok(t, v): global nb; nb += 1; print(("OK   " if v else "NON  ") + t, flush=True); v or os._exit(1)
