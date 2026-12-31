@@ -1,0 +1,7 @@
+# Les AppImage : Ubuntu interdit aux programmes inconnus de créer leur propre espace isolé, et beaucoup (ceux faits avec Electron) refusent alors de s'ouvrir.
+# Ce profil ne rend que ce droit-là, aux seuls fichiers .AppImage du dossier personnel.
+abi <abi/4.0>,
+include <tunables/global>
+profile djetos-appimage /home/**.{AppImage,appimage} flags=(unconfined) {
+  userns,
+}

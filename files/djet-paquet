@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Un logiciel téléchargé sur un site (.deb, AppImage) : un double-clic l'explique, puis l'installe.
+djet-paquet FICHIER | djet-paquet --retirer CLE"""
+import os, subprocess, sys, threading
+sys.path.insert(0, "/usr/share/djetos")
+from djet_fen import *
+import djet_paquet as P
+SOUCIS = {"illisible": "Je n'arrive pas à lire ce fichier.", "abime": "Le fichier est abîmé ou incomplet. Télécharge-le de nouveau.", "inconnu": "Ce fichier n'est pas un logiciel que je sais installer."}
+def phrase(t, *x): return tr(t).format(*x)
+def poids(n): return f"{n / 1e9:.1f} {tr('Go')}" if n > 1e9 else f"{max(1, round(n / 1e6))} {tr('Mo')}"
+def t_(d): return d["titre"] or d["paquet"]
+class Paquet(Fen):
+    def __init__(self, a):
+        super().__init__("Installer un logiciel", 620, 300); self.f = a and os.path.abspath(a[0]); self.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and self.destroy()); GLib.idle_add(lambda: (self.debut(), False)[1])
+    def page(self, titre, *textes, boutons=()):
+        self.vide(self.b); self.b.add(self.lab(titre, "grand", True))
+        for t in textes: t and self.b.add(t if isinstance(t, Gtk.Widget) else self.lab(*t) if isinstance(t, tuple) else self.lab(t, None, True))
+        l = Gtk.Box(spacing=10); [self.bouton(n, g, l, i == 0) for i, (n, g) in enumerate(boutons)]; self.b.add(l); self.show_all()
+    def non(self, titre, t): self.page(tr(titre), t, boutons=(("Fermer", self.destroy),))
+    def debut(self):
+        if not self.f: return self.non("Installer un logiciel", tr("Double-clique sur un logiciel téléchargé (.deb ou .AppImage) : je te dis ce que c'est, puis je l'installe."))
+        try: g = P.genre(self.f)
+        except P.Souci as e: return self.non("Impossible d'ouvrir ce fichier", tr(SOUCIS[str(e)]))
+        if g == "deb": self.page(tr("Je regarde ce logiciel…"), Gtk.Spinner(active=True, halign=Gtk.Align.START)); self.fond(self.examine, self.montre)
+        elif g == "appimage": self.appimage()
+        else: self.non("Impossible d'ouvrir ce fichier", tr(SOUCIS["inconnu"]))
+    # --- .deb
+    def examine(self):
+        d = P.fiche(self.f)
+        if not P.convient(d): return d, None, "arch"
+        d["empreinte"] = P.empreinte(self.f)
+        try: return d, P.simule(self.f), None
+        except P.Souci as e: return d, None, str(e)
+    def montre(self, r, e):
+        if e: return self.non("Impossible d'ouvrir ce fichier", tr(SOUCIS.get(str(e), SOUCIS["abime"])))
+        d, s, pb = r; self.d = d; t = d["titre"] or d["paquet"]
+        if pb == "arch": return self.non("Impossible sur cet ordinateur", tr("Ce logiciel est fait pour un autre type de processeur. Cherche une autre version sur le site, ou dans la boutique."))
+        if d["etat"] == "pareil": return self.page(t, tr("Cette version est déjà installée."), boutons=(("Fermer", self.destroy), ("Réinstaller", self.installe)))
+        z = [phrase("Version {0}, publiée par {1}. {2} sur le disque.", d["version"], d["auteur"] or "?", poids(d["taille"]))]
+        if d["texte"]: x = self.lab(d["texte"][:400] + ("…" if len(d["texte"]) > 400 else ""), "petit", True); z.append(x)
+        if d["etat"] == "nouveau": z.append(phrase("Remplace la version {0}, déjà installée.", d["la"]))
+        if d["etat"] == "vieux": z.append((phrase("Attention : la version {0}, plus récente, est déjà installée.", d["la"]), "alerte", True))
+        if pb:
+            m = pb.partition(" ")[2]; z.append((phrase("Il lui manque « {0} », que DjetOS n'a pas : il est prévu pour un autre système.", m) if m else tr("Il lui manque des éléments que DjetOS n'a pas : il est prévu pour un autre système."), "alerte", True)); z.append(tr("Cherche-le plutôt dans la boutique : la version y est faite pour toi."))
+            return self.page(t, *z, boutons=(("Ouvrir la boutique", self.boutique), ("Fermer", self.destroy)))
+        a, o = s or ([], []); a = [x for x in a if x != d["paquet"]]
+        if a: z.append((phrase("{0} éléments dont il a besoin seront ajoutés.", len(a)) if len(a) > 1 else tr("Un élément dont il a besoin sera ajouté."), "petit", True))
+        if o: z.append((phrase("Attention : cela enlèverait {0}.", ", ".join(o[:6]) + ("…" if len(o) > 6 else "")), "alerte", True))
+        z.append((tr("Il aura tous les droits sur ton PC : ne continue que si tu l'as pris sur le site officiel. S'il est dans la boutique, prends-le plutôt là."), "petit", True)); self.page(t, *z, boutons=(("Installer", self.installe), ("Ouvrir la boutique", self.boutique), ("Annuler", self.destroy)))
+    def boutique(self): subprocess.Popen(["djet-boutique"], start_new_session=True); self.destroy()
+    def installe(self):
+        b = Gtk.ProgressBar(); e = self.lab("Quelques minutes selon ta connexion.", "petit"); self.page(tr("Installation en cours…"), b, e); p = GLib.timeout_add(120, lambda: (b.pulse(), True)[1])
+        def t():
+            q = subprocess.Popen(["pkexec", "/usr/local/bin/djet-paquet-poser", self.f, self.d["empreinte"]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            for l in q.stdout: GLib.idle_add(e.set_text, l.strip()[:70])
+            return q.wait()
+        def fini(c, x):
+            GLib.source_remove(p)
+            if c == 0: self.page(tr("C'est installé"), tr("Tu le trouveras dans le menu. Le fichier téléchargé ne sert plus."), boutons=(("Fermer", self.destroy), ("Mettre le fichier à la corbeille", self.corbeille)))
+            elif c in (126, 127): self.montre(self.examine(), None)
+            elif c == 3: self.non("L'installation n'a pas abouti", tr("Le fichier a changé pendant l'installation. Rouvre-le."))
+            elif c == 4: self.page(t_(self.d), tr("Il lui manque des éléments que DjetOS n'a pas : il est prévu pour un autre système."), tr("Cherche-le plutôt dans la boutique : la version y est faite pour toi."), boutons=(("Ouvrir la boutique", self.boutique), ("Fermer", self.destroy)))
+            else: self.non("L'installation n'a pas abouti", tr("Vérifie ta connexion Internet, puis réessaie."))
+        self.fond(t, fini)
+    def corbeille(self): subprocess.run(["gio", "trash", self.f]); self.destroy()
+    # --- AppImage
+    def appimage(self):
+        n = P.joli(self.f)
+        if not P.convient_elf(self.f): return self.non("Impossible sur cet ordinateur", tr("Ce logiciel est fait pour un autre type de processeur. Cherche une autre version sur le site, ou dans la boutique."))
+        self.page(n, phrase("Tout le logiciel tient dans ce fichier ({0}). Il s'ouvre sans rien installer.", poids(os.path.getsize(self.f))), tr("Ajoute-le au menu pour le retrouver : il sera rangé dans ton dossier Applications."), (tr("Il aura accès à tes fichiers. N'ouvre que les programmes dont tu connais la provenance."), "petit", True), boutons=(("Ajouter au menu", self.menu), ("Ouvrir une fois", self.une_fois), ("Annuler", self.destroy)))
+    def une_fois(self): P.ouvre(self.f); self.destroy()
+    def menu(self):
+        self.page(tr("Je le range…"), Gtk.Spinner(active=True, halign=Gtk.Align.START))
+        def fini(r, e):
+            if e: return self.non("L'installation n'a pas abouti", tr("Je n'arrive pas à lire ce fichier."))
+            self.page(r[0], tr("Il est dans le menu. Pour l'enlever, clic droit sur son nom dans le menu."), boutons=(("Ouvrir", lambda: (P.ouvre(f"{P.APPLIS}/{r[1]}.AppImage"), self.destroy())), ("Fermer", self.destroy)))
+        self.fond(lambda: P.ajoute(self.f), fini)
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["--retirer"] and len(a) == 2:
+        n = P.nom(a[1]); couleurs(); w = Fen("Installer un logiciel", 300, 100); n and w.sur(phrase("Désinstaller {0} ?", n), "Désinstaller") and P.retire(a[1]); sys.exit()
+    ouvrir(lambda: Paquet(a))

@@ -107,7 +107,7 @@ jobs:
           fi
           sudo umount rootfs/proc; sudo rm -f rootfs/tmp/pinceau.py rootfs/tmp/portrait.png; exit $r
       - name: Essayer Le bazar
-        run: sudo mkdir -p rootfs/tmp/t && sudo cp -r files tests bazar bazar.py rootfs/tmp/t/ && sudo chroot rootfs python3 /tmp/t/tests/bazar.py; r=$?; sudo rm -rf rootfs/tmp/t; exit $r
+        run: sudo mkdir -p rootfs/tmp/t && sudo cp -r files tests bazar bazar.py rootfs/tmp/t/ && sudo chroot rootfs python3 /tmp/t/tests/bazar.py && sudo chroot rootfs python3 /tmp/t/tests/paquet.py; r=$?; sudo rm -rf rootfs/tmp/t; exit $r
       - name: Essayer L'orchestre, avec de vraies fenêtres
         if: matrix.variante != 'pi'
         run: |

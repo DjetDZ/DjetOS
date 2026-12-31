@@ -53,7 +53,9 @@ class Chef:
         for i in range(d.get_n_monitors()): m = d.get_monitor(i); z = m.get_workarea(); k = m.get_scale_factor(); R.append((z.x * k, z.y * k, z.width * k, z.height * k))
         return R
     def ecran(s, w): x, y, l, h = s.boite(w); Z = s.zones(); return max(range(len(Z)), key=lambda i: max(0, min(x + l, Z[i][0] + Z[i][2]) - max(x, Z[i][0])) * max(0, min(y + h, Z[i][1] + Z[i][3]) - max(y, Z[i][1])))
-    def souple(s, w): return (w.is_maximized() or bool(w.get_actions() & Wnck.WindowActions.RESIZE)) and not s.x.minimum(w.get_xid())[1] and not w.is_fullscreen()
+    def souple(s, w):
+        """peut-on changer sa taille ? Demandé à la source : sur un PC chargé, Wnck a un temps de retard, et une fenêtre tout juste agrandie passait pour figée, donc oubliée"""
+        i = w.get_xid(); e = s.x.etat(i); return bool(e & {"MAXIMIZED_VERT", "MAXIMIZED_HORZ"} or s.x.a("_NET_WM_ACTION_RESIZE") in (s.x.prop(i, "_NET_WM_ALLOWED_ACTIONS") or [])) and not s.x.minimum(i)[1] and "FULLSCREEN" not in e
     def pose(s, w, b):
         i = w.get_xid(); w.is_minimized() and w.unminimize(s.heure()); Gdk.flush(); s.x.rapetisse(i); s.miennes[i] = (tuple(b), time.monotonic())
         m = s.x.minimum(i)[0]; z = s.zones()[s.ecran(w)] if m[0] > b[2] or m[1] > b[3] else None

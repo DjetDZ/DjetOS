@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; R=$PWD/rootfs; V=$(sed 's/-/~/' VERSION); P=$(mktemp -d); mkdir "$P/DEBIAN"; chmod 755 "$P"
 cp VERSION "$R/usr/share/djetos/version"
 (cd "$R"; for f in usr/local/bin/djet-* usr/share/djetos usr/share/keyrings/djetos-archive-keyring.gpg usr/share/polkit-1/actions/org.djetos.* usr/share/applications/djet-*.desktop usr/local/share/applications/*.desktop etc/xdg/autostart/djet*.desktop etc/xdg/mimeapps.list usr/share/mime/packages/djetos-*.xml etc/apt/apt.conf.d/52djetos usr/share/python-apt/templates/DjetOS.* \
-  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop usr/share/wayland-sessions/djetos-envol.desktop usr/share/locale-langpack/*/LC_MESSAGES/gtklock.mo usr/share/xfce4/backdrops/xubuntu-wallpaper.png etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
+  etc/systemd/system/djet-*.service etc/systemd/system/djet-*.timer usr/share/pam-configs/djetos-famille usr/share/xsessions/djetos-grand-ecran.desktop usr/share/wayland-sessions/djetos-envol.desktop usr/share/locale-langpack/*/LC_MESSAGES/gtklock.mo usr/share/xfce4/backdrops/xubuntu-wallpaper.png etc/systemd/system/apt-daily-upgrade.service.d/djetos.conf etc/systemd/user/djet-* etc/systemd/system/systemd-user-sessions.service etc/systemd/system/gpu-manager.service.d/djetos.conf etc/xdg/xdg-xfce/autostart/*.desktop etc/xdg/xdg-xfce/Thunar/uca.xml etc/apparmor.d/djetos-bulle etc/apparmor.d/djetos-appimage etc/udev/rules.d/90-djetos-bluetooth.rules etc/default/grub.d/50-djetos.cfg usr/share/glib-2.0/schemas/95_djetos.gschema.override usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair \
   usr/share/fonts/djetos usr/share/themes/DjetOS-Sombre usr/share/themes/DjetOS-Clair usr/share/icons/hicolor/scalable/apps/djet-*.svg usr/share/plymouth/themes/djetos etc/grub.d/06_djetos etc/lightdm/lightdm.conf.d/50-djetos.conf etc/lightdm/lightdm-gtk-greeter.conf.d/50-djetos.conf; do
   case $f in *djet-agrandir*) continue ;; esac; [ -e "$f" ] && cp -a --parents "$f" "$P/"; done; true)
 find "$P" -name __pycache__ -prune -exec rm -rf {} +
@@ -35,7 +35,7 @@ djet-vitesse systeme || true
 mkdir -p /var/lib/djetos; H=/var/lib/djetos/histoire
 [ -e $H ] || [ -z "$2" ] || printf '%s\t%s\n' "$(stat -c %Y /var/lib/djetos-premier 2>/dev/null || date +%s)" "$2" > $H
 [ "$(tail -n1 $H 2>/dev/null | cut -f2)" = "$V" ] || printf '%s\t%s\n' "$(date +%s)" "$V" >> $H
-[ -e /sys/kernel/security/apparmor ] && apparmor_parser -r /etc/apparmor.d/djetos-bulle 2>/dev/null || true
+[ -e /sys/kernel/security/apparmor ] && apparmor_parser -r /etc/apparmor.d/djetos-bulle /etc/apparmor.d/djetos-appimage 2>/dev/null || true
 mkdir -p /etc/systemd/user/default.target.wants; ln -sf ../djet-nuee.service /etc/systemd/user/default.target.wants/
 for t in /etc/systemd/user/djet-*.timer; do mkdir -p /etc/systemd/user/timers.target.wants; ln -sf "../$(basename "$t")" /etc/systemd/user/timers.target.wants/; done
 if [ -d /run/systemd/system ]; then

@@ -1,15 +1,16 @@
 **Version bêta.** Testée en machine virtuelle uniquement, jamais sur un vrai PC. Sauvegarde tes données avant toute installation.
 
 **Quelle image choisir ?**
-- `DjetOS-18.5.7.iso` : la plupart des PC
-- `DjetOS-18.5.7-legere.iso` : vieux PC 64 bits
-- `DjetOS-18.5.7-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
+- `DjetOS-18.5.8.iso` : la plupart des PC
+- `DjetOS-18.5.8-legere.iso` : vieux PC 64 bits
+- `DjetOS-18.5.8-RaspberryPi.img.xz` : Raspberry Pi 3, 4 et 5, expérimentale, démarrée seulement sur un ordinateur ARM virtuel. Compte de départ : `djetos`, mot de passe `djetos`, à changer à la première connexion.
 
 **Aide-nous à la tester** : démarre sur la clé, clique sur « Tester mon PC », puis envoie le bilan. Le [guide d'essai](https://github.com/DjetDZ/DjetOS/blob/main/ESSAIS.md) explique tout. Rien n'est installé.
 
 **Nouveautés**
 - L'envol : le nouvel affichage (Wayland), plus fluide, où un logiciel ne lit plus ce que tu tapes dans les autres fenêtres. Il s'essaie d'un clic et l'ancien reste celui de départ. Pas encore essayé avec une vraie carte graphique ni avec deux écrans
 - La touche Windows seule ouvre le menu
+- Un double-clic installe un logiciel téléchargé (.deb, AppImage)
 - Le bazar : les créations des autres s'ajoutent d'un clic, et tu peux donner les tiennes. Huit nouveaux paysages qui suivent l'heure du jour
 - L'économe : la batterie tient jusqu'à l'heure que tu demandes, et la consommation du PC se lit en kWh et en argent
 - Le turbo : chaque jeu trouve son meilleur réglage, et tu sais ce qui le freine

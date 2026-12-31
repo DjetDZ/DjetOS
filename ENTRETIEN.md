@@ -190,3 +190,10 @@ Deux affichages vivent côte à côte : X11 avec xfwm4, celui de départ, et Way
 `python3 tests/envol.py` vérifie sans écran ; `sudo tests/envol_session.sh rootfs` ouvre une vraie session dans l'image, en mémoire, et s'en sert : fenêtres, activités, espion de touches, film, partage, verrou.
 
 La touche Windows seule vaut Ctrl + Échap, qui ouvre le menu : par labwc sous Wayland, par `xcape` sous X11. « Une touche à la fois » la coupe.
+
+## Les logiciels téléchargés
+`djet-paquet` s'ouvre au double-clic sur un `.deb` ou une AppImage. `djet_paquet.py` lit la fiche et simule l'installation, sans aucun droit. `djet-paquet-poser` installe, en administrateur : il a sa propre autorisation (`org.djetos.paquet`), qui redemande le mot de passe à chaque fois, parce qu'un `.deb` donne tous les droits à son auteur. Il travaille sur sa propre copie, et seulement si son empreinte est celle du fichier montré à l'écran.
+
+Une AppImage est rangée dans `~/Applications`. De sa fiche, on ne garde que le nom, la description et l'icône, jamais la commande. Le profil AppArmor `djetos-appimage` leur rend le seul droit dont beaucoup ont besoin (créer leur espace isolé).
+
+`python3 tests/paquet.py --apt` essaie dans une image.

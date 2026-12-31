@@ -10,6 +10,7 @@ Une distribution Linux en français, simple et prête à l'emploi, pour tous les
 - La loupe : Windows + F, un mot, et le fichier, le mail, le logiciel ou le réglage sort, même si le mot est dans le document
 - La clef : un seul mot de passe à retenir. Windows + K écrit les autres à ta place, et te prévient si la page est un faux site
 - Le greffier : remplis, signe et assemble tes PDF sans rien imprimer ; des lettres prêtes à compléter et trois styles de CV
+- Un double-clic installe un logiciel téléchargé (`.deb`, AppImage), après avoir dit ce que c'est et ce que ça change
 - L'envol : un nouvel affichage, Wayland, à essayer quand on veut ; l'ancien revient tout seul si l'image n'est pas bonne
 - Le bazar : des paysages, des affiches, de petites applis, des rouages et des cartes à réviser faits par d'autres, ajoutés d'un clic, et les tiens à donner
 - L'économe : combien de temps la batterie tient, ce que le PC consomme en kWh et en argent, et des économies juste suffisantes pour tenir jusqu'à l'heure demandée

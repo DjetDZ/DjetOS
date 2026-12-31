@@ -10,4 +10,19 @@
     <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/local/bin/djet-admin</annotate>
   </action>
+  <action id="org.djetos.paquet">
+    <description>Installer un logiciel téléchargé</description>
+    <message>Entre ton mot de passe pour installer ce logiciel téléchargé</message>
+    <message xml:lang="en">Enter your password to install this downloaded software</message>
+    <message xml:lang="es">Escribe tu contraseña para instalar este programa descargado</message>
+    <message xml:lang="ar">أدخل كلمة المرور لتثبيت هذا البرنامج المنزَّل</message>
+    <message xml:lang="de">Gib dein Passwort ein, um dieses heruntergeladene Programm zu installieren</message>
+    <message xml:lang="it">Inserisci la password per installare questo programma scaricato</message>
+    <message xml:lang="pt">Escreve a tua palavra-passe para instalar este programa descarregado</message>
+    <message xml:lang="nl">Voer je wachtwoord in om deze gedownloade software te installeren</message>
+    <message xml:lang="pl">Podaj hasło, aby zainstalować ten pobrany program</message>
+    <message xml:lang="tr">İndirilen bu yazılımı kurmak için parolanı gir</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/bin/djet-paquet-poser</annotate>
+  </action>
 </policyconfig>
