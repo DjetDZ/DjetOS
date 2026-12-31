@@ -1,6 +1,10 @@
 #!/bin/sh
 # lance un programme de session seulement s'il sert.  djet-si bluetooth|imprimante|telephone|ancien-affichage COMMANDE
 q=$1; shift
+if [ "$q" = mot-de-passe ]; then          # la fenêtre qui demande le mot de passe : celle de l'ancien affichage plante sous Wayland
+  g=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1; [ "$XDG_SESSION_TYPE" = wayland ] || exec $g
+  [ -x /usr/libexec/xfce-polkit ] && exec /usr/libexec/xfce-polkit; GDK_BACKEND=x11 exec $g
+fi
 case $q in
   ancien-affichage) [ "$XDG_SESSION_TYPE" != wayland ] ;;
   bluetooth) [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ] ;;
