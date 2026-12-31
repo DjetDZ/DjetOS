@@ -35,10 +35,14 @@ def ressources(conseil):
 # --- trouver la dernière version, et l'empreinte annoncée par le site officiel
 def page(u, n=8 << 20):
     if not u.startswith("https://"): raise Souci("adresse")
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "DjetOS"}), timeout=30) as r: return r.read(n).decode("utf-8", "replace")
-    except urllib.error.HTTPError as x: raise Souci("introuvable" if x.code in (403, 404, 410) else "reseau")
-    except (OSError, ValueError): raise Souci("reseau")
+    for attente in (4, 0):          # un site encombré répond souvent au second essai
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "DjetOS"}), timeout=30) as r: return r.read(n).decode("utf-8", "replace")
+        except urllib.error.HTTPError as x:
+            if x.code in (403, 404, 410): raise Souci("introuvable")
+        except (OSError, ValueError): pass
+        time.sleep(attente)
+    raise Souci("reseau")
 def _num(s): m = re.search(r"\d+(?:\.\d+)*", s); return [int(x) for x in m[0].split(".")] if m else []      # « 26.04 », puis « 26.04.1 », puis « 26.04.10 »
 def sommes(t, motif):
     """(empreinte, nom) dans un fichier de sommes, la version la plus haute si plusieurs conviennent"""
