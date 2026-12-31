@@ -11,7 +11,7 @@ mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R
 trap 'umount -l "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc" 2>/dev/null || true' EXIT
 printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
 # matériel de centres de données ou de téléphones : jamais dans un PC
-EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom intel/qat intel/ice ath11k/IPQ* ath11k/QCN* ath12k/QCN* ath12k/IPQ*"
+EXCLUS="mellanox mrvl/prestera qed netronome liquidio dpaa2 cxgb4 bnx2x qcom intel/qat intel/ice ath11k/IPQ* ath11k/QCN* ath12k/QCN* ath12k/IPQ* ath11k/WCN6750 ath10k/WCN3990"
 [ "$VARIANTE" = legere ] && EXCLUS="$EXCLUS nvidia/tu* nvidia/ga* nvidia/ad* nvidia/gb* nvidia/gh* intel/vsc intel/ipu intel/avs intel/vpu ath12k"
 [ "$VARIANTE" = pi ] && EXCLUS="$EXCLUS nvidia amdgpu radeon i915 xe intel"
 : > "$R/etc/dpkg/dpkg.cfg.d/djetos"
@@ -21,6 +21,9 @@ while read -r e; do echo "path-exclude=$e" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; r
 /usr/lib/firmware/nvidia/*/gsp/gsp-535.*
 /usr/share/fonts/opentype/noto/NotoSerifCJK-*
 O
+# ce que rien n'ouvre : aides de Gnome sans leur lecteur, historiques des paquets (les licences restent), dictionnaires d'un moteur web absent, formules de MathJax (nos livres ne s'en servent pas)
+for e in help help-langpack hunspell-bdic javascript/mathjax doc; do echo "path-exclude=/usr/share/$e/*" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; [ $e = doc ] || find "$R/usr/share/$e" -mindepth 1 -delete 2>/dev/null || true; done
+echo "path-include=/usr/share/doc/*/copyright" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; find "$R/usr/share/doc" -mindepth 2 \( -type f -o -type l \) ! -name copyright -delete 2>/dev/null || true
 # gestes à trois et quatre doigts sur le pavé tactile : Ubuntu 26.04 ne fournit plus Touchégg, son auteur si (GPL-3)
 if [ "$VARIANTE" != pi ] && [ "$BASE" != noble ]; then
   T=touchegg_2.0.18_amd64.deb; mkdir -p cache; [ -e "cache/$T" ] || curl -fsSL --retry 3 -o "cache/$T" "https://github.com/JoseExposito/touchegg/releases/download/2.0.18/$T"
@@ -684,6 +687,8 @@ if [ "$VARIANTE" = legere ]; then rm -rf /var/lib/apt/lists/*; else
 fi
 C
 sed -i "s/1\.0/$V/g" "$R/usr/lib/os-release" "$R/etc/issue" $([ "$VARIANTE" = pi ] || echo "$R/etc/calamares/branding/djetos/branding.desc")
+# Wi-Fi d'Intel : jusqu'à douze générations du même pilote par carte, le noyau n'en charge qu'une
+if [ -d "$R/usr/lib/firmware/intel/iwlwifi" ]; then for f in $(python3 outils/wifi.py "$R"); do echo "path-exclude=$f" >> "$R/etc/dpkg/dpkg.cfg.d/djetos"; rm -f "$R$f"; done; fi
 chroot "$R" dpkg-query -W -f '${Package}\n' | sort -u - files/paquets-noble.txt > "$R/usr/share/djetos/paquets-base.txt"      # les deux bases : le paquet djetos sert aussi aux PC restés en 24.04
 # les outils appartiennent à un paquet : ils se mettent à jour sans réinstaller
 install -Dm644 files/djetos-archive-keyring.gpg "$R/usr/share/keyrings/djetos-archive-keyring.gpg"

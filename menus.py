@@ -30,3 +30,39 @@ for p in glob.glob(R + "/etc/xdg/xdg-xfce/Thunar/uca.xml"):
             return x[0] + "".join(f'\n    <{x[1]} xml:lang="{g}">{v}</{x[1]}>' for g, v in t if v)
         return re.sub(r"<(name|description)>([^<]*)</\1>", deux, b)
     open(p, "w", encoding="utf8").write(re.sub(r"<action>.*?</action>", un, s, flags=re.S))
+# les logiciels d'Ubuntu dont les traductions sont rangées ailleurs que dans leur fiche : le menu les trouve, mais ni la voix ni nos outils. Une copie traduite passe devant (/usr/local d'abord). Et on cache ce qui double nos outils
+import configparser, gettext, os
+CACHES = ("syncthing-start", "syncthing-ui", "x11vnc", "gammastep-indicator", "org.kde.kdeconnect.nonplasma"); FR = ["fr", *L]
+MIEUX = {"org.gnome.FileRoller": dict(zip(FR, "Gestionnaire d’archives|Archive Manager|Gestor de archivos comprimidos|مدير الأرشيفات|Archivverwaltung|Gestore di archivi|Gestor de arquivos|Archiefbeheer|Menedżer archiwów|Arşiv Yöneticisi".split("|"))),
+         "simple-scan": dict(zip(FR, "Scanner de documents|Document Scanner|Escáner de documentos|ماسح المستندات|Dokument-Scanner|Scanner di documenti|Digitalizador de documentos|Documentenscanner|Skaner dokumentów|Belge Tarayıcı".split("|"))),
+         "onboard": dict(zip(FR, "Clavier à l’écran|On-Screen Keyboard|Teclado en pantalla|لوحة مفاتيح الشاشة|Bildschirmtastatur|Tastiera su schermo|Teclado no ecrã|Schermtoetsenbord|Klawiatura ekranowa|Ekran Klavyesi".split("|"))),
+         "onboard-settings": dict(zip(FR, "Réglages du clavier à l’écran|On-Screen Keyboard Settings|Ajustes del teclado en pantalla|إعدادات لوحة مفاتيح الشاشة|Bildschirmtastatur einrichten|Impostazioni della tastiera su schermo|Definições do teclado no ecrã|Instellingen schermtoetsenbord|Ustawienia klawiatury ekranowej|Ekran Klavyesi Ayarları".split("|")))}
+def traductions(d, l):
+    for b in ("locale-langpack", "locale"):
+        for x in (l, l + "_BR"):
+            p = f"{R}/usr/share/{b}/{x}/LC_MESSAGES/{d}.mo"
+            if os.path.exists(p): return gettext.GNUTranslations(open(p, "rb"))
+O = R + "/usr/local/share/applications"; os.makedirs(O, exist_ok=True); [os.remove(p) for p in glob.glob(O + "/*.desktop")]; n = 0
+for p in sorted(glob.glob(R + "/usr/share/applications/*.desktop")):
+    i = os.path.basename(p)[:-8]
+    if i in CACHES: open(f"{O}/{i}.desktop", "w").write(f"[Desktop Entry]\nType=Application\nName={i}\nExec=true\nNoDisplay=true\n"); continue
+    c = configparser.RawConfigParser(strict=False, interpolation=None); c.optionxform = str; c.read(p, encoding="utf8"); d = c["Desktop Entry"]; g = d.get("X-Ubuntu-Gettext-Domain") or d.get("X-GNOME-Gettext-Domain")
+    if i.startswith("djet-") or d.get("NoDisplay", "").lower() == "true" or d.get("Name[fr]") or not (g or i in MIEUX): continue
+    if "TryExec" not in d and d.get("Exec"): d["TryExec"] = d["Exec"].split()[0]
+    for l in FR:
+        t = g and traductions(g, l)
+        for k in ("Name", "GenericName", "Comment", "Keywords"):
+            v = MIEUX.get(i, {}).get(l) if k == "Name" else None; v = v or (t and d.get(k) and t._catalog.get(d[k]))
+            if v: d[f"{k}[{l}]"] = v
+    if v := MIEUX.get(i, {}).get("en"): d["Name"] = v
+    for k in ("X-Ubuntu-Gettext-Domain", "X-GNOME-Gettext-Domain"): d.pop(k, None)          # sinon le menu retraduit à sa façon, et garde l'anglais quand le nom est de nous
+    with open(f"{O}/{i}.desktop", "w", encoding="utf8") as f: c.write(f, space_around_delimiters=False)
+    n += 1
+print("menu :", n, "logiciels traduits")
+TERMINAL = dict(zip(FR, "Ouvrir un terminal ici|Open a Terminal Here|Abrir una terminal aquí|افتح طرفية هنا|Terminal hier öffnen|Apri un terminale qui|Abrir um terminal aqui|Hier een terminal openen|Otwórz tu terminal|Burada Terminal Aç".split("|")))
+for p in glob.glob(R + "/etc/xdg/xdg-xfce/Thunar/uca.xml"):
+    s = open(p, encoding="utf8").read(); m = re.search(r"<name>Open Terminal Here</name>", s)
+    if m:
+        a = s.rfind("<action>", 0, m.start()); b = s.index("</action>", a); x = s[a:b]
+        for l, t in TERMINAL.items(): x = re.sub(rf'\n *<name xml:lang="{l}">[^<]*</name>', "", x)
+        open(p, "w", encoding="utf8").write(s[:a] + x.replace("<name>Open Terminal Here</name>", "<name>Open Terminal Here</name>" + "".join(f'\n    <name xml:lang="{l}">{t}</name>' for l, t in TERMINAL.items())) + s[b:])
