@@ -1,0 +1,83 @@
+[
+ {
+  "version": "18.5.16",
+  "titre": "L'envol",
+  "notes": {
+   "fr": [
+    "L'envol te fait passer au nouvel affichage, Wayland. Tu l'essaies quand tu veux, et l'ancien revient d'un clic.",
+    "Si l'image n'est pas bonne, ne touche à rien : l'ancien affichage revient tout seul en une minute.",
+    "Un logiciel ne peut plus lire ce que tu tapes dans les autres fenêtres, et l'image arrive toujours entière.",
+    "Tes raccourcis, ton thème, La loupe, L'orchestre, La clef et tous les autres outils t'y suivent.",
+    "La touche Windows seule ouvre maintenant le menu, sur les deux affichages.",
+    "Un double-clic installe un logiciel téléchargé sur un site (.deb ou AppImage) : DjetOS te dit d'abord ce que c'est et ce que ça change.",
+    "Il est encore jeune : les gestes à trois doigts et le lecteur d'écran n'y sont pas. L'ancien reste celui de départ."
+   ],
+   "en": [
+    "Takeoff moves you to the new display, Wayland. Try it whenever you like, and the old one comes back in one click.",
+    "If the picture isn't right, don't touch anything: the old display comes back by itself within a minute.",
+    "A program can no longer read what you type in other windows, and the picture always arrives whole.",
+    "The Windows key on its own now opens the menu, on both displays.",
+    "A double-click installs software downloaded from a site (.deb or AppImage): DjetOS first tells you what it is and what it changes.",
+    "It is still young: three-finger gestures and the screen reader aren't there yet. The old one stays the default."
+   ],
+   "es": [
+    "El despegue te pasa a la nueva pantalla, Wayland. Pruébala cuando quieras; la anterior vuelve con un clic.",
+    "Si la imagen no es buena, no toques nada: la anterior vuelve sola en un minuto.",
+    "La tecla Windows sola abre ahora el menú, en las dos pantallas.",
+    "Un doble clic instala un programa descargado de un sitio (.deb o AppImage): DjetOS te dice antes qué es y qué cambia.",
+    "Un programa ya no puede leer lo que escribes en las otras ventanas."
+   ],
+   "ar": [
+    "ينقلك الإقلاع إلى العرض الجديد Wayland. جرّبه متى شئت، ويعود القديم بنقرة.",
+    "إن لم تكن الصورة جيدة فلا تلمس شيئًا: يعود القديم وحده خلال دقيقة.",
+    "مفتاح Windows وحده يفتح الآن القائمة في العرضين.",
+    "نقرة مزدوجة تثبّت برنامجًا نزّلته من موقع (.deb أو AppImage): يخبرك DjetOS أولًا ما هو وما الذي سيغيّره.",
+    "لم يعد بإمكان برنامج قراءة ما تكتبه في النوافذ الأخرى."
+   ],
+   "de": [
+    "Der Abflug bringt dich zur neuen Anzeige, Wayland. Probier sie aus, wann du willst, die alte kommt mit einem Klick zurück.",
+    "Ist das Bild nicht gut, mach nichts: Die alte kommt nach einer Minute von selbst zurück.",
+    "Die Windows-Taste allein öffnet jetzt das Menü, auf beiden Anzeigen.",
+    "Ein Doppelklick installiert ein heruntergeladenes Programm (.deb oder AppImage): DjetOS sagt dir vorher, was es ist und was es ändert.",
+    "Ein Programm kann nicht mehr mitlesen, was du in anderen Fenstern tippst."
+   ],
+   "it": [
+    "Il decollo ti porta al nuovo schermo, Wayland. Provalo quando vuoi, quello vecchio torna con un clic.",
+    "Se l'immagine non va bene, non toccare nulla: quello vecchio torna da solo in un minuto.",
+    "Il tasto Windows da solo ora apre il menu, su entrambi gli schermi.",
+    "Un doppio clic installa un programma scaricato da un sito (.deb o AppImage): DjetOS prima ti dice cos'è e cosa cambia.",
+    "Un programma non può più leggere quello che scrivi nelle altre finestre."
+   ],
+   "pt": [
+    "A descolagem leva-te ao novo ecrã, Wayland. Experimenta quando quiseres, o antigo volta com um clique.",
+    "Se a imagem não estiver bem, não toques em nada: o antigo volta sozinho num minuto.",
+    "A tecla Windows sozinha abre agora o menu, nos dois ecrãs.",
+    "Um duplo clique instala um programa descarregado (.deb ou AppImage): o DjetOS diz-te antes o que é e o que muda.",
+    "Um programa já não consegue ler o que escreves nas outras janelas."
+   ],
+   "nl": [
+    "De vlucht brengt je naar het nieuwe beeldscherm, Wayland. Probeer het wanneer je wilt, het oude komt met één klik terug.",
+    "Is het beeld niet goed, doe dan niets: het oude komt binnen een minuut vanzelf terug.",
+    "De Windows-toets alleen opent nu het menu, op beide beeldschermen.",
+    "Een dubbelklik installeert gedownloade software (.deb of AppImage): DjetOS vertelt eerst wat het is en wat er verandert.",
+    "Een programma kan niet meer meelezen wat je in andere vensters typt."
+   ],
+   "pl": [
+    "Odlot przenosi cię na nowy ekran, Wayland. Wypróbuj go, kiedy chcesz, stary wraca jednym kliknięciem.",
+    "Jeśli obraz jest zły, niczego nie dotykaj: stary wróci sam w ciągu minuty.",
+    "Sam klawisz Windows otwiera teraz menu, na obu ekranach.",
+    "Dwuklik instaluje program pobrany ze strony (.deb lub AppImage): DjetOS najpierw mówi, co to jest i co zmieni.",
+    "Program nie może już odczytać tego, co piszesz w innych oknach."
+   ],
+   "tr": [
+    "Kalkış seni yeni görüntüye, Wayland'a geçirir. İstediğin zaman dene, eskisi tek tıkla döner.",
+    "Görüntü iyi değilse hiçbir şeye dokunma: eskisi bir dakika içinde kendiliğinden döner.",
+    "Windows tuşu artık tek başına menüyü açıyor, iki görüntüde de.",
+    "Çift tıklama, bir siteden indirilen yazılımı (.deb ya da AppImage) kurar: DjetOS önce ne olduğunu ve neyi değiştireceğini söyler.",
+    "Bir program artık diğer pencerelerde yazdıklarını okuyamaz."
+   ]
+  },
+  "canal": "stable",
+  "date": "2027-01-01"
+ }
+]

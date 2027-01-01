@@ -1,0 +1,25 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: DjetOS
+Label: DjetOS
+Suite: essai
+Codename: essai
+Date: Fri, 01 Jan 2027 00:28:40 UTC
+Architectures: amd64 arm64 i386
+Components: main
+Description: Mises à jour de DjetOS
+SHA256:
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-amd64/Packages
+ 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64 20 main/binary-amd64/Packages.gz
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-arm64/Packages
+ 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64 20 main/binary-arm64/Packages.gz
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-i386/Packages
+ 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64 20 main/binary-i386/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQR0OlWMFiWS2jA2Ra1UMjme0GMvsAUCazbzOAAKCRBUMjme0GMv
+sMcVAP9auWPTmAUmNkK13h412uYc4HbCC6cESQIozUO90Fx/TQD9Gk5hRtWD1dvm
+tES6dyRnPWYb5JuJ3ha18EwBrWg5KAE=
+=a4+S
+-----END PGP SIGNATURE-----

@@ -1,0 +1,44 @@
+Package: djetos
+Version: 18.5.16
+Architecture: all
+Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
+Section: misc
+Priority: optional
+Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec, curl, rsync, zenity, qrencode, mesa-utils, libnotify-bin, pciutils, x11-xserver-utils, xinput, espeak-ng, speech-dispatcher, dnsmasq-base, nftables, smartmontools, xorriso, squashfs-tools, poppler-utils, systemd-resolved, python3-cairo, python3-gi-cairo, gir1.2-webkit2-4.1, python3-libzim, libarchive-tools, gir1.2-gstreamer-1.0, gstreamer1.0-plugins-good, gstreamer1.0-libav, python3-mutagen, gstreamer1.0-plugins-bad, gir1.2-wnck-3.0, python3-spake2, python3-cryptography, xclip, python3-pykeepass, python3-pyzbar, python3-zxcvbn, gir1.2-secret-1, gir1.2-atspi-2.0, xdotool, python3-pikepdf, python3-pil, gir1.2-poppler-0.18, ghostscript, python3-lxml, python3-numpy, iso-codes, libjavascriptcoregtk-4.1-0, gstreamer1.0-nice, gstreamer1.0-gtk3, gir1.2-gst-plugins-bad-1.0, gir1.2-gst-plugins-base-1.0, gir1.2-soup-3.0, xcape
+Recommends: xfce-polkit, wsdd, gnome-font-viewer, transmission-gtk, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Homepage: https://github.com/DjetDZ/DjetOS
+Description: Outils et identité de DjetOS
+ Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.
+Filename: pool/djetos_18.5.16_all.deb
+Size: 14485836
+SHA256: 8051d9553ec68559217cfe064cdad46f85fa9c602f954c494536546ed652f90c
+
+Package: djetos
+Version: 18.5.15
+Architecture: all
+Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
+Section: misc
+Priority: optional
+Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec, curl, rsync, zenity, qrencode, mesa-utils, libnotify-bin, pciutils, x11-xserver-utils, xinput, espeak-ng, speech-dispatcher, dnsmasq-base, nftables, smartmontools, xorriso, squashfs-tools, poppler-utils, systemd-resolved, python3-cairo, python3-gi-cairo, gir1.2-webkit2-4.1, python3-libzim, libarchive-tools, gir1.2-gstreamer-1.0, gstreamer1.0-plugins-good, gstreamer1.0-libav, python3-mutagen, gstreamer1.0-plugins-bad, gir1.2-wnck-3.0, python3-spake2, python3-cryptography, xclip, python3-pykeepass, python3-pyzbar, python3-zxcvbn, gir1.2-secret-1, gir1.2-atspi-2.0, xdotool, python3-pikepdf, python3-pil, gir1.2-poppler-0.18, ghostscript, python3-lxml, python3-numpy, iso-codes, libjavascriptcoregtk-4.1-0, gstreamer1.0-nice, gstreamer1.0-gtk3, gir1.2-gst-plugins-bad-1.0, gir1.2-gst-plugins-base-1.0, gir1.2-soup-3.0, xcape
+Recommends: xfce-polkit, wsdd, gnome-font-viewer, transmission-gtk, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Homepage: https://github.com/DjetDZ/DjetOS
+Description: Outils et identité de DjetOS
+ Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.
+Filename: pool/djetos_18.5.15_all.deb
+Size: 14485904
+SHA256: 13e919211d8fa425b8a6593a52191352459facaef7daa02d8e42ee65e0810709
+
+Package: djetos
+Version: 18.5.14
+Architecture: all
+Maintainer: DjetOS <DjetDZ@users.noreply.github.com>
+Section: misc
+Priority: optional
+Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec, curl, rsync, zenity, qrencode, mesa-utils, libnotify-bin, pciutils, x11-xserver-utils, xinput, espeak-ng, speech-dispatcher, dnsmasq-base, nftables, smartmontools, xorriso, squashfs-tools, poppler-utils, systemd-resolved, python3-cairo, python3-gi-cairo, gir1.2-webkit2-4.1, python3-libzim, libarchive-tools, gir1.2-gstreamer-1.0, gstreamer1.0-plugins-good, gstreamer1.0-libav, python3-mutagen, gstreamer1.0-plugins-bad, gir1.2-wnck-3.0, python3-spake2, python3-cryptography, xclip, python3-pykeepass, python3-pyzbar, python3-zxcvbn, gir1.2-secret-1, gir1.2-atspi-2.0, xdotool, python3-pikepdf, python3-pil, gir1.2-poppler-0.18, ghostscript, python3-lxml, python3-numpy, iso-codes, libjavascriptcoregtk-4.1-0, gstreamer1.0-nice, gstreamer1.0-gtk3, gir1.2-gst-plugins-bad-1.0, gir1.2-gst-plugins-base-1.0, gir1.2-soup-3.0, xcape
+Recommends: xfce-polkit, wsdd, gnome-font-viewer, transmission-gtk, libfuse2t64, printer-driver-escpr, rtkit, libmtp-runtime, usbmuxd, system-config-printer-udev, cups-pk-helper, avahi-utils, ppp, gstreamer1.0-gl, gstreamer1.0-x, systemd-hwe-hwdb, x11vnc, gir1.2-gtk-vnc-2.0, magic-wormhole, restic, ffmpeg, evolution, gir1.2-ecal-2.0, gir1.2-ebook-1.2, gir1.2-edataserver-1.2, syncthing, tesseract-ocr, gocryptfs, xserver-xephyr, matchbox-window-manager
+Homepage: https://github.com/DjetDZ/DjetOS
+Description: Outils et identité de DjetOS
+ Assistant d'accueil, La voix, sauvegarde, réparation, thèmes.
+Filename: pool/djetos_18.5.14_all.deb
+Size: 14485952
+SHA256: 7e764a2f48bf862222dce5122fa3b91608d048100abfb93c58d4402595e45fbc
