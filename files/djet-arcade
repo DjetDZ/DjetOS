@@ -19,7 +19,7 @@ if a:
         if n: print(N[n]["nom"]); sys.exit(J.lancer(N[n]))
         print(tr("Je n'ai pas ce jeu : ") + " ".join(a[1:])); subprocess.run(["notify-send", "-i", "input-gaming", tr("L'arcade"), tr("Je n'ai pas ce jeu : ") + " ".join(a[1:])]); sys.exit(1)
     if a[0].startswith("--"): sys.exit(__doc__)
-from djet_fen import Fen, Gtk, GLib, V, ouvrir
+from djet_fen import Fen, Gtk, GLib, V, ouvrir, teintes
 from gi.repository import Gdk, GdkPixbuf, Gio, Pango
 import select, struct
 class Arcade(Fen):

@@ -3,7 +3,7 @@ import ctypes, datetime as D, json, os, re, socket, subprocess, threading, time
 import djet_clavier, djet_clef as K
 from djet_clef import Clef, Erreur, Mauvais
 from djet_clef_page import Guetteur
-from djet_fen import Gtk, GLib, Gdk, V, Fen, couleurs, tr
+from djet_fen import Gtk, GLib, Gdk, V, Fen, couleurs, tr, teintes
 from djet_langue import CODE, date_dite
 import gi; gi.require_version("PangoCairo", "1.0"); from gi.repository import Gio, GdkPixbuf, Pango, PangoCairo
 RUN = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/djet-{os.getuid()}"; PRISE = RUN + "/djet-clef.prise"; PAUSE = RUN + "/djet-clef.clipman"
