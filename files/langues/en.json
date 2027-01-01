@@ -1225,7 +1225,7 @@
  "Ce mot de passe a-t-il fuité ?": "Has this password leaked?",
  "Des milliards de mots de passe volés circulent. Tape le tien : seuls cinq caractères d'une empreinte partent vers Have I Been Pwned, jamais le mot de passe.": "Billions of stolen passwords are in circulation. Type yours: only five characters of a fingerprint go to Have I Been Pwned, never the password.",
  "En fabriquer un solide": "Make a strong one",
- "Un mot de passe différent par site. Firefox les retient pour toi : pas besoin de les apprendre.": "A different password for each site. Firefox remembers them for you: no need to learn them.",
+ "Un mot de passe différent par site. La clef les retient pour toi : pas besoin de les apprendre.": "A different password for each site. The Key remembers them for you: no need to learn them.",
  "Tu as déjà payé ou donné un code ? Appelle ta banque tout de suite, puis va sur 17cyber.gouv.fr en France.": "Already paid or given a code? Call your bank right away, then go to 17cyber.gouv.fr in France.",
  "Premier bilan dans quelques minutes.": "First check-up in a few minutes.",
  "Dernier bilan : ": "Last check-up: ",

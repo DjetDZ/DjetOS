@@ -86,13 +86,13 @@ class Accueil(Gtk.Window):
             b = Gtk.Button(label=tr("Ouvrir un logiciel Windows"), halign=Gtk.Align.START); b.connect("clicked", lambda *_: subprocess.Popen(["djet-windows"])); page.pack_start(b, False, False, 0)
 
         GROUPES = (("Ta journée", "majordome plume loupe refuge"), ("Tes papiers", "greffier tresor interprete"), ("Tes loisirs", "album pinceau scene bibliotheque atlas"), ("Ta maison", "foyer salon ruche"), ("Ton PC", "orchestre rouages econome turbo bazar envol labo passe-mondes"))
-        def vignettes(page, liste):
+        def vignettes(page, liste, groupes=None):
             """les outils de tous les jours, par thème, deux par ligne : l'icône, à quoi ça sert, et un clic ouvre"""
-            R = {b[0][1][0][5:]: (t, d, b[0][0], b[0][1]) for t, d, b in liste if GLib.find_program_in_path(b[0][1][0])}; assert set(R) <= {x for _g, o in GROUPES for x in o.split()}
-            for groupe, noms in GROUPES:
+            R = {b[0][1][0][5:]: (t, d, b[0][0], b[0][1]) for t, d, b in liste if GLib.find_program_in_path(b[0][1][0])}; groupes = groupes or ((None, " ".join(R)),); assert set(R) <= {x for _g, o in groupes for x in o.split()}
+            for groupe, noms in groupes:
                 noms = [n for n in noms.split() if n in R]
                 if not noms: continue
-                page.pack_start(self.label(groupe, "section"), False, False, 0); g = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True); page.pack_start(g, False, False, 0)
+                groupe and page.pack_start(self.label(groupe, "section"), False, False, 0); g = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True); page.pack_start(g, False, False, 0)
                 for i, n in enumerate(noms):
                     titre, detail, nom, a = R[n]; b = Gtk.Button(tooltip_text=tr(nom)); b.get_style_context().add_class("vignette"); b.get_accessible().set_name(tr(nom)); b.connect("clicked", lambda _b, a=a: subprocess.Popen(a))
                     l = Gtk.Box(spacing=12); b.add(l); l.pack_start(Gtk.Image(icon_name="djet-" + n, pixel_size=36, valign=Gtk.Align.START), False, False, 0); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); l.pack_start(v, True, True, 0)
@@ -133,9 +133,9 @@ class Accueil(Gtk.Window):
             *([("Essayer un autre système", "Linux Mint, Ubuntu, Fedora ou Windows dans une fenêtre. Ton PC reste comme il est, et une photo permet de revenir en arrière.", [("Ouvrir Le labo", ["djet-labo"])])] if os.uname().machine == "x86_64" else []),      # le moteur demande un processeur Intel ou AMD
             *([("Tes applis Android", "Des applis de téléphone dans une fenêtre, rangées dans ton menu. Copier-coller et dossier partagé compris, avec ou sans Google.", [("Ouvrir Le passe-mondes", ["djet-passe-mondes"])])] if os.uname().machine == "x86_64" else []),
             ("Souffler un peu", "Du calme pour te concentrer, des pauses au bon moment, un écran plus doux le soir.", [("Ouvrir Le refuge", ["djet-refuge"])]),
-        ))
+        ), GROUPES)
         page = onglet("atelier", "Atelier")
-        blocs(page, (
+        vignettes(page, (
             ("Filmer et monter une vidéo", "Filme ton écran avec ta voix, coupe ce qui dépasse, ajoute un titre. Windows + Maj + R pour filmer tout de suite.", [("Ouvrir Le studio", ["djet-studio"])]),
             ("Tous tes jeux", "Steam, Epic, GOG, consoles rétro et jeux du PC réunis. Branche une manette, teste-la, joue.", [("Ouvrir L'arcade", ["djet-arcade"])]),
             ("Apprendre et réviser", "Des cartes de révision, douze leçons pour apprendre à coder, et une aide aux devoirs qui explique sans donner la réponse.", [("Ouvrir Le mentor", ["djet-mentor"])]),
@@ -200,7 +200,7 @@ class Accueil(Gtk.Window):
         page.pack_start(ligne, False, False, 0)
 
         page = onglet("protection", "Protection")
-        blocs(page, (
+        vignettes(page, (
             ("Suis-je protégé ?", "Le bilan de sécurité en clair, avec un bouton pour chaque chose à régler. Et de quoi reconnaître une arnaque.", [("Ouvrir La sentinelle", ["djet-sentinelle"])]),
             ("Tes mots de passe", "Un seul à retenir, les autres sont inventés, gardés et écrits à ta place. Windows + K, la touche au logo entre Ctrl et Alt.", [("Ouvrir La clef", ["djet-clef"])]),
             ("Tes papiers", "Un dossier chiffré, qui s'ouvre avec un mot de passe et se referme tout seul.", [("Ouvrir le coffre-fort", ["djet-coffre"])]),
